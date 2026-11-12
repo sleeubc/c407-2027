@@ -1,0 +1,422 @@
+---
+title: "Working with AI"
+subtitle: "COMM 407 · Prompt, read, and check"
+author: "Sanghoon Lee"
+date: today
+date-format: "D MMMM YYYY"
+params:
+  answers: true
+format:
+  revealjs:
+    theme: [simple, c407_revealjs.scss]
+    slide-number: c/t
+    transition: fade
+    background-transition: fade
+    center: false
+    width: 1280
+    height: 720
+    margin: 0.08
+    navigation-mode: linear
+    controls: true
+    progress: true
+    history: false
+    hash: true
+    link-external-newwindow: true
+    code-line-numbers: false
+    footer: "COMM 407"
+execute:
+  eval: true
+  echo: true
+  error: true
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(comment = NA)
+```
+
+## AI writes the first draft; you own the result
+
+- You work with a coding agent from today: in class, in practice exercises, and in the research project.
+- You are responsible for every number on your slides, whoever typed the code.
+
+::: {.key-point}
+Your job shifts from writing code to guiding and checking it.
+:::
+
+## The course has three parts
+
+::: {.small}
+| Part | Decks | What you learn |
+|---|---|---|
+| Work with an agent | 01–03 | Get a first analysis in minutes, and see where it goes wrong |
+| Research design | 04–07 | Ask a question worth answering, and choose a fair comparison |
+| Read and check code | 08–20 | Read every line the agent writes, and catch silent errors |
+:::
+
+::: {.key-point}
+The agent writes code faster than you will. Whether its answer is right depends on your question and your checks.
+:::
+
+::: {.notes}
+- The order is deliberate. Students see what an agent can do, start on a research question while there is time for feedback, and then learn the code they need to review their own project.
+- The exams are written without AI and test reading code, not writing it. The last section of this deck says how to study for them.
+:::
+
+# Prompt
+
+## Two kinds of AI tools
+
+- **Chat tools in a browser.** They see only what you paste: your question, code, and output.
+- **Coding agents in Positron or the Terminal.** They read the files in your `c407` folder, write code, and run it. 
+
+::: {.key-point}
+We use coding agents in this course. You installed one in deck 01.
+:::
+
+## AGENTS.md gives the agent the course rules
+
+- `AGENTS.md` in your `c407` folder lists where files go, which packages to use, the data traps in this course, and the checks the agent should report, such as row counts after each join.
+- Codex reads it automatically. Claude Code reads it through `CLAUDE.md`, which is also in your folder.
+- You don't need to repeat these rules in your requests.
+
+## Tell the agent the goal and the file
+
+::: {.small}
+```text
+In a new Quarto document, chart the median sale price by year
+in the City of Vancouver from data/bca262.rds,
+separately for single-family and strata homes.
+```
+:::
+
+- State the choices you have already made: the place, the years, the property types.
+
+::: {.key-point}
+The agent knows R. Only you know what you want to measure.
+:::
+
+# Demo: how have Vancouver prices changed?
+
+## The prompt
+
+::: {.small}
+```text
+How have home prices in the City of Vancouver changed since 2000?
+Make a chart of the median sale price by year from data/bca262.rds,
+in a new Quarto document.
+```
+:::
+
+`data/bca262.rds` holds BC Assessment's record of home sales in Metro Vancouver, one row per sale.
+
+::: {.notes}
+- Students can paste the prompt into their own agent while the class goes through the two runs on the next slides. Their runs will differ in wording and may differ in the choice the agent makes.
+- The agent saves a `.qmd` file in `scripts/`. Deck 03 opens such a document and explains its parts.
+:::
+
+## One run: a chart and a conclusion
+
+```{r}
+#| label: van
+#| include: false
+library(tidyverse)
+bca <- read_rds("data/bca262.rds")
+van <- bca |> filter(juris_label == "City of Vancouver")
+```
+
+```{r}
+#| label: demo-pooled
+#| echo: false
+#| fig-width: 9
+#| fig-height: 3.2
+pooled <- van |>
+  filter(year(sale_date) <= 2025) |>
+  group_by(sale_year = year(sale_date)) |>
+  summarise(median_price = median(price))
+
+ggplot(pooled, aes(sale_year, median_price)) +
+  geom_line()
+```
+
+An agent without the course rules drew one line for all sales and wrote that prices were "nearly flat" from 2011 to 2015.
+
+The code ran without an error. Would you put this chart and sentence on a slide?
+
+::: {.notes}
+- This run was on 2026-10-18 with Claude Sonnet, before `AGENTS.md` asked agents to offer options and wait. It pooled houses and strata and called 2011–2015 "nearly flat". The chart here is redrawn from the same calculation.
+- Take a few answers before the next slide. Most students accept the chart: nothing on it looks wrong.
+:::
+
+## Both types rose; the mix hid it
+
+::: {.small}
+```{r}
+#| label: demo-mix
+mix <- van |>
+  filter(year(sale_date) %in% c(2011, 2015)) |>
+  group_by(sale_year = year(sale_date)) |>
+  summarise(single_family = median(price[act_use_cat == "S/F Res"]),
+            strata = median(price[act_use_cat == "Strata Res"]),
+            all_sales = median(price),
+            strata_share = mean(act_use_cat == "Strata Res"))
+mix
+```
+:::
+
+```{r}
+#| label: demo-pct
+#| include: false
+pct <- function(x) round(100 * (x[2] / x[1] - 1))
+```
+
+Single-family prices rose `r pct(mix$single_family)`% and strata prices `r pct(mix$strata)`%, yet the median of all sales rose only `r pct(mix$all_sales)`%. Cheaper strata homes grew from `r round(100 * mix$strata_share[1])`% to `r round(100 * mix$strata_share[2])`% of sales.
+
+::: {.key-point}
+The code ran, the chart looked fine, and the sentence was wrong.
+:::
+
+::: {.notes}
+- Read the table, not the code: one row per year, with the median price of houses, of strata homes, and of all sales, and the share of sales that were strata.
+- Deck 10 returns to this pattern and teaches every function in the code.
+:::
+
+## With the course rules, the agent asks before it draws
+
+The same prompt in the `c407` folder, where `AGENTS.md` tells the agent to stop at choices that change the result:
+
+::: {.small}
+> The single-family median is about twice the strata median. The share of each type also changes from year to year. So if you take one median across all sales, it can move just because more condos sold that year, even when prices didn't change.
+>
+> 1. One line per type (strata and single-family) on the same chart. *(Recommended.)*
+> 2. One median of all sales pooled together.
+> 3. Single-family homes only, or strata only.
+>
+> Sales in the file end on 11 March 2026, so I'll stop the chart at 2025 either way.
+:::
+
+::: {.key-point}
+The agent writes the code. You decide where the analysis goes.
+:::
+
+::: {.notes}
+- Run on 2026-10-20 with Claude Opus 5.5 in a fresh copy of the student `c407` folder, so `AGENTS.md` was loaded. The quotes are its own words, shortened. Before asking, it counted the rows: 282,521 City of Vancouver sales. It also asked whether to adjust for inflation, with prices as recorded as its default.
+- Ask the class which option they would pick, and why. A live run may differ. If the agent pools without asking, go back to the previous two slides.
+- In the 2026-10-18 run, two other prompts came out right: sales per year (the agent dropped the partial 2026 and said why) and price per square foot of houses (it dropped sales without a floor area and said how many). Mechanical slips are now rare; choices like this one remain.
+:::
+
+## Option 1: one line per type
+
+```{r}
+#| label: demo-split
+#| fig-width: 9
+#| fig-height: 3.2
+by_type <- van |>
+  filter(year(sale_date) <= 2025) |>
+  group_by(act_use_cat, sale_year = year(sale_date)) |>
+  summarise(median_price = median(price), .groups = "drop")
+
+ggplot(by_type, aes(sale_year, median_price, colour = act_use_cat)) +
+  geom_line()
+```
+
+::: {.notes}
+- `van` holds the City of Vancouver sales in `bca`.
+- You do not need to read this code yet. Notice only that the agent's choice is one visible line: `group_by(act_use_cat, ...)`.
+- The agent listed its choices. Reading them and acting on them is the student's job.
+:::
+
+# Work with the agent
+
+## Manage the conversation (context window)
+
+Each new message is processed together with the whole conversation so far. Long conversations use up your plan's limit faster, and the answers can get worse: the AI loses early instructions and mixes in old versions of your code.
+
+- Use one conversation per task. Start a new one when the topic changes.
+- When answers get worse, ask for a short summary and paste it into a new conversation.
+- Point the agent to files instead of pasting their contents.
+
+## Work in small steps
+
+1. For anything with more than one step, ask for a plan before any code. Changing the plan is the cheapest way to change direction.
+2. Make one change at a time. Run it and check it before you go on.
+3. Save a copy, or commit if you use Git, before an agent edits several files.
+4. After two failed fixes, stop asking it to "try again". Restate the problem in a new conversation.
+
+::: {.key-point}
+Small steps keep every answer small enough to guide and check.
+:::
+
+## Keep API keys out of AI conversations
+
+- Some data sources give you a key, a password for downloads. Keys live in a file named `.Renviron`. Code reads them with `Sys.getenv()`.
+- Never paste a key into a chat, your code, or a submission.
+- A coding agent can open `.Renviron` like any file in `c407`. If a key appears in its output, treat the key as leaked.
+- If a key leaks, delete it in the provider's console and create a new one.
+
+::: {.notes}
+Students get their first key, for census data, at the end of deck 05.
+:::
+
+# Check
+
+## Will you notice if the AI is wrong?
+
+:::: {.columns}
+::: {.column width="50%"}
+**Visible errors**
+
+- The code stops with an error.
+- The chart looks obviously wrong.
+
+Ask the AI again.
+:::
+
+::: {.column width="50%"}
+**Silent errors**
+
+- The code runs and the chart looks fine.
+- The numbers are wrong.
+
+You must catch these yourself.
+:::
+::::
+
+::: {.warning}
+Common silent errors: a median that mixes property types, a join that duplicates rows, a wrong census vector, a geocoding match in the wrong city.
+:::
+
+## Check the row count after every join
+
+A join adds columns from a second table. Here each sale gets its neighbourhood's area:
+
+```{r}
+#| label: join-dup
+sales <- tibble(sale_id = 1:3, neigh = c("Kitsilano", "West End", "Marpole"))
+neigh_info <- tibble(neigh = c("Kitsilano", "Kitsilano", "West End", "Marpole"),
+                     area_km2 = c(5.5, 5.5, 2.0, 5.8))
+
+sales |> left_join(neigh_info, by = "neigh") |> nrow()
+```
+
+Three sales became four rows, because Kitsilano appears twice in `neigh_info`. Every total and average after this line counts that sale twice.
+
+::: {.key-point}
+`AGENTS.md` tells the agent to report row counts before and after each join. Reading them is your job.
+:::
+
+::: {.notes}
+- Deck 12 covers joins and this trap. It also shows `relationship = "many-to-one"`, which `AGENTS.md` tells the agent to add: it turns the silent duplicate into an error.
+:::
+
+## Check a file you did not make
+
+AI can write the import code. You check what it read, as in this made-up file:
+
+```{r}
+#| label: import-check
+rents <- read_csv(I("area,units,median_rent
+Burnaby,24510,\"1,725\"
+Coquitlam,6875,1650
+Lions Bay,12,**
+Total,31397,1700"))
+glimpse(rents)
+```
+
+What goes wrong if you sum `units`, or average `median_rent`?
+
+## Three checks after any import
+
+1. **Rows:** compare the count with the source, and look at the first and last rows for notes and totals. In `rents`, the `Total` row would double `sum(units)`.
+2. **Types:** a number column read as `<chr>` hides symbols such as `**` (suppressed) or a comma, as in `median_rent`.
+3. **One known number:** check that a total matches the published figure.
+
+::: {.key-point}
+`AGENTS.md` tells the agent to run these checks and report them. Reading what it reports is your job.
+:::
+
+## What only you can check
+
+`AGENTS.md` makes the agent report row counts and the rows that missing values drop. Three checks stay with you:
+
+1. **Choices:** is each one right for your question?
+2. **Magnitudes:** compare with a number you know. Is a median Vancouver house price of $200,000 plausible?
+3. **Raw data:** plot it before you trust a summary.
+
+## Read
+
+By the end of the course, you are expected to understand every line of code in your project, whether you or the AI wrote it. Decks 08–20 teach you to read it. The habit starts today.
+
+When you meet a line you don't know:
+
+1. **Ask the agent.** Give your guess: "Line 12 of `scripts/prices.qmd`: I think it drops sales without a floor area. Am I right?" `AGENTS.md` tells it to check your guess, then explain what the line does to the rows and columns, and why.
+2. **Run the pipe up to the line**, and compare the result with the explanation.
+3. **Remove the line and rerun.** Whatever changes is what it does.
+
+::: {.key-point}
+Guess first, then ask or run. The guess is what you practise for the exam.
+:::
+
+::: {.notes}
+- To run part of a pipe, select it up to the end of the line, without the trailing `|>`, and press Ctrl+Enter (Cmd+Enter on macOS). Deck 03 shows how to run code in a document.
+- `?fn` opens the help page, and `example(fn)` runs its examples (deck 11).
+:::
+
+## Ask a new conversation to review the work
+
+::: {.small}
+```text
+Review scripts/prices.qmd. My goal: <your goal>.
+List every choice that could change the answer.
+Do not edit the file.
+```
+:::
+
+- Give it your goal. Whether a choice is right depends on what you want to measure.
+- Ask for evidence, not a verdict.
+
+::: {.key-point}
+Its flags are leads to check. "Looks fine" is not a check.
+:::
+
+::: {.notes}
+- Tested on 2026-10-20 with Claude Opus 5.5 in a fresh copy of the student `c407` folder, with file edits blocked. The file held the pooled code and "nearly flat" paragraph from the 2026-10-18 demo run, without its note on the mix. The goal was "How have home prices in the City of Vancouver changed since 2000?" The prompt also asked for row counts before and after each filter and join; the shorter prompt on this slide relies on `AGENTS.md` for those and is untested.
+- It led with the mix: from 2011 to 2015 the pooled median rose 2%, single-family 34%, strata 6%. It also flagged the partial 2026 and nominal dollars.
+- It listed seven choices and three style points, and said some barely move a median. Ask the class which ones change the answer.
+:::
+
+# Exam Prep
+
+## Know, Recognize, and Look up
+
+You write the exam without AI. Most questions ask you to read code: say what a line does, predict its output, or find a silent error.
+
+::: {.small}
+| | What it means | How to study |
+|---|---|---|
+| **Know** | Write it without help | Write it from memory, then run it to check |
+| **Recognize** | Say what the line does | Guess what each line of the deck's code does, then run it to check |
+| **Look up** | Find it when you meet it | Don't memorize it. Use `?fn` or ask the agent |
+:::
+
+::: {.key-point}
+From deck 08 on, each deck that teaches code ends with these three lists. Spend your study time on the first two.
+:::
+
+# Before next class
+
+## Ask your agent one question
+
+1. Think of one thing you would like to know about home sales in Metro Vancouver.
+2. Ask your agent to answer it with a chart from `data/bca262.rds`, in a new Quarto document.
+3. Read what it reports: the choices it made, and the rows it dropped.
+
+Bring the document and one thing in it you are not sure about. Deck 03 opens such a document and explains its parts.
+
+::: {.notes}
+- This is not graded. Its purpose is that every student has prompted an agent once, seen a result, and found something to question.
+- A few of these questions can open deck 04, as raw material for turning a topic into a research question.
+:::

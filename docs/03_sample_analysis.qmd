@@ -43,6 +43,20 @@ knitr::knit_hooks$set(output = function(x, options) {
 })
 ```
 
+## The agent's answer is a Quarto document
+
+- In deck 02, your agent saved its work as a `.qmd` file in `scripts/`: code, results, and text in one file.
+- Today you build one by hand, a few lines at a time. After that you can open, run, and render any document an agent writes.
+
+::: {.key-point}
+You will not type most of your code in this course. You will run it, read it, and render it.
+:::
+
+::: {.notes}
+- Ask two or three students to show the document their agent made for the question at the end of deck 02. Point out the parts this deck covers: the header, the chunks, the text, and the rendered page.
+- Students type today's document themselves, with the agent closed. Typing it once is the fastest way to learn where code goes and what running and rendering do.
+:::
+
 ## R code runs in two places
 
 :::: {.columns}
@@ -154,7 +168,7 @@ avg_price_plot
 You do not need to understand the code yet. Type it, and run it with the keys in the table.
 
 ::: {.notes}
-- Say: `group_by()`, `summarise()`, and `ggplot()` come in decks 04–06. Today, type and run the code, and read the results.
+- Say: `group_by()`, `summarise()`, and `ggplot()` come in decks 09–11. Today, type and run the code, and read the results.
 - Run a statement: `library(tidyverse)`. `Enter` makes a new line; `Ctrl/Command + Enter` sends the statement to the Console. A chunk can also run with **Run Cell** above it.
 - The `data` chunk prints nothing: `<-` stores each result as an object, `bca` and `avg_price`.
 - Check in the Console, not the document: `avg_price |> tail(4)` shows 2026 is partial (data end 11 March 2026). `View(bca)` opens the full table in the Data Explorer.
@@ -326,6 +340,37 @@ Your document still starts with the tidyverse startup messages.
 
 ::: {.notes}
 Answer: `#| include: false` in the setup chunk. It hides the chunk's code and output, but the chunk still runs, so later chunks can use the tidyverse. `message: false` in the YAML does not hide these messages.
+:::
+
+## Let R write the numbers in your text
+
+```{r}
+#| label: inline-data
+#| include: false
+bca <- read_rds("data/bca262.rds")
+```
+
+Text can hold R code too. Add this line to your document's text and render:
+
+::: {.small}
+````markdown
+The data have `r knitr::inline_expr('format(nrow(bca), big.mark = ",")')` sales.
+Their median price is `r knitr::inline_expr('format(median(bca$price), big.mark = ",")')` dollars.
+````
+:::
+
+The report shows: The data have `r format(nrow(bca), big.mark = ",")` sales. Their median price is `r format(median(bca$price), big.mark = ",")` dollars.
+
+- A number you type stays the same after you or the agent change the data or a filter, and nothing warns you.
+- Inline code runs again at every render. `AGENTS.md` tells your agent to write every number this way.
+
+::: {.key-point}
+Every number in your text should come from R.
+:::
+
+::: {.notes}
+- `nrow(bca)` counts the rows, `bca$price` is the price column, and `format(..., big.mark = ",")` adds the commas. Deck 08 covers `$`.
+- For slides made in PowerPoint, copy every number again from the final render.
 :::
 
 ## Typst turns your document into a PDF

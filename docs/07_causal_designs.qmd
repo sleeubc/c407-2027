@@ -1,0 +1,459 @@
+---
+title: "Causal designs"
+subtitle: "COMM 407 · Difference in differences, discontinuities, and instruments"
+author: "Sanghoon Lee"
+date: today
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [simple, c407_revealjs.scss]
+    slide-number: c/t
+    transition: fade
+    background-transition: fade
+    center: false
+    width: 1280
+    height: 720
+    margin: 0.08
+    navigation-mode: linear
+    controls: true
+    progress: true
+    history: false
+    hash: true
+    link-external-newwindow: true
+    code-line-numbers: false
+    footer: "COMM 407"
+execute:
+  eval: true
+  echo: true
+  error: true
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(comment = NA)
+suppressPackageStartupMessages({
+  library(tidyverse)
+  library(sf)
+  library(VancouvR)
+})
+```
+
+```{r}
+#| label: data
+#| include: false
+# The same sample as the example presentation "Did the Canada Line raise house
+# prices?": single-family sales in the City of Vancouver within 2 km of the
+# four Canada Line stations on residential streets. "Near" is within 800 m.
+new_stations <- c("King Edward", "Oakridge - 41st Avenue",
+                  "Langara - 49th Avenue", "Marine Drive")
+stations <- get_cov_data("rapid-transit-stations") |>
+  st_as_sf() |>
+  filter(station %in% new_stations) |>
+  st_transform(26910)
+stopifnot(nrow(stations) == 4)
+
+# Prices of $100,000 or less are not market sales. 2026 is a partial year.
+sales_sf <- read_rds("data/bca262.rds") |>
+  filter(juris_label == "City of Vancouver", act_use_cat == "S/F Res",
+         !is.na(lon), price > 100000, year(sale_date) <= 2025) |>
+  st_as_sf(coords = c("lon", "lat"), crs = 4326) |>
+  st_transform(26910)
+
+nearest <- stations[st_nearest_feature(sales_sf, stations), ]
+sales <- sales_sf |>
+  mutate(dist = as.numeric(st_distance(sales_sf, nearest, by_element = TRUE))) |>
+  st_drop_geometry() |>
+  filter(dist < 2000) |>
+  mutate(year = year(sale_date),
+         group = if_else(dist < 800, "Within 800 m", "800 m to 2 km"))
+
+line_opens <- decimal_date(ymd("2009-08-17"))
+rezoning <- decimal_date(ymd("2018-05-01"))
+group_colours <- c("Within 800 m" = "#2a78d6", "800 m to 2 km" = "grey45")
+```
+
+## A causal question compares two worlds
+
+**Did the Canada Line raise house prices near its stations?**
+
+- The question compares prices near the stations **with** the line against prices in the same places **without** it.
+- We see only the first. The second, what would have happened otherwise, has to be estimated.
+
+::: {.key-point}
+A causal claim is only as good as its stand-in for what would have happened otherwise.
+:::
+
+::: {.notes}
+- Deck 06 said every finding is a comparison and listed what can make one unfair. This deck covers three designs that make a comparison fair enough to support the word "caused".
+- The technical word for the unseen world is the counterfactual.
+:::
+
+## Near against far is a poor stand-in
+
+```{r}
+#| label: levels
+#| echo: false
+#| fig-width: 11
+#| fig-height: 4
+sales |>
+  summarise(median = median(price), .by = c(year, group)) |>
+  ggplot(aes(year, median / 1e6, colour = group)) +
+  geom_vline(xintercept = line_opens, linetype = "dashed") +
+  annotate("text", x = line_opens + 0.3, y = 3.4, label = "Line opens",
+           hjust = 0, size = 5) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = group_colours) +
+  labs(x = NULL, y = "Median sale price ($ millions)", colour = NULL) +
+  theme_minimal(base_size = 16) +
+  theme(legend.position = "top")
+```
+
+Homes near the stations cost more, and already did in 2000, before the line existed.
+
+::: {.notes}
+- The line opened in August 2009. The blue line is homes within 800 m of a station; the grey line is homes 800 m to 2 km away.
+- `r format(nrow(sales), big.mark = ",")` single-family sales within 2 km of King Edward, Oakridge–41st Avenue, Langara–49th Avenue, and Marine Drive stations, 2000–2025.
+- "Homes near the stations cost more" is true and says nothing about the line. The stations were put on a street that was already expensive.
+:::
+
+## The ideal is a lottery
+
+- If a lottery decided which streets got a station, streets with and without one would be alike in everything else, on average.
+- Cities do not work that way. Stations go where planners expect riders. Rent control covers older buildings. New towers go where land is expensive.
+
+::: {.key-point}
+Each design looks for a situation where something other than the outcome decided who was affected.
+:::
+
+::: {.notes}
+- Random assignment is the benchmark that the three designs imitate. It rarely exists in urban data; housing lotteries are one exception.
+- Economists call such situations natural experiments.
+:::
+
+# Difference in differences
+
+## Compare changes, not levels
+
+```{r}
+#| label: did-table
+#| echo: false
+did <- sales |>
+  mutate(period = case_when(year <= 2004 ~ "before",
+                            between(year, 2010, 2014) ~ "after")) |>
+  filter(!is.na(period)) |>
+  summarise(mean_log = mean(log(price)), .by = c(group, period)) |>
+  pivot_wider(names_from = period, values_from = mean_log) |>
+  mutate(change = after - before) |>
+  arrange(desc(group))
+did_estimate <- did$change[did$group == "Within 800 m"] -
+  did$change[did$group == "800 m to 2 km"]
+pct <- function(x) round(100 * (exp(x) - 1))
+
+did |>
+  transmute(Homes = group,
+            `2000–2004` = scales::dollar(exp(before), accuracy = 1000),
+            `2010–2014` = scales::dollar(exp(after), accuracy = 1000),
+            Change = paste0("+", pct(change), "%")) |>
+  knitr::kable(align = "lrrr")
+```
+
+- Near the stations, typical prices rose `r pct(did$change[1])`%. Farther away, they rose `r pct(did$change[2])`%.
+- **Difference in differences:** the change near minus the change far, about `r pct(did_estimate)`%.
+
+::: {.key-point}
+The comparison group stands in for what would have happened near the stations without the line.
+:::
+
+::: {.notes}
+- This is the Port Mann calculation from deck 06 on house prices: before and after, for a group that was affected and a group that was not.
+- The typical price is a geometric mean. The difference of the two changes is taken in logs, so it is close to, but not exactly, the gap between the two percentages.
+- The line opened on 17 August 2009. The "before" years end in 2004 because construction began in late 2005.
+:::
+
+## The assumption: parallel trends
+
+```{r}
+#| label: gap
+#| echo: false
+#| fig-width: 11
+#| fig-height: 3.9
+gap <- sales |>
+  summarise(mean_log = mean(log(price)), .by = c(year, group)) |>
+  pivot_wider(names_from = group, values_from = mean_log) |>
+  mutate(gap = `Within 800 m` - `800 m to 2 km`,
+         relative = gap - mean(gap[year <= 2004]))
+
+ggplot(gap, aes(year, relative)) +
+  geom_hline(yintercept = 0, colour = "grey50") +
+  geom_vline(xintercept = line_opens, linetype = "dashed") +
+  geom_vline(xintercept = rezoning, linetype = "dotted") +
+  annotate("text", x = line_opens + 0.3, y = 0.27, label = "Line opens",
+           hjust = 0, size = 5) +
+  annotate("text", x = rezoning + 0.3, y = 0.27, label = "Rezoning approved",
+           hjust = 0, size = 5) +
+  geom_line(colour = "#2a78d6", linewidth = 1) +
+  geom_point(colour = "#2a78d6", size = 2.5) +
+  scale_y_continuous(labels = \(x) paste0(round(100 * x), "%")) +
+  labs(x = NULL, y = "Near-station gap, against 2000–2004") +
+  theme_minimal(base_size = 16)
+```
+
+- The design assumes that without the line, prices near and far would have moved together.
+- No data can show that directly. Look at the years before: did the gap hold steady? Then look at when it moved.
+
+::: {.notes}
+- Each point is the price gap between the two groups in one year, minus its 2000–2004 average. Before the line opens it stays within about 6 points of zero and has no upward trend, which makes the assumption believable. The dip from 2004 to 2007 covers the construction years.
+- The gap does not jump when the line opens. It jumps in 2017 and 2018, as the City moved to rezone single-family lots along Cambie Street (Council approved phase 3 of the Cambie Corridor Plan in May 2018).
+- The example presentation draws the same chart from a regression that holds lot size, floor area, age, and neighbourhood fixed. A chart like this is called an event study.
+:::
+
+## What can break a difference in differences
+
+::: {.small}
+| Problem | Ask | Here |
+|---|---|---|
+| **Another event** | Did something else hit one group at the same time? | Rezoning near the stations, years after the opening |
+| **Spillover** | Was the comparison group affected too? | Homes 1 km away also gained a train |
+| **Anticipation** | Did the outcome move before the event? | The route was announced years before 2009 |
+| **Composition** | Did the units being compared change? | Different homes sell each year |
+:::
+
+::: {.key-point}
+Name the event, the two groups, and the dates. Then ask these four questions before you run anything.
+:::
+
+::: {.notes}
+- These are deck 06's alternative explanations applied to one design: timing, spillover, and composition.
+- Spillover pushes the estimate toward zero here: if homes 1 km away also gained, the comparison group's change includes part of the effect.
+:::
+
+## Quick check: is this a good comparison group?
+
+Vancouver's Empty Homes Tax began in 2017. A student compares condo prices in the City of Vancouver with condo prices in Burnaby, before and after 2017.
+
+What could break the comparison?
+
+::: {.fragment}
+- **Another event:** from 2018, British Columbia's speculation and vacancy tax applied in both cities.
+- **Spillover:** an investor avoiding the Vancouver tax can buy in Burnaby instead, which raises prices in the comparison group.
+:::
+
+::: {.notes}
+A buyer who can switch between the two groups is the same problem as a driver who can switch bridges in deck 06.
+:::
+
+# Regression discontinuity
+
+## A cut-off creates two similar groups
+
+```{r}
+#| label: rd-illustration
+#| echo: false
+#| fig-width: 11
+#| fig-height: 3.6
+set.seed(407)
+rd <- tibble(distance = runif(300, -150, 150)) |>
+  mutate(side = if_else(distance < 0, "Rule does not apply", "Rule applies"),
+         outcome = 100 + 0.02 * distance + 15 * (distance >= 0) +
+           rnorm(300, sd = 6))
+
+ggplot(rd, aes(distance, outcome, colour = side)) +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm", se = FALSE, linewidth = 1.2) +
+  scale_colour_manual(values = c("Rule applies" = "#2a78d6",
+                                 "Rule does not apply" = "grey45")) +
+  labs(x = "Distance from the cut-off", y = "Outcome", colour = NULL) +
+  theme_minimal(base_size = 16) +
+  theme(legend.position = "top")
+```
+
+- A rule switches on at a cut-off: a date, a boundary, a price, a score.
+- Units just on either side are alike in everything except the rule. A jump at the cut-off is the rule's effect.
+
+::: {.notes}
+- The chart uses made-up data to show the idea: the outcome changes smoothly with distance, except for a jump of 15 at the cut-off.
+- The design is called a regression discontinuity. When the cut-off is a line on a map, it is a boundary discontinuity.
+:::
+
+## Cut-offs in housing and cities
+
+::: {.small}
+| Rule | Cut-off | Compare |
+|---|---|---|
+| Ontario exempts new units from rent control | First occupied after 15 November 2018 | Buildings finished just before and just after |
+| A school's catchment area | A boundary street | Homes on either side of the street |
+| British Columbia's 2016 foreign buyer tax | The Metro Vancouver boundary | Homes just inside and just outside |
+| East and West addresses in Vancouver | Ontario Street | Homes just west and just east |
+:::
+
+**The Value of W:** single-family homes just west of Ontario Street sell for about 19% more than homes just east of it, after accounting for size, age, and sale date. See the [example presentation](example_west_side.html).
+
+::: {.notes}
+- The 19% is the example presentation's estimate from the course data, for sales within 150 m of Ontario Street. TODO: Update it if the example's estimate changes.
+- British Columbia's additional property transfer tax on foreign buyers began on 2 August 2016 in Metro Vancouver and was extended to other regions in 2018.
+:::
+
+## What can break a discontinuity
+
+- **Sorting.** People choose their side. A developer can time a building to finish after the date. Buyers who care about a West address pay to be on that side.
+- **Another rule at the same cut-off.** School catchments, zoning, and police districts often follow the same street.
+- **Too few cases near the cut-off.** Widening the band adds cases that are less alike.
+- **A local answer.** The estimate describes units near the cut-off, not all units.
+
+::: {.key-point}
+Check that nothing else jumps at the cut-off: lot size, age, or the number of sales. Then try cut-offs where no rule changes.
+:::
+
+::: {.notes}
+The West Side example does the second check: it repeats the comparison across other north–south streets, where addresses do not change, and finds smaller gaps.
+:::
+
+# Instruments
+
+## An instrument moves the cause, and nothing else
+
+**Does building more housing lower prices?** Cities that build a lot are often cities where demand is rising, so building and prices rise together.
+
+An **instrument** is a third thing that changes how much gets built and has no other route to prices.
+
+::: {.center}
+**instrument → cause → outcome**
+:::
+
+- A well-known example: the share of land near a city that is water or too steep to build on.
+
+Two conditions:
+
+1. **It moves the cause.** Cities with less buildable land build less. Data can check this.
+2. **It has no other route to the outcome.** No data can check this. You argue it.
+
+::: {.notes}
+- The land example is Saiz (2010), "The Geographic Determinants of Housing Supply", Quarterly Journal of Economics.
+- The first condition is called relevance, and the second the exclusion restriction. The estimation method is two-stage least squares; students do not need it.
+:::
+
+## Instruments are easy to propose and hard to defend
+
+- Mountains and water limit building. They are also views and beaches that people pay for: a second route to prices.
+- Most instruments have a story like this. A critic needs only one plausible second route.
+
+::: {.warning}
+An agent will suggest an instrument for almost any question and write the code in a minute. The code cannot tell you whether the second condition holds.
+:::
+
+::: {.key-point}
+In this course: recognize an instrument when you read one, and ask about its second condition. Use one in your project only if you can defend that condition in a sentence a sceptic would accept.
+:::
+
+# Choosing a design
+
+## Three designs side by side
+
+::: {.small}
+| Design | The data must have | Key assumption | A check |
+|---|---|---|---|
+| **Difference in differences** | An affected group and a comparison group, before and after | The groups would have moved together | The years before; a placebo year |
+| **Discontinuity** | Many cases close to a cut-off | Nothing else changes at the cut-off | Other characteristics at the cut-off; placebo cut-offs |
+| **Instrument** | A third variable that shifts the cause | It has no other route to the outcome | Only the first condition can be tested |
+:::
+
+::: {.key-point}
+Every design trades one question you cannot answer, "what would have happened?", for an assumption you can state and probe.
+:::
+
+::: {.notes}
+A regression with control variables (deck 16) is a fourth approach: it compares units that are alike in what was measured. Its assumption is that nothing unmeasured differs, which is rarely believable on its own.
+:::
+
+## Quick check: name the design
+
+1. Rents in Ontario buildings first occupied just after 15 November 2018, against buildings first occupied just before.
+2. Strata prices near the Evergreen Extension stations against prices elsewhere in Coquitlam, before and after December 2016.
+3. Using each city's share of unbuildable land to study how construction affects prices.
+
+::: {.fragment}
+1. A discontinuity: the cut-off is a date.
+2. A difference in differences: two groups, before and after.
+3. An instrument: land moves construction.
+:::
+
+## Many good projects make no causal claim
+
+- A description, a measurement check, or a forecast needs none of these designs.
+- What matters is that your words match your design.
+
+| Your design | You can say |
+|---|---|
+| A comparison of two groups | "is associated with", "is higher among" |
+| One of the three designs, with its checks | "raised", "caused", with the assumption stated |
+
+::: {.warning}
+"Prices near the station rose 30%" is a description. "The station raised prices by 30%" is a causal claim, and listeners will ask for the design.
+:::
+
+## Practice: a design for your question
+
+::: {.small}
+```text
+My question: <your question>
+Could a difference in differences, a discontinuity, or an instrument
+answer it, or is it not a causal question? For the best option, state
+the two groups or the cut-off, the key assumption, one check I could
+run with my data, and the strongest objection. Do not write code yet.
+```
+:::
+
+1. Run the prompt for your question from deck 04.
+2. Is the key assumption believable? Write the objection in your own words.
+3. If no design fits, rewrite your question as a description, a measurement check, or a forecast.
+
+::: {.notes}
+- About 15 minutes. TODO: The prompt is untested.
+- Step 3 is a good outcome, not a failure. A careful description is a stronger project than a causal claim with a weak design.
+- Bring the answer to the meeting about your question.
+:::
+
+## What to know from this deck
+
+:::: {.columns}
+::: {.column width="34%"}
+**Know**<br>*Explain it without help*
+
+::: {.small}
+- What would have happened otherwise
+- Difference in differences: the two groups, the two periods, the calculation
+- Parallel trends
+- A cut-off and what it compares
+:::
+:::
+
+::: {.column width="32%"}
+**Recognize**<br>*Say what it shows*
+
+::: {.small}
+- A chart of the gap by year
+- A placebo year or placebo cut-off
+- Spillover, anticipation, sorting
+- An instrument and its two conditions
+:::
+:::
+
+::: {.column width="30%"}
+**Look up**<br>*When you meet it*
+
+::: {.small}
+- Event-study regressions
+- Bandwidths
+- Two-stage least squares
+- Clustered standard errors
+:::
+:::
+::::
+
+::: {.key-point}
+For any causal claim, name the comparison, the assumption behind it, and the check that tests it.
+:::

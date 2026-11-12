@@ -321,7 +321,7 @@ van_pop |>
 ```
 
 ::: {.notes}
-- `label_number(scale = 1e-6, suffix = "M")` writes 3,000,000 as 3M. Deck 12 covers scales.
+- `label_number(scale = 1e-6, suffix = "M")` writes 3,000,000 as 3M. Deck 17 covers scales.
 - Both runs noted the slowdown in 2025 and linked it to the caps on temporary residents, and both said the table cannot show the cause.
 :::
 
@@ -370,7 +370,7 @@ Before plotting, it asked whether to pool the two property types:
 | **3. Both** | The pooled line beside the two types |
 :::
 
-Strata units were 45% of sales in 2000 and 76% in 2025, so the pooled median partly tracks which homes sold. This is the mix shift from deck 05. We chose 1.
+Strata units were 45% of sales in 2000 and 76% in 2025, so the pooled median partly tracks which homes sold. This is the mix shift from deck 10. We chose 1.
 
 ::: {.notes}
 - Tested on 2026-11-06 with Claude Code (Opus 5) in two fresh copies of the student `c407` folder. The prompt is exactly as shown.
@@ -729,7 +729,7 @@ vacancy_w |> head(3)
 - `read_csv()` names the columns without a name `...1`, `...3`, and so on, and says so in a message. `select(year = 1)` keeps the first column and names it `year`.
 - The file is in Windows-1252, not UTF-8: the dash in its first line prints as `\x97`. Skipping the title lines avoids it.
 - Rent tables are harder: rents are text with commas, such as "1,684", and suppressed cells are `**`.
-- To plot one line per bedroom type, make the table long with `pivot_longer()`, as in deck 07.
+- To plot one line per bedroom type, make the table long with `pivot_longer()`, as in deck 12.
 :::
 
 ## What to know from this deck

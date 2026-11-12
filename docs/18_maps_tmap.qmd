@@ -71,7 +71,7 @@ ct <- get_census(
   mutate(transit_pct = 100 * transit / total)
 ```
 
-- `geo_format = "sf"` returns tract boundaries with the data, as in deck 10.
+- `geo_format = "sf"` returns tract boundaries with the data, as in deck 14.
 - `total` is all commuters; `transit` is those who commute mainly by public transit.
 
 ::: {.notes}
@@ -269,7 +269,7 @@ renter_map
 
 # Spatial joins
 
-## Areas, stations, and sales, as in deck 08
+## Areas, stations, and sales, as in deck 13
 
 ```{r}
 #| label: city-data
@@ -344,7 +344,7 @@ Each area matches many sales. `summarise()` merges each area's rows back into on
 
 ::: {.notes}
 - `st_join(local_areas, strata)` keeps an area with no strata sale as one row with `NA` columns, so `n()` would report 1 sale there. In 2025 every area has at least `r min(strata_by_area$sales)` strata sales. If that could happen, count `sum(!is.na(price))` instead.
-- Strata only, because the mix of houses and strata differs by area (deck 05).
+- Strata only, because the mix of houses and strata differs by area (deck 10).
 :::
 
 ## Same name, different boundaries
@@ -397,7 +397,7 @@ tm_shape(local_areas |> filter(name %in% kerr_n$name)) +
 :::
 ::::
 
-Deck 06's `kerr17` uses BC Assessment's Kerrisdale. Only `r kerr_n$n[kerr_n$name == "Kerrisdale"]` of its `r nrow(kerr17)` sales are in the City's Kerrisdale. Match areas by location, not by name.
+Deck 11's `kerr17` uses BC Assessment's Kerrisdale. Only `r kerr_n$n[kerr_n$name == "Kerrisdale"]` of its `r nrow(kerr17)` sales are in the City's Kerrisdale. Match areas by location, not by name.
 
 # Distance and buffers
 
@@ -418,7 +418,7 @@ sales_m |> st_drop_geometry() |> select(price, station, dist_m) |> head(3)
 ```
 :::
 
-`st_nearest_feature()` finds the row of the closest station; `st_distance()` measures the distance to it. In EPSG 26910 (deck 08), the answer is in metres.
+`st_nearest_feature()` finds the row of the closest station; `st_distance()` measures the distance to it. In EPSG 26910 (deck 13), the answer is in metres.
 
 ::: {.notes}
 - With longitude and latitude, sf also measures in metres on a sphere (the s2 engine), but buffers are approximate: a 500 m buffer came out 1.5% too large in area.
@@ -450,7 +450,7 @@ ppsf_far <- scales::label_dollar(accuracy = 1)(ppsf$median[!ppsf$near])
 Median price per square foot: `r ppsf_near` within 500 m of a station, `r ppsf_far` farther away. A vertical stripe is many sales at one distance, such as units in one building.
 
 ::: {.notes}
-- Stations cluster Downtown and along a few corridors, so near and far sales differ in more than distance: age, size, views, and neighbourhood. Deck 18 asks why a raw comparison like this can mislead, and deck 17's fixed effects compare like with like.
+- Stations cluster Downtown and along a few corridors, so near and far sales differ in more than distance: age, size, views, and neighbourhood. Deck 06 showed why a raw comparison like this can mislead, and deck 16's fixed effects compare like with like.
 :::
 
 ## A buffer covers everything within a distance

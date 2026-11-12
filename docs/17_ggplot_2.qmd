@@ -54,9 +54,9 @@ van17 <- bca |>
   mutate(price_m = price / 1e6)
 ```
 
-`avg_price` is from deck 06. `van17` holds City of Vancouver sales in 2017, with `price_m` in millions.
+`avg_price` is from deck 11. `van17` holds City of Vancouver sales in 2017, with `price_m` in millions.
 
-In deck 06, `ggplot()`, `aes()`, and `geom_*()` decided what is drawn. This deck covers the functions around them. A few of those change what a chart says, not only how it looks.
+In deck 11, `ggplot()`, `aes()`, and `geom_*()` decided what is drawn. This deck covers the functions around them. A few of those change what a chart says, not only how it looks.
 
 ## geom_line() joins the points within each group
 
@@ -84,7 +84,7 @@ ggplot(avg_price,
 :::
 ::::
 
-Left: with no groups, the line joins every point in year order. Right: `group` splits the line, as `group_by()` splits rows. In deck 06, `colour = act_use_cat` did the same: a text column in `colour` also sets the group.
+Left: with no groups, the line joins every point in year order. Right: `group` splits the line, as `group_by()` splits rows. In deck 11, `colour = act_use_cat` did the same: a text column in `colour` also sets the group.
 
 ::: {.notes}
 - A numeric column in `colour` does not set the group, so it does not split the line.
@@ -204,7 +204,7 @@ Left: a few large, expensive homes stretch the axes, and most sales crowd into a
 `scales::label_dollar()` uses `label_dollar()` from the scales package without loading it. `label_comma()` and `label_percent()` work the same way.
 
 ::: {.notes}
-- `label_number(scale = 1e-6, suffix = "M")` writes 2,000,000 as 2M. Deck 11 used it for Vancouver's population.
+- `label_number(scale = 1e-6, suffix = "M")` writes 2,000,000 as 2M. Deck 15 used it for Vancouver's population.
 - A log scale transforms the data before geoms compute. `geom_smooth(method = "lm")` on these axes fits log price on log floor area, a different line from the one on the original axes.
 :::
 
@@ -319,7 +319,7 @@ ggplot(bca25, aes(x = as.character(day))) + geom_bar()
 
 ## lubridate works with dates
 
-`year()` has been in our code since deck 02. It comes from **lubridate**, which loads with the tidyverse.
+`year()` has been in our code since deck 03. It comes from **lubridate**, which loads with the tidyverse.
 
 ::: {.small}
 ```{r}
@@ -341,7 +341,7 @@ pumf <- read_rds("data/2021_census_pumf_ind.rds")
 pumf |> map_chr(\(col) class(col)[1]) |> table()
 ```
 
-Like `day`, the PUMF from deck 10 stores categories as factors.
+Like `day`, the PUMF from deck 14 stores categories as factors.
 
 ```{r}
 #| label: tenur-levels

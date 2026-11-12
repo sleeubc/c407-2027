@@ -2,7 +2,7 @@
 title: "COMM 407: Research project"
 ---
 
-<!-- TODO: Confirm the pairing, registration and submission dates. Presentation dates follow the UBC 2026/27 calendar: Term 2 classes end Monday, April 12, 2027, so the last four Tuesday/Thursday classes are March 30 to April 8. -->
+<!-- TODO: Confirm the pairing, registration, meeting and submission dates. The pairing, registration and meeting dates moved earlier when the course was reordered to start with AI and research design (decks 04 to 07 end on January 26). Presentation dates follow the UBC 2026/27 calendar: Term 2 classes end Monday, April 12, 2027, so the last four Tuesday/Thursday classes are March 30 to April 8. -->
 
 ## Task
 
@@ -18,20 +18,23 @@ You choose your tools and workflow. The requirements and evaluation criteria bel
 
 | Date | What happens |
 |---|---|
-| TODO: Friday, February 12, 2027, 11:59 PM | Register your pair. Students without a partner by then will be matched by the instructor. |
-| TODO: Friday, February 26, 2027, 11:59 PM | Register your pair's question and data source: one paragraph |
+| TODO: Friday, January 22, 2027, 11:59 PM | Register your pair. Students without a partner by then will be matched by the instructor. |
+| TODO: Friday, February 5, 2027, 11:59 PM | Register your pair's question and data source: one paragraph and one figure |
+| TODO: Week of February 8, 2027 | Meet the instructor about your question: 15 minutes per pair |
 | TODO: Thursday, March 25, 2027, 11:59 PM | Slides and code due, for everyone, whatever your presentation date |
 | Tuesday, March 30; Thursday, April 1; Tuesday, April 6; and Thursday, April 8, 2027 | Presentations |
 
 ## Your research question and contribution
 
-A strong question identifies something worth learning. Explain why its answer matters, why the answer is not obvious, and what comparison or evidence would help resolve it. A broad topic such as “housing affordability” needs a more specific question.
+A strong question identifies something worth learning. Explain why its answer matters, why the answer is not obvious, and what comparison or evidence would help resolve it. A broad topic such as “housing affordability” needs a more specific question. Decks 04 to 07 cover research questions, types of data, fair comparisons, and causal designs.
 
 Build on earlier work and explain **what your project adds**. A meaningful extension might test a finding in a setting where there is reason to expect a different answer, distinguish competing explanations, check whether a pattern survives a measurement problem, or evaluate a forecast against a useful benchmark. A new place, period, or dataset should serve the question; the change alone does not establish a contribution.
 
 **All analyses you present as your findings must be original work conducted on the data for your project.** Generate every analytical figure, table, and map with your submitted R code, along with every numerical result you report as your own finding. You may use existing data, established methods, example code, and AI assistance. Credit the ideas, methods, and sources you build on, and make your own contribution clear. Reproducing a paper or course example alone is insufficient. Cite published findings used as background and distinguish them from your own results.
 
-For **question registration**, submit one paragraph stating your question, why it is interesting, the contribution you intend to make, and a feasible data source and comparison. Identify the population or unit of observation and the relevant place and period. You are proposing a question, so you do not need to know the answer yet. Refine it as you learn what the data can support.
+For **question registration**, submit one paragraph stating your question, why it is interesting, the contribution you intend to make, and a feasible data source and comparison. Identify the population or unit of observation and the relevant place and period. Add **one figure made from your data** with R, to show that the data can support the question; it does not need to answer the question. You are proposing a question, so you do not need to know the answer yet. Refine it as you learn what the data can support.
+
+In the week after registration, each pair meets the instructor for 15 minutes to discuss the question, the data, and the comparison. Bring your paragraph, your figure, and the strongest objection to your question that you can think of.
 
 ## Your answer and key results
 
@@ -74,7 +77,7 @@ Disclose your AI use on the backup slide described below. The exams remain AI-fr
 
 ## What to submit
 
-In addition to the question-registration paragraph, submit:
+In addition to the question-registration paragraph and figure, submit:
 
 - **Slides, as a PDF.** Make them with any tool: PowerPoint, Google Slides, or Quarto. You may also submit an HTML version of Quarto slides, but the PDF is what we grade and present.
 - **Code, as a Quarto document (`.qmd`).** It must render without errors from your `c407` folder and reproduce every analytical figure, table, map, and numerical finding from your project that appears in your slides. Identify the data sources and any additional files or downloads needed to run it. Include checks appropriate to the analysis and enough explanation to follow the important choices.
@@ -127,15 +130,15 @@ At question registration, identify a data source you have checked for access and
 | Source | What it has | In R |
 |---|---|---|
 | Course data (`data/` folder) | BC Assessment sales in Metro Vancouver, 2000 to March 2026; 2016 and 2021 Census PUMF | `read_rds()` |
-| [Statistics Canada data tables](https://www150.statcan.gc.ca/n1/en/type/data) | Prices, rents, population, income, and construction, often by CMA | `cansim` (deck 11) |
-| [Census Profile via CensusMapper](https://censusmapper.ca) | Census variables from 1996 to 2021, down to dissemination areas | `cancensus` (deck 10) |
+| [Statistics Canada data tables](https://www150.statcan.gc.ca/n1/en/type/data) | Prices, rents, population, income, and construction, often by CMA | `cansim` (deck 15) |
+| [Census Profile via CensusMapper](https://censusmapper.ca) | Census variables from 1996 to 2021, down to dissemination areas | `cancensus` (deck 14) |
 | [CMHC Housing Market Information Portal](https://www03.cmhc-schl.gc.ca/hmip-pimh/en) | Rents, vacancy rates, and housing starts and completions, for CMAs and smaller zones | `cmhc` package |
 | [City of Vancouver Open Data](https://opendata.vancouver.ca) | Building permits, zoning, property tax, business licences, and more | `VancouvR` |
-| [Vancouver Police Department crime data](https://geodash.vpd.ca/opendata/) | Reported crimes by type, date, and location | CSV download (deck 08) |
+| [Vancouver Police Department crime data](https://geodash.vpd.ca/opendata/) | Reported crimes by type, date, and location | CSV download (deck 13) |
 | [BC Data Catalogue](https://catalogue.data.gov.bc.ca) | Provincial government data on land, transportation, health, and more | Download |
 | [US Census Bureau ACS microdata](https://www.census.gov/programs-surveys/acs/microdata.html) | US person and household records, as in the ability sorting example | Download |
 
-If you compare two census years, check deck 10 first: vector codes, tract boundaries, and PUMF variable names all change between censuses.
+If you compare two census years, check deck 14 first: vector codes, tract boundaries, and PUMF variable names all change between censuses.
 
 ## Example presentations
 

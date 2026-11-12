@@ -51,7 +51,8 @@ Before you believe a finding, ask: what else differs between the two groups?
 :::
 
 ::: {.notes}
-This deck supports the research project requirement to test the strongest alternative explanation. AI writes the code for a comparison easily; it rarely asks whether the comparison is fair.
+- This deck supports the research project requirement to test the strongest alternative explanation. AI writes the code for a comparison easily; it rarely asks whether the comparison is fair.
+- Students have not learned to read R yet. The code on these slides is the kind an agent writes: show it, but spend the time on the tables and charts. Decks 08–12 teach the code.
 :::
 
 ## Six common alternative explanations
@@ -84,6 +85,8 @@ traffic |> head(3)
 
 - One row per counter and day: `crossing`, `site` (the counter), `date`, and `volume`, the vehicles counted in both directions.
 - Counters run by the BC Ministry of Transportation and Infrastructure.
+
+Today, read the tables and charts. The code is what an agent would write; decks 08–12 teach you to read it.
 
 ::: {.notes}
 Source: TRADAS monthly hourly volume reports (MV03). Only days with all 24 hours, whose hourly counts add up to the report's daily total, are kept. Port Mann uses the Highway 1 counter east of 152 Street (P-16-22EW), because the bridge's own counter has no reports for December 2017 or after June 2018. It misses traffic that leaves at 152 Street. Alex Fraser is Highway 91; Massey is Highway 99, south of the tunnel. The Golden Ears Bridge toll also ended on 1 September 2017.
@@ -173,7 +176,7 @@ This assumes Port Mann would have changed like Massey without the toll change.
 :::
 
 ::: {.notes}
-Massey absorbs whatever changed for every crossing: the economy, fuel prices, the weather. This is the idea behind a difference-in-differences design: the change at the place affected minus the change at a comparison place. The assumption is often called parallel trends. It cannot be tested directly, but other years can make it more or less believable.
+Massey absorbs whatever changed for every crossing: the economy, fuel prices, the weather. This is the idea behind a difference-in-differences design: the change at the place affected minus the change at a comparison place. The assumption is often called parallel trends. It cannot be tested directly, but other years can make it more or less believable. Deck 07 returns to this design with house prices near the Canada Line.
 :::
 
 ## A placebo year shows no jump
@@ -255,7 +258,7 @@ This happened at the Port Mann bridge counter: the December 2017 report is a bro
 :::
 
 - Seven of Vancouver's 20 stations are in the Downtown local area, where restaurants are common anyway.
-- Fixed effects (deck 17) compare storefronts within the same neighbourhood.
+- Fixed effects (deck 16) compare storefronts within the same neighbourhood.
 
 ```{r}
 #| label: location-fe
@@ -343,9 +346,9 @@ Pick the alternative a sceptical listener would raise first, and test it with da
 
 Commuters drive on weekdays. Does the finding hold for weekday traffic?
 
-1. Keep Monday to Friday: `wday(date, week_start = 1) <= 5`.
-2. Repeat the season comparison.
-3. Compute the difference in differences between Port Mann and Massey for 2017.
+1. Write the request you would give your agent. Which choices do you state?
+2. What should the agent report so that you can check its work?
+3. Predict: will the difference in differences for 2017 rise, fall, or stay near 28 points?
 
 ## Answer
 
@@ -366,6 +369,10 @@ traffic |>
 ```
 :::
 
+One line changed: the filter now keeps Monday to Friday, `wday(date, week_start = 1) <= 5`.
+
 ::: {.notes}
-The weekday difference is about 26 points, close to the 28 points for all days, so the finding survives this check.
+- The weekday difference is about 26 points, close to the 28 points for all days, so the finding survives this check.
+- A good request states the choices already made: weekdays only, the same September-to-February seasons, Massey as the comparison. A good report gives the days kept per crossing and season, so that a missing month would show.
+- The traffic file is not in the student folder, so students write the request and predict; the instructor shows the result.
 :::

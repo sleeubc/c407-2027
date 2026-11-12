@@ -1,0 +1,369 @@
+---
+title: "Types of data"
+subtitle: "COMM 407 · Rows, units, time, and where data come from"
+author: "Sanghoon Lee"
+date: today
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [simple, c407_revealjs.scss]
+    slide-number: c/t
+    transition: fade
+    background-transition: fade
+    center: false
+    width: 1280
+    height: 720
+    margin: 0.08
+    navigation-mode: linear
+    controls: true
+    progress: true
+    history: false
+    hash: true
+    link-external-newwindow: true
+    code-line-numbers: false
+    footer: "COMM 407"
+    include-after-body: c407_table_scroll.html
+execute:
+  eval: true
+  echo: true
+  error: true
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(comment = NA)
+source("docs/c407_preview.R")  # preview_print() for the data tables
+```
+
+```{r}
+#| label: preview-data
+#| include: false
+# Display only: the PUMF rows for the slide "A sample: one row per person".
+preview_pumf <- readr::read_rds("data/2021_census_pumf_ind.rds") |>
+  dplyr::filter(CMA == "Vancouver") |>
+  dplyr::select(PPSORT, WEIGHT, CMA, AGEGRP, Gender, Tenur, TotInc) |>
+  head(4)
+```
+
+## Can your data answer your question?
+
+- Deck 04 ended with a feasibility check: does the data have the unit, the period, and the comparison your question needs?
+- This deck gives you the words for that check. They apply to any dataset, including ones your agent finds for you.
+
+::: {.key-point}
+Ask four things of every dataset: what is one row, how does it cover time, who collected it, and whom does it leave out?
+:::
+
+# What is one row?
+
+## bca has one row per sale
+
+```{r}
+#| label: bca
+#| classes: data-preview
+#| render: !expr preview_print
+library(tidyverse)
+bca <- read_rds("data/bca262.rds")
+bca |>
+  select(juris_label, act_use_cat, sale_date, price, floorarea, lon, lat) |>
+  head(3)
+```
+
+- Each row is one sale of one home: where, what type, when, and for how much.
+- The **unit of observation** is the thing one row describes. Here it is a sale.
+
+::: {.notes}
+- `bca` has `r format(nrow(bca), big.mark = ",")` rows and `r ncol(bca)` columns; the slide shows seven. Read the table, not the code: deck 09 covers `select()` and `head()`.
+- A home that sold three times has three rows. The unit is the sale, not the home.
+:::
+
+## Microdata and aggregated data
+
+:::: {.columns}
+::: {.column width="48%"}
+### Microdata
+
+One row per person, sale, or storefront.
+
+`bca`, the Census PUMF, police incident records.
+:::
+
+::: {.column width="48%"}
+### Aggregated data
+
+One row per area or per date, already counted or averaged.
+
+Census Profile, Statistics Canada tables, CMHC tables.
+:::
+::::
+
+::: {.key-point}
+You can add microdata up to any group you choose. You cannot take an aggregate apart.
+:::
+
+## An aggregate is microdata, summarised
+
+::: {.small}
+```{r}
+#| label: aggregate
+bca |>
+  filter(year(sale_date) == 2025, act_use_cat == "Strata Res") |>
+  group_by(juris_label) |>
+  summarise(sales = n(), median_price = median(price)) |>
+  arrange(desc(sales)) |>
+  head(4)
+```
+:::
+
+Now each row is a city: its 2025 strata sales became one count and one median. With this table alone, you can no longer ask about neighbourhoods, or about large and small units.
+
+::: {.notes}
+- Someone chose the groups. Whoever publishes an aggregate has made that choice for you.
+- The agent's chart in deck 02 was the same step: sales became one median per year. The mix problem came from that choice of groups.
+:::
+
+## A sample: one row per person
+
+```{r}
+#| label: preview-pumf
+#| echo: false
+#| classes: data-preview
+preview_table(preview_pumf)
+```
+
+- The Census PUMF has one row per person, but not every person: about 1 in 37.
+- `WEIGHT` says how many people a row stands for. Counts need it.
+
+::: {.notes}
+- Four people in Vancouver CMA from the 2021 PUMF, with 7 of its 144 columns.
+- The smallest area in the PUMF is a CMA. A question about neighbourhoods needs the Census Profile, where a row is an area. Deck 14 covers both.
+:::
+
+## Quick check: what is one row?
+
+1. Vancouver Police Department crime data: type, date, and block of each reported incident
+2. CMHC's vacancy rate in Vancouver CMA, by bedroom type, each October since 1990
+3. The Census Profile for the census tracts of Vancouver CMA
+
+::: {.fragment}
+1. One reported incident: microdata.
+2. One year and bedroom type: aggregated.
+3. One census tract: aggregated.
+:::
+
+# How does it cover time?
+
+## Four structures
+
+::: {.small}
+| Structure | Rows | Example |
+|---|---|---|
+| **Cross-section** | Many units at one date | People in the 2021 Census PUMF |
+| **Time series** | One unit at many dates | Vancouver CMA's vacancy rate, 1990–2025 |
+| **Repeated cross-section** | Different units at each date | `bca`: the homes that sold each year |
+| **Panel** | The same units at each date | The same storefronts, surveyed every year |
+:::
+
+::: {.key-point}
+A question about change needs dates. A question about change for the same units needs a panel.
+:::
+
+## A repeated cross-section is not a panel
+
+```{r}
+#| label: mix
+#| include: false
+strata_share <- bca |>
+  filter(juris_label == "City of Vancouver",
+         year(sale_date) %in% c(2000, 2025)) |>
+  group_by(sale_year = year(sale_date)) |>
+  summarise(sales = n(), strata_share = mean(act_use_cat == "Strata Res"))
+```
+
+City of Vancouver sales in `bca`:
+
+| Year | Sales | Strata share of sales |
+|---|---|---|
+| 2000 | `r format(strata_share$sales[1], big.mark = ",")` | `r round(100 * strata_share$strata_share[1])`% |
+| 2025 | `r format(strata_share$sales[2], big.mark = ",")` | `r round(100 * strata_share$strata_share[2])`% |
+
+- The homes sold in 2025 are different homes from those sold in 2000, and a different mix.
+- A change in the median price mixes two things: prices changed, and the homes being sold changed. That was the silent error in deck 02.
+
+::: {.key-point}
+Before you compare two dates, ask whether the units are the same.
+:::
+
+::: {.notes}
+- The table counts sales by year and the share that were strata units.
+- `bca` has an identifier, `folioid`, that follows a home across sales in recent years. Deck 12 uses it to compare each home with its own earlier price.
+- The storefront example does the same with surveyed units: vacancy among all storefronts and among the same storefronts differ.
+:::
+
+# Who collected it, and whom does it leave out?
+
+## Records and surveys
+
+:::: {.columns}
+::: {.column width="48%"}
+### Administrative records
+
+A by-product of running something: property sales, building permits, police reports, business licences.
+
+- They cover everyone in the system.
+- They hold only what the system needs.
+:::
+
+::: {.column width="48%"}
+### Surveys
+
+Answers from a sample of people or buildings: the long-form census, CMHC's Rental Market Survey.
+
+- They ask what researchers want to know.
+- They are samples: weights, and noisy numbers for small groups.
+:::
+::::
+
+::: {.notes}
+- `bca` is a record: every sale, but no information on the buyer. The PUMF is a survey: income, education, and immigration for each person, but 1 person in 37 and no location below the CMA.
+- CMHC marks the reliability of each survey estimate with a letter. Deck 15 reads those codes.
+:::
+
+## Every source leaves someone out
+
+::: {.small}
+| Source | It counts | It leaves out |
+|---|---|---|
+| BC Assessment sales (`bca`) | Homes that sold | Homes that did not sell |
+| CMHC Rental Market Survey | Purpose-built rental buildings with three or more units | Condos rented out by their owners; basement suites |
+| Police crime data | Incidents reported to the police | Incidents nobody reported |
+| Census PUMF | People living in private households | People in institutions and student residences |
+| Storefront inventory | The storefronts surveyed that year | Storefronts added to the survey later |
+:::
+
+::: {.key-point}
+Ask what a source counts before you ask what it shows.
+:::
+
+::: {.notes}
+- Each gap can produce a wrong answer. A rise in reported theft may be a rise in reporting. The rental vacancy rate says little about condos for rent. A vacancy rate falls if the survey adds occupied storefronts.
+- TODO: Confirm the PUMF row against the 2021 PUMF user guide: the long-form census covers people in private households.
+:::
+
+## The same place comes in several sizes
+
+::: {.small}
+| Level | Example | Where you meet it |
+|---|---|---|
+| Census metropolitan area (CMA) | Vancouver CMA: 2.6 million people in 2021 | PUMF, Statistics Canada, CMHC |
+| Municipality | City of Vancouver: 662,000 people in 2021 | `bca`, Census Profile, CMHC |
+| Census tract | A few thousand people | Census Profile |
+| Dissemination area | A few hundred people | Census Profile |
+| Point | One address or block | `bca`, crime data, storefronts |
+:::
+
+::: {.warning}
+"Vancouver" can mean the City or the CMA, which has four times as many people. Check which one a number describes, and which one your agent used.
+:::
+
+::: {.notes}
+- 2021 Census: Vancouver CMA 2,642,825; City of Vancouver 662,248.
+- Census tract and dissemination-area boundaries change between censuses. Deck 14 shows what that does to a comparison of 2016 with 2021.
+:::
+
+# Match the data to the question
+
+## Data in this course
+
+::: {.small}
+| Source | One row is | Time | Smallest place |
+|---|---|---|---|
+| `bca` (in `data/`) | A sale | Every sale, 2000 to March 2026 | An address |
+| Census PUMF (in `data/`) | A person | 2016 and 2021 | A CMA |
+| Census Profile | An area | Every five years, 1996–2021 | A dissemination area |
+| Statistics Canada tables | A date, place, and category | Monthly to yearly | Often a CMA |
+| CMHC tables | A date, area, and category | Monthly to yearly | A survey zone |
+| City of Vancouver open data | A permit, licence, or storefront | Varies | An address |
+:::
+
+The [research project page](research_project.html) lists more sources, with links. You may use any public data.
+
+## What a question needs from its data
+
+::: {.small}
+| The question asks | The data must have |
+|---|---|
+| Did it change after an event? | Dates before and after, measured the same way throughout |
+| Compared with what? | A comparison group, measured the same way |
+| For whom? | A unit fine enough: people, households, or homes |
+| Where? | Places small enough to separate the groups |
+:::
+
+**Did the Canada Line raise house prices near its stations?** It needs sales with dates from before 2009 and locations to the block. `bca` has both. The PUMF could not answer it: its smallest place is the whole CMA.
+
+## Quick check: which data could answer it?
+
+1. Do recent immigrants in Vancouver spend more of their income on rent than recent immigrants in Toronto?
+2. Have rents risen faster in Burnaby or in Surrey since 2015?
+3. Did houses within 500 m of a new station gain value after it opened?
+
+::: {.fragment}
+1. The Census PUMF: people, with income, rent, immigration, and the CMA.
+2. CMHC tables: average rents by year for areas inside the CMA.
+3. `bca`: sales with dates and locations.
+:::
+
+::: {.notes}
+For 2, the PUMF fails on place (no municipality) and on time (two census years). For 3, CMHC and the PUMF both fail on place.
+:::
+
+## Practice: ask your agent about a dataset
+
+::: {.small}
+```text
+Do not analyse anything yet. Describe data/bca262.rds:
+what one row is, the first and last sale dates, which columns
+locate a sale, and three things this file cannot tell us.
+```
+:::
+
+1. Run the prompt. Which of its claims can you check yourself, and how?
+2. Ask the same about the data for your own question. If you have no data yet, ask where to find it.
+3. Write one sentence: what is one row, how does it cover time, and whom does it leave out?
+
+::: {.notes}
+- About 15 minutes. TODO: The prompt is untested.
+- Step 3 goes into the question paragraph students register on Feb 5.
+:::
+
+# Before next class
+
+## Get a census API key
+
+Many projects use census data, which your agent downloads with the `cancensus` package. It needs a free key from CensusMapper.
+
+1. Sign up at [censusmapper.ca](https://censusmapper.ca/users/sign_up) and copy your API key.
+2. In the Console, run `file.edit(".Renviron")`. This creates the file in `c407` and opens it.
+3. Add this line with your own key, then save the file:
+
+```text
+CM_API_KEY=your_key_here
+```
+
+4. Restart R: **Session → Restart R**.
+
+::: {.notes}
+TODO: Confirm in Positron that `file.edit(".Renviron")` opens the file in the editor.
+:::
+
+## Check the key without showing it
+
+```{r}
+#| label: key-check
+Sys.getenv("CM_API_KEY") != ""
+```
+
+`TRUE` means R found your key. Keep it out of your code and your AI conversations, as deck 02 said.

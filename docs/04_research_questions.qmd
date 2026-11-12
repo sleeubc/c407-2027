@@ -1,0 +1,276 @@
+---
+title: "Research questions"
+subtitle: "COMM 407 · From a topic to a question worth answering"
+author: "Sanghoon Lee"
+date: today
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [simple, c407_revealjs.scss]
+    slide-number: c/t
+    transition: fade
+    background-transition: fade
+    center: false
+    width: 1280
+    height: 720
+    margin: 0.08
+    navigation-mode: linear
+    controls: true
+    progress: true
+    history: false
+    hash: true
+    link-external-newwindow: true
+    code-line-numbers: false
+    footer: "COMM 407"
+execute:
+  eval: true
+  echo: true
+  error: true
+  warning: false
+  message: false
+---
+
+## The question is the hard part
+
+- In deck 02, an agent turned one sentence into a chart in a few minutes.
+- It can do that for any sentence you give it. Which sentence is worth a term of work?
+
+::: {.key-point}
+Code is now cheap. A question worth answering, and an answer you can defend, are what your project is graded on.
+:::
+
+::: {.notes}
+- Open with two or three of the questions students asked their agents after deck 02. Keep them on the board: the class sharpens one of them later in this deck.
+- The research project page lists the criteria. The first one is an interesting, original question and contribution.
+:::
+
+## Topic, question, thesis
+
+| | What it is | Example |
+|---|---|---|
+| **Topic** | An area you are curious about | Storefront vacancy in Vancouver |
+| **Question** | Something specific you want to learn | Does vacancy still fall when we compare the same storefronts over time? |
+| **Thesis** | Your one-sentence answer, once the evidence supports it | Vacancy fell among the same surveyed storefronts, so changing survey coverage does not explain the decline |
+
+You register a question, not a thesis. Let the evidence decide the answer.
+
+::: {.notes}
+The example is from "Is storefront recovery real?", one of the example presentations on the research project page.
+:::
+
+## Three tests for a question
+
+1. **Does the answer matter?** Name someone who would decide or believe something different: a buyer, a landlord, a developer, a city council.
+2. **Is the answer open?** Two reasonable people would guess differently, or the common guess might be wrong.
+3. **Can data answer it?** You can name the unit, the place, the period, and the comparison.
+
+::: {.key-point}
+A question that fails the first two tests is dull. A question that fails the third is a wish.
+:::
+
+## Quick check: topic or question?
+
+1. Housing affordability in Metro Vancouver
+2. Did the Canada Line raise house prices near its stations?
+3. The impact of short-term rentals
+4. Are top-earning healthcare workers paid more in big cities than in small ones?
+
+::: {.fragment}
+2 and 4 are questions: each names an outcome and a comparison, and its answer could be yes or no.
+
+1 and 3 are topics. Nothing in them can turn out to be true or false.
+:::
+
+## Fix four things to turn a topic into a question
+
+Start from the topic "housing affordability":
+
+| Fix | Ask | One choice |
+|---|---|---|
+| **Unit** | Who or what is one observation? | Renter households |
+| **Place** | Where? | Vancouver CMA |
+| **Period** | When? | 2016 and 2021 |
+| **Comparison** | Compared with whom, where, or when? | Recent movers against long-term tenants |
+
+**Question:** did recent movers in Vancouver pay more rent than long-term tenants in similar homes, and did that gap widen between 2016 and 2021?
+
+::: {.notes}
+- The comparison is the fix that students skip most often. Without it there is a number but no finding: deck 06 starts from this point.
+- The Census PUMF has the pieces for this question: tenure (`Tenur`), shelter cost (`SHELCO`), mobility one and five years ago (`Mob1`, `Mob5`), and the CMA. Deck 05 covers what each course dataset can and cannot answer.
+:::
+
+## Questions come in several kinds
+
+::: {.small}
+| Kind | It asks | Example presentation |
+|---|---|---|
+| **Description** | What happened, where, and to whom? | [Where did theft rise?](example_vancouver_crime.html) |
+| **Measurement** | Is the pattern real, or produced by how it was measured? | [Is storefront recovery real?](example_storefronts.html) |
+| **Forecast** | What will happen, and does a model beat a simple benchmark? | [What will the pipeline deliver?](example_condo_completions.html) |
+| **Cause** | Did one thing change another? | [Did the Canada Line raise house prices?](example_skytrain.html) |
+| **Explanation** | Which of two explanations fits the evidence? | [Big cities do not pay top healthcare workers more](example_ability_sorting.html) |
+:::
+
+::: {.key-point}
+Every kind can make a strong project. A causal question needs a design, the subject of decks 06 and 07.
+:::
+
+::: {.notes}
+- A focused descriptive finding is a contribution. Students often think only a causal claim counts and then overclaim.
+- "The Value of W" is both a causal and an explanation question: how much do buyers pay for a West Side address, and is it prestige or amenities?
+:::
+
+## An interesting answer changes what someone believes
+
+Before any analysis, write down two guesses: yours, and the one most people would make.
+
+- **Most people:** a new rapid transit line raises nearby house prices when it opens.
+- **The example found:** no premium when the Canada Line opened in 2009. A premium appeared in 2016–2019, as the City moved to rezone lots near the stations.
+
+A result of "no effect" is a finding when most people expected an effect.
+
+::: {.warning}
+If your guess and everyone else's guess agree, and the data agree too, ask what a listener learns.
+:::
+
+## Say what is known and what you add
+
+Read two or three studies or reports on your question first. Then state what your project adds:
+
+- **A setting where the answer may differ.** A US finding from 2000, tested with 2024 data.
+- **A test between explanations.** Two explanations that predict different things.
+- **A measurement check.** Does the pattern survive a change in coverage or definition?
+- **A forecast against a benchmark.** Does the model beat "same as last year"?
+
+::: {.warning}
+A new city or a newer year is not a contribution by itself. Say why the answer might differ there.
+:::
+
+::: {.notes}
+- An agent can find candidate sources. It can also invent references or misdescribe real ones. Open every source you cite and confirm that it says what you claim.
+- The four bullets match the examples: ability sorting, ability sorting again, storefronts, condo completions.
+:::
+
+## Case: a question that started in this class
+
+Four students in an earlier year (Andre Linaksita, Vivian Pan, Harrison Dann, and Emily Tan) asked how much buyers pay for a prestigious address.
+
+- **The puzzle:** expensive neighbourhoods have both prestige and good amenities. How can the two be separated?
+- **The idea:** on Ontario Street, addresses change from East to West, but homes on the two sides share the same parks, shops, and transit.
+- **The comparison:** single-family homes just west of Ontario Street against homes just east of it.
+
+Their question grew into a research paper. See the example presentation, [The Value of W](example_west_side.html).
+
+::: {.key-point}
+The contribution was the question and the comparison. The code came later.
+:::
+
+::: {.notes}
+- Apply the three tests with the class. It matters: buyers and sellers price addresses. It is open: many people doubt that an address alone is worth anything. Data can answer it: sales with locations, close to one street.
+- Larsen, Lee and Lee (2026) credit the four students with the original idea.
+:::
+
+## Ask your agent for objections
+
+::: {.small}
+```text
+I am interested in <your topic>. Suggest five research questions I could
+answer with the data in this folder or with public Canadian data.
+For each one, say who would care about the answer, what most people
+would expect it to be, and what comparison I would make.
+```
+:::
+
+Then pick one and ask:
+
+::: {.small}
+```text
+Argue against this question. Why might the answer be obvious,
+unimportant, or impossible to get from the data?
+```
+:::
+
+::: {.warning}
+Agents are agreeable. Ask one whether your question is interesting and it will say yes. Ask for objections.
+:::
+
+::: {.notes}
+TODO: These two prompts are untested. Run them in a fresh copy of the student folder with Codex and Claude Code, and add a slide with one real exchange.
+:::
+
+## Check feasibility before you commit
+
+::: {.small}
+```text
+Before any analysis: can data/bca262.rds answer this question?
+<your question>
+Report the columns I would use, the years covered, the number of rows
+for my place and period, and what is missing. Do not write analysis code.
+```
+:::
+
+A question fails the third test when the data lack:
+
+- the **unit** (a question about renters, with data on sales);
+- the **period** (an event in 1995, with data from 2000); or
+- the **comparison** (homes near the new station, but nothing to compare them with).
+
+::: {.key-point}
+One chart from the real data is the best feasibility test. You submit one with your question.
+:::
+
+::: {.notes}
+TODO: This prompt is untested.
+:::
+
+## Quick check: which question would you register?
+
+**A.** How have Vancouver home prices changed since 2000?
+
+**B.** Do homes near SkyTrain cost more?
+
+**C.** After the Evergreen Extension opened in December 2016, did strata prices near its Coquitlam stations rise faster than strata prices elsewhere in Coquitlam?
+
+::: {.fragment}
+**C.** It fixes the unit, place, period, and comparison, and its answer is open.
+
+A has no comparison, and its answer is well known. B has an obvious answer, and deck 06 shows why "near against far" misleads.
+:::
+
+::: {.notes}
+A and B are fine places to start. The work is getting from A or B to something like C. C still needs a check that Coquitlam has enough strata sales near the stations before 2016: a feasibility question for the agent.
+:::
+
+## Practice: from your topic to a question
+
+1. Write down a topic you care about in real estate, cities, or urban policy.
+2. Fix the unit, place, period, and comparison. Write the question in one sentence.
+3. Write your guess at the answer, and the guess most people would make.
+4. Ask your agent for objections, and then for a feasibility check.
+5. Swap with a neighbour and apply the three tests to each other's question.
+
+::: {.notes}
+- About 20 minutes. Walk around during steps 4 and 5. The most common problems are a missing comparison and a question whose answer everyone knows.
+- Students do not need a partner for the project yet, but this is a good moment to find one: people with nearby topics tend to sit down together.
+:::
+
+## What you register, and when
+
+::: {.small}
+| When | What |
+|---|---|
+| Fri, Jan 22 | Your pair |
+| Fri, Feb 5 | Your question: one paragraph and one figure made from your data |
+| Week of Feb 8 | A 15-minute meeting with the instructor about your question |
+:::
+
+The paragraph states your question, why it is interesting, what you intend to add, your data source and comparison, and the unit, place, and period.
+
+::: {.key-point}
+You are proposing a question, not an answer. Expect to refine it as you learn what the data can support.
+:::
+
+::: {.notes}
+- TODO: Confirm these dates. They must match the research project page.
+- Details and grading criteria are on the [research project page](research_project.html).
+:::

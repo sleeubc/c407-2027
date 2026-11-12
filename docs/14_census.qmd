@@ -82,7 +82,7 @@ Use it when your unit of analysis is individuals.
 A profile has already counted the people in each area. With the PUMF, you count them yourself, with weights.
 
 ::: {.notes}
-Students set up their CensusMapper key after deck 09. Check that everyone has it before the first `get_census()` call.
+Students set up their CensusMapper key at the end of deck 05. Check that everyone has it before the first `get_census()` call.
 :::
 
 ## Census Profile: one row per area
@@ -306,7 +306,7 @@ get_census(dataset = "CA16", regions = list(CMA = "35535"), level = "CT",
 Vector codes change between censuses: `v_CA16_4237` is not tenure. The last section shows what it is.
 :::
 
-## Map it with tm_shape(), as in deck 08 {.nostretch}
+## Map it with tm_shape(), as in deck 13 {.nostretch}
 
 ```{r}
 #| label: chinese-map
@@ -320,9 +320,9 @@ tm_shape(csd_vm) +
 The agent's `geo_format = "sf"` already downloaded the boundaries.
 
 ::: {.notes}
-- Metro Vancouver A includes UBC and the North Shore mountains, so its 39% fills the top of the map. Deck 15 returns to large areas that dominate the eye.
+- Metro Vancouver A includes UBC and the North Shore mountains, so its 39% fills the top of the map. Deck 19 returns to large areas that dominate the eye.
 - The 5 reserves with suppressed counts are too small to see at this scale.
-- Deck 13 adds legend titles, basemaps, and interactive maps.
+- Deck 18 adds legend titles, basemaps, and interactive maps.
 :::
 
 ## Practice: map shelter costs
@@ -438,7 +438,7 @@ dim(pumf)
 **Try it:** run `View(pumf)` in the Console. Find `AGEGRP` and `CFInc`. Are their values numbers or words?
 
 ::: {.notes}
-- Answer: words. `AGEGRP` holds age ranges such as "`r as.character(pumf$AGEGRP[1])`", and `CFInc` holds income ranges such as "`r as.character(pumf$CFInc[1])`". Most PUMF columns store categories like these; deck 12 covers them as factors.
+- Answer: words. `AGEGRP` holds age ranges such as "`r as.character(pumf$AGEGRP[1])`", and `CFInc` holds income ranges such as "`r as.character(pumf$CFInc[1])`". Most PUMF columns store categories like these; deck 17 covers them as factors.
 - Column names are short codes. Each column also has a description: `attr(pumf$AGEGRP, "label")` returns "`r attr(pumf$AGEGRP, "label")`". The PUMF user guide explains every column.
 - TODO: check whether Positron's Data Explorer shows these column descriptions.
 - Statistics Canada, Individuals File, 2021 Census PUMF: https://www150.statcan.gc.ca/n1/en/catalogue/98M0001X2021001
@@ -542,7 +542,7 @@ pumf |> count(Tenur)
 sum(is.na(pumf$Tenur))
 ```
 
-R does not treat "Not available" as missing, so counts and charts include it as a group. Remove it yourself before computing shares. Deck 12 explains why: most PUMF columns are factors.
+R does not treat "Not available" as missing, so counts and charts include it as a group. Remove it yourself before computing shares. Deck 17 explains why: most PUMF columns are factors.
 
 ## Point the AI to the user guide
 
