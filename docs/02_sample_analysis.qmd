@@ -43,17 +43,17 @@ knitr::knit_hooks$set(output = function(x, options) {
 })
 ```
 
-## The agent's answer is a Quarto document
+## Your analysis is a Quarto document
 
-- In deck 02, your agent saved its work as a `.qmd` file in `scripts/`: code, results, and text in one file.
-- Today you build one by hand, a few lines at a time. After that you can open, run, and render any document an agent writes.
+- A Quarto document (`.qmd`) keeps code, results, and text in one file. Save it in `scripts/`.
+- Today you build one by hand, a few lines at a time, so you can open, run, and render the documents your agent writes in deck 03.
 
 ::: {.key-point}
 You will not type most of your code in this course. You will run it, read it, and render it.
 :::
 
 ::: {.notes}
-- Ask two or three students to show the document their agent made for the question at the end of deck 02. Point out the parts this deck covers: the header, the chunks, the text, and the rendered page.
+- Open a sample `.qmd` and its rendered page. Point out the header, chunks, and text before students build their own.
 - Students type today's document themselves, with the agent closed. Typing it once is the fastest way to learn where code goes and what running and rendering do.
 :::
 

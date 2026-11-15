@@ -122,7 +122,7 @@ Now each row is a city: its 2025 strata sales became one count and one median. W
 
 ::: {.notes}
 - Someone chose the groups. Whoever publishes an aggregate has made that choice for you.
-- The agent's chart in deck 02 was the same step: sales became one median per year. The mix problem came from that choice of groups.
+- The agent's chart in deck 03 was the same step: sales became one median per year. The mix problem came from that choice of groups.
 :::
 
 ## A sample: one row per person
@@ -191,7 +191,7 @@ City of Vancouver sales in `bca`:
 | 2025 | `r format(strata_share$sales[2], big.mark = ",")` | `r round(100 * strata_share$strata_share[2])`% |
 
 - The homes sold in 2025 are different homes from those sold in 2000, and a different mix.
-- A change in the median price mixes two things: prices changed, and the homes being sold changed. That was the silent error in deck 02.
+- A change in the median price mixes two things: prices changed, and the homes being sold changed. That was the silent error in deck 03.
 
 ::: {.key-point}
 Before you compare two dates, ask whether the units are the same.
@@ -366,4 +366,4 @@ TODO: Confirm in Positron that `file.edit(".Renviron")` opens the file in the ed
 Sys.getenv("CM_API_KEY") != ""
 ```
 
-`TRUE` means R found your key. Keep it out of your code and your AI conversations, as deck 02 said.
+`TRUE` means R found your key. Keep it out of your code and your AI conversations, as deck 03 said.

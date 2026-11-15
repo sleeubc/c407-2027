@@ -319,7 +319,7 @@ ggplot(bca25, aes(x = as.character(day))) + geom_bar()
 
 ## lubridate works with dates
 
-`year()` has been in our code since deck 03. It comes from **lubridate**, which loads with the tidyverse.
+`year()` has been in our code since deck 02. It comes from **lubridate**, which loads with the tidyverse.
 
 ::: {.small}
 ```{r}

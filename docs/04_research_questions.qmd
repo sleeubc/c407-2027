@@ -32,7 +32,7 @@ execute:
 
 ## The question is the hard part
 
-- In deck 02, an agent turned one sentence into a chart in a few minutes.
+- In deck 03, an agent turned one sentence into a chart in a few minutes.
 - It can do that for any sentence you give it. Which sentence is worth a term of work?
 
 ::: {.key-point}
@@ -40,7 +40,7 @@ Code is now cheap. A question worth answering, and an answer you can defend, are
 :::
 
 ::: {.notes}
-- Open with two or three of the questions students asked their agents after deck 02. Keep them on the board: the class sharpens one of them later in this deck.
+- Open with two or three of the questions students asked their agents after deck 03. Keep them on the board: the class sharpens one of them later in this deck.
 - The research project page lists the criteria. The first one is an interesting, original question and contribution.
 :::
 

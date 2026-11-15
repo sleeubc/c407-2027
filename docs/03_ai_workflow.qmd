@@ -115,7 +115,7 @@ in a new Quarto document.
 
 ::: {.notes}
 - Students can paste the prompt into their own agent while the class goes through the two runs on the next slides. Their runs will differ in wording and may differ in the choice the agent makes.
-- The agent saves a `.qmd` file in `scripts/`. Deck 03 opens such a document and explains its parts.
+- The agent saves a `.qmd` file in `scripts/`, like the document you built in deck 02.
 :::
 
 ## One run: a chart and a conclusion
@@ -361,7 +361,7 @@ Guess first, then ask or run. The guess is what you practise for the exam.
 :::
 
 ::: {.notes}
-- To run part of a pipe, select it up to the end of the line, without the trailing `|>`, and press Ctrl+Enter (Cmd+Enter on macOS). Deck 03 shows how to run code in a document.
+- To run part of a pipe, select it up to the end of the line, without the trailing `|>`, and press Ctrl+Enter (Cmd+Enter on macOS). Deck 02 showed how to run code in a document.
 - `?fn` opens the help page, and `example(fn)` runs its examples (deck 11).
 :::
 
@@ -414,7 +414,7 @@ From deck 08 on, each deck that teaches code ends with these three lists. Spend 
 2. Ask your agent to answer it with a chart from `data/bca262.rds`, in a new Quarto document.
 3. Read what it reports: the choices it made, and the rows it dropped.
 
-Bring the document and one thing in it you are not sure about. Deck 03 opens such a document and explains its parts.
+Bring the document and one thing in it you are not sure about. Deck 04 uses your questions to practise research design.
 
 ::: {.notes}
 - This is not graded. Its purpose is that every student has prompted an agent once, seen a result, and found something to question.

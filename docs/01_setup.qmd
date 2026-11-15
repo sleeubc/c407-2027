@@ -210,7 +210,7 @@ It should answer from the file: one row per sale, sales end on 11 March 2026, an
 
 ::: {.notes}
 - If the agent says it cannot find the file, the student opened a folder inside `c407`, or the ZIP file was not extracted. Go back to "Open the c407 folder as a workspace".
-- Codex reads `AGENTS.md` automatically. Claude Code reads it through `CLAUDE.md`. Deck 02 explains both.
+- Codex reads `AGENTS.md` automatically. Claude Code reads it through `CLAUDE.md`. Deck 03 explains both.
 - TODO: Run this prompt in Codex and in Claude Code in a fresh copy of the student folder, and replace the expected answer with what they say.
 :::
 
