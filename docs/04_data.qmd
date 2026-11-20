@@ -320,199 +320,332 @@ tm_shape(tract_transit, crs = 3857) +
 
 # Individual PUMF {style="box-sizing: border-box;"}
 
-In Vancouver CMA, what share of people in each ethnic or cultural origin group lived in an owner-occupied home?
+---
+
+A developer is considering a condo building for empty nesters who want to downsize.
+
+**In Vancouver CMA, how many couples aged 55–74 with no children at home own a single-detached house with three or more bedrooms?**
+
+```{r}
+#| label: empty-nesters
+#| include: false
+empty_nester_ages <- c("55 to 59 years", "60 to 64 years", "65 to 69 years", "70 to 74 years")
+empty_nesters <- ind |>
+  filter(CMA == "Vancouver", Tenur == "Owner", AGEGRP %in% empty_nester_ages,
+         CFSTAT == "Married spouse or common-law partner without children",
+         PRIHM == "Person is primary maintainer",
+         DTYPE == "Single-detached house",
+         BedRm %in% c("3 bedrooms", "4 bedrooms", "5 bedrooms or more"))
+```
 
 ::: notes
-Published Profile totals for origin and tenure describe the area separately. A tabulation that crosses the two measures for this population could also answer the question. The individual file lets students combine them on each person's record. “Owner-occupied” describes the home. The person being counted could be a child.
+The Census Profile reports age, family status, tenure, dwelling type and bedrooms as separate counts for each place. The individual PUMF records all five on each person's row. Keep only primary household maintainers (`PRIHM`). Each household has exactly one, so summing `WEIGHT` counts households and does not count both partners. About `r count_label(round(sum(empty_nesters$WEIGHT)))` households fit the description (`r count_label(nrow(empty_nesters))` sampled). `CFSTAT` shows only whether children live at home now, so it also includes couples who never had children. The age filter applies to the primary maintainer, not the partner. After the column lookup, a follow-up asks what their houses are worth and what they earn. Students return to these couples in the practice slide at the end of this section.
 :::
 
-## Inside the individual PUMF
+---
 
-Each row is one sampled person. Follow a row from the person ID (`PPSORT`) across to household tenure and `WEIGHT`.
-
-::: panel-tabset
-### 2021
+Each row is one sampled person. `PPSORT` is the person ID. `WEIGHT` indicates how many people it represents.
 
 ```{r}
 #| label: individual-2021-preview
 raw_preview(ind, "2021 individual PUMF")
 ```
 
-### 2016
+## `WEIGHT` scales the sample up to the population
+
+The PUMF is a 2.7% sample of people in private households. A row's `WEIGHT` is the number of people that row represents, about 37 (1 ÷ 2.7%).
 
 ```{r}
-#| label: individual-2016-preview
-ind_2016 <- readRDS("data/2016_census_pumf_ind.rds")
-raw_preview(ind_2016, "2016 individual PUMF")
-```
-:::
-
-## Four people in the individual file
-
-```{r}
-#| label: individual-records
-van <- filter(ind, CMA == "Vancouver")
-van |>
-  filter(PPSORT %in% c(18, 27, 98, 107)) |>
-  transmute(`Person ID` = PPSORT, `Ethnic or cultural origin` = ETHDER,
-            `Household tenure` = if_else(startsWith(as.character(Tenur), "Renter"),
-                                         "Renter / provided dwelling", as.character(Tenur)),
-            WEIGHT = round(WEIGHT, 2)) |>
-  preview_table()
-```
-
-The 2021 file has **one row per sampled person**. Each person shown represents about 37 residents. `Tenur` describes the home where that person lives.
-
-::: notes
-PPSORT is the person ID. ETHDER is the derived ethnic or cultural origin variable. It has a category for multiple responses and differs from VISMIN, the visible minority variable. Tenur groups renters with people in dwellings provided by a local government, First Nation or Indian band. This is why we study the owner share here. Read the labelled RDS and its 2021 Individuals PUMF guide in data/. The individual file identifies selected metropolitan areas, including Vancouver, and groups other places together. It cannot identify the City of Vancouver or census tracts.
-:::
-
-## How does `WEIGHT` change the calculation?
-
-> For each origin group in Vancouver CMA, show how many people are in the sample, how many people they represent, and what share live in owner-occupied homes. Use the 2021 individual PUMF and keep known origin and tenure.
-
-```{r}
-#| label: origin-shares
-known_tenure <- van |> filter(!is.na(Tenur), Tenur != "Not available")
-origin_shares <- known_tenure |>
-  filter(!is.na(ETHDER), ETHDER != "Not available") |>
-  summarise(sample_people = n(), people = sum(WEIGHT),
-            owners = sum(WEIGHT[Tenur == "Owner"]), .by = ETHDER) |>
-  arrange(desc(sample_people))
-origin_shares |>
-  slice_head(n = 3) |>
-  transmute(Origin = sub("Multiple ethnic or cultural origins", "Multiple origins", ETHDER),
-            `Sample people` = sample_people, `Estimated people` = round(people),
-            `Owner-occupied share` = share_label(owners / people)) |>
-  preview_table()
-```
-
-The three largest sample groups are shown. Within each group, divide the **sum of weights for people in owner-occupied homes** by the **sum of weights for everyone with known tenure**.
-
-::: notes
-Summing WEIGHT estimates a population count. The estimate uses the full stored value of each weight. The table rounds only the displayed result. Group comparisons describe the people in these categories. “Multiple origins” abbreviates the published multiple ethnic or cultural origins category.
-:::
-
-## Check special codes before grouping income
-
-A resident's `TotInc` is their **personal income before tax in 2020**. The 2021 individual file stores two special values in the same column as dollar amounts.
-
-| Stored value | Meaning in the guide | What to do for an income comparison      |
-|----------------------------:|----------------------|----------------------|
-|   `88888888` | Not available        | Leave the person's income group missing. |
-|   `99999999` | Not applicable       | Leave the person's income group missing. |
-|          `0` | Zero dollars         | Keep it as a valid amount.               |
-
-Ask AI which variable it used, what year it measures, and which codes it excluded. Use the PDF guide beside the RDS to check its answer.
-
-```{r}
-#| label: graduate-income
+#| label: weight-totals
 #| include: false
-graduate_income <- ind |>
-  filter(CMA %in% c("Vancouver", "Calgary"),
-         AGEGRP %in% c("25 to 29 years", "30 to 34 years"), HDGREE == "Bachelor's degree") |>
-  mutate(income = replace(TotInc, TotInc %in% c(88888888, 99999999), NA_real_)) |>
-  summarise(people = sum(WEIGHT), average = weighted.mean(income, WEIGHT, na.rm = TRUE),
-            .by = CMA)
+canada_population <- cancensus::get_census(
+  "CA21", regions = list(C = "01"),
+  vectors = c(total_population = "v_CA21_1", private_population = "v_CA21_449"),
+  labels = "short", quiet = TRUE
+)
+valid_income <- filter(ind, !TotInc %in% c(88888888, 99999999))
+```
+
+| Canada, 2021 | People |
+|:-------------------------------------------------|-------------:|
+| Population (Census Profile) | `r count_label(canada_population$total_population)` |
+| Persons in private households (Census Profile) | `r count_label(canada_population$private_population)` |
+| Rows in the individual PUMF | `r count_label(nrow(ind))` |
+| Sum of `WEIGHT` | `r count_label(round(sum(ind$WEIGHT)))` |
+
+- **Counts:** sum `WEIGHT` instead of counting rows.
+- **Averages** (e.g., average income): use `weighted.mean(x, WEIGHT)` instead of `mean(x)`.
+
+::: notes
+The sum of `WEIGHT` matches the Census Profile count of persons in private households, apart from rounding. The PUMF covers only private households. It leaves out people in collective dwellings such as nursing homes, prisons, work camps and student residences, which explains most of the gap from the total population. `WEIGHT` varies only by province or territory: Statistics Canada drew the PUMF so that every record represents about 37 people. The weights range from `r round(min(ind$WEIGHT), 2)` to `r round(max(ind$WEIGHT), 2)`. As a result `mean()` and `weighted.mean()` give almost the same average. Canada's mean 2020 total income is `r dollars(mean(valid_income$TotInc))` unweighted and `r dollars(weighted.mean(valid_income$TotInc, valid_income$WEIGHT))` weighted, excluding the special codes. Use the weights anyway. The habit matters in surveys whose weights vary widely.
+:::
+
+## Find the columns in the user guide
+
+**Chapter 1, Record layout** (pages 6–9 of the PDF guide beside the RDS) lists every column in the file by topic. 
+
+Which columns answer the opening question?
+
+::: {.fragment .smaller}
+| Phrase in the question | Column | Topic in Chapter 1 |
+|:-----------------------------|:-----------|:-----------------------------------|
+| In Vancouver CMA | `CMA` | Geography |
+| aged 55–74 | `AGEGRP` | Demography |
+| couples with no children at home | `CFSTAT` | Families and Family Composition |
+| own | `Tenur` | Dwelling: Housing and Shelter Cost |
+| a single-detached house | `DTYPE` | Dwelling: Housing and Shelter Cost |
+| three or more bedrooms | `BedRm` | Dwelling: Housing and Shelter Cost |
+| couples, counted once per home | `PRIHM` | Households |
+| how many | `WEIGHT` | Weighting |
+:::
+
+::: notes
+Chapter 1 starts on page 6 of the guide, which a PDF viewer shows as page 7. A column's title does not always use the words in the question. `CFSTAT` is titled "Household living arrangements of person, simple version." Its Chapter 2 entry lists the category "Married spouse or common-law partner without children." The guide writes some names in capitals, such as `BEDRM` and `TENUR`. The course RDS uses `BedRm` and `Tenur`, and R column names are case-sensitive, so check `names(ind)`. Both partners have a row in the file. `PRIHM` keeps one row per household. The `PRIHM` slide after the agent's code explains why.
+:::
+
+## We asked an agent
+
+::: small
+```text
+Use the 2021 individual PUMF. In Vancouver CMA, how many couples aged 55–74
+with no children at home own a single-detached house with three or more
+bedrooms?
+```
+:::
+
+It stopped before writing code: "there is no household ID to link the two spouses in a couple together." It offered three options, estimated each, and recommended the first.
+
+::: small
+1. Age of the primary household maintainer (`PRIHM`) represents the couple. On this data: ≈45,400 couples.
+2. Either spouse's own age, person-rows ÷ 2. On this data: ≈50,500 couples.
+3. Require both spouses aged 55–74 — not possible with this file.
+:::
+
+We replied: *Use PRIHM: keep one row per couple, the primary household maintainer, and apply the age filter to that person.*
+
+**Its answer:** about `r count_label(round(sum(empty_nesters$WEIGHT), -2))` couples (`r count_label(nrow(empty_nesters))` sampled).
+
+```{r}
+#| label: couples-divided-by-two
+#| include: false
+couple_partners <- ind |>
+  filter(CMA == "Vancouver", Tenur == "Owner", AGEGRP %in% empty_nester_ages,
+         CFSTAT == "Married spouse or common-law partner without children",
+         DTYPE == "Single-detached house",
+         BedRm %in% c("3 bedrooms", "4 bedrooms", "5 bedrooms or more"))
 ```
 
 ::: notes
-An extension from the individual file: compare residents aged 25–34 whose highest credential was a bachelor's degree. Vancouver CMA had about `r count_label(round(graduate_income$people[graduate_income$CMA == "Vancouver"]))` such residents with a mean 2020 income of `r dollars(round(graduate_income$average[graduate_income$CMA == "Vancouver"], -2))`. Calgary CMA had about `r count_label(round(graduate_income$people[graduate_income$CMA == "Calgary"]))` with a mean of `r dollars(round(graduate_income$average[graduate_income$CMA == "Calgary"], -2))`. Count all eligible graduates. For the mean, divide the sum of valid income × weight by the sum of weights for graduates with valid incomes. Check each variable's own guide entry.
+- Tested on 2026-11-20 with Claude Code (Sonnet 5) in two fresh copies of the student `c407` folder, each with a minimal `scripts/empty_nesters.qmd` open. The prompt is exactly as shown. The exchange is quoted from run 1.
+- Both runs stopped to ask how to count couples, as the student `AGENTS.md` requires before a choice that changes the result. Both recommended `PRIHM`. Only run 1 computed each option before asking. Both runs received the same reply.
+- Dividing by 2 gives about `r count_label(round(sum(couple_partners$WEIGHT) / 2, -2))` couples. The slide after the code explains why it is larger and why the choice matters for the developer.
+- Both runs then found `r count_label(nrow(empty_nesters))` sampled couples and `r count_label(round(sum(empty_nesters$WEIGHT)))` estimated couples.
 :::
 
-## Ask AI who takes transit to work
+## The agent's code
 
-> In Vancouver CMA, what share of commuters in each 2020 personal income group mainly used public transit in 2021? Use groups below \$40,000, \$40,000 to under \$80,000, and \$80,000 or more. Show the weighted counts and chart the shares.
-
+::: small
 ```{r}
-#| label: transit-by-income
-commuters <- van |>
-  filter(!is.na(MODE), MODE != "Not applicable",
-         !is.na(TotInc), !TotInc %in% c(88888888, 99999999)) |>
-  mutate(income_group = cut(TotInc, c(-Inf, 40000, 80000, Inf), right = FALSE,
-                            labels = c("Under $40,000", "$40,000 to <$80,000", "$80,000 or more")))
-transit <- commuters |>
-  summarise(all_commuters = sum(WEIGHT), transit_users = sum(WEIGHT[MODE == "Public transit"]),
-            .by = income_group) |>
-  mutate(share = transit_users / all_commuters) |>
-  arrange(income_group)
-transit |>
-  transmute(`Personal income` = income_group, `All commuters` = round(all_commuters),
-            `Transit users` = round(transit_users), `Transit share` = share_label(share)) |>
-  preview_table()
-```
+#| label: agent-couples
+#| echo: true
+#| output: false
+#| code-line-numbers: "|19"
+library(dplyr)
 
-Who belongs in the denominator? Use commuters with a reported main mode and a valid income in that group.
+census_ind_2021 <- readRDS("data/2021_census_pumf_ind.rds")
+
+age_55_74 <- c("55 to 59 years", "60 to 64 years", "65 to 69 years", "70 to 74 years")
+
+# PRIHM keeps one row per household (the primary maintainer), so CFSTAT,
+# AGEGRP, Tenur, DTYPE, and BedRm all describe that person's couple/dwelling
+# without double-counting the two spouses.
+vancouver_empty_nester_owners <- census_ind_2021 |>
+  filter(CMA == "Vancouver") |>
+  filter(PRIHM == "Person is primary maintainer") |>
+  filter(CFSTAT == "Married spouse or common-law partner without children") |>
+  filter(AGEGRP %in% age_55_74) |>
+  filter(Tenur == "Owner") |>
+  filter(DTYPE == "Single-detached house") |>
+  filter(BedRm %in% c("3 bedrooms", "4 bedrooms", "5 bedrooms or more"))
+
+n_vancouver_empty_nester_owners <- sum(vancouver_empty_nester_owners$WEIGHT)
+```
+:::
 
 ::: notes
-MODE is the main mode of commuting. Someone who worked from home and has no commuting mode is outside this comparison. Include valid negative and zero incomes in the lowest band. The 2021 commuting reference week fell during the pandemic. [Statistics Canada, commuting reference guide](https://www12-2021.statcan.gc.ca/census-recensement/2021/ref/98-500/011/98-500-x2021011-eng.pdf)
+- Run 1's code from `scripts/empty_nesters.qmd`, verbatim. The slide joins the file's setup chunk (`library(dplyr)`) and its analysis chunk. Below the chunk, the agent wrote the answer as inline R.
+- Each `filter()` keeps the rows that meet one condition, and each condition matches a row of the table on the "Find the columns" slide.
+- Line 5 was not requested: the agent stored the four age groups under one name before using them.
+- Line 12 is the decision we agreed on. The agent explained it in the comment above the pipeline.
+- `sum(vancouver_empty_nester_owners$WEIGHT)` turns `r count_label(nrow(vancouver_empty_nester_owners))` rows into an estimate of `r count_label(round(n_vancouver_empty_nester_owners))` couples.
+- The agent reported the row count after each filter in its reply and ran its checks in `temp/`, as the student `AGENTS.md` asks.
+- Run 2 wrote a single `filter()` with all seven conditions separated by commas. It reached the same `r count_label(nrow(vancouver_empty_nester_owners))` rows.
 :::
 
-## Public transit use by personal income
+## Use the `PRIHM` condition for household-level statistics
 
 ```{r}
-#| label: transit-chart
-#| fig-width: 9.2
-#| fig-height: 3.8
-#| fig-alt: "Horizontal bars show weighted public transit shares across three income groups in Vancouver CMA. The lowest income group has the highest share."
-ggplot(transit, aes(x = share, y = factor(income_group, levels = rev(levels(income_group))))) +
-  geom_col(fill = "#127887", width = 0.55) +
-  geom_text(aes(label = share_label(share)), hjust = -0.15, size = 5) +
-  scale_x_continuous(labels = scales::label_percent(), expand = expansion(mult = c(0, .24))) +
-  labs(x = "Share of commuters using public transit", y = NULL) +
-  theme_minimal(base_size = 16) +
-  theme(panel.grid.major.y = element_blank(), panel.grid.minor = element_blank())
+#| label: households-vancouver
+#| include: false
+vancouver_rows <- filter(ind, CMA == "Vancouver")
+vancouver_maintainers <- filter(vancouver_rows, PRIHM == "Person is primary maintainer")
+vancouver_profile <- cancensus::get_census(
+  "CA21", regions = list(CMA = "59933"),
+  vectors = c(private_households = "v_CA21_4237", owner_households = "v_CA21_4238"),
+  labels = "short", quiet = TRUE
+)
+# Weighted share of rows in an owned home, leaving out unknown tenure.
+owner_share <- function(rows) {
+  known <- filter(rows, Tenur != "Not available")
+  sum(known$WEIGHT[known$Tenur == "Owner"]) / sum(known$WEIGHT)
+}
 ```
 
-The bars describe **people who commuted** in Vancouver CMA. What would change if someone included people who worked from home in the denominator?
+Every private household has exactly one primary maintainer. Keep only `PRIHM == "Person is primary maintainer"`, and summing `WEIGHT` gives household statistics. In Vancouver CMA:
 
-## Two homes, two ownership rates
+- **Households:** `r count_label(round(sum(vancouver_maintainers$WEIGHT)))`. Census Profile: `r count_label(vancouver_profile$private_households)`.
+- **Homeownership:** `r share_label(owner_share(vancouver_maintainers))` of households own their home. Census Profile: `r share_label(vancouver_profile$owner_households / vancouver_profile$private_households)`.
 
-| Imagine these are the only two homes | Residents | Owner-occupied? |
-|--------------------------------------|----------:|-----------------|
-| One family in a home they own        |         4 | Yes             |
-| One person in a rented home          |         1 | No              |
+Without the condition, each row is a person: `r share_label(owner_share(vancouver_rows))` of people live in an owned home, and a couple counts twice.
 
-What percentage of **people** live in an owner-occupied home? What percentage of **households** own their home?
+```{r}
+#| label: linked-couples
+#| include: false
+# The hierarchical file links partners. Its age groups 55-64 and 65-74 cover 55-74 exactly.
+linked_partners <- hier |>
+  filter(CMA == "Vancouver", Tenur == "Owner", DTYPE == "Single-detached house",
+         BedRm %in% c("3 bedrooms", "4 bedrooms", "5 bedrooms or more"),
+         CFSTAT == "Married spouse or common-law partner without children") |>
+  mutate(in_range = AGEGRP %in% c("55 to 64 years", "65 to 74 years"),
+         maintainer = PRIHM == "Person is primary household maintainer")
+linked_couples <- linked_partners |>
+  summarise(partners = n(), weight = first(WEIGHT), partners_in_range = sum(in_range),
+            maintainer_in_couple = any(maintainer),
+            maintainer_in_range = any(maintainer & in_range), .by = c(HH_ID, CF_ID)) |>
+  filter(partners == 2, partners_in_range > 0)
+couples_outside <- filter(linked_couples, !maintainer_in_couple)
+outside_maintainers <- hier |>
+  filter(HH_ID %in% couples_outside$HH_ID, PRIHM == "Person is primary household maintainer")
+older_maintainer <- linked_couples |>
+  filter(partners_in_range == 1, maintainer_in_couple, !maintainer_in_range)
+older_maintainer_ages <- linked_partners |>
+  semi_join(older_maintainer, by = c("HH_ID", "CF_ID")) |>
+  filter(maintainer)
+# One home with two census families: the maintainer's family and the older couple.
+example_household <- outside_maintainers |>
+  filter(CFSTAT == "Married spouse or common-law partner with children") |>
+  slice(1) |>
+  pull(HH_ID)
+example_members <- hier |>
+  filter(HH_ID == example_household) |>
+  transmute(CF_ID, AGEGRP, CFSTAT,
+            `Primary maintainer` = if_else(PRIHM == "Person is primary household maintainer", "Yes", ""))
+# The individual file flags the same homes in HHTYPE, without linking partners.
+multiple_family <- filter(couple_partners, HHTYPE == "Multiple-census-family household")
+multiple_family_maintainers <- sum(multiple_family$WEIGHT[multiple_family$PRIHM == "Person is primary maintainer"])
+multiple_family_others <- sum(multiple_family$WEIGHT[multiple_family$PRIHM != "Person is primary maintainer"])
+```
 
 ::: fragment
-**4 of 5 people (80%)** live in an owner-occupied home. **1 of 2 households (50%)** owns its home.
+Dividing by 2 gives about `r count_label(round(sum(couple_partners$WEIGHT) / 2, -2))` couples, `r scales::label_percent(accuracy = 1)(sum(couple_partners$WEIGHT) / 2 / sum(empty_nesters$WEIGHT) - 1)` more. `Tenur`, `DTYPE` and `BedRm` describe the home, not the person. About `r count_label(round(sum(couples_outside$weight), -2))` couples live in a house run by someone else, usually their adult child's family. They pass every filter, but have no house to sell.
 :::
 
-## Use AI to compare people and households
-
-> Use the 2021 individual file for Vancouver CMA. Estimate both ownership rates from the previous slide using known tenure. Show the weighted numerator and denominator, and explain whose records you used for each rate.
-
-Each household has one **primary household maintainer**. For the household estimate, select `PRIHM` code **1**. In the course's individual RDS, the value is labelled **“Person is primary maintainer”**.
-
-For the person estimate, keep **all residents with known tenure**. Apply `WEIGHT` to both estimates.
+::: fragment
+**The agent laid out the options. Choosing among them took knowing what `PRIHM` records and what the developer needs.**
+:::
 
 ::: notes
-A household is the person or people who occupy a dwelling. A household may include roommates or several families. When several people pay housing expenses, the census designates one primary maintainer. The individual file samples persons, so the sampled primary maintainers represent households. It is unnecessary to link household members to read the maintainer's tenure. [Statistics Canada, housing reference guide](https://www12.statcan.gc.ca/census-recensement/2021/ref/98-500/005/98-500-x2021005-eng.pdf)
-:::
-
-## Did the two Vancouver estimates agree?
+- Before the first fragment, ask: dividing by 2 gives about `r count_label(round(sum(couple_partners$WEIGHT) / 2, -2))` couples and `PRIHM` gives `r count_label(round(sum(empty_nesters$WEIGHT), -2))`. Which number would you give the developer? Why do they differ?
+- A sampled maintainer stands for about 37 maintainers, so for about 37 households. That is why the sum of `WEIGHT` over maintainers matches the Census Profile household count.
+- Owner households are larger than renter households, so the share of people in owned homes is higher than the share of households that own. The Census Profile homeownership rate counts households.
+- On a maintainer's row, household columns such as `Tenur`, `DTYPE`, `BedRm`, `Value` and `HHInc` describe the household. Person columns such as `AGEGRP` and `TotInc` describe only the maintainer.
+- The hierarchical PUMF links partners, so it shows who the extra couples are. Students meet it later in this deck. It is a separate sample of about 1% of households, so its totals differ a little from the individual file. Its age groups, 55–64 and 65–74, cover 55–74 exactly.
+- Couples whose primary maintainer is outside the couple: `r nrow(couples_outside)` sampled. In `r sum(outside_maintainers$CFSTAT == "Married spouse or common-law partner with children")` of them, the maintainer is a married or common-law parent, mostly in their 30s or 40s. `Tenur` says "Owner" because someone in the household owns the dwelling, not necessarily the couple.
+- Why "without children"? A son or daughter belongs to their parents' census family only if they do not live with their own spouse, common-law partner or child in the same dwelling (Statistics Canada, *Dictionary, Census of Population, 2021*, "Census family"). The PUMF user guides do not state this rule. A grown child who lives with a partner or children forms a separate census family, so the house holds two census families and the older couple's has no children in it. The PUMF does not record how the two families are related, so "their adult child's family" is an inference from ages. Household `r example_household` in the hierarchical file:
 
 ```{r}
-#| label: compare-units
-maintainers <- known_tenure |> filter(PRIHM == "Person is primary maintainer")
-ownership_result <- function(records, unit) {
-  records |>
-    summarise(Unit = unit, numerator = sum(WEIGHT[Tenur == "Owner"]),
-              denominator = sum(WEIGHT), share = numerator / denominator)
-}
-ownership <- bind_rows(ownership_result(known_tenure, "People"),
-                       ownership_result(maintainers, "Households"))
-ownership |>
-  transmute(Unit, `In owner-occupied homes` = round(numerator),
-            `Total with known tenure` = round(denominator), Share = share_label(share)) |>
-  preview_table()
+#| label: example-two-families
+knitr::kable(example_members)
 ```
 
-**`r share_label(ownership$share[1])` of people** lived in an owner-occupied home. **`r share_label(ownership$share[2])` of households** owned their home. The higher person share tells us that owner households housed more people on average than other households with known tenure.
+- The individual file shows the same homes through `HHTYPE`. Among the rows that pass every filter, people in a "Multiple-census-family household" include `r count_label(round(multiple_family_others, -1))` who are not the maintainer and `r count_label(round(multiple_family_maintainers, -1))` who are. The difference implies about `r count_label(round((multiple_family_others - multiple_family_maintainers) / 2, -2))` couples where neither partner runs the home, close to the hierarchical estimate.
+- Age gaps between partners pull both ways. When only one partner is 55–74 and the other partner is the maintainer (`r nrow(older_maintainer)` sampled; the maintainer is aged 75 or over in `r sum(older_maintainer_ages$AGEGRP == "75 years and over")`), dividing by 2 counts half a couple and `PRIHM` counts none. Couples where the partner aged 55–74 is the maintainer are fewer, so on balance dividing by 2 comes out higher.
+- The agent's recommendation varies. Across six Sonnet 5 runs of this prompt on 2026-11-20, it recommended `PRIHM` three times and dividing by 2 three times. The four earlier runs used an older student `AGENTS.md` or had no `.qmd` open. Students cannot rely on the recommendation.
+- `PRIHM` is not perfect either: "aged 55–74" then describes only the maintainer. Ask students which definition a developer would choose and why.
+:::
+
+## Follow-up: house value and income
+
+**What are the median value of their houses and the median total income of these couples?**
+
+These columns hold dollars or income brackets. Read each one's entry in **Chapter 2** before calculating.
+
+```{r}
+#| label: value-and-income
+#| include: false
+# Sort, then add weights until they pass half the total. Works for dollars and for ordered brackets.
+weighted_median <- function(x, w) {
+  o <- order(x)
+  x[o][which(cumsum(w[o]) >= sum(w) / 2)[1]]
+}
+special_codes <- c(88888888, 99999999)
+value_cap <- max(ind$Value[!ind$Value %in% special_codes])
+house_values <- filter(empty_nesters, !Value %in% special_codes)
+median_value <- weighted_median(house_values$Value, house_values$WEIGHT)
+capped_share <- with(house_values, sum(WEIGHT[Value == value_cap]) / sum(WEIGHT))
+couple_incomes <- filter(empty_nesters, CFInc != "Not available")
+median_income_bracket <- as.character(weighted_median(couple_incomes$CFInc, couple_incomes$WEIGHT))
+under_15 <- c("0 to 4 years", "5 to 6 years", "7 to 9 years", "10 to 11 years", "12 to 14 years")
+adults_not_applicable <- sum(ind$TotInc == 99999999 & !ind$AGEGRP %in% c(under_15, "Not available"))
+```
+
+::: smaller
+| Column | What its Chapter 2 entry says | What it means here |
+|:-----------|:---------------------------------------------|:-----------------------------------|
+| `Value` (p. 130) | The owner's estimate of the dwelling's value, in dollars. `88888888` means not available and `99999999` not applicable. "In some cases, high values have been top coded." | `r share_label(capped_share)` of these houses sit at the file's maximum, `r dollars(value_cap)`. Report the median, which the cap does not move. |
+| `CFInc` (p. 92) | The sum of the total incomes of everyone in the census family, here both partners. Stored in brackets, the top one "\$250,000 and over". | The answer is a bracket. Brackets cannot be averaged. |
+:::
+
+::: fragment
+**Answer:** median house value `r dollars(median_value)`. Median couple income `r median_income_bracket`.
+:::
 
 ::: notes
-Ownership includes a home with a mortgage. A child can live in an owner-occupied dwelling without owning property. The individual file has a larger sample than the hierarchical file and includes tenure and primary maintainer status. It is a natural choice for this exercise. Use a published count first if it already answers the project question.
+Page numbers are the guide's printed numbers. A PDF viewer shows one more. These couples have far more housing wealth than income, so they would likely pay for a condo from the sale of their house. The guide does not say where `Value` is top-coded. Of the `r count_label(sum(ind$Value == value_cap))` rows at the maximum in the whole file, `r count_label(sum(ind$Value == value_cap & ind$CMA == "Vancouver"))` are in Vancouver CMA. To find the median bracket, sort the brackets from lowest to highest and add weights until they pass half the total.
+
+Why not another income column? `HHInc` holds household income in the same brackets. It differs from `CFInc` when someone outside the couple lives in the home. `TotInc` (p. 115) is the person's own income in dollars, with special codes, top-coded and bottom-coded. On the maintainer's row it gives one partner's income, not the couple's. A puzzle in `TotInc`: the guide says 99999999 "is applied to all persons aged less than 15 years." Yet `r count_label(adults_not_applicable)` rows aged 15 or older carry it, including `r sum(empty_nesters$TotInc == 99999999)` of the maintainers in this group. The hierarchical file shows the same pattern, so it comes from Statistics Canada's data. Treat these values as missing.
+:::
+
+## Practice - Empty nesters
+
+Return to the developer's question from the start of this section. Use the 2021 individual PUMF for Vancouver CMA and count **households**, not people.
+
+1. Of the couples aged 55–74 with no children at home who own a single-detached house with three or more bedrooms, how many have **no mortgage**?
+2. Do couples like these **downsize when they move**? Among all couples aged 55–74 with no children at home, compare the dwelling types of those who moved in the past five years with those who did not.
+
+Ask AI which variables it used and how it treated special codes. Use the PDF guide beside the RDS to check its answer.
+
+```{r}
+#| label: empty-nester-practice
+#| include: false
+mortgage_free <- filter(empty_nesters, PresMortG == "Without mortgage")
+couple_moves <- ind |>
+  filter(CMA == "Vancouver", AGEGRP %in% empty_nester_ages,
+         CFSTAT == "Married spouse or common-law partner without children",
+         PRIHM == "Person is primary maintainer",
+         DTYPE != "Not available", !Mob5 %in% c("Not available", "Not applicable")) |>
+  mutate(moved = Mob5 != "Non-movers") |>
+  summarise(apartment = sum(WEIGHT[DTYPE == "Apartment"]) / sum(WEIGHT),
+            detached = sum(WEIGHT[DTYPE == "Single-detached house"]) / sum(WEIGHT),
+            .by = moved)
+movers <- filter(couple_moves, moved)
+stayers <- filter(couple_moves, !moved)
+```
+
+::: notes
+Question 1: About `r count_label(round(sum(mortgage_free$WEIGHT)))` of the `r count_label(round(sum(empty_nesters$WEIGHT)))` households have no mortgage (`r count_label(nrow(mortgage_free))` sampled). `PresMortG` records whether the household has mortgage payments.
+
+Question 2: `Mob5` compares each person's address in 2021 with the address five years earlier. Of couples who moved, `r share_label(movers$apartment)` lived in an apartment in 2021 and `r share_label(movers$detached)` in a single-detached house. Of couples who did not move, the shares were `r share_label(stayers$apartment)` and `r share_label(stayers$detached)`. The census records where movers live now, not their previous dwelling, so it cannot show a move from a house to a condo directly. Movers also include couples who arrived from outside Vancouver.
 :::
 
 # Hierarchical PUMF {style="box-sizing: border-box;"}
@@ -525,24 +658,12 @@ Ask students to name a household the individual file cannot classify using only 
 
 ## Inside the hierarchical PUMF
 
-Each row is one person. Scroll down the household ID (`HH_ID`) and compare the person IDs (`PP_ID`). Which rows belong to the same home?
-
-::: panel-tabset
-### 2021
+Each row in the 2021 hierarchical file is one person. Scroll down the household ID (`HH_ID`) and compare the person IDs (`PP_ID`). Which rows belong to the same home?
 
 ```{r}
 #| label: hierarchical-2021-preview
 raw_preview(hier, "2021 hierarchical PUMF")
 ```
-
-### 2016
-
-```{r}
-#| label: hierarchical-2016-preview
-hier_2016 <- readRDS("data/2016_census_pumf_hier.rds")
-raw_preview(hier_2016, "2016 hierarchical PUMF")
-```
-:::
 
 ## Can you tell whether both partners earned income?
 
@@ -597,13 +718,12 @@ First establish that the two household members are partners in the same census f
 
 | Census | People in individual file | People in hierarchical file | Households in hierarchical file |
 |-----------------|------------------:|------------------:|------------------:|
-| 2016 | `r count_label(nrow(ind_2016))` | `r count_label(nrow(hier_2016))` | `r count_label(n_distinct(hier_2016$HH_ID))` |
 | 2021 | `r count_label(nrow(ind))` | `r count_label(nrow(hier))` | `r count_label(n_distinct(hier$HH_ID))` |
 
 The individual file samples about **1 in 37 people**. The hierarchical file samples about **1 in 100 households** and releases up to seven person records per household. Household links make it easier to recognize a family.
 
 ::: notes
-These are separate samples. IDs cannot link the two files or follow people from 2016 to 2021. At the seven-record cap a household could have additional members. Our two-person couple example avoids that issue. The hierarchical file identifies fewer CMAs and uses broader categories for some variables. Check each year's guide before pooling files. [Statistics Canada, hierarchical PUMF methodology](https://www.statcan.gc.ca/sites/default/files/media/14285-eng.pdf)
+The two files use separate samples and their IDs cannot link records across files. At the seven-record cap a household could have additional members. Our two-person couple example avoids that issue. The hierarchical file identifies fewer CMAs and uses broader categories for some variables. [Statistics Canada, hierarchical PUMF methodology](https://www.statcan.gc.ca/sites/default/files/media/14285-eng.pdf)
 :::
 
 ## Which source would you open first?
@@ -624,7 +744,6 @@ The two PUMFs also differ in which variables they publish. If only the hierarchi
 
 | In `c407/data/` | Individual                 | Hierarchical                |
 |-----------------|----------------------------|-----------------------------|
-| 2016            | `2016_census_pumf_ind.rds` | `2016_census_pumf_hier.rds` |
 | 2021            | `2021_census_pumf_ind.rds` | `2021_census_pumf_hier.rds` |
 
 The **PDF guides** beside the PUMFs define each variable and its special codes. For Census Profile maps and counts, use `cancensus` to request your own geography and variables. [More on using Census Profile data in R](14_census.html)
