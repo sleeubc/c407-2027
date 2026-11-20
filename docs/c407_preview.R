@@ -32,8 +32,8 @@ preview_table <- function(df) {
 preview_print <- function(x, ...) knitr::knit_print(preview_table(x))
 
 # Show source rows in file order. Geometry cells expand to their coordinates.
-raw_preview <- function(data, label) {
-  rows <- as.data.frame(head(data, 50))
+raw_preview <- function(data, label, n = 50) {
+  rows <- as.data.frame(head(data, n))
   for (name in names(rows)) {
     column <- rows[[name]]
     if (inherits(column, "sfc")) {

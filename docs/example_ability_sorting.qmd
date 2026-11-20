@@ -16,7 +16,7 @@ format:
     progress: true
     history: false
     hash: true
-    footer: "COMM 407 example"
+    footer: "Example"
     code-fold: true
     code-summary: "Code"
 execute:

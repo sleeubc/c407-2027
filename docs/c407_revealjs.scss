@@ -219,6 +219,11 @@ $code-block-font-size: 0.82em;
   background: #eaf4f7;
 }
 
+.reveal .work-status-preview th {
+  max-width: 32ch;
+  white-space: normal;
+}
+
 .reveal .raw-preview th:first-child,
 .reveal .raw-preview td:first-child {
   position: sticky;

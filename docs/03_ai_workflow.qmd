@@ -1,6 +1,6 @@
 ---
 title: "Working with AI"
-subtitle: "COMM 407 · Prompt, read, and check"
+subtitle: "COMM 407 · An analysis in conversation"
 author: "Sanghoon Lee"
 date: today
 date-format: "D MMMM YYYY"
@@ -23,11 +23,30 @@ format:
     hash: true
     link-external-newwindow: true
     code-line-numbers: false
-    footer: "COMM 407"
+    include-in-header:
+      text: |
+        <style>
+        .reveal .prompt-timeline { font-size: 0.9em; }
+        .reveal .prompt-timeline blockquote {
+          color: #0b486b; border-left: 3px solid #0b6b8a;
+          padding-left: 0.7em; margin: 0.35em 0 0.8em;
+        }
+        .reveal .prompt-timeline blockquote p { margin: 0.3em 0; }
+        .reveal .prompt-timeline .recorded-choice {
+          color: #a51f32; margin: 0.35em 0 0.9em;
+        }
+        </style>
+resources:
+  - ai_workflow/housing_supply.qmd
+  - ai_workflow/housing_supply_report.qmd
+  - ai_workflow/housing_supply_slides.qmd
+  - ai_workflow/housing_supply_report.pdf
+  - ai_workflow/housing_supply_slides.pdf
+  - ai_workflow/sales_mix_starter.qmd
 execute:
   eval: true
   echo: true
-  error: true
+  error: false
   warning: false
   message: false
 ---
@@ -35,430 +54,757 @@ execute:
 ```{r}
 #| label: setup
 #| include: false
-knitr::opts_chunk$set(comment = NA)
-```
-
-## AI writes the first draft; you own the result
-
-- You work with a coding agent from today: in class, in practice exercises, and in the research project.
-- You are responsible for every number on your slides, whoever typed the code.
-
-::: {.key-point}
-Your job shifts from writing code to guiding and checking it.
-:::
-
-## The course has three parts
-
-::: {.small}
-| Part | Decks | What you learn |
-|---|---|---|
-| Work with an agent | 01–03 | Get a first analysis in minutes, and see where it goes wrong |
-| Research design | 04–07 | Ask a question worth answering, and choose a fair comparison |
-| Read and check code | 08–20 | Read every line the agent writes, and catch silent errors |
-:::
-
-::: {.key-point}
-The agent writes code faster than you will. Whether its answer is right depends on your question and your checks.
-:::
-
-::: {.notes}
-- The order is deliberate. Students see what an agent can do, start on a research question while there is time for feedback, and then learn the code they need to review their own project.
-- The exams are written without AI and test reading code, not writing it. The last section of this deck says how to study for them.
-:::
-
-# Prompt
-
-## Two kinds of AI tools
-
-- **Chat tools in a browser.** They see only what you paste: your question, code, and output.
-- **Coding agents in Positron or the Terminal.** They read the files in your `c407` folder, write code, and run it. 
-
-::: {.key-point}
-We use coding agents in this course. Install one on the next slide.
-:::
-
-## Install a coding agent in Positron
-
-A coding agent reads the files in your `c407` folder, writes code, and runs it. We use one from today on.
-
-1. Open the **c407 folder** as your workspace.
-2. Open the **Extensions** view.
-3. Search for **Codex** or **Claude Code**, and click **Install**.
-4. Open the agent's panel and sign in with your ChatGPT or Claude account.
-
-Signing in with an account needs no API key. Each tool needs a plan that includes it.
-
-::: {.warning}
-Check the publisher before you install: **OpenAI** for Codex, **Anthropic** for Claude Code. Lookalike extensions exist.
-:::
-
-::: {.notes}
-- Shortcut key for the Extensions view: **Ctrl+Shift+X** on Windows, **Cmd+Shift+X** on macOS.
-- Positron installs extensions from Open VSX, not the VS Code Marketplace.
-- If the extension does not appear, install the agent's command-line version and run it in Positron's Terminal.
-- TODO: Say which plans include each agent and what they cost, and what a student without a paid plan should do.
-:::
-
-## Check that the agent reads the course rules
-
-Ask your agent:
-
-```text
-What does AGENTS.md say about data/bca262.rds?
-```
-
-It should answer from the file: one row per sale, sales end on 11 March 2026, and a few other traps in the data.
-
-::: {.key-point}
-`AGENTS.md` holds the course rules for the agent. An agent that cannot find it is not working in your `c407` folder.
-:::
-
-::: {.notes}
-- If the agent says it cannot find the file, the student opened a folder inside `c407`, or the ZIP file was not extracted. Go back to "Open the c407 folder as a workspace".
-- Codex reads `AGENTS.md` automatically. Claude Code reads it through `CLAUDE.md`. The next slide explains both.
-- TODO: Run this prompt in Codex and in Claude Code in a fresh copy of the student folder, and replace the expected answer with what they say.
-:::
-
-## AGENTS.md gives the agent the course rules
-
-- `AGENTS.md` in your `c407` folder lists where files go, which packages to use, the data traps in this course, and the checks the agent should report, such as row counts after each join.
-- Codex reads it automatically. Claude Code reads it through `CLAUDE.md`, which is also in your folder.
-- You don't need to repeat these rules in your requests.
-
-## Tell the agent the goal and the file
-
-::: {.small}
-```text
-In a new Quarto document, chart the median sale price by year
-in the City of Vancouver from data/bca262.rds,
-separately for single-family and strata homes.
-```
-:::
-
-- State the choices you have already made: the place, the years, the property types.
-
-::: {.key-point}
-The agent knows R. Only you know what you want to measure.
-:::
-
-# Demo: how have Vancouver prices changed?
-
-## The prompt
-
-::: {.small}
-```text
-How have home prices in the City of Vancouver changed since 2000?
-Make a chart of the median sale price by year from data/bca262.rds,
-in a new Quarto document.
-```
-:::
-
-`data/bca262.rds` holds BC Assessment's record of home sales in Metro Vancouver, one row per sale.
-
-::: {.notes}
-- Students can paste the prompt into their own agent while the class goes through the two runs on the next slides. Their runs will differ in wording and may differ in the choice the agent makes.
-- The agent saves a `.qmd` file in `scripts/`, like the document you built in deck 02.
-:::
-
-## One run: a chart and a conclusion
-
-```{r}
-#| label: van
-#| include: false
 library(tidyverse)
-bca <- read_rds("data/bca262.rds")
-van <- bca |> filter(juris_label == "City of Vancouver")
+knitr::opts_chunk$set(comment = NA)
+
+# Saved results from housing_supply.html, also in the report's Appendix, p. 5
+# (15 November 2026). Lecture examples use this snapshot, not new API calls.
+# The source table has 20 areas; it excludes CMHC's First Nations aggregate,
+# which has no matching census denominator in the analysis.
+housing_snapshot <- read_csv("docs/ai_workflow/housing_snapshot.csv") |>
+  mutate(completion_share = completions / dwellings_2016)
+comparison <- housing_snapshot |>
+  filter(municipality %in% c("Vancouver", "Langley", "Coquitlam")) |>
+  arrange(desc(completions))
 ```
 
+## Programming in English {.center}
+
+::: {style="font-size: 1.55em; margin: 1.5em 0 0.8em;"}
+“The hottest new programming language is English”
+:::
+
+[Andrej Karpathy, 24 January 2023](https://x.com/karpathy/status/1617979122625712128)
+
+::: {.notes}
+- Open with the quotation. Ask: what would you tell a computer to do if you could describe the task in ordinary language?
+- Transition: today we will watch an analysis develop through requests, choices, and revisions. Students will then try a small project themselves.
+- The original post is linked above. Wording and date are also preserved in the American Dialect Society archive: https://listserv.linguistlist.org/pipermail/ads-l/2023-October/164261.html.
+:::
+
+## What you will do today
+
+Watch an analysis take shape, then try the workflow yourself.
+
+1. Tell an agent what you want to learn.
+2. Choose among the options it offers.
+3. Run the analysis and inspect the output.
+4. Ask for a specific revision.
+5. Save a result you can explain.
+
+::: {.key-point}
+You do not need to know every R function yet. You do need to decide what the analysis should do.
+:::
+
+::: {.notes}
+- Deck 02 taught students to open, run, and render a Quarto document. Today they use those skills with an agent.
+- Research design follows in decks 04–07. Reading the code becomes the focus in decks 08–20.
+- Keep the emphasis on doing analysis. Checks belong within the workflow, rather than as a separate catalogue of ways AI can fail.
+:::
+
+## The example: housing supply
+
+**Where is the Vancouver region adding housing?**
+
+- CMHC housing completions by municipality, 2016–2025
+- Census dwelling counts to compare places of different sizes
+- Charts and a map, followed by a report and presentation
+
+::: {.key-point}
+The first request does not contain the whole analysis. The question becomes more precise as we see the results.
+:::
+
+::: {.notes}
+- Define completion: a newly built home ready to be occupied. The example measures construction, not sales or affordability.
+- The supplied recording shows Claude Code in Positron. Students can practise the same workflow with their installed coding agent; their wording and outputs may differ.
+- Sources: companion analysis, housing_supply.qmd; report, pp. 1–4.
+:::
+
+## Open the recording and companion files
+
+[**Watch the workflow on Kaltura**](https://learning.media.ubc.ca/media/t/0_7qi7ierz) · 2× speed · 26:57 · no audio
+
+| | Read the result | Download the source |
+|---|---|---|
+| Analysis | Follow in the recording | [Analysis `.qmd`](ai_workflow/housing_supply.qmd){download="housing_supply.qmd"} |
+| Report | [Report PDF](ai_workflow/housing_supply_report.pdf) | [Report `.qmd`](ai_workflow/housing_supply_report.qmd){download="housing_supply_report.qmd"} |
+| Presentation | [Slides PDF](ai_workflow/housing_supply_slides.pdf) | [Slides `.qmd`](ai_workflow/housing_supply_slides.qmd){download="housing_supply_slides.qmd"} |
+
+::: {.small}
+To rerun the example, put all three `.qmd` files in your `c407/scripts/` folder. It needs the analysis packages and a CensusMapper key; the PDFs can be read without them.
+:::
+
+::: {.notes}
+- Open Kaltura in its own tab before class and narrate the recording. Its 2× playback is already built into the uploaded file; leave the player at 1× for the times in this deck.
+- The following slides are prompts and pause points, not a second presentation to read over the video. Use them when a decision needs discussion, then return to the recording.
+- The companion report and slides source scripts/housing_supply.qmd, so preserve that folder structure when rerunning. Their setup loads tidyverse, cmhc, ggrepel, cancensus, sf, and tmap through the analysis. The course project uses execute-dir: project. CensusMapper access is introduced later in the course; no new API setup is needed for today's independent exercise.
+:::
+
+## 01:04–03:16 · Starting the analysis {.prompt-timeline}
+
+**Prompt · [01:04](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=64)**
+
+> I would like to study housing supply by municipality in Vancouver CMA. Create a qmd file.
+
+**Prompt · [02:06](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=126)**
+
+> I would like to use the CMHC data.
+
+**Prompt · [03:16](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=196)**
+
+> Sounds good. I will follow your recommendation.
+
+::: {.notes}
+Times link to the uploaded 2× recording; leave the player at 1×. Blue quotations reproduce submitted prompts; red Selected lines on later slides reproduce menu choices. Line breaks are combined where needed. Times are accurate to approximately two seconds. The recommendation accepted at 03:16 is annual completions, 2016–2025, by dwelling type.
+:::
+
+## 06:44 · Requesting the first chart {.prompt-timeline}
+
+**Prompt · [06:44](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=404)**
+
+> Can you generate a plot that shows ALL new construction trend by municipality?
+
+
+## 09:20 · Revising the chart {.prompt-timeline}
+
+**Prompt · [09:20](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=560)**
+
+> I do not like the chart. Each figure is just too small. Remove it.
+>
+> Instead...
+>
+> Combine city and township that have the same name.
+>
+> Let's focus on major municipalities.
+>
+> Generate one figure, with each municipality in different color.
+
+
+## 09:26–09:30 · Defining the municipalities {.prompt-timeline}
+
+**AI asks · [09:26](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=566)**
+
+Langley has a City and a Township, which I'll combine into 'Langley'. North Vancouver also has two areas with the same name: the City and the District. Should I combine those into 'North Vancouver' too?
+
+::: {.recorded-choice}
+**Selected:** Yes, combine (Recommended)
+:::
+**AI asks · [09:30](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=570)**
+
+Which municipalities should the single line chart show? Each gets its own colour. Ranking is by total homes completed in 2016–2025, with Langley combined.
+
+::: {.recorded-choice}
+**Selected:** Top 7, over 10,000 homes
+:::
+
+
+## 10:44–11:44 · Adjusting for size {.prompt-timeline}
+
+**Prompt · [10:44](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=644)**
+
+> The plot is not very informative, because some municipalities are bigger than others. Thoughts?
+
+**Prompt · [11:44](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=704)**
+
+> #2 makes sense. Update the plot.
+
+::: {.notes}
+Option #2 is cumulative completions as a share of 2016 housing stock. An annual-completion sentence was typed and then deleted before the second prompt was submitted; the quotation here records only the submitted wording.
+:::
+
+## 13:00–14:08 · Labels and a map {.prompt-timeline}
+
+**Prompt · [13:00](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=780)**
+
+> The figure looks good, but the legend is not necessary because we have labels on the plot.
+
+**Prompt · [14:08](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=848)**
+
+> I want to see if there is a spatial pattern. Can you show the cumulative new construction percentage on a map? We do not have to limit to major municipalities.
+
+
+## 14:18 · Showing Metro Vancouver A {.prompt-timeline}
+
+**AI asks · [14:18](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=858)**
+
+Metro Vancouver A (unincorporated land, mostly UBC by population) is the largest area on the map at 869 km², mostly mountains north of the city. Its value, 40% of its 2016 stock, is the highest, and it comes mostly from UBC. How should the map show it?
+
+::: {.recorded-choice}
+**Selected:** Grey, with a note (Recommended)
+:::
+
+::: {.notes}
+This reproduces the AI’s question, including its description of the geography and value; it is not an independent verification of those claims. The selected option adds a note explaining why the area is grey.
+:::
+
+## 14:26 · Showing First Nations reserves {.prompt-timeline}
+
+**AI asks · [14:26](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=866)**
+
+CMHC reports all First Nations reserves together as one entry, so individual reserves have no completions of their own. Combined, their completions equal about 37% of their 2016 dwellings. How should the map show the reserves?
+
+::: {.recorded-choice}
+**Selected:** Grey, 'grouped by CMHC' (Recommended)
+:::
+
+::: {.notes}
+The AI’s phrase “have no completions of their own” means no separately reported completions in this dataset. It does not mean no homes were completed. The unselected alternative would assign the grouped rate to every reserve.
+:::
+
+## 14:30 · Choosing the map classes {.prompt-timeline}
+
+**AI asks · [14:30](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=870)**
+
+How should the colour classes be set? Values range from 2% (Lions Bay) to 40%. Note: Vancouver is 18% and North Vancouver 21%, so a break at 20% puts them in different classes.
+
+::: {.recorded-choice}
+**Selected:** Every 10 points (Recommended)
+:::
+
+::: {.notes}
+The classes selected are under 10%, 10–20%, 20–30%, and 30% and over. This slide reproduces the AI’s question; percentages are rounded as displayed in the recording.
+:::
+
+## 15:42–17:26 · Revising the map and chart {.prompt-timeline}
+
+**Prompt · [15:42](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=942)**
+
+> The legend covers some of Richmond.
+
+**Prompt · [17:26](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1046)**
+
+> I would like to see annual completion level, not cumulative one. Can you generate the plot for the major municipalities?
+
+
+## 17:28 · Choosing the denominator {.prompt-timeline}
+
+**AI asks · [17:28](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1048)**
+
+For annual completions as a % of the housing stock, which stock should each year be divided by? It matters most for fast-growing places: for Langley in 2025, a fixed 2016 stock gives 4.5%, but an updated stock gives 3.4%.
+
+::: {.recorded-choice}
+**Selected:** Updated stock (Recommended)
+:::
+
+2016 stock + homes completed in earlier years.
+
+::: {.notes}
+The selection uses an estimated stock and does not subtract demolitions. The AI option’s description calls it “a true annual growth rate”; that claim is too strong. Discuss it as annual completions divided by estimated starting stock.
+:::
+
+## 20:16–20:48 · Improving the map layout {.prompt-timeline}
+
+**Prompt · [20:16](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1216)**
+
+> in the map the legend wastes too much space. can you move the legend to the left of Richmond? Make sure that it will not cover any land.
+
+**Prompt · [20:48](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1248)**
+
+> The map is a bit slanted.
+
+
+## 21:36–23:32 · Writing the report {.prompt-timeline}
+
+**Prompt · [21:36](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1296)**
+
+> Generate a pdf report based on our analysis.
+
+**Prompt · [23:32](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1412)**
+
+> The annual graph shows interesting pattern. The municipality with highest level of new completion changes across years. Mention it in the quarto document and the pdf report.
+
+
+## 24:00–24:04 · Adding a summary table {.prompt-timeline}
+
+**Prompt · [24:00](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1440)**
+
+> Can you add a table at the end, that shows the cumulative new construction share by municipality?
+
+**AI asks · [24:04](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1444)**
+
+The PDF report already ends with Table 1, which shows each municipality's total completions 2016–2025 as a share of its 2016 stock (one number per municipality). Which table do you want at the end?
+
+::: {.recorded-choice}
+**Selected:** Total share, analysis only
+:::
+
+
+## 25:06–25:10 · Creating slides {.prompt-timeline}
+
+**Prompt · [25:06](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1506)**
+
+> Can you generate slides based on the report?
+
+**AI asks · [25:10](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1510)**
+
+Which tool should make the slides? Either way they'll end with the three backup slides the README requires: sources, a decision log, and a note on AI use.
+
+::: {.recorded-choice}
+**Selected:** Quarto slides (Recommended)
+:::
+
+
+## Before starting a conversation
+
+1. Open the **c407 folder** in Positron.
+2. Open your coding agent and check that it can read the project.
+3. Ask it to read the course rules:
+
+```text
+Read AGENTS.md. What rules should you follow when
+creating a Quarto analysis in this project?
+```
+
+Expect it to mention `scripts/`, readable R code, and asking before choices that change the answer.
+
+::: {.notes}
+- Agent installation belongs to deck 01. If a student is not set up, have them work with a partner for this demonstration, then complete setup before independent practice.
+- The course's CLAUDE.md imports AGENTS.md. Codex also supports AGENTS.md project guidance. Reading the rules is a setup check, not a guarantee of compliance.
+- Official setup references: https://developers.openai.com/codex/ide/ and https://code.claude.com/docs/en/vs-code. Project instructions: https://developers.openai.com/codex/guides/agents-md/ and https://code.claude.com/docs/en/memory.
+:::
+
+## What to watch for
+
+::: {.small}
+| Pause near… | In the recording | Ask yourself |
+|---|---|---|
+| 01:30 | A new Quarto document | What has been specified? What is still open? |
+| 09:30 | Choosing the municipalities | What does “major” mean? |
+| 11:30 | Comparing places of different sizes | What should we divide by? |
+| 17:30 | Annual versus cumulative completions | Does the chart answer the requested question? |
+| 23:30–26:30 | Report and slides | What should carry over from the analysis? |
+:::
+
+Times refer to the **2× recording**, with the player at 1×.
+
+::: {.notes}
+- These are approximate pause points verified against frames in the supplied recording, not exact chapter boundaries.
+- Suggested flow: play through the initial setup and data choice; pause for students to suggest the next request. Repeat at the size adjustment and annual-rate choice. Narrate the report and slides at the end.
+- At about 14:30, there is also a useful map decision about First Nations reserves. At 20:30, the legend placement is revised. Use these if time permits.
+:::
+
+## Begin with a question and a file
+
+The opening request in the recording:
+
+> I would like to study housing supply by municipality in Vancouver CMA. Create a qmd file.
+
+The first document has a title and a setup chunk. The next decision is **how to measure housing supply**.
+
+::: {.key-point}
+A broad first request is enough to begin. Resolve the important choices before asking for the full analysis.
+:::
+
+::: {.notes}
+- Video, about 01:30. The displayed prompt is transcribed from the recording.
+- Point out the YAML and setup chunk students learned in deck 02. Creating the file and choosing the analysis are separate steps.
+- Invite a student to propose the next prompt before resuming.
+:::
+
+## Agree on what to measure
+
+| Measure | What it tells us |
+|---|---|
+| Census dwelling count | How much housing exists at a census date |
+| Housing starts | How many homes began construction |
+| Housing completions | How many newly built homes became ready to occupy |
+
+The example chooses **annual completions, 2016–2025**, by dwelling type.
+
+::: {.key-point}
+When the agent offers options, choose the one that answers your question and say why.
+:::
+
+::: {.notes}
+- Video, about 02:30–06:30. The user selects CMHC, then accepts the recommendation of completions, 2016–2025, by dwelling type.
+- This is a choice for this example, not a rule that completions are always the right supply measure.
+- The recording explains that its existing CMHC file contains vacancy rates and cannot answer this question. The agent needs a different series. Source: load-completions in housing_supply.qmd.
+:::
+
+## Ask to inspect the data before plotting
+
+A reusable follow-up:
+
+```text
+Load the data and show me its structure before plotting.
+What does one row represent? Show the first and last rows,
+missing values, and any totals mixed with the detail rows.
+Check one total against the source.
+```
+
+In this example, an unnamed row is the **CMA total**. Adding it to the named municipalities would count homes twice.
+
+::: {.notes}
+- Video, about 03:30–05:30; source chunks load-completions, check-cma-total, and clean-completions.
+- The check compares the unnamed row with the sum of the named rows for each year, using only the All dwelling type. Equality is evidence for treating it as the total.
+- There is a second possible double count: All is already the sum of the dwelling types. Later totals must use All or the separate types, not both.
+- This displayed prompt is a teaching template, not a quotation from the recording.
+:::
+
+## Revise a chart by naming the problem
+
+The recording first shows many small charts. The instructor asks to focus on major municipalities and combine same-name cities and districts.
+
+The revised analysis:
+
+- Combines the two Langleys and the two North Vancouvers
+- Shows the **seven areas with the most completions**
+- Uses one chart with a label at the end of each line
+
+::: {.key-point}
+“Major municipalities” needs a definition. It could mean population, housing stock, or homes completed.
+:::
+
+::: {.notes}
+- Video, about 08:30–10:30. Pause on the options at 09:30 and ask which set students would choose.
+- Source chunks combine-municipalities and select-major-municipalities. Here the choice is top seven by total completions, not population. Delta is absent from the line chart because of that selection.
+- Combining places should follow the question, not just similar names. The two combined areas are the instructor's explicit choice in this example.
+:::
+
+## Ask whether the comparison is informative
+
+A follow-up from the recording:
+
+> The plot is not very informative, because some municipalities are bigger than others. Thoughts?
+
 ```{r}
-#| label: demo-pooled
+#| label: compare-counts-and-shares
 #| echo: false
-#| fig-width: 9
-#| fig-height: 3.2
-pooled <- van |>
-  filter(year(sale_date) <= 2025) |>
-  group_by(sale_year = year(sale_date)) |>
-  summarise(median_price = median(price))
-
-ggplot(pooled, aes(sale_year, median_price)) +
-  geom_line()
+comparison |>
+  transmute(
+    Municipality = municipality,
+    `Homes completed` = scales::comma(completions),
+    `2016 dwellings` = scales::comma(dwellings_2016),
+    `Completions / 2016 dwellings` = scales::percent(completion_share, accuracy = 1)
+  ) |>
+  knitr::kable(align = "lrrr")
 ```
-
-An agent without the course rules drew one line for all sales and wrote that prices were "nearly flat" from 2011 to 2015.
-
-The code ran without an error. Would you put this chart and sentence on a slide?
-
-::: {.notes}
-- This run was on 2026-10-18 with Claude Sonnet, before `AGENTS.md` asked agents to offer options and wait. It pooled houses and strata and called 2011–2015 "nearly flat". The chart here is redrawn from the same calculation.
-- Take a few answers before the next slide. Most students accept the chart: nothing on it looks wrong.
-:::
-
-## Both types rose; the mix hid it
 
 ::: {.small}
-```{r}
-#| label: demo-mix
-mix <- van |>
-  filter(year(sale_date) %in% c(2011, 2015)) |>
-  group_by(sale_year = year(sale_date)) |>
-  summarise(single_family = median(price[act_use_cat == "S/F Res"]),
-            strata = median(price[act_use_cat == "Strata Res"]),
-            all_sales = median(price),
-            strata_share = mean(act_use_cat == "Strata Res"))
-mix
-```
-:::
-
-```{r}
-#| label: demo-pct
-#| include: false
-pct <- function(x) round(100 * (x[2] / x[1] - 1))
-```
-
-Single-family prices rose `r pct(mix$single_family)`% and strata prices `r pct(mix$strata)`%, yet the median of all sales rose only `r pct(mix$all_sales)`%. Cheaper strata homes grew from `r round(100 * mix$strata_share[1])`% to `r round(100 * mix$strata_share[2])`% of sales.
-
-::: {.key-point}
-The code ran, the chart looked fine, and the sentence was wrong.
+Completions: 2016–2025. Selected rows from the companion report, Appendix. Langley combines City and Township. Demolitions are not subtracted.
 :::
 
 ::: {.notes}
-- Read the table, not the code: one row per year, with the median price of houses, of strata homes, and of all sales, and the share of sales that were strata.
-- Deck 10 returns to this pattern and teaches every function in the code.
+- Video, about 11:30. Ask students to compare the first and last numeric columns.
+- Vancouver has more completed homes, while Langley and Coquitlam have more relative to their initial stock. Neither column is intrinsically wrong; they answer different questions.
+- Values are calculated from the saved table in housing_snapshot.csv, extracted from the supplied rendered analysis and checked against report p. 5.
 :::
 
-## With the course rules, the agent asks before it draws
+## Specify annual or cumulative
 
-The same prompt in the `c407` folder, where `AGENTS.md` tells the agent to stop at choices that change the result:
+| You want to know… | Ask for… |
+|---|---|
+| How much was built over the decade? | Total completions ÷ 2016 dwellings |
+| How did construction vary each year? | Each year's completions ÷ an estimate of stock at that year's start |
 
-::: {.small}
-> The single-family median is about twice the strata median. The share of each type also changes from year to year. So if you take one median across all sales, it can move just because more condos sold that year, even when prices didn't change.
->
-> 1. One line per type (strata and single-family) on the same chart. *(Recommended.)*
-> 2. One median of all sales pooled together.
-> 3. Single-family homes only, or strata only.
->
-> Sales in the file end on 11 March 2026, so I'll stop the chart at 2025 either way.
-:::
+The example estimates the starting stock as:
 
-::: {.key-point}
-The agent writes the code. You decide where the analysis goes.
-:::
-
-::: {.notes}
-- Run on 2026-10-20 with Claude Opus 5.5 in a fresh copy of the student `c407` folder, so `AGENTS.md` was loaded. The quotes are its own words, shortened. Before asking, it counted the rows: 282,521 City of Vancouver sales. It also asked whether to adjust for inflation, with prices as recorded as its default.
-- Ask the class which option they would pick, and why. A live run may differ. If the agent pools without asking, go back to the previous two slides.
-- In the 2026-10-18 run, two other prompts came out right: sales per year (the agent dropped the partial 2026 and said why) and price per square foot of houses (it dropped sales without a floor area and said how many). Mechanical slips are now rare; choices like this one remain.
-:::
-
-## Option 1: one line per type
-
-```{r}
-#| label: demo-split
-#| fig-width: 9
-#| fig-height: 3.2
-by_type <- van |>
-  filter(year(sale_date) <= 2025) |>
-  group_by(act_use_cat, sale_year = year(sale_date)) |>
-  summarise(median_price = median(price), .groups = "drop")
-
-ggplot(by_type, aes(sale_year, median_price, colour = act_use_cat)) +
-  geom_line()
-```
-
-::: {.notes}
-- `van` holds the City of Vancouver sales in `bca`.
-- You do not need to read this code yet. Notice only that the agent's choice is one visible line: `group_by(act_use_cat, ...)`.
-- The agent listed its choices. Reading them and acting on them is the student's job.
-:::
-
-# Work with the agent
-
-## Manage the conversation (context window)
-
-Each new message is processed together with the whole conversation so far. Long conversations use up your plan's limit faster, and the answers can get worse: the AI loses early instructions and mixes in old versions of your code.
-
-- Use one conversation per task. Start a new one when the topic changes.
-- When answers get worse, ask for a short summary and paste it into a new conversation.
-- Point the agent to files instead of pasting their contents.
-
-## Work in small steps
-
-1. For anything with more than one step, ask for a plan before any code. Changing the plan is the cheapest way to change direction.
-2. Make one change at a time. Run it and check it before you go on.
-3. Save a copy, or commit if you use Git, before an agent edits several files.
-4. After two failed fixes, stop asking it to "try again". Restate the problem in a new conversation.
-
-::: {.key-point}
-Small steps keep every answer small enough to guide and check.
-:::
-
-## Keep API keys out of AI conversations
-
-- Some data sources give you a key, a password for downloads. Keys live in a file named `.Renviron`. Code reads them with `Sys.getenv()`.
-- Never paste a key into a chat, your code, or a submission.
-- A coding agent can open `.Renviron` like any file in `c407`. If a key appears in its output, treat the key as leaked.
-- If a key leaks, delete it in the provider's console and create a new one.
-
-::: {.notes}
-Students get their first key, for census data, at the end of deck 05.
-:::
-
-# Check
-
-## Will you notice if the AI is wrong?
-
-:::: {.columns}
-::: {.column width="50%"}
-**Visible errors**
-
-- The code stops with an error.
-- The chart looks obviously wrong.
-
-Ask the AI again.
-:::
-
-::: {.column width="50%"}
-**Silent errors**
-
-- The code runs and the chart looks fine.
-- The numbers are wrong.
-
-You must catch these yourself.
-:::
-::::
+**2016 dwellings + completions in earlier years**
 
 ::: {.warning}
-Common silent errors: a median that mixes property types, a join that duplicates rows, a wrong census vector, a geocoding match in the wrong city.
-:::
-
-## Check the row count after every join
-
-A join adds columns from a second table. Here each sale gets its neighbourhood's area:
-
-```{r}
-#| label: join-dup
-sales <- tibble(sale_id = 1:3, neigh = c("Kitsilano", "West End", "Marpole"))
-neigh_info <- tibble(neigh = c("Kitsilano", "Kitsilano", "West End", "Marpole"),
-                     area_km2 = c(5.5, 5.5, 2.0, 5.8))
-
-sales |> left_join(neigh_info, by = "neigh") |> nrow()
-```
-
-Three sales became four rows, because Kitsilano appears twice in `neigh_info`. Every total and average after this line counts that sale twice.
-
-::: {.key-point}
-`AGENTS.md` tells the agent to report row counts before and after each join. Reading them is your job.
+This is approximate: it does not subtract demolitions, and the census count was taken partway through 2016.
 :::
 
 ::: {.notes}
-- Deck 12 covers joins and this trap. It also shows `relationship = "many-to-one"`, which `AGENTS.md` tells the agent to add: it turns the silent duplicate into an error.
+- Video, about 17:30, revisits the annual-versus-cumulative choice. Ask students which numerator belongs in an annual chart.
+- The agent offers a fixed 2016 denominator, an updated denominator, or census counts updated at census years. The instructor chooses the updated estimate.
+- In the recording and companion slide 11, the wording “a true annual growth rate” is too strong. The numerator is gross completions and the denominator is estimated. Use “annual completions as a share of estimated stock.”
+- Source: compute-stock-growth in housing_supply.qmd; report, Limitations. Do not imply that completions equal the net change in the housing stock.
 :::
 
-## Check a file you did not make
+## Read the revised chart
 
-AI can write the import code. You check what it read, as in this made-up file:
+![](ai_workflow/assets/annual-completions.png){.plot-image fig-alt="Annual completions as a percentage of estimated starting housing stock for the seven areas with the most completions, 2016–2025. Lines fluctuate; the highest municipality changes across years."}
 
-```{r}
-#| label: import-check
-rents <- read_csv(I("area,units,median_rent
-Burnaby,24510,\"1,725\"
-Coquitlam,6875,1650
-Lions Bay,12,**
-Total,31397,1700"))
-glimpse(rents)
-```
-
-What goes wrong if you sum `units`, or average `median_rent`?
-
-## Three checks after any import
-
-1. **Rows:** compare the count with the source, and look at the first and last rows for notes and totals. In `rents`, the `Total` row would double `sum(units)`.
-2. **Types:** a number column read as `<chr>` hides symbols such as `**` (suppressed) or a comma, as in `median_rent`.
-3. **One known number:** check that a total matches the published figure.
-
-::: {.key-point}
-`AGENTS.md` tells the agent to run these checks and report them. Reading what it reports is your job.
-:::
-
-## What only you can check
-
-`AGENTS.md` makes the agent report row counts and the rows that missing values drop. Three checks stay with you:
-
-1. **Choices:** is each one right for your question?
-2. **Magnitudes:** compare with a number you know. Is a median Vancouver house price of $200,000 plausible?
-3. **Raw data:** plot it before you trust a summary.
-
-## Read
-
-By the end of the course, you are expected to understand every line of code in your project, whether you or the AI wrote it. Decks 08–20 teach you to read it. The habit starts today.
-
-When you meet a line you don't know:
-
-1. **Ask the agent.** Give your guess: "Line 12 of `scripts/prices.qmd`: I think it drops sales without a floor area. Am I right?" `AGENTS.md` tells it to check your guess, then explain what the line does to the rows and columns, and why.
-2. **Run the pipe up to the line**, and compare the result with the explanation.
-3. **Remove the line and rerun.** Whatever changes is what it does.
-
-::: {.key-point}
-Guess first, then ask or run. The guess is what you practise for the exam.
+::: {.small}
+What pattern would you ask the agent to investigate next?
 :::
 
 ::: {.notes}
-- To run part of a pipe, select it up to the end of the line, without the trailing `|>`, and press Ctrl+Enter (Cmd+Enter on macOS). Deck 02 showed how to run code in a document.
-- `?fn` opens the help page, and `example(fn)` runs its examples (deck 11).
+- Video, about 18:30, and source chunk plot-major-municipalities. Figure reused from the supplied companion slides (annual-rate-chart); sources are CMHC and the 2016 Census, as printed in the image.
+- At about 23:30, the instructor asks the agent to discuss the changing annual leader. This is an example of a new request motivated by looking at the output.
+- The top rotates; the chart alone does not establish that project timing causes that rotation. Ask for counts or a table before making a precise claim.
 :::
 
-## Ask a new conversation to review the work
+## Ask a new question with a map
+
+![](ai_workflow/assets/completions-map.png){.plot-image style="max-height: 510px;" fig-alt="Map of completions during 2016–2025 as a share of 2016 dwellings. Burnaby, Coquitlam and Langley are in the highest displayed class. Metro Vancouver A and First Nations reserves are grey."}
+
+::: {.tiny}
+Sources: CMHC completions and the 2016 Census. Demolitions are not subtracted.
+:::
+
+::: {.notes}
+- Video, about 14:30–16:30. The instructor asks whether there is a spatial pattern and expands beyond the seven selected areas.
+- Source: stock-growth-map in housing_supply_slides.qmd, using the analysis's data with larger labels for projection. Read the legend: this is the decade total relative to the 2016 stock, not the annual measure on the previous slide.
+- Grey does not mean zero. Reserves lack individually matched completions because CMHC groups them. Metro Vancouver A is intentionally grey because most of its land is not where its housing is located; its value is reported in the footnote.
+- Point out that class breaks and geographic coverage affect what readers see. The analysis notes that boundary changes were not fully checked.
+:::
+
+## Give feedback the agent can act on
+
+Two requests from the recording:
+
+> The figure looks good, but the legend is not necessary because we have labels on the plot.
+
+> In the map the legend wastes too much space. Can you move the legend to the left of Richmond? Make sure that it will not cover any land.
+
+::: {.key-point}
+Name the problem, the change, and anything that must be preserved. Then inspect the new output.
+:::
+
+::: {.notes}
+- Video, about 13:30 and 20:30. Capitalization normalized; wording otherwise follows the displayed requests.
+- Contrast a vague request such as “make it better” with the specific location and constraint in the second request.
+- The agent says it checked the result. Open the rendered chart yourself as well.
+:::
+
+## Turn the analysis into a report and slides
+
+The requests near the end of the recording:
+
+> Generate a pdf report based on our analysis.
+
+> Can you generate slides based on the report?
+
+The companion report and slides **run the code in `housing_supply.qmd`** and reuse its results.
+
+::: {.key-point}
+Keep one source for the calculations. Ask for a different explanation or layout when the audience changes.
+:::
+
+::: {.notes}
+- Video, about 21:30–26:30. Show the report PDF and then the companion slides PDF from the resource slide.
+- In both source files, run-analysis extracts the analysis chunks with knitr::purl() and runs them with source(). Students do not need to learn these functions today.
+- Inline R inserts computed numbers into prose. If the calculation changes, rerender all outputs. Existing PDFs do not update merely because the source changed.
+- A report has room for methods and qualifications; slides need readable figures and concise findings. Reusing code does not guarantee that the prose is accurate.
+:::
+
+## Check the explanation as well as the code
+
+**Supported by the analysis:** the annual leader changes, and completions relative to existing stock differ across places.
+
+**Possible explanations:** large projects finish in different years; transit or developable land may influence where construction occurs.
+
+A useful follow-up:
+
+```text
+Which sentences report results, and which offer explanations?
+For each explanation, say what additional evidence we would
+need to test it. Revise claims that go beyond our analysis.
+```
+
+::: {.notes}
+- Source: companion report, pp. 2–4, and companion slides 5–7.
+- The sentence saying a one-year ranking “says more about project timing” is stronger than the evidence. The report has not linked completions to individual projects.
+- Keep this short: the purpose is to teach a useful review request, not to turn the demonstration into a causal inference lecture. Decks 06–07 develop that topic.
+:::
+
+## Finish by rendering and inspecting
+
+Ask the agent to render, then open the result yourself.
+
+```text
+Render the document. Check that the figures and tables fit,
+and that the text describes the measure actually plotted.
+Tell me what you verified and what remains uncertain.
+```
+
+Check a number against its table, read the axes, and look for clipped labels or missing figures.
+
+::: {.notes}
+- The recording shows repeated rendering and inspection, including a blank slide-PDF problem near 25:30. A successful command is not sufficient evidence that an output is usable.
+- Rendering starts from the saved document, unlike a console session that may contain objects created elsewhere. Reconnect to deck 02.
+- The supplied PDFs are completed outputs to inspect; they are not evidence that all analytical assumptions have been verified.
+:::
+
+## When a step fails
+
+1. Give the agent the **file, command, and exact error**.
+2. Ask it to explain the cause before changing unrelated code.
+3. Rerun the failing step, then render the document.
+
+```text
+Rendering scripts/my_analysis.qmd failed with this error:
+<paste the error message>
+Explain the likely cause and fix the smallest relevant part.
+Keep the sample and measure unchanged.
+```
+
+::: {.notes}
+- In the recording's slide export problem, the agent tries a tiny test page to distinguish a browser/export problem from a problem in the slides. That is a useful troubleshooting pattern.
+- If fixes keep failing, ask for a short summary of the problem and what was tried, then start a fresh conversation with the relevant files.
+:::
+
+## Keep a record you can return to
+
+- Save the question, data source, choices, and caveats in the `.qmd`.
+- Work on one task at a time; save a copy or commit before a large revision.
+- When starting a new conversation, name the file and summarize the current goal.
+- Keep API keys in `.Renviron`; ask the agent to check whether a key is set without displaying it.
+
+::: {.notes}
+- Project files preserve the analysis beyond the chat. A handoff can say what is finished, what was checked, and what should happen next.
+- Long conversations can become hard to follow; avoid claims that a particular tool always retains or loses specific context.
+- Do not paste keys into the chat or source files. The independent project below uses a local data file and needs no new API key.
+:::
+
+## Learn from one line at a time
+
+From the housing-supply analysis:
+
+```r
+total_completions <- completions |>
+  filter(dwelling_type == "All")
+```
+
+Give your guess, then ask:
+
+```text
+I think this keeps the total across dwelling types for each
+municipality and year. Is that right? What rows disappear,
+and why do we need this step?
+```
+
+::: {.notes}
+- Correct: it keeps only the All category, removing the separate types so they are not added to their own total. filter() selects rows; it does not sum them.
+- Students should run the step and compare the result with the explanation. They do not need to memorize all the functions in this example now.
+- Exams are without AI and emphasize reading code. From deck 08, use the Know, Recognize, and Look up lists to guide study.
+:::
+
+# Try it yourself
+
+## Project: the mix of home sales
+
+**How did the share of strata sales change in Vancouver and Surrey from 2016 to 2025?**
+
+- Use the course file `data/bca262.rds`: one row per sale.
+- Compare **City of Vancouver** with **City of Surrey**.
+- Keep single-family and strata residential sales.
+- Make a chart, a small check table, and a short interpretation.
+
+::: {.key-point}
+Strata share = strata sales ÷ (strata sales + single-family sales).
+:::
+
+::: {.notes}
+- This is an ungraded practice project that uses the same workflow on a different question. The data are already in the student c407 folder; no new API or download is needed.
+- Strata includes strata residential properties, not just apartments. The outcome is the mix of transactions, not the mix of the housing stock and not new construction.
+- Confirmed field names in the supplied data: juris_label, sale_date, and act_use_cat. Categories are S/F Res and Strata Res. The two jurisdiction labels above match the file.
+- The period is fixed at complete years 2016–2025. The file ends on 11 March 2026, so 2026 is excluded.
+:::
+
+## Start with an inspection request
 
 ::: {.small}
 ```text
-Review scripts/prices.qmd. My goal: <your goal>.
-List every choice that could change the answer.
-Do not edit the file.
+Read AGENTS.md. I want to compare the strata share of home
+sales in City of Vancouver and City of Surrey, 2016–2025,
+using data/bca262.rds.
+
+Create scripts/sales_mix.qmd. First inspect the relevant
+variables, property-type labels, date coverage, and missing
+values. Explain what one row represents and propose a short
+plan. Do not make the chart yet.
 ```
 :::
 
-- Give it your goal. Whether a choice is right depends on what you want to measure.
-- Ask for evidence, not a verdict.
-
-::: {.key-point}
-Its flags are leads to check. "Looks fine" is not a check.
-:::
+You can also [download a starter `.qmd`](ai_workflow/sales_mix_starter.qmd){download="sales_mix_starter.qmd"}, save it as `scripts/sales_mix.qmd`, and ask the agent to continue that file.
 
 ::: {.notes}
-- Tested on 2026-10-20 with Claude Opus 5.5 in a fresh copy of the student `c407` folder, with file edits blocked. The file held the pooled code and "nearly flat" paragraph from the 2026-10-18 demo run, without its note on the mix. The goal was "How have home prices in the City of Vancouver changed since 2000?" The prompt also asked for row counts before and after each filter and join; the shorter prompt on this slide relies on `AGENTS.md` for those and is untested.
-- It led with the mix: from 2011 to 2015 the pooled median rose 2%, single-family 34%, strata 6%. It also flagged the partial 2026 and nominal dollars.
-- It listed seven choices and three style points, and said some barely move a median. Ask the class which ones change the answer.
+- Students may create the file through the agent or download the starter; they do not need both.
+- Have them read the proposed plan. Check that it names city jurisdiction, complete years, and the two residential categories.
+- This prompt and the next prompts are practice templates, not quotations from the recording. Each is sent only after the student has inspected the previous step.
 :::
 
-# Exam Prep
-
-## Know, Recognize, and Look up
-
-You write the exam without AI. Most questions ask you to read code: say what a line does, predict its output, or find a silent error.
+## Approve the calculation, then ask for a chart
 
 ::: {.small}
-| | What it means | How to study |
-|---|---|---|
-| **Know** | Write it without help | Write it from memory, then run it to check |
-| **Recognize** | Say what the line does | Guess what each line of the deck's code does, then run it to check |
-| **Look up** | Find it when you meet it | Don't memorize it. Use `?fn` or ask the agent |
+```text
+Use juris_label for the two cities and the year of sale_date
+for 2016–2025. Keep act_use_cat equal to "S/F Res" or
+"Strata Res". Report row counts before and after each filter.
+
+For each city and year, count both types and calculate
+strata sales / (strata sales + single-family sales).
+Report missing values; do not silently discard them.
+
+Plot that share over time, with one labelled line per city.
+Use a percentage axis from 0% to 100%. Render the document.
+```
 :::
 
-::: {.key-point}
-From deck 08 on, each deck that teaches code ends with these three lists. Spend your study time on the first two.
-:::
-
-# Before next class
-
-## Ask your agent one question
-
-1. Think of one thing you would like to know about home sales in Metro Vancouver.
-2. Ask your agent to answer it with a chart from `data/bca262.rds`, in a new Quarto document.
-3. Read what it reports: the choices it made, and the rows it dropped.
-
-Bring the document and one thing in it you are not sure about. Deck 04 uses your questions to practise research design.
+Does the chart show the requested **share**, rather than just the number of strata sales?
 
 ::: {.notes}
-- This is not graded. Its purpose is that every student has prompted an agent once, seen a result, and found something to question.
-- A few of these questions can open deck 04, as raw material for turning a topic into a research question.
+- If inspection reveals an unexpected issue, resolve it before sending this calculation prompt.
+- The full percentage axis is specified so students can compare absolute shares on the same scale. Annual counts remain in the check table to show how much data supports each point.
+- A complete city-year grid should contain ten years for each city. If a city-year is missing, investigate instead of treating it automatically as zero.
+:::
+
+## Check one point yourself
+
+Ask for a table with **city, year, strata sales, single-family sales, total sales, and strata share**.
+
+Choose Vancouver in 2016:
+
+1. Confirm that the two counts add to the total.
+2. Divide strata sales by total sales yourself.
+3. Check that this percentage matches the chart.
+
+::: {.key-point}
+A strata count can rise while its share falls. Keep the numerator and denominator visible.
+:::
+
+::: {.notes}
+- Ask students to use a calculator or the R Console for the division. They should record the actual counts and their calculation in the document.
+- Check all city-year rows for shares between zero and one, no missing shares, and the expected years. Those are useful mechanical checks, but one manual point connects the table to the chart.
+- A total of zero has an undefined share; investigate it rather than converting it to 0%.
+:::
+
+## Make one revision after looking at the result
+
+Choose something the first output makes you want to know:
+
+- Does the answer change if you compare five-year periods?
+- Is a change in share driven by more strata sales or fewer single-family sales?
+- Would a count chart help explain the share chart?
+
+Write a follow-up that says **what to change and why**. Keep the original result for comparison.
+
+::: {.notes}
+- Students choose one extension, not all three. Let the first result motivate their follow-up, as it did in the recording.
+- For pooled five-year shares, sum the counts first and divide. An unweighted average of annual shares gives each year the same weight even when sales counts differ.
+- This exercise deliberately does not supply the final answer. The point is to practise inspecting and steering an analysis.
+:::
+
+## Review the interpretation
+
+```text
+Review scripts/sales_mix.qmd without editing it.
+Does it answer the stated question? Check the sample,
+denominator, chart labels, and conclusions.
+Identify any claim that these sales data cannot support.
+```
+
+Then write your own short answer: **what changed, how you checked it, and what the result does not tell us**.
+
+::: {.notes}
+- A change in the share of strata sales does not directly measure new housing supply, the share of existing homes that are strata, or a causal change in buyer preferences.
+- The agent's review offers leads to check; do not accept “looks correct” as evidence.
+- Encourage students to explain one line of code in their own words, using the habit introduced earlier.
+:::
+
+## Bring your analysis to the next class
+
+- `scripts/sales_mix.qmd` and its rendered HTML
+- The chart, check table, and your manual check of one point
+- A short answer and one limitation
+- One follow-up prompt you used, what it changed, and a note on AI assistance
+
+Bring **one question you would investigate next**. Lecture 04 will turn those questions into research designs.
+
+::: {.notes}
+- This is practice, not a graded submission. Students may bring an unfinished analysis if they can explain where they got stuck and what they tried.
+- Do not ask students to reproduce the full housing-supply example before the next class. The smaller sales project is the independent exercise.
 :::

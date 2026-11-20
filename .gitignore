@@ -14,3 +14,6 @@
 
 /.quarto/
 /temp_c407s/
+
+# Lecture recording is hosted on Kaltura; retain the local copy outside Git.
+/docs/ai_workflow/ai_workflow_2x.mov

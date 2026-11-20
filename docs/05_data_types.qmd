@@ -21,7 +21,6 @@ format:
     hash: true
     link-external-newwindow: true
     code-line-numbers: false
-    footer: "COMM 407"
     include-after-body: c407_table_scroll.html
 execute:
   eval: true
