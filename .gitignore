@@ -1,7 +1,8 @@
-# Only docs/ is public. Everything else (admin/, data/, .Renviron,
-# _quarto.yml, _freeze/, _site/, publish.sh) stays local.
+# Only docs/ and AGENTS.md are tracked. Everything else (admin/, data/,
+# .Renviron, _quarto.yml, _freeze/, _site/, publish.sh) stays local.
 *
 !.gitignore
+!AGENTS.md
 !docs/
 !docs/**
 
