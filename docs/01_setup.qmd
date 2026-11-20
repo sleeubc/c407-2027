@@ -116,7 +116,7 @@ On Windows, right-click the ZIP file and choose **Extract All…**. Opening the 
 
 In the extracted **c407** folder, open the **data** folder.
 
-### How many `.rds` files are there?
+### How many individual census files end in `_ind.rds`?
 
 ::: {.answer-grid}
 **A.** 1
@@ -131,7 +131,7 @@ In the extracted **c407** folder, open the **data** folder.
 :::
 
 ::: {.notes}
-Answer: **C. 3.** `2016_census_pumf_ind.rds`, `2021_census_pumf_ind.rds`, and `bca262.rds`.
+Answer: **B. 2.** Look for `2016_census_pumf_ind.rds` and `2021_census_pumf_ind.rds`.
 :::
 
 ## Open the c407 folder as a workspace
@@ -170,6 +170,21 @@ Installation can take several minutes. Rerun it if you get a new computer or a n
 
 ::: {.key-point}
 Install packages in the Console, never inside a Quarto document.
+:::
+
+## Set up your CensusMapper API key {#censusmapper-key}
+
+1. Create a free account or sign in, then copy your personal API key from your account profile. [CensusMapper](https://censusmapper.ca/)
+2. With **c407** open in Positron, run `file.edit(".Renviron")` in the R Console. Add this line, replace the example text with your key, and save the file.
+
+```text
+CM_API_KEY=your_key_here
+```
+
+3. Restart the R session. In the Console, run `nzchar(Sys.getenv("CM_API_KEY"))`. **TRUE** means R found your key. You can now ask `cancensus` for data on a place or topic you choose.
+
+::: {.notes}
+Keep the key in your local .Renviron file. The check displays only TRUE or FALSE, so students can share their screen. If it returns FALSE, check that .Renviron is saved in the open c407 folder and restart R. [cancensus setup guide](https://mountainmath.github.io/cancensus/articles/cancensus.html)
 :::
 
 ## Use this start-up routine every class

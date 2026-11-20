@@ -11,4 +11,13 @@ document.addEventListener("wheel", function (event) {
   box.scrollLeft += event.deltaY * step;
   event.preventDefault();
 }, { passive: false });
+
+// Keep native table scrolling available while Reveal handles keys elsewhere.
+document.querySelectorAll(".raw-preview [role='region']").forEach(function (box) {
+  box.addEventListener("keydown", function (event) {
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(event.key)) {
+      event.stopPropagation();
+    }
+  });
+});
 </script>

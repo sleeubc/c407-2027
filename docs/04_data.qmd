@@ -1,0 +1,668 @@
+---
+title: "Data for your project"
+subtitle: "COMM 407 · Census data on places, people, and households"
+author: "Sanghoon Lee"
+date: today
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [simple, c407_revealjs.scss]
+    slide-number: c/t
+    transition: fade
+    background-transition: fade
+    center: false
+    width: 1280
+    height: 720
+    margin: 0.08
+    navigation-mode: linear
+    controls: true
+    progress: true
+    history: false
+    hash: true
+    link-external-newwindow: true
+    footer: "COMM 407"
+    include-after-body: c407_table_scroll.html
+execute:
+  echo: false
+  error: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(dplyr)
+library(ggplot2)
+library(sf)
+source("docs/c407_preview.R")
+knitr::opts_knit$set(root.dir = normalizePath("distribution/c407"))
+knitr::opts_chunk$set(fig.width = 6, fig.height = 3.0, dpi = 150, fig.align = "center")
+count_label <- scales::label_number(accuracy = 1, big.mark = ",")
+share_label <- scales::label_percent(accuracy = 0.1)
+dollars <- scales::label_dollar(accuracy = 1)
+map_theme <- theme_void(base_size = 15) +
+  theme(legend.position = "right", legend.key.height = grid::unit(0.6, "cm"),
+        plot.margin = margin(3, 4, 3, 4))
+```
+
+## Before you download Census Profile data
+
+Open **c407** in Positron and check that R can find your CensusMapper key. Run this in the Console.
+
+```r
+nzchar(Sys.getenv("CM_API_KEY"))
+```
+
+If you see **FALSE**, follow [Set up your CensusMapper API key in lecture 01](01_setup.html#/censusmapper-key), restart R, and check again. With **TRUE**, you're ready to request data for the places and topics you choose.
+
+## The Canadian census
+
+Statistics Canada takes the Census of Population **every five years**. In this course we have 2016 and 2021 data. Each census is a new snapshot. [About the Canadian census](https://www.statcan.gc.ca/en/census/census-engagement/about/brief-history)
+
+| Source | What can one row tell you? |
+|---|---|
+| **Census Profile** | A summary for a place, such as the number of renter households in BC. |
+| **Individual PUMF** | One sampled person's characteristics, such as their income and how they commute. |
+| **Hierarchical PUMF** | One sampled person's characteristics **and who else lives in their household**. |
+
+PUMF stands for **Public Use Microdata File**. Before asking AI for help, finish the sentence “One row of my result will represent …”
+
+::: {.notes}
+Recall the previous lecture's sales data, where one row represented a transaction. A source row and a result row can differ. For example, person records can produce one summary row for each income group.
+:::
+
+# Census Profile {style="box-sizing: border-box;"}
+
+In 2021, did most Vancouver households rent their home?
+
+## What does the Profile tell us about a place?
+
+Open the Canada profile and find **Private households by tenure**. The **Renter** row counts 4,953,840 households. The total above **Owner** gives the denominator of 14,978,940 private households. [Canada’s 2021 Profile table](https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/prof/details/page.cfm?Lang=E&DGUIDList=2021A000011124&GENDERList=1,2,3&STATISTICList=1,4&HEADERList=0&SearchText=Canada) · [Statistics Canada catalogue](https://www150.statcan.gc.ca/n1/en/catalogue/98-316-X2021001)
+
+You can look up the **same characteristic for different places**, from provinces to census tracts and dissemination areas. Other rows report age, languages spoken, education, and income.
+
+For a map, put **one area per row** and one characteristic per column. The published tenure counts already include the census survey weights.
+
+::: {.notes}
+The web table lists characteristics down the page. A cancensus download gives one row per geographic area. For tenure, read the 25% long-form table. To explore another topic, search for “Median after-tax income of household in 2020”. [2021 Profile download tables](https://www150.statcan.gc.ca/n1/en/catalogue/98-401-X)
+:::
+
+## Download a place and measure you choose
+
+This request downloads median after-tax household income for every census tract in Vancouver CMA, along with the tract boundaries.
+
+```{r}
+#| label: download-tract-income
+#| echo: true
+library(cancensus)
+tract_income <- get_census(
+  "CA21", regions = list(CMA = "59933"), level = "CT",
+  vectors = c(median_income = "v_CA21_907"), geo_format = "sf",
+  labels = "short"
+)
+```
+
+In your own script, try **Calgary** by changing `59933` to `48825`. For a different measure, replace the variable code `v_CA21_907` and give its column a matching name. [Browse regions and variables in CensusMapper](https://censusmapper.ca/api)
+
+```{r}
+#| label: profile-data
+#| include: false
+profile_areas <- function(regions, level, vectors = character()) {
+  get_census(
+    "CA21", regions = regions, level = level, vectors = vectors,
+    geo_format = "sf", labels = "short", quiet = TRUE
+  )
+}
+tenure <- c(private_households = "v_CA21_4237", renters = "v_CA21_4239")
+vancouver <- list(CMA = "59933")
+profile <- list(
+  provinces = profile_areas(list(C = "01"), "PR", tenure),
+  metro = profile_areas(vancouver, "CMA", tenure),
+  municipalities = profile_areas(vancouver, "CSD", tenure),
+  tracts = tract_income,
+  dissemination_areas = profile_areas(list(CT = "9330001.01"), "DA")
+)
+provinces <- st_transform(profile$provinces, 3347) |>
+  mutate(area = sub(" \\(.*$", "", name),
+         is_province = !GeoUID %in% c("60", "61", "62"),
+         renter_share = renters / private_households)
+metro <- st_transform(profile$metro, 3005)
+municipalities <- st_transform(profile$municipalities, 3005)
+city <- filter(municipalities, GeoUID == "5915022")
+tracts <- st_transform(profile$tracts, 3005)
+city_tracts <- filter(tracts, CSD_UID == city$GeoUID)
+example_tract <- filter(tracts, GeoUID == "9330001.01")
+das <- st_transform(profile$dissemination_areas, 3005)
+```
+
+## Inside the 2021 Census Profile downloads
+
+Choose a geography. Each row describes one area. Scroll to explore its fields, or open a `geometry` cell to see the boundary coordinates.
+
+::: {.panel-tabset}
+
+### Tracts
+
+```{r}
+raw_preview(profile$tracts, "Vancouver census tracts")
+```
+
+### Provinces and territories
+
+```{r}
+raw_preview(profile$provinces, "Canadian provinces and territories")
+```
+
+### Metro area
+
+```{r}
+raw_preview(profile$metro, "Vancouver metropolitan area")
+```
+
+### Municipalities
+
+```{r}
+raw_preview(profile$municipalities, "Vancouver census subdivisions")
+```
+
+### Dissemination areas
+
+```{r}
+raw_preview(profile$dissemination_areas, "Dissemination areas in tract 9330001.01")
+```
+
+:::
+
+## What does “Vancouver” include?
+
+:::: {.columns}
+::: {.column width="48%"}
+**Canada and its provinces**
+
+```{r}
+#| label: canada-bc
+#| fig-alt: "Canada with provincial and territorial boundaries. British Columbia is highlighted on the Pacific coast."
+ggplot(provinces) +
+  geom_sf(fill = "#e1e9eb", colour = "white", linewidth = 0.25) +
+  geom_sf(data = filter(provinces, GeoUID == "59"), fill = "#10788a", colour = "white") +
+  map_theme
+```
+
+British Columbia is highlighted. Canada has ten provinces and three territories.
+:::
+::: {.column width="48%"}
+**Vancouver census metropolitan area (CMA)**
+
+```{r}
+#| label: metro-and-city
+#| fig-alt: "Municipal boundaries in Vancouver CMA. The City of Vancouver is highlighted on the western side."
+ggplot(municipalities) +
+  geom_sf(fill = "#dae8ea", colour = "white", linewidth = 0.25) +
+  geom_sf(data = city, fill = "#10788a", colour = "#07516a", linewidth = 0.4) +
+  map_theme
+```
+
+The city is teal. The CMA includes nearby municipalities linked by commuting.
+:::
+::::
+
+::: {.notes}
+A municipality such as the City of Vancouver is a census subdivision (CSD). A CMA is a statistical area built around an urban core. Census divisions are another geography, used for areas such as counties and regional districts. These different boundaries answer different questions. [Statistics Canada’s illustrated geography glossary](https://www150.statcan.gc.ca/n1/pub/92-195-x/92-195-x2021001-eng.htm)
+:::
+
+## How small an area can we study?
+
+:::: {.columns}
+::: {.column width="48%"}
+**Census tracts in the City of Vancouver**
+
+```{r}
+#| label: city-and-tract
+#| fig-alt: "Census tracts within the City of Vancouver, highlighting tract 9330001.01 in the southeast."
+ggplot(city_tracts) +
+  geom_sf(fill = "#dbe9eb", colour = "white", linewidth = 0.24) +
+  geom_sf(data = example_tract, fill = "#10788a", colour = "#07516a", linewidth = 0.5) +
+  map_theme
+```
+
+The teal polygon is one census tract in southeast Vancouver.
+:::
+::: {.column width="48%"}
+**Dissemination areas inside that tract**
+
+```{r}
+#| label: tract-and-das
+#| fig-alt: "The highlighted Vancouver tract enlarged to show its nine dissemination areas."
+ggplot(das) +
+  geom_sf(fill = "#98cbd0", colour = "#174e5c", linewidth = 0.55) +
+  map_theme
+```
+
+These **`r nrow(das)` dissemination areas** make up tract **9330001.01**.
+:::
+::::
+
+::: {.notes}
+A dissemination area is the smallest standard area for which the Profile generally releases data. DAs cover Canada, including places outside CMAs. Some characteristics are suppressed in small areas. Tracts are available in CMAs and in certain larger census agglomerations. [Statistics Canada, census tracts](https://www150.statcan.gc.ca/n1/pub/92-195-x/2021001/geo/ct-sr/ct-sr-eng.htm)
+:::
+
+## Do most Vancouver households rent?
+
+```{r}
+#| label: city-metro-tenure
+bind_rows(st_drop_geometry(city), st_drop_geometry(metro)) |>
+  transmute(Geography = c("City of Vancouver", "Vancouver CMA"),
+            `Renter households` = renters, `All private households` = private_households,
+            `Renter share` = share_label(renters / private_households)) |>
+  preview_table()
+```
+
+A majority of households inside the **city** rented. Across the **CMA**, the renter share was below 40%. Which boundary fits a question about City of Vancouver housing policy?
+
+::: {.notes}
+Renter share equals renter households divided by all private households in the tenure table for the same area. The CMA includes the city. [Statistics Canada, 2021 Profile for metropolitan areas and municipalities](https://www150.statcan.gc.ca/n1/en/catalogue/98-401-X2021003)
+:::
+
+## Ask AI to map renter share by province
+
+> Use `cancensus` to download the 2021 Census Profile for Canada's provinces. Show renter households, all private households by tenure, and renter share. Map the share for the ten provinces.
+
+```{r}
+#| label: province-table
+provinces |>
+  st_drop_geometry() |>
+  filter(GeoUID %in% c("24", "35", "59")) |>
+  transmute(Province = area, `Renter households` = renters,
+            `Private households` = private_households, `Renter share` = share_label(renter_share)) |>
+  preview_table()
+```
+
+Three rows of the result. Check BC by dividing the first count by the second.
+
+::: {.notes}
+Request dataset CA21 with regions = list(C = "01") and level = "PR". The tenure vectors are v_CA21_4239 for renter households and v_CA21_4237 for the private-household total. This geography returns the provinces and territories. The exercise compares ten provinces, so the map marks the territories separately. [Statistics Canada, Census Profile downloads](https://www150.statcan.gc.ca/n1/en/catalogue/98-401-X)
+:::
+
+## What share of households rented in 2021? {.nostretch}
+
+```{r}
+#| label: province-renter-map
+#| out-width: 970px
+#| fig-width: 9.6
+#| fig-height: 4.2
+#| fig-alt: "Choropleth of renter share across Canada's ten provinces. Quebec has the highest share, near 40 percent. Territories are grey."
+province_bands <- c("Under 25%", "25 to <30%", "30 to <35%", "35% or more", "Territories")
+province_colours <- setNames(c("#d6eded", "#96cdcf", "#419b9f", "#07546a", "#e2e2df"), province_bands)
+province_map <- provinces |>
+  mutate(band = as.character(cut(renter_share, breaks = c(0, .25, .30, .35, 1),
+                                 labels = province_bands[1:4], right = FALSE)),
+         band = factor(if_else(is_province, band, "Territories"), levels = province_bands))
+ggplot(province_map) +
+  geom_sf(aes(fill = band), colour = "white", linewidth = 0.25) +
+  scale_fill_manual("Renter share", values = province_colours, drop = FALSE) +
+  map_theme
+```
+
+Quebec had the highest share. Ontario had more renter households. Why?
+
+## Use AI to map household income by census tract
+
+> Use `cancensus` to download and map median **after-tax household income in 2020** for each census tract in Vancouver CMA from the 2021 Census. Show three rows and label places with no published value.
+
+```{r}
+#| label: tract-income-table
+tracts |>
+  st_drop_geometry() |>
+  arrange(GeoUID) |>
+  slice_head(n = 3) |>
+  transmute(`Census tract` = GeoUID, `Median after-tax household income` = dollars(median_income)) |>
+  preview_table()
+```
+
+What does the first dollar amount mean for households in that tract? The Profile supplies the median directly.
+
+## Household income across Vancouver CMA {.nostretch}
+
+```{r}
+#| label: tract-income-map
+#| out-width: 970px
+#| fig-width: 9.5
+#| fig-height: 4.4
+#| fig-alt: "Map of median after-tax household income by Vancouver CMA census tract. Grey areas have no published value."
+income_bands <- c("Under $60,000", "$60,000 to <$80,000", "$80,000 to <$100,000",
+                  "$100,000 or more", "Unavailable")
+tract_map <- tracts |>
+  mutate(band = cut(median_income, breaks = c(-Inf, 60000, 80000, 100000, Inf),
+                    labels = income_bands[1:4], right = FALSE),
+         band = factor(coalesce(as.character(band), "Unavailable"), levels = income_bands))
+ggplot(tract_map) +
+  geom_sf(aes(fill = band), linewidth = 0.13, colour = "white") +
+  geom_sf(data = city, fill = NA, colour = "#252a30", linewidth = 0.45) +
+  scale_fill_manual("2020 median", values = setNames(
+    c("#f1e9bb", "#a5d6c3", "#4a9e9c", "#15576c", "#bbbbbb"), income_bands)) +
+  map_theme
+```
+
+The outline marks the city. The **`r sum(is.na(tracts$median_income))` grey tracts** have no published median.
+
+::: {.notes}
+The Profile variable is v_CA21_907, median after-tax income of household in 2020, in dollars. The geography is the 2021 Census. A missing median is distinct from zero. Ask students what this map can say about a place and whether it tells us an individual resident's income. [Statistics Canada, 2021 Census Profile](https://www150.statcan.gc.ca/n1/en/catalogue/98-316-X2021001)
+:::
+
+# Individual PUMF {style="box-sizing: border-box;"}
+
+In Vancouver CMA, what share of people in each ethnic or cultural origin group lived in an owner-occupied home?
+
+::: {.notes}
+Published Profile totals for origin and tenure describe the area separately. A tabulation that crosses the two measures for this population could also answer the question. The individual file lets students combine them on each person's record. “Owner-occupied” describes the home. The person being counted could be a child.
+:::
+
+## Inside the individual PUMF
+
+Each row is one sampled person. Follow a row from the person ID (`PPSORT`) across to household tenure and `WEIGHT`.
+
+::: {.panel-tabset}
+
+### 2021
+
+```{r}
+#| label: individual-2021-preview
+ind <- readRDS("data/2021_census_pumf_ind.rds")
+raw_preview(ind, "2021 individual PUMF")
+```
+
+### 2016
+
+```{r}
+#| label: individual-2016-preview
+ind_2016 <- readRDS("data/2016_census_pumf_ind.rds")
+raw_preview(ind_2016, "2016 individual PUMF")
+```
+
+:::
+
+## Four people in the individual file
+
+```{r}
+#| label: individual-records
+van <- filter(ind, CMA == "Vancouver")
+van |>
+  filter(PPSORT %in% c(18, 27, 98, 107)) |>
+  transmute(`Person ID` = PPSORT, `Ethnic or cultural origin` = ETHDER,
+            `Household tenure` = if_else(startsWith(as.character(Tenur), "Renter"),
+                                         "Renter / provided dwelling", as.character(Tenur)),
+            WEIGHT = round(WEIGHT, 2)) |>
+  preview_table()
+```
+
+The 2021 file has **one row per sampled person**. Each person shown represents about 37 residents. `Tenur` describes the home where that person lives.
+
+::: {.notes}
+PPSORT is the person ID. ETHDER is the derived ethnic or cultural origin variable. It has a category for multiple responses and differs from VISMIN, the visible minority variable. Tenur groups renters with people in dwellings provided by a local government, First Nation or Indian band. This is why we study the owner share here. Read the labelled RDS and its 2021 Individuals PUMF guide in data/. The individual file identifies selected metropolitan areas, including Vancouver, and groups other places together. It cannot identify the City of Vancouver or census tracts.
+:::
+
+## How does `WEIGHT` change the calculation?
+
+> For each origin group in Vancouver CMA, show how many people are in the sample, how many people they represent, and what share live in owner-occupied homes. Use the 2021 individual PUMF and keep known origin and tenure.
+
+```{r}
+#| label: origin-shares
+known_tenure <- van |> filter(!is.na(Tenur), Tenur != "Not available")
+origin_shares <- known_tenure |>
+  filter(!is.na(ETHDER), ETHDER != "Not available") |>
+  summarise(sample_people = n(), people = sum(WEIGHT),
+            owners = sum(WEIGHT[Tenur == "Owner"]), .by = ETHDER) |>
+  arrange(desc(sample_people))
+origin_shares |>
+  slice_head(n = 3) |>
+  transmute(Origin = sub("Multiple ethnic or cultural origins", "Multiple origins", ETHDER),
+            `Sample people` = sample_people, `Estimated people` = round(people),
+            `Owner-occupied share` = share_label(owners / people)) |>
+  preview_table()
+```
+
+The three largest sample groups are shown. Within each group, divide the **sum of weights for people in owner-occupied homes** by the **sum of weights for everyone with known tenure**.
+
+::: {.notes}
+Summing WEIGHT estimates a population count. The estimate uses the full stored value of each weight. The table rounds only the displayed result. Group comparisons describe the people in these categories. “Multiple origins” abbreviates the published multiple ethnic or cultural origins category.
+:::
+
+## Check special codes before grouping income
+
+A resident's `TotInc` is their **personal income before tax in 2020**. The 2021 individual file stores two special values in the same column as dollar amounts.
+
+| Stored value | Meaning in the guide | What to do for an income comparison |
+|---:|---|---|
+| `88888888` | Not available | Leave the person's income group missing. |
+| `99999999` | Not applicable | Leave the person's income group missing. |
+| `0` | Zero dollars | Keep it as a valid amount. |
+
+Ask AI which variable it used, what year it measures, and which codes it excluded. Use the PDF guide beside the RDS to check its answer.
+
+```{r}
+#| label: graduate-income
+#| include: false
+graduate_income <- ind |>
+  filter(CMA %in% c("Vancouver", "Calgary"),
+         AGEGRP %in% c("25 to 29 years", "30 to 34 years"), HDGREE == "Bachelor's degree") |>
+  mutate(income = replace(TotInc, TotInc %in% c(88888888, 99999999), NA_real_)) |>
+  summarise(people = sum(WEIGHT), average = weighted.mean(income, WEIGHT, na.rm = TRUE),
+            .by = CMA)
+```
+
+::: {.notes}
+An extension from the individual file: compare residents aged 25–34 whose highest credential was a bachelor's degree. Vancouver CMA had about `r count_label(round(graduate_income$people[graduate_income$CMA == "Vancouver"]))` such residents with a mean 2020 income of `r dollars(round(graduate_income$average[graduate_income$CMA == "Vancouver"], -2))`. Calgary CMA had about `r count_label(round(graduate_income$people[graduate_income$CMA == "Calgary"]))` with a mean of `r dollars(round(graduate_income$average[graduate_income$CMA == "Calgary"], -2))`. Count all eligible graduates. For the mean, divide the sum of valid income × weight by the sum of weights for graduates with valid incomes. Check each variable's own guide entry.
+:::
+
+## Ask AI who takes transit to work
+
+> In Vancouver CMA, what share of commuters in each 2020 personal income group mainly used public transit in 2021? Use groups below $40,000, $40,000 to under $80,000, and $80,000 or more. Show the weighted counts and chart the shares.
+
+```{r}
+#| label: transit-by-income
+commuters <- van |>
+  filter(!is.na(MODE), MODE != "Not applicable",
+         !is.na(TotInc), !TotInc %in% c(88888888, 99999999)) |>
+  mutate(income_group = cut(TotInc, c(-Inf, 40000, 80000, Inf), right = FALSE,
+                            labels = c("Under $40,000", "$40,000 to <$80,000", "$80,000 or more")))
+transit <- commuters |>
+  summarise(all_commuters = sum(WEIGHT), transit_users = sum(WEIGHT[MODE == "Public transit"]),
+            .by = income_group) |>
+  mutate(share = transit_users / all_commuters) |>
+  arrange(income_group)
+transit |>
+  transmute(`Personal income` = income_group, `All commuters` = round(all_commuters),
+            `Transit users` = round(transit_users), `Transit share` = share_label(share)) |>
+  preview_table()
+```
+
+Who belongs in the denominator? Use commuters with a reported main mode and a valid income in that group.
+
+::: {.notes}
+MODE is the main mode of commuting. Someone who worked from home and has no commuting mode is outside this comparison. Include valid negative and zero incomes in the lowest band. The 2021 commuting reference week fell during the pandemic. [Statistics Canada, commuting reference guide](https://www12-2021.statcan.gc.ca/census-recensement/2021/ref/98-500/011/98-500-x2021011-eng.pdf)
+:::
+
+## Public transit use by personal income
+
+```{r}
+#| label: transit-chart
+#| fig-width: 9.2
+#| fig-height: 3.8
+#| fig-alt: "Horizontal bars show weighted public transit shares across three income groups in Vancouver CMA. The lowest income group has the highest share."
+ggplot(transit, aes(x = share, y = factor(income_group, levels = rev(levels(income_group))))) +
+  geom_col(fill = "#127887", width = 0.55) +
+  geom_text(aes(label = share_label(share)), hjust = -0.15, size = 5) +
+  scale_x_continuous(labels = scales::label_percent(), expand = expansion(mult = c(0, .24))) +
+  labs(x = "Share of commuters using public transit", y = NULL) +
+  theme_minimal(base_size = 16) +
+  theme(panel.grid.major.y = element_blank(), panel.grid.minor = element_blank())
+```
+
+The bars describe **people who commuted** in Vancouver CMA. What would change if someone included people who worked from home in the denominator?
+
+## Two homes, two ownership rates
+
+| Imagine these are the only two homes | Residents | Owner-occupied? |
+|---|---:|---|
+| One family in a home they own | 4 | Yes |
+| One person in a rented home | 1 | No |
+
+What percentage of **people** live in an owner-occupied home? What percentage of **households** own their home?
+
+::: {.fragment}
+**4 of 5 people (80%)** live in an owner-occupied home. **1 of 2 households (50%)** owns its home.
+:::
+
+## Use AI to compare people and households
+
+> Use the 2021 individual file for Vancouver CMA. Estimate both ownership rates from the previous slide using known tenure. Show the weighted numerator and denominator, and explain whose records you used for each rate.
+
+Each household has one **primary household maintainer**. For the household estimate, select `PRIHM` code **1**. In the course's individual RDS, the value is labelled **“Person is primary maintainer”**.
+
+For the person estimate, keep **all residents with known tenure**. Apply `WEIGHT` to both estimates.
+
+::: {.notes}
+A household is the person or people who occupy a dwelling. A household may include roommates or several families. When several people pay housing expenses, the census designates one primary maintainer. The individual file samples persons, so the sampled primary maintainers represent households. It is unnecessary to link household members to read the maintainer's tenure. [Statistics Canada, housing reference guide](https://www12.statcan.gc.ca/census-recensement/2021/ref/98-500/005/98-500-x2021005-eng.pdf)
+:::
+
+## Did the two Vancouver estimates agree?
+
+```{r}
+#| label: compare-units
+maintainers <- known_tenure |> filter(PRIHM == "Person is primary maintainer")
+ownership_result <- function(records, unit) {
+  records |>
+    summarise(Unit = unit, numerator = sum(WEIGHT[Tenur == "Owner"]),
+              denominator = sum(WEIGHT), share = numerator / denominator)
+}
+ownership <- bind_rows(ownership_result(known_tenure, "People"),
+                       ownership_result(maintainers, "Households"))
+ownership |>
+  transmute(Unit, `In owner-occupied homes` = round(numerator),
+            `Total with known tenure` = round(denominator), Share = share_label(share)) |>
+  preview_table()
+```
+
+**`r share_label(ownership$share[1])` of people** lived in an owner-occupied home. **`r share_label(ownership$share[2])` of households** owned their home. The higher person share tells us that owner households housed more people on average than other households with known tenure.
+
+::: {.notes}
+Ownership includes a home with a mortgage. A child can live in an owner-occupied dwelling without owning property. The individual file has a larger sample than the hierarchical file and includes tenure and primary maintainer status. It is a natural choice for this exercise. Use a published count first if it already answers the project question.
+:::
+
+# Hierarchical PUMF {style="box-sizing: border-box;"}
+
+Among Vancouver CMA households made up of **just two partners**, what share had positive employment income recorded for **both** partners in 2020?
+
+::: {.notes}
+Ask students to name a household the individual file cannot classify using only a maintainer's record. Income here means positive wages, salaries, commissions, or net self-employment income in 2020. A two-person couple household can include married or common-law partners. By asking about both partners' own incomes we need the household link.
+:::
+
+## Inside the hierarchical PUMF
+
+Each row is one person. Scroll down the household ID (`HH_ID`) and compare the person IDs (`PP_ID`). Which rows belong to the same home?
+
+::: {.panel-tabset}
+
+### 2021
+
+```{r}
+#| label: hierarchical-2021-preview
+hier <- readRDS("data/2021_census_pumf_hier.rds")
+raw_preview(hier, "2021 hierarchical PUMF")
+```
+
+### 2016
+
+```{r}
+#| label: hierarchical-2016-preview
+hier_2016 <- readRDS("data/2016_census_pumf_hier.rds")
+raw_preview(hier_2016, "2016 hierarchical PUMF")
+```
+
+:::
+
+## Can you tell whether both partners earned income?
+
+```{r}
+#| label: linked-records
+hier |>
+  filter(HH_ID == 3) |>
+  transmute(`Household ID` = as.character(HH_ID), `Person ID` = as.character(PP_ID),
+            `Primary maintainer?` = if_else(PRIHM == "Person is primary household maintainer",
+                                             "Yes", "No"),
+            `Employment income` = dollars(EmpIn)) |>
+  preview_table()
+```
+
+The two partners share `HH_ID`. If we selected the primary maintainer first, we would lose the second partner's `r dollars(hier$EmpIn[hier$HH_ID == 3 & hier$PRIHM == "Person is not primary household maintainer"])`.
+
+::: {.notes}
+Each row is still one person. Use CFSTAT to establish the partner relationship. Two roommates can share a household ID too. CF_ID links a census family within the household. A census family is a couple with or without children, or a one-parent family. EF_ID groups economic family members living together who are related by blood, marriage, common-law union, adoption or a foster relationship. Neither family ID is needed to count all households.
+:::
+
+## Use AI to compare two-earner couples
+
+> Compare Vancouver and Calgary CMAs. Keep two-person households whose members are partners. For each home, check whether both partners have positive 2020 employment income recorded. Then count each eligible household once using its weight.
+
+```{r}
+#| label: dual-earner-couples
+couples <- hier |>
+  filter(CMA %in% c("Vancouver", "Calgary")) |>
+  group_by(HH_ID) |>
+  filter(n() == 2, all(CFSTAT == "Married spouse or common-law partner without children"),
+         n_distinct(CF_ID) == 1, all(!is.na(EmpIn) & EmpIn != 88888888)) |>
+  mutate(both_positive = all(EmpIn != 99999999 & EmpIn > 0)) |>
+  ungroup() |>
+  filter(PRIHM == "Person is primary household maintainer")
+dual_earners <- couples |>
+  summarise(sample = n(), eligible = sum(WEIGHT), both = sum(WEIGHT[both_positive]),
+            .by = CMA) |>
+  arrange(desc(CMA))
+dual_earners |>
+  transmute(`Metro area` = CMA, `Eligible sample` = sample, `Est. households` = round(eligible),
+            `Est. with two earners` = round(both), Share = share_label(both / eligible)) |>
+  preview_table()
+```
+
+A positive amount for one partner gets the household only halfway into the numerator. Why do we check both records **before** selecting the maintainer?
+
+::: {.notes}
+First establish that the two household members are partners in the same census family. Exclude a household when an income is missing or marked unavailable (88888888). Code 99999999 means not applicable and supplies no positive amount for that person. Keep those households in the denominator. A zero or a loss also fails the positive-income test. This measures positive employment income recorded for both partners, not employment status in the 2021 census week. Each eligible household contributes its primary maintainer's hierarchical WEIGHT once. The hierarchical guide's chapter 2 entry for EMPIN defines the measure and special values.
+:::
+
+## Why is the linked sample smaller?
+
+| Census | People in individual file | People in hierarchical file | Households in hierarchical file |
+|---|---:|---:|---:|
+| 2016 | `r count_label(nrow(ind_2016))` | `r count_label(nrow(hier_2016))` | `r count_label(n_distinct(hier_2016$HH_ID))` |
+| 2021 | `r count_label(nrow(ind))` | `r count_label(nrow(hier))` | `r count_label(n_distinct(hier$HH_ID))` |
+
+The individual file samples about **1 in 37 people**. The hierarchical file samples about **1 in 100 households** and releases up to seven person records per household. Household links make it easier to recognize a family.
+
+::: {.notes}
+These are separate samples. IDs cannot link the two files or follow people from 2016 to 2021. At the seven-record cap a household could have additional members. Our two-person couple example avoids that issue. The hierarchical file identifies fewer CMAs and uses broader categories for some variables. Check each year's guide before pooling files. [Statistics Canada, hierarchical PUMF methodology](https://www.statcan.gc.ca/sites/default/files/media/14285-eng.pdf)
+:::
+
+## Which source would you open first?
+
+| What does your question require? | Where to start |
+|---|---|
+| A published measure for a place, such as renter share by tract | **Census Profile** or a published cross-tabulation that matches your groups. |
+| A combination of characteristics on one person's record | **Individual PUMF.** Use `WEIGHT`. For household attributes, one primary maintainer can represent each household. |
+| Information about two or more people in the same home | **Hierarchical PUMF.** Link the members, classify the household, then weight it once. |
+
+The Profile provides small-area detail. The PUMFs identify selected CMAs and grouped areas. A project about **Vancouver census tracts** needs a source that identifies tracts.
+
+::: {.notes}
+The two PUMFs also differ in which variables they publish. If only the hierarchical file contains the variable you need, use it even for a question about one record. Start with the most direct source that matches the unit, geography and definition. Ask students to name all three for a project they might like to pursue.
+:::
+
+## Census files in your course folder
+
+| In `c407/data/` | Individual | Hierarchical |
+|---|---|---|
+| 2016 | `2016_census_pumf_ind.rds` | `2016_census_pumf_hier.rds` |
+| 2021 | `2021_census_pumf_ind.rds` | `2021_census_pumf_hier.rds` |
+
+The **PDF guides** beside the PUMFs define each variable and its special codes. For Census Profile maps and counts, use `cancensus` to request your own geography and variables. [More on using Census Profile data in R](14_census.html)

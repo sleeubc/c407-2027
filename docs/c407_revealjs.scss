@@ -194,6 +194,60 @@ $code-block-font-size: 0.82em;
   background: #6c7a89;
 }
 
+.reveal .raw-preview .preview-size {
+  margin: 0.35em 0;
+  font-size: 0.7em;
+}
+
+.reveal .raw-preview .cell-output-display {
+  max-height: 330px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #b7c7cf;
+}
+
+.reveal .raw-preview table {
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+}
+
+.reveal .raw-preview th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #eaf4f7;
+}
+
+.reveal .raw-preview th:first-child,
+.reveal .raw-preview td:first-child {
+  position: sticky;
+  left: 0;
+  background: white;
+  box-shadow: 1px 0 #b7c7cf;
+}
+
+.reveal .raw-preview th:first-child {
+  z-index: 2;
+  background: #eaf4f7;
+}
+
+.reveal .raw-preview details {
+  margin: 0;
+}
+
+.reveal .raw-preview summary {
+  cursor: pointer;
+}
+
+.reveal .raw-preview .coordinates {
+  width: 32ch;
+  max-height: 6em;
+  overflow: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .reveal .plot-image {
   display: block;
   max-height: 470px;

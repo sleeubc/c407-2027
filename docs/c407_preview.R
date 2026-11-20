@@ -30,3 +30,30 @@ preview_table <- function(df) {
 }
 
 preview_print <- function(x, ...) knitr::knit_print(preview_table(x))
+
+# Show source rows in file order. Geometry cells expand to their coordinates.
+raw_preview <- function(data, label) {
+  rows <- as.data.frame(head(data, 50))
+  for (name in names(rows)) {
+    column <- rows[[name]]
+    if (inherits(column, "sfc")) {
+      rows[[name]] <- sprintf(
+        "<details><summary>%s</summary><div class='coordinates'>%s</div></details>",
+        sf::st_geometry_type(column), sf::st_as_text(column, digits = 16)
+      )
+    } else {
+      rows[[name]] <- htmltools::htmlEscape(as.character(column))
+    }
+  }
+  table <- knitr::kable(rows, format = "html", row.names = FALSE, escape = FALSE,
+                        table.attr = 'data-quarto-disable-processing="true"',
+                        col.names = htmltools::htmlEscape(names(rows)))
+  total <- format(nrow(data), big.mark = ",", scientific = FALSE)
+  knitr::asis_output(sprintf(
+    paste0("\n```{=html}\n<div class='data-preview raw-preview'>",
+           "<p class='preview-size'>Rows 1–%d of %s · %d columns</p>",
+           "<div class='cell-output-display' tabindex='0' role='region' ",
+           "aria-label='%s' data-prevent-swipe>%s</div></div>\n```\n"),
+    nrow(rows), total, ncol(rows), htmltools::htmlEscape(label, attribute = TRUE), table
+  ))
+}
