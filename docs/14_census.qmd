@@ -561,7 +561,7 @@ The guide improves the AI's code. Check the quoted page yourself.
 :::
 
 ::: {.notes}
-- `AGENTS.md` already lists the PUMF traps from this deck: factors, the 88888888/99999999 codes, and `WEIGHT`. The guide covers everything else, such as whose income `CFInc` measures.
+- The student `AGENTS.md` tells the agent to look up each variable in the data's documentation and report its special values. `data/census_pumf_notes.md` names the guide for each PUMF file. In the 2026-11-20 tests for the Canadian Census deck, the agent read the guide without being asked. Naming the PDF and the column makes sure it does, and asking for the page and a quote lets you check its answer.
 - In a chat tool, paste the variable's entry from the guide instead.
 :::
 

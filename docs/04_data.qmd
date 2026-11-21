@@ -339,7 +339,7 @@ empty_nesters <- ind |>
 ```
 
 ::: notes
-The Census Profile reports age, family status, tenure, dwelling type and bedrooms as separate counts for each place. The individual PUMF records all five on each person's row. Keep only primary household maintainers (`PRIHM`). Each household has exactly one, so summing `WEIGHT` counts households and does not count both partners. About `r count_label(round(sum(empty_nesters$WEIGHT)))` households fit the description (`r count_label(nrow(empty_nesters))` sampled). `CFSTAT` shows only whether children live at home now, so it also includes couples who never had children. The age filter applies to the primary maintainer, not the partner. After the column lookup, a follow-up asks what their houses are worth and what they earn. Students return to these couples in the practice slide at the end of this section.
+The Census Profile reports age, family status, tenure, dwelling type and bedrooms as separate counts for each place. The individual PUMF records all five on each person's row. Keep only primary household maintainers (`PRIHM`). Each household has exactly one, so summing `WEIGHT` counts households and does not count both partners. About `r count_label(round(sum(empty_nesters$WEIGHT)))` households fit the description (`r count_label(nrow(empty_nesters))` sampled). `CFSTAT` shows only whether children live at home now, so it also includes couples who never had children. The age filter applies to the primary maintainer, not the partner. After the column lookup, a follow-up asks what their houses are worth. Students return to these couples in the practice slide at the end of this section.
 :::
 
 ---
@@ -364,6 +364,8 @@ canada_population <- cancensus::get_census(
   labels = "short", quiet = TRUE
 )
 valid_income <- filter(ind, !TotInc %in% c(88888888, 99999999))
+under_15 <- c("0 to 4 years", "5 to 6 years", "7 to 9 years", "10 to 11 years", "12 to 14 years")
+adults_not_applicable <- sum(ind$TotInc == 99999999 & !ind$AGEGRP %in% c(under_15, "Not available"))
 ```
 
 | Canada, 2021 | People |
@@ -377,7 +379,7 @@ valid_income <- filter(ind, !TotInc %in% c(88888888, 99999999))
 - **Averages** (e.g., average income): use `weighted.mean(x, WEIGHT)` instead of `mean(x)`.
 
 ::: notes
-The sum of `WEIGHT` matches the Census Profile count of persons in private households, apart from rounding. The PUMF covers only private households. It leaves out people in collective dwellings such as nursing homes, prisons, work camps and student residences, which explains most of the gap from the total population. `WEIGHT` varies only by province or territory: Statistics Canada drew the PUMF so that every record represents about 37 people. The weights range from `r round(min(ind$WEIGHT), 2)` to `r round(max(ind$WEIGHT), 2)`. As a result `mean()` and `weighted.mean()` give almost the same average. Canada's mean 2020 total income is `r dollars(mean(valid_income$TotInc))` unweighted and `r dollars(weighted.mean(valid_income$TotInc, valid_income$WEIGHT))` weighted, excluding the special codes. Use the weights anyway. The habit matters in surveys whose weights vary widely.
+The sum of `WEIGHT` matches the Census Profile count of persons in private households, apart from rounding. The PUMF covers only private households. It leaves out people in collective dwellings such as nursing homes, prisons, work camps and student residences, which explains most of the gap from the total population. `WEIGHT` varies only by province or territory: Statistics Canada drew the PUMF so that every record represents about 37 people. The weights range from `r round(min(ind$WEIGHT), 2)` to `r round(max(ind$WEIGHT), 2)`. As a result `mean()` and `weighted.mean()` give almost the same average. Canada's mean 2020 total income is `r dollars(mean(valid_income$TotInc))` unweighted and `r dollars(weighted.mean(valid_income$TotInc, valid_income$WEIGHT))` weighted, excluding the special codes. Use the weights anyway. The habit matters in surveys whose weights vary widely. A puzzle in the special codes: the guide (p. 115) says `99999999` in `TotInc` "is applied to all persons aged less than 15 years." Yet `r count_label(adults_not_applicable)` rows aged 15 or older carry it. The hierarchical file shows the same pattern, so it comes from Statistics Canada's data. Treat these values as missing.
 :::
 
 ## Find the columns in the user guide
@@ -413,12 +415,11 @@ bedrooms?
 ```
 :::
 
-It stopped before writing code: "there is no household ID to link the two spouses in a couple together." It offered three options, estimated each, and recommended the first.
+It stopped before writing code: "The Individual PUMF has one row per sampled person, not per couple — it doesn't link spouses to each other." It offered two options and recommended the first.
 
 ::: small
-1. Age of the primary household maintainer (`PRIHM`) represents the couple. On this data: ≈45,400 couples.
-2. Either spouse's own age, person-rows ÷ 2. On this data: ≈50,500 couples.
-3. Require both spouses aged 55–74 — not possible with this file.
+1. Sum weighted persons meeting all criteria, then divide by 2.
+2. Report the weighted person count without dividing.
 :::
 
 We replied: *Use PRIHM: keep one row per couple, the primary household maintainer, and apply the age filter to that person.*
@@ -437,7 +438,9 @@ couple_partners <- ind |>
 
 ::: notes
 - Tested on 2026-11-20 with Claude Code (Sonnet 5) in two fresh copies of the student `c407` folder, each with a minimal `scripts/empty_nesters.qmd` open. The prompt is exactly as shown. The exchange is quoted from run 1.
-- Both runs stopped to ask how to count couples, as the student `AGENTS.md` requires before a choice that changes the result. Both recommended `PRIHM`. Only run 1 computed each option before asking. Both runs received the same reply.
+- Both runs first read `data/census_pumf_notes.md`, as the student `AGENTS.md` asks, and converted the PDF guide to text. Run 2 read each column's entry in the guide, `PRIHM` included, before asking.
+- Both runs stopped to ask how to count couples, as the student `AGENTS.md` requires before a choice that changes the result. Run 1 recommended dividing by 2 and did not mention `PRIHM`. Run 2 offered `PRIHM` first and recommended it. Both runs received the same reply.
+- A student who saw the "Find the columns" slide knows `PRIHM` counts each couple once, so the reply picks an option the agent did not offer.
 - Dividing by 2 gives about `r count_label(round(sum(couple_partners$WEIGHT) / 2, -2))` couples. The slide after the code explains why it is larger and why the choice matters for the developer.
 - Both runs then found `r count_label(nrow(empty_nesters))` sampled couples and `r count_label(round(sum(empty_nesters$WEIGHT)))` estimated couples.
 :::
@@ -449,37 +452,35 @@ couple_partners <- ind |>
 #| label: agent-couples
 #| echo: true
 #| output: false
-#| code-line-numbers: "|19"
-library(dplyr)
+#| code-line-numbers: "|6"
+library(tidyverse)
 
-census_ind_2021 <- readRDS("data/2021_census_pumf_ind.rds")
+pumf_ind <- read_rds("data/2021_census_pumf_ind.rds")
 
-age_55_74 <- c("55 to 59 years", "60 to 64 years", "65 to 69 years", "70 to 74 years")
+vancouver_maintainers <- pumf_ind |>
+  filter(CMA == "Vancouver", PRIHM == "Person is primary maintainer")
 
-# PRIHM keeps one row per household (the primary maintainer), so CFSTAT,
-# AGEGRP, Tenur, DTYPE, and BedRm all describe that person's couple/dwelling
-# without double-counting the two spouses.
-vancouver_empty_nester_owners <- census_ind_2021 |>
-  filter(CMA == "Vancouver") |>
-  filter(PRIHM == "Person is primary maintainer") |>
-  filter(CFSTAT == "Married spouse or common-law partner without children") |>
-  filter(AGEGRP %in% age_55_74) |>
-  filter(Tenur == "Owner") |>
-  filter(DTYPE == "Single-detached house") |>
-  filter(BedRm %in% c("3 bedrooms", "4 bedrooms", "5 bedrooms or more"))
+empty_nest_couples <- vancouver_maintainers |>
+  filter(
+    AGEGRP %in% c("55 to 59 years", "60 to 64 years", "65 to 69 years", "70 to 74 years"),
+    CFSTAT == "Married spouse or common-law partner without children",
+    Tenur == "Owner",
+    DTYPE == "Single-detached house",
+    BedRm %in% c("3 bedrooms", "4 bedrooms", "5 bedrooms or more")
+  )
 
-n_vancouver_empty_nester_owners <- sum(vancouver_empty_nester_owners$WEIGHT)
+n_couples_weighted <- sum(empty_nest_couples$WEIGHT)
+n_couples_unweighted <- nrow(empty_nest_couples)
 ```
 :::
 
 ::: notes
-- Run 1's code from `scripts/empty_nesters.qmd`, verbatim. The slide joins the file's setup chunk (`library(dplyr)`) and its analysis chunk. Below the chunk, the agent wrote the answer as inline R.
-- Each `filter()` keeps the rows that meet one condition, and each condition matches a row of the table on the "Find the columns" slide.
-- Line 5 was not requested: the agent stored the four age groups under one name before using them.
-- Line 12 is the decision we agreed on. The agent explained it in the comment above the pipeline.
-- `sum(vancouver_empty_nester_owners$WEIGHT)` turns `r count_label(nrow(vancouver_empty_nester_owners))` rows into an estimate of `r count_label(round(n_vancouver_empty_nester_owners))` couples.
-- The agent reported the row count after each filter in its reply and ran its checks in `temp/`, as the student `AGENTS.md` asks.
-- Run 2 wrote a single `filter()` with all seven conditions separated by commas. It reached the same `r count_label(nrow(vancouver_empty_nester_owners))` rows.
+- Run 1's code from `scripts/empty_nesters.qmd`, verbatim. The slide joins the file's setup chunk (`library(tidyverse)`) and its analysis chunk. Above the chunk, the agent explained the `PRIHM` choice in a paragraph, not a code comment: "this also means a couple is counted only when its maintainer is 55-74, even if a non-maintainer spouse falls outside that range." Below the chunk, it wrote the answer as inline R.
+- Each condition in `filter()` matches a row of the table on the "Find the columns" slide. Commas between conditions mean "and".
+- Line 6 is the decision we agreed on. The agent first kept the primary maintainers in Vancouver, then applied the other five conditions to them.
+- `sum(empty_nest_couples$WEIGHT)` turns `r count_label(n_couples_unweighted)` rows into an estimate of `r count_label(round(n_couples_weighted))` couples.
+- The agent reported the row count after each filter in its reply, as the student `AGENTS.md` asks. It ran these checks with `Rscript` in the terminal, not in the `.qmd`.
+- Run 2 wrote a single `filter()` with all seven conditions, read the file in its own chunk with `readRDS()`, and explained `PRIHM` in a code comment. It reached the same `r count_label(n_couples_unweighted)` rows.
 :::
 
 ## Use the `PRIHM` condition for household-level statistics
@@ -547,15 +548,11 @@ multiple_family_others <- sum(multiple_family$WEIGHT[multiple_family$PRIHM != "P
 ```
 
 ::: fragment
-Dividing by 2 gives about `r count_label(round(sum(couple_partners$WEIGHT) / 2, -2))` couples, `r scales::label_percent(accuracy = 1)(sum(couple_partners$WEIGHT) / 2 / sum(empty_nesters$WEIGHT) - 1)` more. `Tenur`, `DTYPE` and `BedRm` describe the home, not the person. About `r count_label(round(sum(couples_outside$weight), -2))` couples live in a house run by someone else, usually their adult child's family. They pass every filter, but have no house to sell.
-:::
-
-::: fragment
-**The agent laid out the options. Choosing among them took knowing what `PRIHM` records and what the developer needs.**
+**The agent can make mistakes.** It recommended dividing by 2 instead of the `PRIHM` condition, as in four of eight test runs. That gives about `r count_label(round(sum(couple_partners$WEIGHT) / 2, -2))` couples, `r scales::label_percent(accuracy = 1)(sum(couple_partners$WEIGHT) / 2 / sum(empty_nesters$WEIGHT) - 1)` more than with `PRIHM`. `Tenur`, `DTYPE` and `BedRm` describe the home, not the person. About `r count_label(round(sum(couples_outside$weight), -2))` couples live in a house run by someone else, usually their adult child's family. They pass every filter, but have no house to sell.
 :::
 
 ::: notes
-- Before the first fragment, ask: dividing by 2 gives about `r count_label(round(sum(couple_partners$WEIGHT) / 2, -2))` couples and `PRIHM` gives `r count_label(round(sum(empty_nesters$WEIGHT), -2))`. Which number would you give the developer? Why do they differ?
+- Before the fragment, ask: dividing by 2 gives about `r count_label(round(sum(couple_partners$WEIGHT) / 2, -2))` couples and `PRIHM` gives `r count_label(round(sum(empty_nesters$WEIGHT), -2))`. Which number would you give the developer? Why do they differ?
 - A sampled maintainer stands for about 37 maintainers, so for about 37 households. That is why the sum of `WEIGHT` over maintainers matches the Census Profile household count.
 - Owner households are larger than renter households, so the share of people in owned homes is higher than the share of households that own. The Census Profile homeownership rate counts households.
 - On a maintainer's row, household columns such as `Tenur`, `DTYPE`, `BedRm`, `Value` and `HHInc` describe the household. Person columns such as `AGEGRP` and `TotInc` describe only the maintainer.
@@ -570,50 +567,72 @@ knitr::kable(example_members)
 
 - The individual file shows the same homes through `HHTYPE`. Among the rows that pass every filter, people in a "Multiple-census-family household" include `r count_label(round(multiple_family_others, -1))` who are not the maintainer and `r count_label(round(multiple_family_maintainers, -1))` who are. The difference implies about `r count_label(round((multiple_family_others - multiple_family_maintainers) / 2, -2))` couples where neither partner runs the home, close to the hierarchical estimate.
 - Age gaps between partners pull both ways. When only one partner is 55–74 and the other partner is the maintainer (`r nrow(older_maintainer)` sampled; the maintainer is aged 75 or over in `r sum(older_maintainer_ages$AGEGRP == "75 years and over")`), dividing by 2 counts half a couple and `PRIHM` counts none. Couples where the partner aged 55–74 is the maintainer are fewer, so on balance dividing by 2 comes out higher.
-- The agent's recommendation varies. Across six Sonnet 5 runs of this prompt on 2026-11-20, it recommended `PRIHM` three times and dividing by 2 three times. The four earlier runs used an older student `AGENTS.md` or had no `.qmd` open. Students cannot rely on the recommendation.
+- The agent's recommendation varies. Across eight Sonnet 5 runs of this prompt on 2026-11-20, it recommended `PRIHM` four times and dividing by 2 four times. The six earlier runs used an older student `AGENTS.md` or had no `.qmd` open. Students cannot rely on the recommendation.
 - `PRIHM` is not perfect either: "aged 55–74" then describes only the maintainer. Ask students which definition a developer would choose and why.
 :::
 
-## Follow-up: house value and income
+## Follow-up: house value
 
-**What are the median value of their houses and the median total income of these couples?**
+In the same chat, we asked:
 
-These columns hold dollars or income brackets. Read each one's entry in **Chapter 2** before calculating.
-
-```{r}
-#| label: value-and-income
-#| include: false
-# Sort, then add weights until they pass half the total. Works for dollars and for ordered brackets.
-weighted_median <- function(x, w) {
-  o <- order(x)
-  x[o][which(cumsum(w[o]) >= sum(w) / 2)[1]]
-}
-special_codes <- c(88888888, 99999999)
-value_cap <- max(ind$Value[!ind$Value %in% special_codes])
-house_values <- filter(empty_nesters, !Value %in% special_codes)
-median_value <- weighted_median(house_values$Value, house_values$WEIGHT)
-capped_share <- with(house_values, sum(WEIGHT[Value == value_cap]) / sum(WEIGHT))
-couple_incomes <- filter(empty_nesters, CFInc != "Not available")
-median_income_bracket <- as.character(weighted_median(couple_incomes$CFInc, couple_incomes$WEIGHT))
-under_15 <- c("0 to 4 years", "5 to 6 years", "7 to 9 years", "10 to 11 years", "12 to 14 years")
-adults_not_applicable <- sum(ind$TotInc == 99999999 & !ind$AGEGRP %in% c(under_15, "Not available"))
+```text
+What is the median value of their houses?
 ```
 
-::: smaller
-| Column | What its Chapter 2 entry says | What it means here |
-|:-----------|:---------------------------------------------|:-----------------------------------|
-| `Value` (p. 130) | The owner's estimate of the dwelling's value, in dollars. `88888888` means not available and `99999999` not applicable. "In some cases, high values have been top coded." | `r share_label(capped_share)` of these houses sit at the file's maximum, `r dollars(value_cap)`. Report the median, which the cap does not move. |
-| `CFInc` (p. 92) | The sum of the total incomes of everyone in the census family, here both partners. Stored in brackets, the top one "\$250,000 and over". | The answer is a bracket. Brackets cannot be averaged. |
+It read the `Value` entry in the guide and found the top-code without being asked: "176 of the 1,225 households (14%) are top-coded at $3,970,790 — that inflates the mean but doesn't touch the median, since it's far below that ceiling."
+
+It computed the weighted median by hand, since "There is no built-in tidyverse function for a weighted median." We replied: *Use a package function for the weighted median so the code is easier to read.*
+
+::: small
+```{r}
+#| label: agent-house-value
+#| echo: true
+#| output: false
+median_value <- matrixStats::weightedMedian(empty_nest_couples$Value, empty_nest_couples$WEIGHT)
+```
 :::
 
-::: fragment
-**Answer:** median house value `r dollars(median_value)`. Median couple income `r median_income_bracket`.
-:::
+It installed `matrixStats` and replied: "Renders cleanly and still gives $1,500,000."
 
 ::: notes
-Page numbers are the guide's printed numbers. A PDF viewer shows one more. These couples have far more housing wealth than income, so they would likely pay for a condo from the sale of their house. The guide does not say where `Value` is top-coded. Of the `r count_label(sum(ind$Value == value_cap))` rows at the maximum in the whole file, `r count_label(sum(ind$Value == value_cap & ind$CMA == "Vancouver"))` are in Vancouver CMA. To find the median bracket, sort the brackets from lowest to highest and add weights until they pass half the total.
+- Tested on 2026-11-20 with Claude Code on Sonnet 5. The prompt and the reply are exactly as shown. It continued the same two sessions as the earlier agent slides, right after the `PRIHM` reply, with `scripts/empty_nesters.qmd` open. `matrixStats` was not installed at the start of either run. The code is run 1's final chunk, verbatim. Above it, the agent wrote a paragraph on the codes and the top-code. Below it, it wrote the answer as inline R.
+- Both runs looked up `Value` in the text of the guide, as the student `AGENTS.md` asks for each variable. Both reported that neither special code occurs among these owners, and both found the top-code. The `AGENTS.md` rule names top-codes: "many rows at the maximum."
+- First answer, before our reply: run 1 sorted by `Value` with `arrange()`, added `cumsum(WEIGHT)`, and kept the first row past half the total, as the deck's earlier runs did. After our reply, it installed `matrixStats` from CRAN, outside the `.qmd`, and called `matrixStats::weightedMedian()`.
+- Run 2 installed `matrixStats` on its own, as the student `AGENTS.md` allows, so it did not receive the reply. It added `library(matrixStats)` to the setup chunk. That masks `dplyr`'s `count()`, so a later `count(Tenur)` in the same file would fail. The `matrixStats::` prefix avoids this.
+- Run 2 also searched the guide for "top-coded" and described the method in a code comment: "Statistics Canada top-codes high values at the region's weighted 90th percentile and replaces them with the regional weighted average of the top-coded values". Both runs got $1,500,000.
+- `empty_nest_couples` comes from the agent's earlier chunk, so the code starts from the `PRIHM` rows.
+- Base R's `median()` has no weights argument, which is why a package is needed for a weighted median. `matrixStats::` calls a function from an installed package without `library()`.
+- Students who run this code need `install.packages("matrixStats")` once.
+:::
 
-Why not another income column? `HHInc` holds household income in the same brackets. It differs from `CFInc` when someone outside the couple lives in the home. `TotInc` (p. 115) is the person's own income in dollars, with special codes, top-coded and bottom-coded. On the maintainer's row it gives one partner's income, not the couple's. A puzzle in `TotInc`: the guide says 99999999 "is applied to all persons aged less than 15 years." Yet `r count_label(adults_not_applicable)` rows aged 15 or older carry it, including `r sum(empty_nesters$TotInc == 99999999)` of the maintainers in this group. The hierarchical file shows the same pattern, so it comes from Statistics Canada's data. Treat these values as missing.
+## Check the agent's claim in the guide
+
+```{r}
+#| label: value-top-code
+#| include: false
+value_cap <- max(ind$Value[!ind$Value %in% c(88888888, 99999999)])
+stopifnot(value_cap == 3970790)  # Vancouver CMA's replacement value in Table 1A of the guide.
+capped_share <- with(empty_nest_couples, sum(WEIGHT[Value == value_cap]) / sum(WEIGHT))
+# All Vancouver CMA households, renters included, to show what the codes do to a mean.
+value_with_codes <- weighted.mean(vancouver_maintainers$Value, vancouver_maintainers$WEIGHT)
+valid_values <- filter(vancouver_maintainers, !Value %in% c(88888888, 99999999))
+value_without_codes <- weighted.mean(valid_values$Value, valid_values$WEIGHT)
+millions <- scales::label_dollar(scale = 1e-6, accuracy = 0.1, suffix = " million")
+```
+
+> This variable is reported for owner-occupied non-farm dwellings. … The value 88,888,888 stands for not available. The value 99,999,999 stands for not applicable. … In some cases, high values have been top coded in this file.
+
+- **Top code → median.** Table 1A: in Vancouver CMA, every `Value` above $2,500,000 is recorded as `r dollars(value_cap)`, the average of those values. `r share_label(capped_share)` of these houses are top-coded. That is fewer than half, so the median is unaffected.
+- **"That inflates the mean"?** No. The replacement keeps the CMA's total value, so a mean across the whole CMA is unaffected. A mean for these couples alone could move either way.
+- **Special values → none here.** Only owners have a value. But across all Vancouver CMA households, renters carry 99,999,999, and the average `Value` would be `r millions(value_with_codes)` instead of `r millions(value_without_codes)`.
+
+::: notes
+- The quote is from the `Value` entry in Chapter 2, printed pages 130–131. The top-coding method is in Appendix G.2, printed page 155: the threshold is "the weighted 90th percentile for an individual's geographical region", and the replacement is "the weighted average of the top-coded values for the geographical region." Table 1A, printed page 157, lists both for each region. Page numbers are the guide's printed numbers. A PDF viewer shows one more.
+- Before the second bullet, ask students: the agent says the top-code "inflates the mean." Is that right? Both runs said so. Run 2 said it even after quoting the replacement rule, which implies the opposite.
+- Run 1's reason for the median, "far below that ceiling", compares the median with the replacement value. The correct reason is that fewer than half the houses are top-coded, so the median falls below the $2,500,000 threshold.
+- Each region has its own threshold and replacement value. Toronto CMA's are $1,900,000 and $2,752,124. Vancouver's replacement is the largest, so it is the maximum of the whole file: `r count_label(sum(ind$Value == value_cap))` rows, all in Vancouver CMA.
+- Across Vancouver CMA households, `r count_label(sum(vancouver_maintainers$Value == 99999999))` sampled households carry 99999999, all of them renters, and `r count_label(sum(vancouver_maintainers$Value == 88888888))` carry 88888888, all with tenure not available. No owner carries either code, so filtering to owners removed them.
+- The median stays put as long as fewer than half the houses sit at the cap. The weighted and unweighted medians match because every Vancouver CMA row has the same `WEIGHT`: weights vary only by province. `median(Value)` would give the same answer here, but the weighted version keeps the habit from the `WEIGHT` slide.
 :::
 
 ## Practice - Empty nesters
