@@ -213,110 +213,455 @@ Dark lines mark **`r nrow(city_tract_outlines)` census tracts**. Fine grey lines
 :::
 :::::
 
+## level picks the units
+
+| Code | Level | Example |
+|---|---|---|
+| `C` | Canada | Canada |
+| `PR` | Province or territory | British Columbia |
+| `CMA` | Census metropolitan area | Vancouver |
+| `CSD` | Census subdivision (municipality) | Burnaby |
+| `CT` | Census tract (usually fewer than 10,000 people) | A neighbourhood |
+| `DA` | Dissemination area (usually 400–700 people) | A few blocks |
+
+::: notes
+- The codes are the abbreviations on the "Census Geographic Unit" slide, and they are the values of the `level` argument of `cancensus::get_census()`. Census divisions (`CD`) are a level too; this course rarely needs them.
+- The maps on the previous slide show `CSD`, `CT` and `DA` boundaries for Vancouver.
+- In the Census Profile section, "The same characteristics at every level" uses these six levels as its columns, the agent's code uses `level = "PR"`, and the tract map uses `level = "CT"` and `level = "CSD"`. The PUMF sections identify only `PR` and selected `CMA`s.
+:::
+
 # Census Profile {style="box-sizing: border-box;"}
 
----
+## What the Census Profile publishes
 
-Explore the available data items in [Canada’s 2021 Census Profile](https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/prof/details/page.cfm?Lang=E&DGUIDList=2021A000011124&GENDERList=1,2,3&STATISTICList=1,4&HEADERList=0&SearchText=Canada). You can look up the **same data items at different geographic levels**, from Canada as a whole down to dissemination areas (DAs).
+The [2021 Census Profile](https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/prof/details/page.cfm?Lang=E&DGUIDList=2021A000011124&GENDERList=1&STATISTICList=1&HEADERList=0&SearchText=Canada) publishes more than 2,600 **characteristics** for each place, grouped into 16 themes. Open it for Canada and choose **Add or remove data**:
 
-To calculate a share, divide the category count by the **total at the top of its group** for the same place.
+![](images/04_census_profile_themes.png){fig-align="center" height="420" fig-alt="The Add or remove data panel of the 2021 Census Profile, listing 16 themes from Age to Type of dwelling, with Total and Counts selected."}
 
-**What share of commuters used public transit as their main mode of commuting?**
+::: notes
+- Screenshot taken on 2026-11-21 from the Census Profile for Canada, with Men+, Women+ and Rates unticked so each characteristic shows one number.
+- A characteristic is one row of the Profile table, such as "Renter". StatCan heads the first column "Characteristic". `cancensus` calls the same row a vector and gives it a code, such as `v_CA21_4239`.
+- The themes are very uneven. Language alone has more than 1,000 characteristics; Housing has fewer than 100. A student who scrolls the full page from the top passes about 1,400 rows of age, family, income, language and Indigenous tables before reaching tenure. Choosing a theme first avoids that.
+- Housing questions draw on several themes: Housing, Type of dwelling, Families and households, Income, Commuting, and Mobility and migration.
+:::
 
-- **Numerator** — the count in the *Public transit* row.
-- **Denominator** — the count in *Total - Main mode of commuting for the employed labour force aged 15 years and over with a usual place of work or no fixed workplace address - 25% sample data*.
+## Browse the Canada profile
 
-## Practice - Public transit share
+:::: columns
+::: {.column width="62%"}
+![](images/04_census_profile_housing_canada.png){fig-alt="The Housing theme of the 2021 Census Profile for Canada: tenure, condominium status and number of bedrooms, each starting with a Total row marked 25% sample data and a footnote number."}
+:::
 
-Ask AI: download the Census 2021 data to calculate public transit share at province level, using cancensus package. Show the result in a horizontal bar chart. Sort provinces in the descending order. Show the shares in numbers next to the bars.
+::: {.column width="36%"}
+::: small
+[The Housing theme for Canada](https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/prof/details/page.cfm?LANG=E&GENDERlist=1&STATISTIClist=1&DGUIDlist=2021A000011124&HEADERlist=20&SearchText=Canada)
+
+Each table starts with a **Total** row. It tells you:
+
+- **who is counted**: private households, or occupied private dwellings;
+- **how**: 100% data, or a 25% sample;
+- **what it means**: the footnote number links to the definition.
+
+The rows under it are its categories.
+:::
+:::
+::::
+
+::: notes
+- Footnote 50 defines tenure: a household owns its dwelling "if some member of the household owns the dwelling even if it is not fully paid for, for example if there is a mortgage or some other claim on it."
+- A share divides a category by the Total row above it, for the same place: renters ÷ private households by tenure.
+- Two tables can count different units. Tenure counts households; condominium status and bedrooms count occupied private dwellings. Each occupied private dwelling holds one household, so here the totals are equal, but other tables differ, as the commuting example shows.
+:::
+
+## The same characteristics at every level
 
 ```{r}
-#| label: provincial-transit-shares
-#| echo: true
-#| code-fold: true
-#| code-summary: "Show R code"
-#| fig-width: 9
-#| fig-height: 4.2
-#| out-width: 900px
-#| fig-alt: "Horizontal bars rank the ten provinces by public transit share in 2021. British Columbia leads at 9.3%, followed by Quebec at 9.0% and Ontario at 8.6%. Prince Edward Island is lowest at 1.4%."
-library(dplyr)
-library(ggplot2)
+#| label: profile-levels
+#| include: false
+level_vectors <- c(`Private households by tenure` = "v_CA21_4237", Renter = "v_CA21_4239",
+                   `Median value of dwellings ($)` = "v_CA21_4311",
+                   `Main mode of commuting (total)` = "v_CA21_7632", `Public transit` = "v_CA21_7644",
+                   `Median total income of household in 2020 ($)` = "v_CA21_906")
+example_tract <- "9330050.03"   # Mount Pleasant, around Main Street and Broadway
+example_da <- "59150711"        # a dissemination area inside that tract
+level_regions <- list(Canada = list(C = "01"), `British Columbia` = list(PR = "59"),
+                      `Vancouver CMA` = list(CMA = "59933"), `City of Vancouver` = list(CSD = "5915022"),
+                      `Tract 0050.03` = list(CT = example_tract), `DA 59150711` = list(DA = example_da))
+profile_levels <- purrr::imap(level_regions, \(region, place) {
+  cancensus::get_census("CA21", regions = region, vectors = level_vectors, labels = "short", quiet = TRUE) |>
+    select(all_of(names(level_vectors))) |>
+    mutate(place = place)
+}) |>
+  purrr::list_rbind()
+stopifnot(nrow(profile_levels) == 6)
+```
 
-province_transit <- cancensus::get_census(
+::: smaller
+```{r}
+#| label: profile-levels-table
+profile_levels |>
+  tidyr::pivot_longer(-place, names_to = "Characteristic") |>
+  mutate(value = count_label(value)) |>
+  tidyr::pivot_wider(names_from = place) |>
+  preview_table()
+```
+:::
+
+Small areas: counts are rounded to multiples of 5, values are withheld where few people live, and 25% sample characteristics rest on few respondents.
+
+::: notes
+- The geography slide earlier in the deck showed the hierarchy. The Profile publishes the same characteristics for every unit in it, so a question that works for Canada can be asked of one tract or one dissemination area.
+- Rounding: every count in the table ends in 0 or 5, at every level. In a dissemination area of about 1,100 people, a rounded 105 transit commuters can be off by a few, which moves the share by about a percentage point.
+- Withheld: in New Westminster's 91 dissemination areas, median dwelling value is missing for 5 and median income for 1 (61 residents). Tracts with fewer than about 40 residents are blank; the map later in this section shows six.
+- 25% sample: a dissemination area of 1,100 people has roughly 275 people on the long form behind each 25% characteristic.
+- This dissemination area's tract is in Mount Pleasant, around Main Street and Broadway.
+:::
+
+---
+
+Transit access shapes where people can live and what land near stations is worth. The [2021 Census Profile](https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/prof/details/page.cfm?Lang=E&DGUIDList=2021A000011124&GENDERList=1,2,3&STATISTICList=1,4&HEADERList=0&SearchText=Canada) counts commuters by their main mode for every place, from Canada down to dissemination areas.
+
+**What share of commuters in each province used public transit as their main mode of commuting in 2021?**
+
+```{r}
+#| label: transit-reference
+#| include: false
+commute_vectors <- c(employed = "v_CA21_7602", at_home = "v_CA21_7605",
+                     commuters = "v_CA21_7632", transit = "v_CA21_7644")
+territories <- c("60", "61", "62")
+province_commutes <- cancensus::get_census(
   "CA21", regions = list(C = "01"), level = "PR",
-  vectors = c(public_transit = "v_CA21_7644", commuters = "v_CA21_7632"),
+  vectors = commute_vectors, labels = "short", quiet = TRUE
+) |>
+  filter(!GeoUID %in% territories) |>
+  mutate(province = sub(" \\(.*$", "", `Region Name`),
+         of_commuters = transit / commuters, of_employed = transit / employed,
+         at_home_share = at_home / employed) |>
+  arrange(desc(of_commuters))
+province_value <- function(name, col) province_commutes[[col]][province_commutes$province == name]
+province_2016 <- cancensus::get_census(
+  "CA16", regions = list(C = "01"), level = "PR",
+  vectors = c(commuters = "v_CA16_5792", transit = "v_CA16_5801"),
   labels = "short", quiet = TRUE
 ) |>
-  filter(!GeoUID %in% c("60", "61", "62")) |>  # Keep the ten provinces.
-  mutate(province = sub(" \\(.*$", "", `Region Name`),
-         share = public_transit / commuters)
-
-ggplot(province_transit, aes(x = share, y = reorder(province, share))) +
-  geom_col(fill = "#10788a", width = 0.72) +
-  geom_text(aes(label = scales::percent(share, accuracy = 0.1)), hjust = -0.15, size = 4.5) +
-  scale_x_continuous(labels = scales::label_percent(), breaks = scales::breaks_width(0.02),
-                     expand = expansion(mult = c(0, 0.12))) +
-  labs(x = "Share of commuters using public transit", y = NULL) +
-  theme_minimal(base_size = 15) +
-  theme(panel.grid.major.y = element_blank(), panel.grid.minor = element_blank())
+  filter(!GeoUID %in% territories) |>
+  mutate(province = sub(" \\(.*$", "", `Region Name`), share = transit / commuters) |>
+  arrange(desc(share))
+transit_2016_total <- sum(province_2016$transit) / sum(province_2016$commuters)
+share_2016 <- function(name) province_2016$share[province_2016$province == name]
 ```
 
+::: notes
+- The Census Profile is a table of counts for each place. A share divides a count by the total at the top of its table, for the same place.
+- Answer: British Columbia `r share_label(province_value("British Columbia", "of_commuters"))`, Quebec `r share_label(province_value("Quebec", "of_commuters"))` and Ontario `r share_label(province_value("Ontario", "of_commuters"))` lead; Prince Edward Island is lowest at `r share_label(province_value("Prince Edward Island", "of_commuters"))`.
+- Ask students what they expect before showing anything: which province leads, and why?
+:::
+
+## We asked an agent
+
+::: small
+```text
+Use the cancensus package to download 2021 Census data and calculate the
+public transit share by province. Show the result in a horizontal bar chart,
+with provinces sorted in descending order and the shares shown as numbers
+next to the bars.
+```
+:::
+
+It found the two vectors, then stopped before drawing: "the 'PR' geography level in cancensus includes the 3 territories along with the 10 provinces." It offered two options and recommended the second.
+
+::: small
+1. 10 provinces only — strict reading of "by province."
+2. All 13 (10 provinces + 3 territories) — matches what the PR-level query returns natively.
+:::
+
+We replied: *Keep the ten provinces.*
+
+**Its answer:** British Columbia `r share_label(province_value("British Columbia", "of_commuters"))`, Quebec `r share_label(province_value("Quebec", "of_commuters"))`, Ontario `r share_label(province_value("Ontario", "of_commuters"))`, down to Prince Edward Island `r share_label(province_value("Prince Edward Island", "of_commuters"))`.
+
+::: notes
+- Tested on 2026-11-20 with Claude Code (Sonnet 5) in two fresh copies of the student `c407` folder, each with a minimal `scripts/transit_share.qmd` open. The CensusMapper key was set in `.Renviron`. The prompt is exactly as shown. The exchange is quoted from run 2.
+- Both runs looked up the vectors with `cancensus`, chose `v_CA21_7644` ÷ `v_CA21_7632`, and asked about the territories before drawing, as the student `AGENTS.md` requires before a choice that changes the result. Run 1 recommended the ten provinces; run 2 recommended all 13: "I'd lean this way since territories have very different transit infrastructure and it's informative context, but it's your call." Both received the same reply.
+- Neither run asked what "public transit share" divides by. Both used the total at the top of the main-mode table, the standard choice. The slide after the chart shows why it matters.
+- Both runs got the same ten shares, which match ours.
+:::
+
+## The agent's code: download the counts
+
+::: small
+```{r}
+#| label: agent-transit-data
+#| echo: true
+#| output: false
+#| code-line-numbers: "|5-8|11"
+library(tidyverse)
+library(cancensus)
+
+transit_by_province <- get_census(
+  dataset = "CA21",
+  regions = list(PR = c("10", "11", "12", "13", "24", "35", "46", "47", "48", "59")),
+  level = "PR",
+  vectors = c(commuters_total = "v_CA21_7632", commuters_transit = "v_CA21_7644")
+) |>
+  select(province = `Region Name`, commuters_total, commuters_transit) |>
+  mutate(transit_share = commuters_transit / commuters_total) |>
+  arrange(desc(transit_share))
+```
+:::
+
+::: notes
+- Run 2's code, verbatim: its setup chunk at this point and its chunk `get-transit-data`. Later the agent added `library(sf)` and `library(tmap)` to the setup chunk for the map.
+- Lines 5–8 are the four arguments: `dataset`, `regions`, `level` and `vectors`. The prompt said "2021" and "by province"; the agent looked up the two vector codes itself. Their labels match the Profile rows "Public transit" and "Total - Main mode of commuting …".
+- Line 6 keeps the ten provinces by listing their codes. Run 1 downloaded all 13 and dropped the territories with `filter(!GeoUID %in% c("60", "61", "62"))`. Both give the same rows. A wrong code here would silently drop or add a province, so count the rows: ten.
+- The names in `vectors` (`commuters_total =`) become the column names.
+- Line 11 is the share: the transit count divided by the total at the top of the table, for the same province.
+:::
+
+## The agent's chart code
+
+::: small
+```{r}
+#| label: agent-transit-plot
+#| echo: true
+#| output: false
+transit_by_province |>
+  mutate(province = fct_reorder(province, transit_share)) |>
+  ggplot(aes(x = transit_share, y = province)) +
+  geom_col(fill = "steelblue") +
+  geom_text(
+    aes(label = scales::percent(transit_share, accuracy = 0.1)),
+    hjust = -0.1,
+    size = 3.5
+  ) +
+  scale_x_continuous(
+    labels = scales::percent,
+    expand = expansion(mult = c(0, 0.15))
+  ) +
+  labs(
+    title = "Public transit share of commuting, 2021",
+    x = "Share of commuters using public transit",
+    y = NULL
+  ) +
+  theme_minimal()
+```
+:::
+
+::: notes
+- Run 2's chunk `fig-transit-share`, verbatim, without its `fig-cap` option. Map each phrase of the prompt to the code:
+  - "a horizontal bar chart" → `geom_col()` with the provinces on the y-axis (lines 3–4).
+  - "sorted in descending order" → `fct_reorder(province, transit_share)` (line 2): the largest share sits at the top.
+  - "the shares shown as numbers next to the bars" → `geom_text()` with percent labels, nudged right by `hjust = -0.1` (lines 5–9).
+- Unasked: the title, the axis labels, the extra space on the right for the labels (`expand`), and `theme_minimal()`.
+:::
+
 ---
-
-Ask AI: Which variables did you use for calculation? Provide their codes and labels.
-
-| Role | Vector code | Label in `cancensus` |
-|:------------|:----------------|:------------------------------------------------|
-| Numerator | `v_CA21_7644` | Public transit |
-| Denominator | `v_CA21_7632` | Total - Main mode of commuting for the employed labour force aged 15 years and over with a usual place of work or no fixed workplace address |
-
-For each province, **public transit share = numerator ÷ denominator**. Both counts come from the 2021 Census 25% sample.
-
----
-
-[Ask AI: Map 2021 public transit share by CT in Vancouver CMA with thin municipal boundaries (`cancensus`, `tmap`).]{.small}
 
 ```{r}
-#| label: vancouver-tract-transit-share
+#| label: agent-transit-chart
+#| fig-width: 8.5
+#| fig-height: 4.6
+#| out-width: "100%"
+last_plot()
+```
+
+::: notes
+- The chart from the code on the previous slide, rendered in this deck.
+- The three provinces with the largest transit systems lead. The next slide asks what "commuters" leaves out.
+:::
+
+## Who counts as a commuter?
+
+The main-mode table counts only people with a usual place of work or no fixed workplace address. People who **worked at home** are not in it.
+
+::: smaller
+```{r}
+#| label: commuter-denominator
+province_commutes |>
+  slice_head(n = 3) |>
+  transmute(Province = province, `Worked at home (share of employed)` = share_label(at_home_share),
+            `Transit ÷ commuters` = share_label(of_commuters),
+            `Transit ÷ all employed` = share_label(of_employed)) |>
+  preview_table()
+```
+:::
+
+::: fragment
+Census day was in May 2021, during the pandemic. A total from another table answers a different question: divide by the total at the top of the **same** table.
+:::
+
+::: notes
+- On the Profile page, the commuting table's Total row reads "Total - Main mode of commuting for the employed labour force aged 15 years and over with a usual place of work or no fixed workplace address - 25% sample data". The Total row names who is counted.
+- "All employed" is the top of the place-of-work table, `v_CA21_7602`; "worked at home" is `v_CA21_7605` in that table.
+- For a developer pricing land near stations, the commuter share is the relevant one: how people who travel to work get there. But in 2021 it describes a smaller, unusual group of workers.
+- In Ontario `r share_label(province_value("Ontario", "at_home_share"))` of employed people worked at home, more than in any other province. That is part of why British Columbia leads in 2021 but not in 2016 (practice).
+:::
+
+## Follow-up: map Vancouver's census tracts
+
+In the same chat, we asked:
+
+::: small
+```text
+Map 2021 public transit share by census tract in Vancouver CMA with thin
+municipal boundaries, using cancensus and tmap.
+```
+:::
+
+::: small
+```{r}
+#| label: agent-vancouver-tracts
 #| echo: true
-#| code-fold: true
-#| code-summary: "Show R code"
-#| fig-width: 10
-#| fig-height: 6
-#| out-width: 100%
-#| fig-alt: "Vancouver CMA census tracts shaded by public transit share among resident commuters. Darker blue indicates a higher share. Tan indicates missing data. Thin dark lines mark municipal boundaries."
-library(dplyr)
+#| output: false
+#| code-line-numbers: "|2-6|11-16"
+vancouver_ct <- get_census(
+  dataset = "CA21",
+  regions = list(CMA = "59933"),
+  level = "CT",
+  vectors = c(commuters_total = "v_CA21_7632", commuters_transit = "v_CA21_7644"),
+  geo_format = "sf"
+) |>
+  select(GeoUID, name, commuters_total, commuters_transit) |>
+  mutate(transit_share = commuters_transit / commuters_total)
+
+vancouver_csd <- get_census(
+  dataset = "CA21",
+  regions = list(CMA = "59933"),
+  level = "CSD",
+  geo_format = "sf"
+) |>
+  select(GeoUID, name)
+```
+:::
+
+::: notes
+- Tested on 2026-11-20 in the same two sessions, after the bar chart. The prompt is exactly as shown. The code is run 2's chunk `get-vancouver-ct`, verbatim.
+- Compared with the province code, two arguments change: `regions = list(CMA = "59933")` and `level = "CT"`. `geo_format = "sf"` adds the tract boundaries for the map.
+- The second call downloads only the municipal (CSD) boundaries: no `vectors`.
+:::
+
+## The agent's map code
+
+::: small
+```{r}
+#| label: agent-vancouver-map
+#| echo: true
+#| output: false
+
+library(sf)
 library(tmap)
+
 tmap_mode("plot")
 
-vancouver_cma <- list(CMA = "59933")
-tract_transit <- cancensus::get_census(
-  "CA21", regions = vancouver_cma, level = "CT",
-  vectors = c(public_transit = "v_CA21_7644", commuters = "v_CA21_7632"),
-  geo_format = "sf", labels = "short", quiet = TRUE
-) |>
-  mutate(transit_pct = 100 * public_transit / na_if(commuters, 0))
-
-municipal_boundaries <- cancensus::get_census(
-  "CA21", regions = vancouver_cma, level = "CSD", geo_format = "sf", quiet = TRUE
-)
-
-tm_shape(tract_transit, crs = 3857) +
-  tm_polygons(
-    fill = "transit_pct", col = "#82939c", lwd = 0.18,
-    fill.scale = tm_scale_intervals(
-      breaks = c(0, 5, 10, 20, 30, 40, 100),
-      labels = c("Under 5%", "5 to <10%", "10 to <20%", "20 to <30%", "30 to <40%", "40% or more"),
-      values = c("#cde3ee", "#a5cde2", "#79b1d2", "#4a8fb9", "#206a9b", "#084b7d"),
-      value.na = "#bd9766", label.na = "No published data"
-    ),
-    fill.legend = tm_legend(title = "Public transit share", text.size = 0.95,
-                            title.size = 1.1, position = tm_pos_out("right", "center"))
+tm_shape(vancouver_ct) +
+  tm_fill(
+    fill = "transit_share",
+    fill.scale = tm_scale_intervals(style = "jenks", values = "brewer.blues"),
+    fill.legend = tm_legend(title = "Transit share")
   ) +
-  tm_shape(municipal_boundaries) +
-  tm_borders(col = "#394b55", lwd = 0.55) +
-  tm_layout(frame = FALSE, inner.margins = 0.01, outer.margins = 0)
+  tm_shape(vancouver_csd) +
+  tm_borders(col = "grey20", lwd = 0.4) +
+  tm_layout(frame = FALSE)
 ```
+:::
+
+::: notes
+- The two lines the agent added to its setup chunk, then its chunk `fig-vancouver-transit-map` as of its last successful render, without its `fig-cap` option.
+- Lines 7–11 fill each tract by its share. `style = "jenks"` picks class breaks from the data, so the legend's breaks are not round numbers. Deck 19 covers classification. The legend shows proportions (0.061 is 6.1%).
+- Lines 12–13 draw the "thin municipal boundaries" from the prompt over the tracts: `lwd = 0.4`.
+- After this render, the agent replaced line 9 to show percentages: `label.format = tm_label_format(fun = function(x) scales::percent(x, accuracy = 1))`. With tmap 4.4.1 that version never finishes drawing. The agent started the render in the background and ended the session: "Render is running in the background … I'll check back once it completes rather than poll." In a `claude -p` test the session ends there; in an interactive session the agent would have seen the result. Students should still not take "renders cleanly" on trust after a later edit.
+:::
+
+---
+
+```{r}
+#| label: agent-vancouver-map-render
+#| ref.label: agent-vancouver-map
+#| fig-width: 8.5
+#| fig-height: 5.2
+#| out-width: "100%"
+```
+
+::: notes
+- The map from the code on the previous slide, rendered in this deck.
+- The darkest tracts run from downtown Vancouver along the SkyTrain lines to Burnaby, New Westminster and Surrey. Outer municipalities are lighter.
+- Before the next slide, point to the grey "Missing" tracts and ask: why would a tract have no data?
+:::
+
+## Check the agent's claim
+
+```{r}
+#| label: missing-tracts
+#| include: false
+missing_tracts <- vancouver_ct |>
+  filter(is.na(commuters_total)) |>
+  st_point_on_surface() |>
+  st_join(select(vancouver_csd, place = name), join = st_within)
+tract_people <- cancensus::get_census("CA21", regions = list(CMA = "59933"), level = "CT",
+                                      labels = "short", quiet = TRUE) |>
+  select(GeoUID, Population)
+missing_tracts <- missing_tracts |>
+  st_drop_geometry() |>
+  left_join(tract_people, by = "GeoUID", relationship = "one-to-one")
+smallest_with_data <- tract_people |>
+  semi_join(filter(st_drop_geometry(vancouver_ct), !is.na(commuters_total)), by = "GeoUID") |>
+  slice_min(Population, n = 1, with_ties = FALSE)
+point_tract <- function(lon, lat) {
+  point <- st_sfc(st_point(c(lon, lat)), crs = 4326) |> st_transform(st_crs(vancouver_ct))
+  vancouver_ct[st_intersects(point, vancouver_ct)[[1]], ] |>
+    st_drop_geometry() |>
+    left_join(tract_people, by = "GeoUID", relationship = "one-to-one")
+}
+stanley_park <- point_tract(-123.144, 49.302)
+airport <- point_tract(-123.180, 49.195)
+stopifnot(!is.na(stanley_park$commuters_total), !is.na(airport$commuters_total))
+```
+
+The agent wrote that the `r nrow(missing_tracts)` missing tracts "are tracts with little or no resident population, such as the port lands, Stanley Park, and the airport."
+
+::: smaller
+```{r}
+#| label: missing-tract-table
+missing_tracts |>
+  transmute(Tract = GeoUID, `Municipality or reserve` = place,
+            Residents = if_else(is.na(Population), "Not published", as.character(Population))) |>
+  preview_table()
+```
+:::
+
+::: fragment
+None of the three places is on the list. Stanley Park shares a tract with the West End (`r count_label(stanley_park$Population)` residents); the airport's tract has `r count_label(airport$Population)`. Both have data. The agent made up examples that sounded right.
+:::
+
+::: notes
+- Five of the six tracts are First Nations reserves (IRI in the census subdivision name). The sixth is in the City of Coquitlam.
+- All six have 26 residents or fewer, and one has no published population. The smallest tract with data has `r count_label(smallest_with_data$Population)` residents. Statistics Canada withholds most Census Profile data for areas this small to protect confidentiality.
+- The agent's first explanation was right: "little or no resident population". The examples were not. Ask students how they would check a claim like this: here, by joining the missing tracts to the municipal boundaries the agent had already downloaded.
+- Run 1 described the missing tracts as "suppressed/zero commuter counts (StatCan privacy suppression at small universes)" and did not name places. It made a different unchecked claim about the bar chart: that the ten-province share in 2021 was "noticeably lower than the roughly 10% reported for 2016". The 2016 share was `r share_label(transit_2016_total)`.
+:::
+
+## Practice - Browse the Census Profile
+
+1. Open the Census Profile for **Canada**. Find three characteristics for your project question. Copy each label exactly, and note the **Total** row above it: who is counted, and 100% data or 25% sample?
+2. **Add a geography**: your census tract. Which values are rounded, and which are blank?
+3. Ask AI to map one of your characteristics by census tract in Vancouver CMA. Ask which vector it used, and compare its label with the one you copied.
+
+```{r}
+#| label: transit-practice
+#| include: false
+tract_at_home <- cancensus::get_census(
+  "CA21", regions = list(CMA = "59933"), level = "CT",
+  vectors = c(employed = "v_CA21_7602", at_home = "v_CA21_7605", commuters = "v_CA21_7632"),
+  labels = "short", quiet = TRUE
+) |>
+  mutate(share = at_home / employed, wrong_share = at_home / commuters)
+```
+
+::: notes
+- Question 1: point students to the themes first. A housing project usually needs Housing, Type of dwelling, Families and households, and Income. If the Total row says 25% sample data, the characteristic comes from the long form.
+- Question 2: the comparison of Canada and one tract shows the same rows with smaller, rounded numbers. A blank cell is withheld, not zero.
+- Question 3: the agent's label must match the copied label, and its denominator must be the Total row above it. Example: worked at home is `v_CA21_7605`; its total is `v_CA21_7602`, the top of the place-of-work table, not the commuting total. Across Vancouver CMA tracts the share ranges from `r share_label(min(tract_at_home$share, na.rm = TRUE))` to `r share_label(max(tract_at_home$share, na.rm = TRUE))` (median `r share_label(median(tract_at_home$share, na.rm = TRUE))`). Dividing by the commuting total gives shares above 100% in `r sum(tract_at_home$wrong_share > 1, na.rm = TRUE)` tracts, because people who worked at home are not in that table.
+- Extension: repeat the province chart for 2016. The codes differ (`v_CA16_5792`, `v_CA16_5801`). Ontario led in 2016 at `r share_label(share_2016("Ontario"))`; in 2021 British Columbia leads.
+:::
 
 # Individual PUMF {style="box-sizing: border-box;"}
 
@@ -635,6 +980,56 @@ millions <- scales::label_dollar(scale = 1e-6, accuracy = 0.1, suffix = " millio
 - The median stays put as long as fewer than half the houses sit at the cap. The weighted and unweighted medians match because every Vancouver CMA row has the same `WEIGHT`: weights vary only by province. `median(Value)` would give the same answer here, but the weighted version keeps the habit from the `WEIGHT` slide.
 :::
 
+## Practice - Find three mistakes
+
+Suppose an AI returned this code for the request: *Compare the average total income of owners and renters in the Vancouver CMA, and show the population of each group.* It runs. Find three mistakes.
+
+::: small
+```{r}
+#| label: three-mistakes
+#| echo: true
+#| classes: data-preview
+#| render: !expr preview_print
+pumf_ind |>
+  filter(CMA == "Vancouver") |>
+  group_by(Tenur) |>
+  summarise(avg_income = mean(TotInc), population = n())
+```
+:::
+
+::: notes
+- Adapted from deck 14. The code is written for the exercise, not taken from a tested agent run, so the slide says "suppose".
+- Give students a minute with the output before the answer. Each mistake shows in the table: a third group, averages near $17 million, and populations in the tens of thousands for a metro area of about 2.6 million people.
+:::
+
+## Answer - Find three mistakes
+
+::: small
+```{r}
+#| label: three-mistakes-answer
+#| echo: true
+#| classes: data-preview
+#| render: !expr preview_print
+pumf_ind |>
+  # 1. Drop the "Not available" group
+  filter(CMA == "Vancouver", Tenur != "Not available") |>
+  # 2. Turn missing-value codes into NA
+  mutate(TotInc = if_else(TotInc %in% c(88888888, 99999999), NA, TotInc)) |>
+  group_by(Tenur) |>
+  # 3. Count people with WEIGHT, not records
+  summarise(avg_income = weighted.mean(TotInc, WEIGHT, na.rm = TRUE),
+            population = sum(WEIGHT))
+```
+:::
+
+::: notes
+- Mistake 1: "Not available" is a category in the RDS, not `NA`, so `group_by()` keeps it as a third group.
+- Mistake 2: `88888888` and `99999999` are codes, not incomes. Averaged as dollars, they push the means into the millions. The guide lists them in the `TotInc` entry; the "`WEIGHT`" slide's notes show that some adults carry `99999999` too.
+- Mistake 3: `n()` counts sampled rows. Each row stands for about 37 people, so `sum(WEIGHT)` counts people, and `weighted.mean()` uses the same weights for the average.
+- The corrected averages are for people aged 15 and over with an income reported. Owner here means a person living in an owned home, not the owner of record.
+- Every check comes from the deck's earlier slides: look up each column in the guide, find the special codes, and use the weights.
+:::
+
 ## Practice - Empty nesters
 
 Return to the developer's question from the start of this section. Use the 2021 individual PUMF for Vancouver CMA and count **households**, not people.
@@ -671,40 +1066,67 @@ Question 2: `Mob5` compares each person's address in 2021 with the address five 
 
 ---
 
-A developer is planning downtown condos for dual-career couples. Costa and Kahn (2000) call a couple in which both partners have a university degree a **power couple**. In the United States, power couples became increasingly concentrated in large metro areas, where both partners can find jobs that match their training.
+Household income depends on who lives with whom. When graduates partner with graduates, two high incomes end up in one home, and that shapes who can afford housing in Vancouver.
 
-**Among couples where both partners are aged 25–54, what share are power couples in each CMA the hierarchical PUMF identifies, and in the rest of Canada?**
+**Among couples in Vancouver CMA where both partners are aged 25–54, how does a person's education relate to their partner's, for men+ and for women+?**
 
 ```{r}
-#| label: power-couples
+#| label: partner-education
 #| include: false
 partner_status <- c("Married spouse or common-law partner without children",
                     "Married spouse or common-law partner with children")
 prime_ages <- c("25 to 29 years", "30 to 34 years", "35 to 39 years",
                 "40 to 44 years", "45 to 49 years", "50 to 54 years")
-hier_degrees <- c("Bachelor's degree", "University certificate, diploma or degree above bachelor level")
-five_cmas <- c("Montréal", "Toronto", "Calgary", "Edmonton", "Vancouver")
-area_of <- function(cma) if_else(cma %in% five_cmas, as.character(cma), "Rest of Canada")
-# One row per couple with both partners aged 25-54. Partners share CF_ID, and
-# WEIGHT and CMA are the same for everyone in a household.
-couple_degrees <- function(rows) {
+four_levels <- c("High school or less", "Trades, college, or below bachelor's",
+                 "Bachelor's degree", "Above bachelor's")
+# The 2016 file words the high school category differently.
+low_levels <- c("No certificate, diploma or degree",
+                "High (secondary) school diploma or equivalency certificate",
+                "Secondary (high) school diploma or equivalency certificate")
+education_group <- function(x) {
+  factor(case_when(
+    x %in% c("Not available", "Not applicable") ~ NA_character_,
+    x %in% low_levels ~ four_levels[1],
+    x == "Bachelor's degree" ~ four_levels[3],
+    x == "University certificate, diploma or degree above bachelor level" ~ four_levels[4],
+    .default = four_levels[2]
+  ), levels = four_levels)
+}
+# One row per partner in couples where both are 25-54 and both report education.
+partner_rows <- function(rows, cma, ages = prime_ages) {
   rows |>
-    filter(CFSTAT %in% partner_status) |>
-    summarise(area = area_of(first(CMA)), weight = first(WEIGHT), partners = n(),
-              both_prime = all(AGEGRP %in% prime_ages),
-              hidden = sum(HDGREE == "Not available"),
-              degrees = sum(HDGREE %in% hier_degrees),
-              condo = first(CONDO), .by = CF_ID) |>
-    filter(partners == 2, both_prime)
+    filter(CMA == cma, CFSTAT %in% partner_status) |>
+    mutate(group = education_group(HDGREE)) |>
+    group_by(CF_ID) |>
+    filter(n() == 2, all(AGEGRP %in% ages), !anyNA(group)) |>
+    mutate(partner_group = rev(group)) |>
+    ungroup()
 }
-power_shares <- function(couples) {
-  couples |>
-    filter(hidden == 0) |>
-    summarise(sample = n(), power = sum(weight[degrees == 2]) / sum(weight),
-              partners_degree = sum(weight * degrees) / (2 * sum(weight)), .by = area)
+# Share of couples in the same group, and the share if partners paired at random.
+same_group <- function(people) {
+  couples <- summarise(people, weight = first(WEIGHT), same = first(group == partner_group), .by = CF_ID)
+  groups <- count(people, group, wt = WEIGHT)
+  c(same = sum(couples$weight[couples$same]) / sum(couples$weight),
+    random = sum((groups$n / sum(groups$n))^2), couples = nrow(couples))
 }
-couples_2021 <- couple_degrees(hier)
-power_2021 <- power_shares(couples_2021)
+vancouver_people <- partner_rows(hier, "Vancouver")
+# The agent also dropped the few people whose gender is "Not available".
+charted_people <- filter(vancouver_people, Gender != "Not available")
+vancouver_same <- same_group(vancouver_people)
+partner_shares <- vancouver_people |>
+  filter(Gender != "Not available") |>
+  count(Gender, group, partner_group, wt = WEIGHT) |>
+  mutate(share = n / sum(n), .by = c(Gender, group))
+share_of <- function(gender, own, partner) {
+  with(partner_shares, sum(share[Gender == gender & group == own & partner_group %in% partner]))
+}
+degree_share <- vancouver_people |>
+  filter(Gender != "Not available") |>
+  summarise(degree = sum(WEIGHT[group %in% four_levels[3:4]]) / sum(WEIGHT), .by = Gender)
+degree_of <- function(gender, data = degree_share) data$degree[data$Gender == gender]
+older_degree <- partner_rows(hier, "Vancouver", c("55 to 64 years", "65 to 74 years")) |>
+  filter(Gender != "Not available") |>
+  summarise(degree = sum(WEIGHT[group %in% four_levels[3:4]]) / sum(WEIGHT), .by = Gender)
 # Partners whose partner's row is missing: all in households at the seven-record cap.
 lone_partners <- hier |>
   mutate(records = n(), .by = HH_ID) |>
@@ -713,15 +1135,13 @@ lone_partners <- hier |>
   filter(partners == 1)
 stopifnot(all(lone_partners$records == 7))
 pct <- function(x) scales::label_percent(accuracy = 1)(x)
-power_in <- function(a, data = power_2021) data$power[data$area == a]
 ```
 
 ::: notes
-- The individual PUMF records each person's `HDGREE` on their own row but does not link partners. It has family income (`CFInc`) but no family-level education, so it cannot tell whether a graduate's partner also has a degree. The hierarchical PUMF links the two partners through `CF_ID`.
-- Answer: Toronto `r share_label(power_in("Toronto"))`, Vancouver `r share_label(power_in("Vancouver"))`, Calgary `r share_label(power_in("Calgary"))`, Montréal `r share_label(power_in("Montréal"))`, Edmonton `r share_label(power_in("Edmonton"))`, rest of Canada `r share_label(power_in("Rest of Canada"))`, among couples whose education is known (`r count_label(sum(power_2021$sample))` sampled couples).
-- The question asks about both partners, so the age filter applies to each partner, unlike the empty-nester question, where `PRIHM` let the filter describe only the maintainer.
-- Costa, Dora L., and Matthew E. Kahn. 2000. "Power Couples: Changes in the Locational Choice of the College Educated, 1940–1990." *Quarterly Journal of Economics* 115 (4): 1287–1315. They attribute much of the concentration to the colocation problem: a couple needs two jobs that suit two careers, and large labour markets make that easier.
-- Ask students why a developer of downtown condos would care where power couples live, and what a share alone does not tell them (incomes, tenure, whether they want condos). The practice slide returns to condos.
+- The individual PUMF records each person's `HDGREE` on their own row but does not link partners, so it cannot show a partner's education. The hierarchical PUMF links the two partners through `CF_ID`.
+- Answer: in every group, the most common partner has the same education. `r pct(vancouver_same[["same"]])` of couples are in the same group of four, against `r pct(vancouver_same[["random"]])` if partners paired at random (`r count_label(vancouver_same[["couples"]])` sampled couples).
+- Greenwood, Jeremy, Nezih Guner, Georgi Kocharkov, and Cezar Santos. 2014. "Marry Your Like: Assortative Mating and Income Inequality." *American Economic Review* 104 (5): 348–353. Economists call this pattern assortative mating.
+- Ask students what they expect before showing anything: do graduates mostly partner with graduates? Is it the same for men+ and women+?
 :::
 
 ## Inside the hierarchical PUMF
@@ -743,126 +1163,112 @@ Which columns answer the opening question?
 | Phrase in the question | Column | Topic in Chapter 2 |
 |:-----------------------------|:-----------|:-----------------------------------|
 | couples | `CFSTAT` | Families and family composition |
-| both partners (the two rows of one couple) | `CF_ID` | Identifier |
+| a person's partner | `CF_ID` | Identifier |
+| in Vancouver CMA | `CMA` | Geography |
 | aged 25–54 | `AGEGRP` | Demography |
-| a bachelor's degree or higher | `HDGREE` | Education |
-| each CMA, the rest of Canada | `CMA` | Geography |
-| what share | `WEIGHT` | Weighting |
+| education | `HDGREE` | Education |
+| men+ and women+ | `Gender` | Demography |
+| how it relates (weighted shares) | `WEIGHT` | Weighting |
 :::
 
 ::: notes
 - In this guide, the printed page numbers match the page numbers a PDF viewer shows. In the individual guide they differ by one.
 - `CFSTAT` is titled "Household living arrangements of person" (Chapter 3, p. 86). Its two partner categories cover married and common-law couples, with or without children.
-- `HDGREE` is titled "Education: Highest certificate, diploma or degree" (pp. 55–56). "A bachelor's degree or higher" is two categories: "Bachelor's degree" and "University certificate, diploma or degree above bachelor level." The individual file splits the second into four, which matters in the follow-up.
-- `CF_ID` is the "Census Family unique identifier" (p. 101). It replaces `PRIHM` from the empty-nester question: summarising by `CF_ID` gives one row per couple.
-- `AGEGRP` uses five-year groups up to 54, so 25–54 is exactly six categories. Above 54 the groups are ten years wide.
-- `CMA` identifies only Montréal, Toronto, Calgary, Edmonton and Vancouver. Every other place is one category, "Other census metropolitan areas, census agglomerations and other geographies".
+- `CF_ID` is the "Census Family unique identifier" (p. 101). Partners share it, so it is how a row finds its partner's row.
+- `HDGREE` is titled "Education: Highest certificate, diploma or degree" (pp. 55–56). It has eight categories plus "Not available" and "Not applicable". The guide warns that the order is loose: "someone who has completed one type of certificate, diploma or degree will not necessarily have completed the credentials listed below it."
+- The guide spells it `GENDER`, "Gender of person (binary)" (p. 13); the RDS calls it `Gender`. Non-binary people are distributed into "Man+" and "Woman+" to protect confidentiality, which is why the categories carry a plus sign.
+- `AGEGRP` uses five-year groups up to 54, so 25–54 is exactly six categories.
 :::
 
 ## We asked an agent
 
 ::: small
 ```text
-Use the 2021 hierarchical PUMF. Among couples where both partners are aged
-25–54, what share are power couples, where both partners have a bachelor's
-degree or higher? Compare the five CMAs the file identifies with the rest of
-Canada.
+Use the 2021 hierarchical PUMF. In Vancouver CMA, take couples where both
+partners are aged 25–54. Group education into four levels: high school or
+less; trades, college or university below bachelor's; bachelor's; above
+bachelor's. For each level of a person's own education, plot the share whose
+partner has each level. Draw one line per own-education level, in shades of
+one colour from light to dark, with one panel for men+ and one for women+.
 ```
 :::
 
-It checked the data and the guide, then stopped before writing code: "Among couples where both partners are 25–54 (n = 38,715), 2,931 couples (7.6%) have `HDGREE` = 'Not available' for at least one partner." It offered two options and recommended the first.
+It did not stop to ask. It linked each person to their partner, dropped people whose education or gender is "Not available", and drew the chart.
 
-::: small
-1. Exclude these couples from both numerator and denominator (treat as unknown).
-2. Keep them in the denominator, treat missing as "no bachelor's."
-:::
-
-We replied: *Option 1: exclude couples with missing education and report how many in each area.*
-
-**Its answer:** Toronto `r share_label(power_in("Toronto"))`, Vancouver `r share_label(power_in("Vancouver"))`, Calgary `r share_label(power_in("Calgary"))`, Montréal `r share_label(power_in("Montréal"))`, Edmonton `r share_label(power_in("Edmonton"))`, rest of Canada `r share_label(power_in("Rest of Canada"))`.
+**Its answer:** a chart from `r count_label(nrow(charted_people))` people in `r count_label(nrow(charted_people) / 2)` couples.
 
 ::: notes
-- Tested on 2026-11-20 with Claude Code (Sonnet 5) in two fresh copies of the student `c407` folder, each with a minimal `scripts/power_couples.qmd` open. The prompt is exactly as shown. The exchange is quoted from run 1.
-- Both runs first read `data/census_pumf_notes.md`, as the student `AGENTS.md` asks, converted the PDF guide to text, and read the entries for `CFSTAT`, `CF_ID`, `AGEGRP`, `HDGREE` and `CMA`.
-- Run 1 stopped to ask, as the student `AGENTS.md` requires before a choice that changes the result. It argued for option 1: "treating unknown as 'no degree' risks a real bias here since missingness isn't uniform across the groups you're comparing."
-- Run 2 made the same choice without asking ("Dropped couples with missing `AGEGRP`/`HDGREE` for either partner"), so it did not receive the reply.
-- Both runs dropped the `r count_label(nrow(lone_partners))` couples that have only one partner's row, and both got the same six shares, which match ours.
-- The reply accepts the agent's recommendation. The "missing education" slide later shows what the choice assumes.
+- Tested on 2026-11-20 with Claude Code (Sonnet 5) in two fresh copies of the student `c407` folder, each with a minimal `scripts/partner_education.qmd` open. The prompt is exactly as shown. The code on the next slides is from run 2.
+- Both runs read `data/census_pumf_notes.md`, converted the PDF guide to text, and searched it for the columns they used before writing code. Both loaded Claude Code's built-in chart skill on their own to choose the blues.
+- Neither run asked a question. The four groups were in the prompt, and both runs treated "Not available" as missing, as `data/census_pumf_notes.md` says. Both reached the same `r count_label(nrow(charted_people))` people.
+- Both linked partners by joining the partner rows to themselves on `CF_ID`, after keeping only partners aged 25–54 in Vancouver.
+- An earlier version of this prompt, without the four groups and the colours, produced a chart with all eight `HDGREE` categories in default colours. Every line zig-zagged with category size, because four categories hold only 2–5% of partners each. Neither run asked how to group education.
 :::
 
-## The agent's code: keep couples with both partners
+## The agent's code: keep partners aged 25–54
 
 ::: small
 ```{r}
-#| label: agent-partners
+#| label: agent-keep-partners
 #| echo: true
 #| output: false
-#| code-line-numbers: "|6-10|14-16"
+#| code-line-numbers: "|15-19"
 library(tidyverse)
-library(knitr)
 
 pumf <- readRDS("data/2021_census_pumf_hier.rds")
 
-spouses <- pumf |>
-  filter(CFSTAT %in% c(
-    "Married spouse or common-law partner without children",
-    "Married spouse or common-law partner with children"
-  ))
-
-# A few CF_IDs have only one spouse row (the partner was not captured in the
-# file); keep only couples where both partners' rows are present.
-spouse_counts <- spouses |> count(CF_ID, name = "n_spouses")
-couples_complete <- spouses |>
-  semi_join(filter(spouse_counts, n_spouses == 2), by = "CF_ID")
-```
-:::
-
-::: notes
-- Run 1's code from `scripts/power_couples.qmd`, verbatim. The slide joins the file's setup chunk, the chunk that reads the file, and the chunk that keeps partners. The agent wrote a paragraph of explanation between chunks, not shown.
-- Lines 6–10 keep only partners. Children, people living alone and roommates drop out, so every remaining row with a given `CF_ID` is one of the two partners.
-- Keeping partners first also avoids a trap: people who are not in a census family share a `CF_ID` with each other. Two unrelated roommates in household 324 both have `CF_ID` 32411.
-- Lines 14–16: `count(CF_ID)` makes one row per couple with the number of partner rows. `semi_join()` keeps the rows of `spouses` whose `CF_ID` has two partners, without adding columns. Students have not seen `semi_join()` yet. It is a filter that uses another table.
-- The comment's reason for the one-partner couples, "the partner was not captured in the file", is vague but not wrong. The slide on `CF_ID` gives the real reason.
-- Run 2 did the same with `count()`, `filter()` and `pull()`, then `CF_ID %in% complete_couples`. It also converted "Not available" to `NA` with `na_if(as.character(...))`.
-:::
-
-## The agent's code: one row per couple
-
-::: small
-```{r}
-#| label: agent-couples-summary
-#| echo: true
-#| output: false
-#| code-line-numbers: "|10-12|15-17"
+couple_levels <- c(
+  "Married spouse or common-law partner without children",
+  "Married spouse or common-law partner with children"
+)
 age_25_54 <- c(
   "25 to 29 years", "30 to 34 years", "35 to 39 years",
   "40 to 44 years", "45 to 49 years", "50 to 54 years"
 )
-bachelor_plus <- c(
-  "Bachelor's degree",
-  "University certificate, diploma or degree above bachelor level"
-)
 
-couples <- couples_complete |>
-  group_by(CF_ID) |>
-  summarize(
-    cma = first(CMA),
-    weight = first(WEIGHT),
-    both_25_54 = all(AGEGRP %in% age_25_54),
-    any_hdgree_na = any(HDGREE == "Not available"),
-    both_bachelor_plus = all(HDGREE %in% bachelor_plus),
-    .groups = "drop"
+vancouver_spouses <- pumf |>
+  filter(
+    CMA == "Vancouver",
+    CFSTAT %in% couple_levels,
+    AGEGRP %in% age_25_54
   )
 ```
 :::
 
 ::: notes
-- Run 1's next chunk, verbatim. Each line in the two vectors matches a row of the "Find the columns" table.
-- Lines 10–12: `group_by(CF_ID)` and `summarize()` turn each couple's two rows into one row. `first()` takes the first partner's `CMA` and `WEIGHT`. The agent checked that both partners have the same values: "`WEIGHT` and `CMA` are identical for both partners in a couple (they share a household)."
-- Lines 15–17: `all()` is `TRUE` only if the condition holds for both partners, and `any()` if it holds for at least one. These three lines are where the link pays off: the individual file cannot compute them.
-- The agent's next two chunks keep `both_25_54` couples, drop those with `any_hdgree_na` and count them by area, then compute `sum(weight * both_bachelor_plus) / sum(weight)` by area. Each couple counts once, with its household's weight.
-- A slip in run 1's text, not its code: after an inline `nrow(couples)`, it wrote "complete couples have both partners' ages recorded", but the code never drops missing ages. A couple with a missing age fails `both_25_54` anyway, so the result is right and the sentence is wrong.
-- Run 2 wrote the same summary with `.groups = "drop"`, then filtered age and education in one `filter()`.
+- Run 2's code, verbatim: its setup chunk, its chunk that reads the file, and its chunk `filter-vancouver-couples`.
+- This is the same kind of filter as in the individual PUMF section. Children, people living alone and roommates drop out, and so does any partner outside 25–54.
+- Each condition matches a row of the "Find the columns" table: `CMA`, `CFSTAT`, `AGEGRP`.
+:::
+
+## The agent's code: link each person to their partner
+
+::: small
+```{r}
+#| label: agent-link-partners
+#| echo: true
+#| output: false
+#| code-line-numbers: "|2-6|7"
+couple_pairs <- vancouver_spouses |>
+  inner_join(
+    vancouver_spouses,
+    by = "CF_ID", suffix = c("", "_partner"),
+    relationship = "many-to-many"
+  ) |>
+  filter(PP_ID != PP_ID_partner)
+```
+:::
+
+Each partner's row finds two rows with its `CF_ID`: its partner and itself. Line 7 drops the match with itself. Each row now has the person's columns and the partner's, such as `HDGREE` and `HDGREE_partner`.
+
+A person whose partner is not aged 25–54 finds no partner and drops out.
+
+::: notes
+- Run 2's chunk `match-partners`, verbatim.
+- Joining a table to itself is called a self-join. `suffix = c("", "_partner")` keeps the person's column names and adds `_partner` to the copy's.
+- `relationship = "many-to-many"` is required and correct: every `CF_ID` appears twice on each side. The agent explained it in its text: "The join is genuinely many-to-many here (2 rows matching 2 rows per family), which is why `relationship` is set explicitly". The student `AGENTS.md` asks agents to state the relationship so that unexpected duplicates stop with an error.
+- Because the age filter came first, the join also enforces "both partners aged 25–54": a person whose partner is outside the range has no match. So do the `r count_label(nrow(lone_partners))` partners in the file whose partner's row is missing, all in households at the seven-record cap.
+- Each couple now appears twice, once from each partner's side. That is what the chart needs: one panel per gender of "the person".
 :::
 
 ## Link partners with `CF_ID`, not `HH_ID`
@@ -891,222 +1297,214 @@ example_home |>
 ```
 :::
 
-Grouped by `HH_ID`, the four partners form one group, `all(AGEGRP %in% age_25_54)` is `FALSE`, and the younger power couple drops out.
-
-::: fragment
-**The agent can make mistakes.** The other test run explained the `r count_label(nrow(lone_partners))` couples with one partner's row: "the spouse is enumerated elsewhere (e.g., temporarily absent)". All `r count_label(nrow(lone_partners))` live in a household with seven records. The guide (p. 118): "Household person records in excess of seven were omitted from the dataset."
-:::
+Join on `HH_ID` instead, and each partner matches three people. Two of them are not their partner.
 
 ::: notes
-- IDs are nested. `CF_ID` 264311 is household 2643, economic family 1, census family 1. Both couples here belong to one economic family, so they are related. The file does not say how, but the ages suggest parents and an adult child with a partner.
-- Summarising by `HH_ID` would also be wrong in households where a couple lives with a roommate or a parent, because the extra people would enter `all()`. Filtering to partners first and grouping by `CF_ID` avoids both problems.
-- Weighted shares come out the same per person or per couple here, because every member of a household has the same `WEIGHT`. Counts of couples still need one row per couple.
-- Before the fragment, ask: why would a partner's row be missing? The guide's section on household size (Chapter 5, p. 118) says that this cap "has created census families and economic families containing one individual." The quote is from run 2's comment in its code. Run 1 wrote "the partner was not captured in the file."
-- Dropping the `r count_label(nrow(lone_partners))` is still right: they cannot be classified. It leaves out some large households, a small share of all couples.
+- IDs are nested. `CF_ID` 264311 is household 2643, economic family 1, census family 1. Both couples belong to one economic family, so they are related; the ages suggest parents and an adult child with a partner.
+- Joining on `HH_ID` would also pair a partner with a roommate or a parent living in the same home. Filtering to partners first and joining on `CF_ID` avoids both problems.
+- A trap the agent avoided by filtering first: people who are not in a census family share a `CF_ID` with each other. Two unrelated roommates in household 324 both have `CF_ID` 32411.
+- Students who use the individual file cannot make this join at all: it has no `CF_ID`.
 :::
 
-## Follow-up: all adults with a degree
-
-```{r}
-#| label: random-pairing
-#| include: false
-ind_degrees <- c("Bachelor's degree", "University certificate or diploma above bachelor level",
-                 "Degree in medicine, dentistry, veterinary medicine or optometry",
-                 "Master's degree", "Earned doctorate")
-adult_degree <- ind |>
-  filter(AGEGRP %in% prime_ages, HDGREE != "Not available") |>
-  mutate(area = area_of(CMA)) |>
-  summarise(adults_degree = sum(WEIGHT[HDGREE %in% ind_degrees]) / sum(WEIGHT), .by = area)
-benchmark <- power_2021 |>
-  left_join(adult_degree, by = "area", relationship = "one-to-one") |>
-  mutate(agent_ratio = power / adults_degree^2, ratio = power / partners_degree^2,
-         ceiling = 1 / partners_degree,
-         gap_closed = (power - partners_degree^2) / (partners_degree - partners_degree^2)) |>
-  arrange(desc(power))
-toronto <- filter(benchmark, area == "Toronto")
-rest <- filter(benchmark, area == "Rest of Canada")
-ratio_label <- scales::label_number(accuracy = 0.01)
-```
-
-In the same chat, we asked:
-
-::: small
-```text
-Compare these shares with the share of all individuals aged 25–54 who have a
-bachelor's degree or higher, using the 2021 individual PUMF.
-```
-:::
-
-It read the `HDGREE` and `CMA` entries in the individual guide and found that they differ: "its `HDGREE` also splits 'above bachelor' into master's, doctorate, and professional-degree categories".
-
-**Its answer:** `r pct(toronto$adults_degree)` of people aged 25–54 in Toronto have a degree, and `r pct(rest$adults_degree)` in the rest of Canada. Then it added a benchmark we did not ask for. Squaring the adults' share gives "the power-couple share we'd see if education played no role in who partners with whom." Power couples are `r ratio_label(min(benchmark$agent_ratio))` to `r ratio_label(max(benchmark$agent_ratio))` times that, and the gap "is *largest* in the rest of Canada and Edmonton".
-
-::: notes
-- Tested on 2026-11-20 in the same two sessions, after the earlier exchange. The prompt is exactly as shown. The quotes are from run 1's text in `scripts/power_couples.qmd`.
-- Both runs read `HDGREE`, `CMA` and `AGEGRP` in the individual guide and built the same five degree categories. Both grouped the individual file's other CMAs into "Rest of Canada" to match the hierarchical file, and both got the same adult shares.
-- The agent's note on `CMA`: "This file's `CMA` has 24 categories, not the hierarchical file's 6". The individual file can identify more CMAs, presumably because a record without its household reveals less about the respondent.
-- Both runs added the benchmark without being asked. Run 1 first wrote that the power-couple share is "well above" the individual share, found the opposite in its rendered table, and rewrote the comparison. Run 2 computed the same ratio and concluded that sorting is "weakest in Toronto and strongest outside the big CMAs — consistent with a 'thicker market' story".
-- Ask students before the next slides: is squaring the adults' share the right benchmark? Who is paired at random with whom?
-:::
-
-## The agent's code: match the individual file's categories
+## The agent's code: four education levels
 
 ::: small
 ```{r}
-#| label: agent-individuals
+#| label: agent-education-levels
 #| echo: true
 #| output: false
-#| code-line-numbers: "|4-10|15"
-pumf_ind <- readRDS("data/2021_census_pumf_ind.rds")
-
-named_cmas <- c("Montréal", "Toronto", "Calgary", "Edmonton", "Vancouver")
-bachelor_plus_ind <- c(
-  "Bachelor's degree",
-  "University certificate or diploma above bachelor level",
-  "Degree in medicine, dentistry, veterinary medicine or optometry",
-  "Master's degree",
-  "Earned doctorate"
+educ_levels <- c(
+  "High school or less",
+  "Trades, college or university below bachelor's",
+  "Bachelor's",
+  "Above bachelor's"
 )
-
-individuals_25_54 <- pumf_ind |>
-  filter(AGEGRP %in% age_25_54) |>
-  mutate(
-    area = if_else(as.character(CMA) %in% named_cmas, as.character(CMA), "Rest of Canada"),
-    bachelor_plus = HDGREE %in% bachelor_plus_ind
-  )
 ```
 :::
 
-::: notes
-- Run 1's chunk that reads the file, verbatim, and the start of its next chunk, verbatim. That chunk continues by dropping "Not available" and counting it by area. `age_25_54` comes from the agent's earlier chunk.
-- Lines 4–10 are the guide lookup: the hierarchical file's one category above a bachelor's is four categories here. Missing one would lower the shares without any error.
-- Line 15: `as.character(CMA) %in% named_cmas` keeps the five CMAs and puts the other 19 places with "Other census metropolitan areas…" into "Rest of Canada", so both files use the same six areas.
-- The agent's code computes the benchmark later: `assortative_ratio = share_power_couples / share_bachelor_plus^2`.
-:::
-
-## Check the agent's benchmark
-
-::: smaller
-```{r}
-#| label: benchmark-table
-benchmark |>
-  transmute(Area = area, `Adults with a degree` = pct(adults_degree),
-            `Agent: adults²` = pct(adults_degree^2),
-            `Partners with a degree` = pct(partners_degree),
-            `Partners²` = pct(partners_degree^2), `Power couples` = pct(power)) |>
-  preview_table()
-```
-:::
-
-::: fragment
-Random pairing happens among people in couples, so square the **partners'** share. Partners are more educated than all adults, so the agent's benchmark is too low and its ratio too high: `r ratio_label(toronto$agent_ratio)` → `r ratio_label(toronto$ratio)` in Toronto, `r ratio_label(rest$agent_ratio)` → `r ratio_label(rest$ratio)` in the rest of Canada.
-:::
+The prompt's four levels become a vector, in order from low to high. The next chunk is a rule that puts each `HDGREE` label into one of them.
 
 ::: notes
-- "Partners with a degree" is the share among partners in couples where both are 25–54 and education is known, from the hierarchical file. It comes from the same couples as the power-couple share, so the two are comparable.
-- With the correct benchmark, power couples are `r ratio_label(min(benchmark$ratio))` to `r ratio_label(max(benchmark$ratio))` times as common as random pairing would give. Graduates pair with graduates in every area.
-- The ranking does not change: the ratio is still lowest in Toronto and highest in the rest of Canada. The next slide asks whether that ranking means what the agent says.
+- The start of run 2's chunk `recode-education`, verbatim.
+- The order of the vector sets the order of the x-axis and the legend later, through `factor(levels = educ_levels)`.
 :::
 
-## Is sorting strongest outside the big CMAs?
+## The agent's code: group the `HDGREE` labels
 
-::: smaller
+::: small
 ```{r}
-#| label: sorting-table
-benchmark |>
-  transmute(Area = area, `Power couples ÷ partners²` = ratio_label(ratio),
-            `Maximum: 1 ÷ partners' share` = ratio_label(ceiling),
-            `Share of the gap closed` = pct(gap_closed)) |>
-  preview_table()
-```
-:::
-
-If every graduate had a graduate partner, the ratio would reach its maximum. That maximum is higher where graduates are scarce.
-
-::: fragment
-Every area closes `r pct(min(benchmark$gap_closed))`–`r pct(max(benchmark$gap_closed))` of the gap between random pairing and the maximum. Toronto and Vancouver close slightly more, the opposite of the agent's conclusion. Power couples are more common in big metros mainly because graduates are.
-:::
-
-::: notes
-- "Share of the gap closed" is (actual − random) ÷ (maximum − random), where random is partners² and the maximum is the partners' share itself. It is one way to compare sorting across areas with different shares of graduates; the plain ratio is another, and it ranks the areas the other way.
-- Equivalently, `r pct(toronto$power / toronto$partners_degree)` of partnered graduates in Toronto have a graduate partner, against `r pct(toronto$partners_degree)` under random pairing. In the rest of Canada: `r pct(rest$power / rest$partners_degree)` against `r pct(rest$partners_degree)`.
-- The differences between areas are small, and the shares come from samples. Treat the ranking as uncertain.
-- For the developer: the downtown market is large in Toronto and Vancouver because many graduates live there, not because they pair with each other more. Costa and Kahn compare decades; the practice slide adds 2016.
-:::
-
-## Missing education is not random
-
-```{r}
-#| label: missing-education
-#| include: false
-hidden_couples <- filter(couples_2021, hidden > 0)
-stopifnot(all(hidden_couples$hidden == 2))
-hidden_share <- function(rows) {
-  rows <- filter(rows, AGEGRP %in% prime_ages)
-  sum(rows$WEIGHT[rows$HDGREE == "Not available"]) / sum(rows$WEIGHT)
+#| label: agent-recode-education
+#| echo: true
+#| output: false
+#| code-line-numbers: "|3-14|15|17"
+recode_educ <- function(x) {
+  case_match(
+    x,
+    c(
+      "No certificate, diploma or degree",
+      "High (secondary) school diploma or equivalency certificate"
+    ) ~ educ_levels[1],
+    c(
+      "Non-apprenticeship trades certificate or diploma",
+      "Apprenticeship certificate",
+      "College, CEGEP or other non-university certificate or diploma",
+      "University certificate or diploma below bachelor level"
+    ) ~ educ_levels[2],
+    "Bachelor's degree" ~ educ_levels[3],
+    "University certificate, diploma or degree above bachelor level" ~ educ_levels[4],
+    .default = NA_character_
+  ) |>
+    factor(levels = educ_levels)
 }
-partner_degree_hier <- hier |>
-  filter(CFSTAT %in% partner_status, AGEGRP %in% prime_ages, HDGREE != "Not available") |>
-  mutate(area = area_of(CMA)) |>
-  summarise(hier_share = sum(WEIGHT[HDGREE %in% hier_degrees]) / sum(WEIGHT), .by = area)
-partner_degree_ind <- ind |>
-  filter(CFSTAT %in% partner_status, AGEGRP %in% prime_ages, HDGREE != "Not available") |>
-  mutate(area = area_of(CMA)) |>
-  summarise(ind_share = sum(WEIGHT[HDGREE %in% ind_degrees]) / sum(WEIGHT), .by = area)
-partner_gap <- partner_degree_hier |>
-  left_join(partner_degree_ind, by = "area", relationship = "one-to-one") |>
-  mutate(gap = hier_share - ind_share)
-stopifnot(all(partner_gap$gap > 0))
-lower_bound <- couples_2021 |>
-  summarise(power = sum(weight[degrees == 2]) / sum(weight), .by = area)
-percent_1 <- scales::label_percent(accuracy = 0.1)
 ```
-
-- **Dropping them "avoids assuming anything about their degree status"?** No. Dropping these couples assumes they resemble the couples kept. The guide (p. 5): "the codes for certain variables were changed to indicate 'Not available,' so as to ensure non-disclosure".
-- **Fewer missing in the individual file "because it only takes one person's education to be unknown"?** No. In all `r count_label(nrow(hidden_couples))` couples, both partners' education is missing. Among people aged 25–54, the hierarchical file hides `r percent_1(hidden_share(hier))` and the individual file `r percent_1(hidden_share(ind))`.
-- **Which way?** Among partners aged 25–54, the degree share is higher in the hierarchical file in all six areas, so the hidden couples probably have fewer degrees. Counting them as having no degree, Toronto's share is `r pct(power_in("Toronto", lower_bound))` instead of `r pct(power_in("Toronto"))`.
-
-::: notes
-- The first quote is from run 1's options before our reply. The second is from its text after the follow-up, explaining why the individual file has fewer missing values.
-- The guide's full sentence (Introduction, p. 5): "For some records, the codes for certain variables were changed to indicate 'Not available,' so as to ensure non-disclosure of individual respondent identity and characteristics." Linked records reveal more about a household, so the hierarchical file needs more of this. That reason is our inference; the guide does not compare the two files.
-- The partners' degree share is `r percent_1(min(partner_gap$gap))` to `r percent_1(max(partner_gap$gap))` points higher in the hierarchical file. The two files are separate samples, so a single area could differ by chance, but all six differ in the same direction.
-- Treating every hidden couple as having no degree gives a lower bound: Vancouver `r pct(power_in("Vancouver", lower_bound))` instead of `r pct(power_in("Vancouver"))`. Treating every hidden couple as a power couple gives an upper bound no one believes. The true shares are probably a little below the agent's.
-- The agent's option 1 was still the better choice. The lesson is to report what the exclusion assumes, not to avoid it. Ask students how they would word that sentence for the developer.
 :::
 
-## Practice - Power couples
+::: notes
+- The middle of run 2's chunk `recode-education`, verbatim.
+- `recode_educ()` is a function the agent wrote, so it can apply the same grouping to both partners. Students meet functions in a later deck; here, read it as "a rule with a name".
+- `case_match()` maps each set of `HDGREE` labels on the left to one new label on the right. Lines 3–14 are the prompt's four groups, turned into code.
+- Line 15, `.default = NA_character_`, sends everything not listed to `NA`, including "Not available". That is how missing education is dropped on the next slide.
+- Line 17, `factor(levels = educ_levels)`, keeps the four levels in order from low to high.
+:::
 
-Return to the developer's question from the start of this section. Use the hierarchical PUMF and count each couple once.
+## The agent's code: weighted shares
 
-1. Repeat the question with the **2016** hierarchical PUMF. Did the power-couple share rise in each area? Before comparing, check that `HDGREE` has the same categories in both years and a similar share of "Not available".
-2. In Vancouver CMA, do power couples live in a **condominium** more often than other couples where both partners are aged 25–54?
+::: small
+```{r}
+#| label: agent-education-shares
+#| echo: true
+#| output: false
+#| code-line-numbers: "|2-5|6|10-12"
+couple_pairs_coded <- couple_pairs |>
+  mutate(
+    own_educ = recode_educ(HDGREE),
+    partner_educ = recode_educ(HDGREE_partner)
+  ) |>
+  filter(!is.na(own_educ), !is.na(partner_educ), Gender != "Not available") |>
+  mutate(Gender = fct_drop(Gender))
+
+educ_shares <- couple_pairs_coded |>
+  summarize(weighted_n = sum(WEIGHT), .by = c(Gender, own_educ, partner_educ)) |>
+  mutate(share = weighted_n / sum(weighted_n), .by = c(Gender, own_educ))
+```
+:::
+
+::: notes
+- The end of run 2's chunk `recode-education` and its chunk `partner-education-shares`, verbatim.
+- Lines 2–5 apply the same rule to the person's education and the partner's.
+- Line 6 drops rows with missing education for either partner, or missing gender. In every couple with missing education, both partners' education is missing: the hierarchical file hides it for the whole couple to protect confidentiality (guide, p. 5).
+- Line 10 sums `WEIGHT` for each gender, own level and partner's level. Line 11 divides by the total for each gender and own level, so each line of the chart sums to 100%.
+:::
+
+## The agent's chart code
+
+::: small
+```{r}
+#| label: agent-education-plot
+#| echo: true
+#| output: false
+#| code-line-numbers: "|5|1,8|11"
+educ_blues <- c("#86b6ef", "#3987e5", "#1c5cab", "#0d366b")
+
+educ_shares |>
+  mutate(Gender = factor(Gender, levels = c("Man+", "Woman+"))) |>
+  ggplot(aes(partner_educ, share, color = own_educ, group = own_educ)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  scale_color_manual(values = educ_blues, name = "Own education") +
+  scale_x_discrete(labels = scales::label_wrap(12)) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  facet_wrap(~Gender) +
+  labs(x = "Partner's education", y = "Share of couples") +
+  guides(color = guide_legend(nrow = 2)) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+:::
+
+::: notes
+- Run 2's chunk `fig-partner-education`, verbatim, without its `fig-cap` option. Map each phrase of the prompt to the code:
+  - "plot the share whose partner has each level" → `aes(partner_educ, share, ...)` (line 5).
+  - "one line per own-education level" → `color = own_educ, group = own_educ` (line 5), drawn by `geom_line()` and `geom_point()`.
+  - "in shades of one colour from light to dark" → `educ_blues` and `scale_color_manual()` (lines 1 and 8).
+  - "one panel for men+ and one for women+" → `facet_wrap(~Gender)` (line 11).
+- Unasked: the order of the panels (line 4), wrapped axis labels, percent labels, the two-row legend at the bottom, and `theme_minimal()`.
+- `educ_blues` came from Claude Code's built-in chart skill. Run 1 picked a different four steps of blue from the same skill. Students without that skill will get other blues.
+- The y label says "Share of couples". Each point is a share of people with a given gender and education, so "Share of people" is more accurate.
+:::
+
+---
+
+```{r}
+#| label: agent-education-chart
+#| fig-width: 8.5
+#| fig-height: 4.6
+#| out-width: "100%"
+last_plot()
+```
+
+::: notes
+- The chart from the code on the previous slide, rendered in this deck.
+- Each line peaks where the partner's education matches the person's own: like partners with like.
+- Before the next slide, ask students to compare the two panels. Do women+ and men+ with the same education have partners with the same education?
+:::
+
+## Check the agent's claim
+
+The agent wrote: "The pattern looks similar for men+ and women+, suggesting it reflects how couples form in this population generally rather than a difference by gender."
+
+::: smaller
+| Own education | Partner's education | Men+ | Women+ |
+|:--------------------------|:--------------------------|------:|------:|
+| Bachelor's degree | No degree | `r pct(share_of("Man+", four_levels[3], four_levels[1:2]))` | `r pct(share_of("Woman+", four_levels[3], four_levels[1:2]))` |
+| High school or less | A degree | `r pct(share_of("Man+", four_levels[1], four_levels[3:4]))` | `r pct(share_of("Woman+", four_levels[1], four_levels[3:4]))` |
+| High school or less | High school or less | `r pct(share_of("Man+", four_levels[1], four_levels[1]))` | `r pct(share_of("Woman+", four_levels[1], four_levels[1]))` |
+:::
+
+::: fragment
+- **Not similar.** Women+ with a degree more often have a partner without one, and men+ with less education more often have a partner with a degree.
+- **Why?** In these couples, `r pct(degree_of("Woman+"))` of women+ and `r pct(degree_of("Man+"))` of men+ have a degree. There are not enough graduate men+ for every graduate woman+.
+- **Like with like still holds.** `r pct(vancouver_same[["same"]])` of couples share an education group, against `r pct(vancouver_same[["random"]])` if partners paired at random.
+:::
+
+::: notes
+- The quote ends run 2's text below the chart. The earlier version of the prompt led to the same claim, in nearly the same words.
+- Run 1 reported the high school numbers itself but called the gap small: the pattern is "slightly stronger for women+ at the high-school-or-less end (61% vs. 47% for men+) and roughly symmetric at the top". It did not mention the middle of the table, where the panels differ most.
+- "Random pairing" squares the share of partners in each group and adds the four results. It is the share of couples that would match if partners were drawn at random from the same people.
+- The gap is recent. In Vancouver couples where both partners are 55–74, `r pct(degree_of("Man+", older_degree))` of men+ and `r pct(degree_of("Woman+", older_degree))` of women+ have a degree.
+- For housing: graduate couples put two graduate earners in one household, while many graduate women+ live with a partner without a degree.
+:::
+
+## Practice - Partners' education
+
+Return to the opening question. Use the hierarchical PUMF and count each couple once.
+
+1. What share of couples are in the same education group in **Toronto CMA**, and in Vancouver in **2016**? Compare each with random pairing.
+2. In Vancouver CMA, do couples where both partners have a degree **own their home** or live in a **single-detached house** more often than couples where neither does?
 
 Ask AI which variables it used and how it treated special codes. Use the PDF guide beside the RDS to check its answer.
 
 ```{r}
-#| label: power-couple-practice
+#| label: partner-education-practice
 #| include: false
+toronto_same <- same_group(partner_rows(hier, "Toronto"))
 hier_2016 <- readRDS("data/2016_census_pumf_hier.rds")
-stopifnot(identical(levels(hier_2016$HDGREE)[7:8], hier_degrees))
-power_2016 <- power_shares(couple_degrees(hier_2016))
-power_change <- power_2016 |>
-  left_join(power_2021, by = "area", suffix = c("_2016", "_2021"), relationship = "one-to-one")
-partner_hidden <- function(rows) {
-  rows <- filter(rows, CFSTAT %in% partner_status, AGEGRP %in% prime_ages)
-  mean(rows$HDGREE == "Not available")
-}
-vancouver_condo <- couples_2021 |>
-  filter(area == "Vancouver", hidden == 0, condo != "Not available") |>
-  mutate(power = degrees == 2) |>
-  summarise(condo = sum(weight[condo == "Condominium"]) / sum(weight), .by = power)
-condo_share <- function(p) vancouver_condo$condo[vancouver_condo$power == p]
+vancouver_2016_same <- same_group(partner_rows(hier_2016, "Vancouver"))
+couple_homes <- vancouver_people |>
+  summarise(weight = first(WEIGHT), degrees = sum(group %in% four_levels[3:4]),
+            owner = first(Tenur) == "Owner", detached = first(DTYPE) == "Single-detached house",
+            tenure_known = first(Tenur) != "Not available", .by = CF_ID) |>
+  filter(tenure_known) |>
+  summarise(own = sum(weight[owner]) / sum(weight), detached = sum(weight[detached]) / sum(weight),
+            .by = degrees)
+home_share <- function(d, col) couple_homes[[col]][couple_homes$degrees == d]
 ```
 
 ::: notes
-- Question 1: Power couples rose in every area from 2016 to 2021: Toronto `r pct(power_in("Toronto", power_2016))` to `r pct(power_in("Toronto"))`, Vancouver `r pct(power_in("Vancouver", power_2016))` to `r pct(power_in("Vancouver"))`, Calgary `r pct(power_in("Calgary", power_2016))` to `r pct(power_in("Calgary"))`, Montréal `r pct(power_in("Montréal", power_2016))` to `r pct(power_in("Montréal"))`, Edmonton `r pct(power_in("Edmonton", power_2016))` to `r pct(power_in("Edmonton"))`, rest of Canada `r pct(power_in("Rest of Canada", power_2016))` to `r pct(power_in("Rest of Canada"))`.
-- The two degree categories have the same labels in both years; some lower categories are worded differently. The five CMAs are the same, and the catch-all level differs only in the capitalization of "Census Agglomerations". The share of partners aged 25–54 with education "Not available" is `r percent_1(partner_hidden(hier_2016))` in 2016 and `r percent_1(partner_hidden(hier))` in 2021. Several 2016 columns are in capitals (`TENUR`, `TOTINC`), but the ones this question needs have the same names.
-- A rise of several points in five years is large. Students should ask whether it reflects more graduates, more sorting, or a change in the census questions; the guides' education sections are the place to check.
-- Question 2: In Vancouver CMA, `r pct(condo_share(TRUE))` of power couples live in a condominium, against `r pct(condo_share(FALSE))` of other couples. `CONDO` describes the dwelling for owners and renters alike (p. 91), so this includes couples renting a condo unit.
+- Question 1: Toronto `r pct(toronto_same[["same"]])` against `r pct(toronto_same[["random"]])` at random; Vancouver 2016 `r pct(vancouver_2016_same[["same"]])` against `r pct(vancouver_2016_same[["random"]])`; Vancouver 2021 `r pct(vancouver_same[["same"]])` against `r pct(vancouver_same[["random"]])`. The pattern is about the same across places and years.
+- In 2016, the high school category is worded "Secondary (high) school diploma or equivalency certificate", and several columns are in capitals (`TENUR`). An agent that copies the 2021 labels will silently put 2016 high school graduates in the wrong group or drop them. Ask students how they would check.
+- Question 2: `r pct(home_share(2, "own"))` of couples where both partners have a degree own their home, and `r pct(home_share(0, "own"))` where neither does. `r pct(home_share(2, "detached"))` and `r pct(home_share(0, "detached"))` live in a single-detached house. Graduate couples are no more likely to own, and less likely to live in a detached house.
+- `Tenur` and `DTYPE` describe the home, so they are the same on both partners' rows; count each couple once.
 :::
 
 ## Why is the linked sample smaller?
@@ -1119,6 +1517,32 @@ The individual file samples about **1 in 37 people**. The hierarchical file samp
 
 ::: notes
 The two files use separate samples and their IDs cannot link records across files. At the seven-record cap a household could have additional members. The `r count_label(nrow(lone_partners))` partners without a partner's row on the `CF_ID` slide are such cases. The hierarchical file identifies fewer CMAs and uses broader categories for some variables. [Statistics Canada, hierarchical PUMF methodology](https://www.statcan.gc.ca/sites/default/files/media/14285-eng.pdf)
+:::
+
+## Comparing two censuses
+
+```{r}
+#| label: census-changes
+#| include: false
+tracts_2016 <- cancensus::get_census("CA16", regions = list(CMA = "59933"), level = "CT", quiet = TRUE)
+tracts_2021 <- cancensus::get_census("CA21", regions = list(CMA = "59933"), level = "CT", quiet = TRUE)
+kept_tracts <- sum(tracts_2016$GeoUID %in% tracts_2021$GeoUID)
+stopifnot("9330012.00" %in% tracts_2016$GeoUID, !"9330012.00" %in% tracts_2021$GeoUID)
+```
+
+Before an AI combines 2016 and 2021, check three things that change between censuses:
+
+- **Characteristic codes.** A code points to a row in one census only. `v_CA21_4239` is Renter in 2021; `v_CA16_4239` is people of Spanish origin in 2016. The wrong code still returns numbers.
+- **Boundaries.** Tracts that grow are split. Vancouver CMA had `r nrow(tracts_2016)` tracts in 2016 and `r nrow(tracts_2021)` in 2021; only `r kept_tracts` kept their code. Tract 0012.00 became 0012.01 and 0012.02.
+- **PUMF names and categories.** `TOTINC` and `TENUR` in 2016 became `TotInc` and `Tenur` in 2021. Some CMA names differ only in a dash or a space.
+
+Ask the AI what it matched between the two years, and check each match.
+
+::: notes
+- Codes: in 2016, renters are `v_CA16_4838` out of `v_CA16_4836`. An agent that reuses 2021 codes with the 2016 dataset divides Spanish by Slovenian origins without an error.
+- Boundaries: matching tracts by `GeoUID` silently drops split tracts, which are often the fastest-growing areas. Two safer choices: compare municipalities, whose boundaries rarely change, or combine tracts into common areas (the `tongfen` package does this). Dissemination areas change more than tracts.
+- PUMF: the 2016 files use capitals for many columns. Category labels also change: the 2016 hierarchical file words the high school category "Secondary (high) school diploma or equivalency certificate", and "Ottawa – Gatineau" in 2016 is "Ottawa - Gatineau" in 2021. Stacked together, the two spellings become separate groups.
+- The practice slides in the Census Profile and hierarchical PUMF sections both include a 2016 comparison.
 :::
 
 ## Which source would you open first?
