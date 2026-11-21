@@ -669,68 +669,444 @@ Question 2: `Mob5` compares each person's address in 2021 with the address five 
 
 # Hierarchical PUMF {style="box-sizing: border-box;"}
 
-Among Vancouver CMA households made up of **just two partners**, what share had positive employment income recorded for **both** partners in 2020?
+---
+
+A developer is planning downtown condos for dual-career couples. Costa and Kahn (2000) call a couple in which both partners have a university degree a **power couple**. In the United States, power couples became increasingly concentrated in large metro areas, where both partners can find jobs that match their training.
+
+**Among couples where both partners are aged 25–54, what share are power couples in each CMA the hierarchical PUMF identifies, and in the rest of Canada?**
+
+```{r}
+#| label: power-couples
+#| include: false
+partner_status <- c("Married spouse or common-law partner without children",
+                    "Married spouse or common-law partner with children")
+prime_ages <- c("25 to 29 years", "30 to 34 years", "35 to 39 years",
+                "40 to 44 years", "45 to 49 years", "50 to 54 years")
+hier_degrees <- c("Bachelor's degree", "University certificate, diploma or degree above bachelor level")
+five_cmas <- c("Montréal", "Toronto", "Calgary", "Edmonton", "Vancouver")
+area_of <- function(cma) if_else(cma %in% five_cmas, as.character(cma), "Rest of Canada")
+# One row per couple with both partners aged 25-54. Partners share CF_ID, and
+# WEIGHT and CMA are the same for everyone in a household.
+couple_degrees <- function(rows) {
+  rows |>
+    filter(CFSTAT %in% partner_status) |>
+    summarise(area = area_of(first(CMA)), weight = first(WEIGHT), partners = n(),
+              both_prime = all(AGEGRP %in% prime_ages),
+              hidden = sum(HDGREE == "Not available"),
+              degrees = sum(HDGREE %in% hier_degrees),
+              condo = first(CONDO), .by = CF_ID) |>
+    filter(partners == 2, both_prime)
+}
+power_shares <- function(couples) {
+  couples |>
+    filter(hidden == 0) |>
+    summarise(sample = n(), power = sum(weight[degrees == 2]) / sum(weight),
+              partners_degree = sum(weight * degrees) / (2 * sum(weight)), .by = area)
+}
+couples_2021 <- couple_degrees(hier)
+power_2021 <- power_shares(couples_2021)
+# Partners whose partner's row is missing: all in households at the seven-record cap.
+lone_partners <- hier |>
+  mutate(records = n(), .by = HH_ID) |>
+  filter(CFSTAT %in% partner_status) |>
+  mutate(partners = n(), .by = CF_ID) |>
+  filter(partners == 1)
+stopifnot(all(lone_partners$records == 7))
+pct <- function(x) scales::label_percent(accuracy = 1)(x)
+power_in <- function(a, data = power_2021) data$power[data$area == a]
+```
 
 ::: notes
-Ask students to name a household the individual file cannot classify using only a maintainer's record. Income here means positive wages, salaries, commissions, or net self-employment income in 2020. A two-person couple household can include married or common-law partners. By asking about both partners' own incomes we need the household link.
+- The individual PUMF records each person's `HDGREE` on their own row but does not link partners. It has family income (`CFInc`) but no family-level education, so it cannot tell whether a graduate's partner also has a degree. The hierarchical PUMF links the two partners through `CF_ID`.
+- Answer: Toronto `r share_label(power_in("Toronto"))`, Vancouver `r share_label(power_in("Vancouver"))`, Calgary `r share_label(power_in("Calgary"))`, Montréal `r share_label(power_in("Montréal"))`, Edmonton `r share_label(power_in("Edmonton"))`, rest of Canada `r share_label(power_in("Rest of Canada"))`, among couples whose education is known (`r count_label(sum(power_2021$sample))` sampled couples).
+- The question asks about both partners, so the age filter applies to each partner, unlike the empty-nester question, where `PRIHM` let the filter describe only the maintainer.
+- Costa, Dora L., and Matthew E. Kahn. 2000. "Power Couples: Changes in the Locational Choice of the College Educated, 1940–1990." *Quarterly Journal of Economics* 115 (4): 1287–1315. They attribute much of the concentration to the colocation problem: a couple needs two jobs that suit two careers, and large labour markets make that easier.
+- Ask students why a developer of downtown condos would care where power couples live, and what a share alone does not tell them (incomes, tenure, whether they want condos). The practice slide returns to condos.
 :::
 
 ## Inside the hierarchical PUMF
 
-Each row in the 2021 hierarchical file is one person. Scroll down the household ID (`HH_ID`) and compare the person IDs (`PP_ID`). Which rows belong to the same home?
+Each row in the 2021 hierarchical file is one person. Rows with the same household ID (`HH_ID`) share a home. Rows with the same census family ID (`CF_ID`) belong to one family. Which rows are partners?
 
 ```{r}
 #| label: hierarchical-2021-preview
 raw_preview(hier, "2021 hierarchical PUMF")
 ```
 
-## Can you tell whether both partners earned income?
+## Find the columns in the user guide
 
-```{r}
-#| label: linked-records
-hier |>
-  filter(HH_ID == 3) |>
-  transmute(`Household ID` = as.character(HH_ID), `Person ID` = as.character(PP_ID),
-            `Primary maintainer?` = if_else(PRIHM == "Person is primary household maintainer",
-                                             "Yes", "No"),
-            `Employment income` = dollars(EmpIn)) |>
-  preview_table()
-```
+**Chapter 2, Record layout** (pages 9–12 of the PDF guide beside the RDS) lists every column in the file by topic.
 
-The two partners share `HH_ID`. If we selected the primary maintainer first, we would lose the second partner's `r dollars(hier$EmpIn[hier$HH_ID == 3 & hier$PRIHM == "Person is not primary household maintainer"])`.
+Which columns answer the opening question?
 
-::: notes
-Each row is still one person. Use CFSTAT to establish the partner relationship. Two roommates can share a household ID too. CF_ID links a census family within the household. A census family is a couple with or without children, or a one-parent family. EF_ID groups economic family members living together who are related by blood, marriage, common-law union, adoption or a foster relationship. Neither family ID is needed to count all households.
+::: {.fragment .smaller}
+| Phrase in the question | Column | Topic in Chapter 2 |
+|:-----------------------------|:-----------|:-----------------------------------|
+| couples | `CFSTAT` | Families and family composition |
+| both partners (the two rows of one couple) | `CF_ID` | Identifier |
+| aged 25–54 | `AGEGRP` | Demography |
+| a bachelor's degree or higher | `HDGREE` | Education |
+| each CMA, the rest of Canada | `CMA` | Geography |
+| what share | `WEIGHT` | Weighting |
 :::
 
-## Use AI to compare two-earner couples
+::: notes
+- In this guide, the printed page numbers match the page numbers a PDF viewer shows. In the individual guide they differ by one.
+- `CFSTAT` is titled "Household living arrangements of person" (Chapter 3, p. 86). Its two partner categories cover married and common-law couples, with or without children.
+- `HDGREE` is titled "Education: Highest certificate, diploma or degree" (pp. 55–56). "A bachelor's degree or higher" is two categories: "Bachelor's degree" and "University certificate, diploma or degree above bachelor level." The individual file splits the second into four, which matters in the follow-up.
+- `CF_ID` is the "Census Family unique identifier" (p. 101). It replaces `PRIHM` from the empty-nester question: summarising by `CF_ID` gives one row per couple.
+- `AGEGRP` uses five-year groups up to 54, so 25–54 is exactly six categories. Above 54 the groups are ten years wide.
+- `CMA` identifies only Montréal, Toronto, Calgary, Edmonton and Vancouver. Every other place is one category, "Other census metropolitan areas, census agglomerations and other geographies".
+:::
 
-> Compare Vancouver and Calgary CMAs. Keep two-person households whose members are partners. For each home, check whether both partners have positive 2020 employment income recorded. Then count each eligible household once using its weight.
+## We asked an agent
 
-```{r}
-#| label: dual-earner-couples
-couples <- hier |>
-  filter(CMA %in% c("Vancouver", "Calgary")) |>
-  group_by(HH_ID) |>
-  filter(n() == 2, all(CFSTAT == "Married spouse or common-law partner without children"),
-         n_distinct(CF_ID) == 1, all(!is.na(EmpIn) & EmpIn != 88888888)) |>
-  mutate(both_positive = all(EmpIn != 99999999 & EmpIn > 0)) |>
-  ungroup() |>
-  filter(PRIHM == "Person is primary household maintainer")
-dual_earners <- couples |>
-  summarise(sample = n(), eligible = sum(WEIGHT), both = sum(WEIGHT[both_positive]),
-            .by = CMA) |>
-  arrange(desc(CMA))
-dual_earners |>
-  transmute(`Metro area` = CMA, `Eligible sample` = sample, `Est. households` = round(eligible),
-            `Est. with two earners` = round(both), Share = share_label(both / eligible)) |>
-  preview_table()
+::: small
+```text
+Use the 2021 hierarchical PUMF. Among couples where both partners are aged
+25–54, what share are power couples, where both partners have a bachelor's
+degree or higher? Compare the five CMAs the file identifies with the rest of
+Canada.
 ```
+:::
 
-A positive amount for one partner gets the household only halfway into the numerator. Why do we check both records **before** selecting the maintainer?
+It checked the data and the guide, then stopped before writing code: "Among couples where both partners are 25–54 (n = 38,715), 2,931 couples (7.6%) have `HDGREE` = 'Not available' for at least one partner." It offered two options and recommended the first.
+
+::: small
+1. Exclude these couples from both numerator and denominator (treat as unknown).
+2. Keep them in the denominator, treat missing as "no bachelor's."
+:::
+
+We replied: *Option 1: exclude couples with missing education and report how many in each area.*
+
+**Its answer:** Toronto `r share_label(power_in("Toronto"))`, Vancouver `r share_label(power_in("Vancouver"))`, Calgary `r share_label(power_in("Calgary"))`, Montréal `r share_label(power_in("Montréal"))`, Edmonton `r share_label(power_in("Edmonton"))`, rest of Canada `r share_label(power_in("Rest of Canada"))`.
 
 ::: notes
-First establish that the two household members are partners in the same census family. Exclude a household when an income is missing or marked unavailable (88888888). Code 99999999 means not applicable and supplies no positive amount for that person. Keep those households in the denominator. A zero or a loss also fails the positive-income test. This measures positive employment income recorded for both partners, not employment status in the 2021 census week. Each eligible household contributes its primary maintainer's hierarchical WEIGHT once. The hierarchical guide's chapter 2 entry for EMPIN defines the measure and special values.
+- Tested on 2026-11-20 with Claude Code (Sonnet 5) in two fresh copies of the student `c407` folder, each with a minimal `scripts/power_couples.qmd` open. The prompt is exactly as shown. The exchange is quoted from run 1.
+- Both runs first read `data/census_pumf_notes.md`, as the student `AGENTS.md` asks, converted the PDF guide to text, and read the entries for `CFSTAT`, `CF_ID`, `AGEGRP`, `HDGREE` and `CMA`.
+- Run 1 stopped to ask, as the student `AGENTS.md` requires before a choice that changes the result. It argued for option 1: "treating unknown as 'no degree' risks a real bias here since missingness isn't uniform across the groups you're comparing."
+- Run 2 made the same choice without asking ("Dropped couples with missing `AGEGRP`/`HDGREE` for either partner"), so it did not receive the reply.
+- Both runs dropped the `r count_label(nrow(lone_partners))` couples that have only one partner's row, and both got the same six shares, which match ours.
+- The reply accepts the agent's recommendation. The "missing education" slide later shows what the choice assumes.
+:::
+
+## The agent's code: keep couples with both partners
+
+::: small
+```{r}
+#| label: agent-partners
+#| echo: true
+#| output: false
+#| code-line-numbers: "|6-10|14-16"
+library(tidyverse)
+library(knitr)
+
+pumf <- readRDS("data/2021_census_pumf_hier.rds")
+
+spouses <- pumf |>
+  filter(CFSTAT %in% c(
+    "Married spouse or common-law partner without children",
+    "Married spouse or common-law partner with children"
+  ))
+
+# A few CF_IDs have only one spouse row (the partner was not captured in the
+# file); keep only couples where both partners' rows are present.
+spouse_counts <- spouses |> count(CF_ID, name = "n_spouses")
+couples_complete <- spouses |>
+  semi_join(filter(spouse_counts, n_spouses == 2), by = "CF_ID")
+```
+:::
+
+::: notes
+- Run 1's code from `scripts/power_couples.qmd`, verbatim. The slide joins the file's setup chunk, the chunk that reads the file, and the chunk that keeps partners. The agent wrote a paragraph of explanation between chunks, not shown.
+- Lines 6–10 keep only partners. Children, people living alone and roommates drop out, so every remaining row with a given `CF_ID` is one of the two partners.
+- Keeping partners first also avoids a trap: people who are not in a census family share a `CF_ID` with each other. Two unrelated roommates in household 324 both have `CF_ID` 32411.
+- Lines 14–16: `count(CF_ID)` makes one row per couple with the number of partner rows. `semi_join()` keeps the rows of `spouses` whose `CF_ID` has two partners, without adding columns. Students have not seen `semi_join()` yet. It is a filter that uses another table.
+- The comment's reason for the one-partner couples, "the partner was not captured in the file", is vague but not wrong. The slide on `CF_ID` gives the real reason.
+- Run 2 did the same with `count()`, `filter()` and `pull()`, then `CF_ID %in% complete_couples`. It also converted "Not available" to `NA` with `na_if(as.character(...))`.
+:::
+
+## The agent's code: one row per couple
+
+::: small
+```{r}
+#| label: agent-couples-summary
+#| echo: true
+#| output: false
+#| code-line-numbers: "|10-12|15-17"
+age_25_54 <- c(
+  "25 to 29 years", "30 to 34 years", "35 to 39 years",
+  "40 to 44 years", "45 to 49 years", "50 to 54 years"
+)
+bachelor_plus <- c(
+  "Bachelor's degree",
+  "University certificate, diploma or degree above bachelor level"
+)
+
+couples <- couples_complete |>
+  group_by(CF_ID) |>
+  summarize(
+    cma = first(CMA),
+    weight = first(WEIGHT),
+    both_25_54 = all(AGEGRP %in% age_25_54),
+    any_hdgree_na = any(HDGREE == "Not available"),
+    both_bachelor_plus = all(HDGREE %in% bachelor_plus),
+    .groups = "drop"
+  )
+```
+:::
+
+::: notes
+- Run 1's next chunk, verbatim. Each line in the two vectors matches a row of the "Find the columns" table.
+- Lines 10–12: `group_by(CF_ID)` and `summarize()` turn each couple's two rows into one row. `first()` takes the first partner's `CMA` and `WEIGHT`. The agent checked that both partners have the same values: "`WEIGHT` and `CMA` are identical for both partners in a couple (they share a household)."
+- Lines 15–17: `all()` is `TRUE` only if the condition holds for both partners, and `any()` if it holds for at least one. These three lines are where the link pays off: the individual file cannot compute them.
+- The agent's next two chunks keep `both_25_54` couples, drop those with `any_hdgree_na` and count them by area, then compute `sum(weight * both_bachelor_plus) / sum(weight)` by area. Each couple counts once, with its household's weight.
+- A slip in run 1's text, not its code: after an inline `nrow(couples)`, it wrote "complete couples have both partners' ages recorded", but the code never drops missing ages. A couple with a missing age fails `both_25_54` anyway, so the result is right and the sentence is wrong.
+- Run 2 wrote the same summary with `.groups = "drop"`, then filtered age and education in one `filter()`.
+:::
+
+## Link partners with `CF_ID`, not `HH_ID`
+
+```{r}
+#| label: two-couple-home
+#| include: false
+two_couple_homes <- hier |>
+  filter(CFSTAT %in% partner_status) |>
+  summarise(couples = n_distinct(CF_ID), .by = HH_ID) |>
+  filter(couples > 1)
+example_home <- filter(hier, HH_ID == 2643)
+stopifnot(nrow(example_home) == 4, all(example_home$CFSTAT %in% partner_status),
+          n_distinct(example_home$CF_ID) == 2)
+```
+
+A census family is a couple with or without children, or one parent with children. `r count_label(nrow(two_couple_homes))` sampled households hold two couples, such as household 2643:
+
+::: smaller
+```{r}
+#| label: two-couple-table
+example_home |>
+  transmute(`Census family (CF_ID)` = as.character(CF_ID), `Age group` = AGEGRP,
+            `Highest degree` = HDGREE) |>
+  preview_table()
+```
+:::
+
+Grouped by `HH_ID`, the four partners form one group, `all(AGEGRP %in% age_25_54)` is `FALSE`, and the younger power couple drops out.
+
+::: fragment
+**The agent can make mistakes.** The other test run explained the `r count_label(nrow(lone_partners))` couples with one partner's row: "the spouse is enumerated elsewhere (e.g., temporarily absent)". All `r count_label(nrow(lone_partners))` live in a household with seven records. The guide (p. 118): "Household person records in excess of seven were omitted from the dataset."
+:::
+
+::: notes
+- IDs are nested. `CF_ID` 264311 is household 2643, economic family 1, census family 1. Both couples here belong to one economic family, so they are related. The file does not say how, but the ages suggest parents and an adult child with a partner.
+- Summarising by `HH_ID` would also be wrong in households where a couple lives with a roommate or a parent, because the extra people would enter `all()`. Filtering to partners first and grouping by `CF_ID` avoids both problems.
+- Weighted shares come out the same per person or per couple here, because every member of a household has the same `WEIGHT`. Counts of couples still need one row per couple.
+- Before the fragment, ask: why would a partner's row be missing? The guide's section on household size (Chapter 5, p. 118) says that this cap "has created census families and economic families containing one individual." The quote is from run 2's comment in its code. Run 1 wrote "the partner was not captured in the file."
+- Dropping the `r count_label(nrow(lone_partners))` is still right: they cannot be classified. It leaves out some large households, a small share of all couples.
+:::
+
+## Follow-up: all adults with a degree
+
+```{r}
+#| label: random-pairing
+#| include: false
+ind_degrees <- c("Bachelor's degree", "University certificate or diploma above bachelor level",
+                 "Degree in medicine, dentistry, veterinary medicine or optometry",
+                 "Master's degree", "Earned doctorate")
+adult_degree <- ind |>
+  filter(AGEGRP %in% prime_ages, HDGREE != "Not available") |>
+  mutate(area = area_of(CMA)) |>
+  summarise(adults_degree = sum(WEIGHT[HDGREE %in% ind_degrees]) / sum(WEIGHT), .by = area)
+benchmark <- power_2021 |>
+  left_join(adult_degree, by = "area", relationship = "one-to-one") |>
+  mutate(agent_ratio = power / adults_degree^2, ratio = power / partners_degree^2,
+         ceiling = 1 / partners_degree,
+         gap_closed = (power - partners_degree^2) / (partners_degree - partners_degree^2)) |>
+  arrange(desc(power))
+toronto <- filter(benchmark, area == "Toronto")
+rest <- filter(benchmark, area == "Rest of Canada")
+ratio_label <- scales::label_number(accuracy = 0.01)
+```
+
+In the same chat, we asked:
+
+::: small
+```text
+Compare these shares with the share of all individuals aged 25–54 who have a
+bachelor's degree or higher, using the 2021 individual PUMF.
+```
+:::
+
+It read the `HDGREE` and `CMA` entries in the individual guide and found that they differ: "its `HDGREE` also splits 'above bachelor' into master's, doctorate, and professional-degree categories".
+
+**Its answer:** `r pct(toronto$adults_degree)` of people aged 25–54 in Toronto have a degree, and `r pct(rest$adults_degree)` in the rest of Canada. Then it added a benchmark we did not ask for. Squaring the adults' share gives "the power-couple share we'd see if education played no role in who partners with whom." Power couples are `r ratio_label(min(benchmark$agent_ratio))` to `r ratio_label(max(benchmark$agent_ratio))` times that, and the gap "is *largest* in the rest of Canada and Edmonton".
+
+::: notes
+- Tested on 2026-11-20 in the same two sessions, after the earlier exchange. The prompt is exactly as shown. The quotes are from run 1's text in `scripts/power_couples.qmd`.
+- Both runs read `HDGREE`, `CMA` and `AGEGRP` in the individual guide and built the same five degree categories. Both grouped the individual file's other CMAs into "Rest of Canada" to match the hierarchical file, and both got the same adult shares.
+- The agent's note on `CMA`: "This file's `CMA` has 24 categories, not the hierarchical file's 6". The individual file can identify more CMAs, presumably because a record without its household reveals less about the respondent.
+- Both runs added the benchmark without being asked. Run 1 first wrote that the power-couple share is "well above" the individual share, found the opposite in its rendered table, and rewrote the comparison. Run 2 computed the same ratio and concluded that sorting is "weakest in Toronto and strongest outside the big CMAs — consistent with a 'thicker market' story".
+- Ask students before the next slides: is squaring the adults' share the right benchmark? Who is paired at random with whom?
+:::
+
+## The agent's code: match the individual file's categories
+
+::: small
+```{r}
+#| label: agent-individuals
+#| echo: true
+#| output: false
+#| code-line-numbers: "|4-10|15"
+pumf_ind <- readRDS("data/2021_census_pumf_ind.rds")
+
+named_cmas <- c("Montréal", "Toronto", "Calgary", "Edmonton", "Vancouver")
+bachelor_plus_ind <- c(
+  "Bachelor's degree",
+  "University certificate or diploma above bachelor level",
+  "Degree in medicine, dentistry, veterinary medicine or optometry",
+  "Master's degree",
+  "Earned doctorate"
+)
+
+individuals_25_54 <- pumf_ind |>
+  filter(AGEGRP %in% age_25_54) |>
+  mutate(
+    area = if_else(as.character(CMA) %in% named_cmas, as.character(CMA), "Rest of Canada"),
+    bachelor_plus = HDGREE %in% bachelor_plus_ind
+  )
+```
+:::
+
+::: notes
+- Run 1's chunk that reads the file, verbatim, and the start of its next chunk, verbatim. That chunk continues by dropping "Not available" and counting it by area. `age_25_54` comes from the agent's earlier chunk.
+- Lines 4–10 are the guide lookup: the hierarchical file's one category above a bachelor's is four categories here. Missing one would lower the shares without any error.
+- Line 15: `as.character(CMA) %in% named_cmas` keeps the five CMAs and puts the other 19 places with "Other census metropolitan areas…" into "Rest of Canada", so both files use the same six areas.
+- The agent's code computes the benchmark later: `assortative_ratio = share_power_couples / share_bachelor_plus^2`.
+:::
+
+## Check the agent's benchmark
+
+::: smaller
+```{r}
+#| label: benchmark-table
+benchmark |>
+  transmute(Area = area, `Adults with a degree` = pct(adults_degree),
+            `Agent: adults²` = pct(adults_degree^2),
+            `Partners with a degree` = pct(partners_degree),
+            `Partners²` = pct(partners_degree^2), `Power couples` = pct(power)) |>
+  preview_table()
+```
+:::
+
+::: fragment
+Random pairing happens among people in couples, so square the **partners'** share. Partners are more educated than all adults, so the agent's benchmark is too low and its ratio too high: `r ratio_label(toronto$agent_ratio)` → `r ratio_label(toronto$ratio)` in Toronto, `r ratio_label(rest$agent_ratio)` → `r ratio_label(rest$ratio)` in the rest of Canada.
+:::
+
+::: notes
+- "Partners with a degree" is the share among partners in couples where both are 25–54 and education is known, from the hierarchical file. It comes from the same couples as the power-couple share, so the two are comparable.
+- With the correct benchmark, power couples are `r ratio_label(min(benchmark$ratio))` to `r ratio_label(max(benchmark$ratio))` times as common as random pairing would give. Graduates pair with graduates in every area.
+- The ranking does not change: the ratio is still lowest in Toronto and highest in the rest of Canada. The next slide asks whether that ranking means what the agent says.
+:::
+
+## Is sorting strongest outside the big CMAs?
+
+::: smaller
+```{r}
+#| label: sorting-table
+benchmark |>
+  transmute(Area = area, `Power couples ÷ partners²` = ratio_label(ratio),
+            `Maximum: 1 ÷ partners' share` = ratio_label(ceiling),
+            `Share of the gap closed` = pct(gap_closed)) |>
+  preview_table()
+```
+:::
+
+If every graduate had a graduate partner, the ratio would reach its maximum. That maximum is higher where graduates are scarce.
+
+::: fragment
+Every area closes `r pct(min(benchmark$gap_closed))`–`r pct(max(benchmark$gap_closed))` of the gap between random pairing and the maximum. Toronto and Vancouver close slightly more, the opposite of the agent's conclusion. Power couples are more common in big metros mainly because graduates are.
+:::
+
+::: notes
+- "Share of the gap closed" is (actual − random) ÷ (maximum − random), where random is partners² and the maximum is the partners' share itself. It is one way to compare sorting across areas with different shares of graduates; the plain ratio is another, and it ranks the areas the other way.
+- Equivalently, `r pct(toronto$power / toronto$partners_degree)` of partnered graduates in Toronto have a graduate partner, against `r pct(toronto$partners_degree)` under random pairing. In the rest of Canada: `r pct(rest$power / rest$partners_degree)` against `r pct(rest$partners_degree)`.
+- The differences between areas are small, and the shares come from samples. Treat the ranking as uncertain.
+- For the developer: the downtown market is large in Toronto and Vancouver because many graduates live there, not because they pair with each other more. Costa and Kahn compare decades; the practice slide adds 2016.
+:::
+
+## Missing education is not random
+
+```{r}
+#| label: missing-education
+#| include: false
+hidden_couples <- filter(couples_2021, hidden > 0)
+stopifnot(all(hidden_couples$hidden == 2))
+hidden_share <- function(rows) {
+  rows <- filter(rows, AGEGRP %in% prime_ages)
+  sum(rows$WEIGHT[rows$HDGREE == "Not available"]) / sum(rows$WEIGHT)
+}
+partner_degree_hier <- hier |>
+  filter(CFSTAT %in% partner_status, AGEGRP %in% prime_ages, HDGREE != "Not available") |>
+  mutate(area = area_of(CMA)) |>
+  summarise(hier_share = sum(WEIGHT[HDGREE %in% hier_degrees]) / sum(WEIGHT), .by = area)
+partner_degree_ind <- ind |>
+  filter(CFSTAT %in% partner_status, AGEGRP %in% prime_ages, HDGREE != "Not available") |>
+  mutate(area = area_of(CMA)) |>
+  summarise(ind_share = sum(WEIGHT[HDGREE %in% ind_degrees]) / sum(WEIGHT), .by = area)
+partner_gap <- partner_degree_hier |>
+  left_join(partner_degree_ind, by = "area", relationship = "one-to-one") |>
+  mutate(gap = hier_share - ind_share)
+stopifnot(all(partner_gap$gap > 0))
+lower_bound <- couples_2021 |>
+  summarise(power = sum(weight[degrees == 2]) / sum(weight), .by = area)
+percent_1 <- scales::label_percent(accuracy = 0.1)
+```
+
+- **Dropping them "avoids assuming anything about their degree status"?** No. Dropping these couples assumes they resemble the couples kept. The guide (p. 5): "the codes for certain variables were changed to indicate 'Not available,' so as to ensure non-disclosure".
+- **Fewer missing in the individual file "because it only takes one person's education to be unknown"?** No. In all `r count_label(nrow(hidden_couples))` couples, both partners' education is missing. Among people aged 25–54, the hierarchical file hides `r percent_1(hidden_share(hier))` and the individual file `r percent_1(hidden_share(ind))`.
+- **Which way?** Among partners aged 25–54, the degree share is higher in the hierarchical file in all six areas, so the hidden couples probably have fewer degrees. Counting them as having no degree, Toronto's share is `r pct(power_in("Toronto", lower_bound))` instead of `r pct(power_in("Toronto"))`.
+
+::: notes
+- The first quote is from run 1's options before our reply. The second is from its text after the follow-up, explaining why the individual file has fewer missing values.
+- The guide's full sentence (Introduction, p. 5): "For some records, the codes for certain variables were changed to indicate 'Not available,' so as to ensure non-disclosure of individual respondent identity and characteristics." Linked records reveal more about a household, so the hierarchical file needs more of this. That reason is our inference; the guide does not compare the two files.
+- The partners' degree share is `r percent_1(min(partner_gap$gap))` to `r percent_1(max(partner_gap$gap))` points higher in the hierarchical file. The two files are separate samples, so a single area could differ by chance, but all six differ in the same direction.
+- Treating every hidden couple as having no degree gives a lower bound: Vancouver `r pct(power_in("Vancouver", lower_bound))` instead of `r pct(power_in("Vancouver"))`. Treating every hidden couple as a power couple gives an upper bound no one believes. The true shares are probably a little below the agent's.
+- The agent's option 1 was still the better choice. The lesson is to report what the exclusion assumes, not to avoid it. Ask students how they would word that sentence for the developer.
+:::
+
+## Practice - Power couples
+
+Return to the developer's question from the start of this section. Use the hierarchical PUMF and count each couple once.
+
+1. Repeat the question with the **2016** hierarchical PUMF. Did the power-couple share rise in each area? Before comparing, check that `HDGREE` has the same categories in both years and a similar share of "Not available".
+2. In Vancouver CMA, do power couples live in a **condominium** more often than other couples where both partners are aged 25–54?
+
+Ask AI which variables it used and how it treated special codes. Use the PDF guide beside the RDS to check its answer.
+
+```{r}
+#| label: power-couple-practice
+#| include: false
+hier_2016 <- readRDS("data/2016_census_pumf_hier.rds")
+stopifnot(identical(levels(hier_2016$HDGREE)[7:8], hier_degrees))
+power_2016 <- power_shares(couple_degrees(hier_2016))
+power_change <- power_2016 |>
+  left_join(power_2021, by = "area", suffix = c("_2016", "_2021"), relationship = "one-to-one")
+partner_hidden <- function(rows) {
+  rows <- filter(rows, CFSTAT %in% partner_status, AGEGRP %in% prime_ages)
+  mean(rows$HDGREE == "Not available")
+}
+vancouver_condo <- couples_2021 |>
+  filter(area == "Vancouver", hidden == 0, condo != "Not available") |>
+  mutate(power = degrees == 2) |>
+  summarise(condo = sum(weight[condo == "Condominium"]) / sum(weight), .by = power)
+condo_share <- function(p) vancouver_condo$condo[vancouver_condo$power == p]
+```
+
+::: notes
+- Question 1: Power couples rose in every area from 2016 to 2021: Toronto `r pct(power_in("Toronto", power_2016))` to `r pct(power_in("Toronto"))`, Vancouver `r pct(power_in("Vancouver", power_2016))` to `r pct(power_in("Vancouver"))`, Calgary `r pct(power_in("Calgary", power_2016))` to `r pct(power_in("Calgary"))`, Montréal `r pct(power_in("Montréal", power_2016))` to `r pct(power_in("Montréal"))`, Edmonton `r pct(power_in("Edmonton", power_2016))` to `r pct(power_in("Edmonton"))`, rest of Canada `r pct(power_in("Rest of Canada", power_2016))` to `r pct(power_in("Rest of Canada"))`.
+- The two degree categories have the same labels in both years; some lower categories are worded differently. The five CMAs are the same, and the catch-all level differs only in the capitalization of "Census Agglomerations". The share of partners aged 25–54 with education "Not available" is `r percent_1(partner_hidden(hier_2016))` in 2016 and `r percent_1(partner_hidden(hier))` in 2021. Several 2016 columns are in capitals (`TENUR`, `TOTINC`), but the ones this question needs have the same names.
+- A rise of several points in five years is large. Students should ask whether it reflects more graduates, more sorting, or a change in the census questions; the guides' education sections are the place to check.
+- Question 2: In Vancouver CMA, `r pct(condo_share(TRUE))` of power couples live in a condominium, against `r pct(condo_share(FALSE))` of other couples. `CONDO` describes the dwelling for owners and renters alike (p. 91), so this includes couples renting a condo unit.
 :::
 
 ## Why is the linked sample smaller?
@@ -742,7 +1118,7 @@ First establish that the two household members are partners in the same census f
 The individual file samples about **1 in 37 people**. The hierarchical file samples about **1 in 100 households** and releases up to seven person records per household. Household links make it easier to recognize a family.
 
 ::: notes
-The two files use separate samples and their IDs cannot link records across files. At the seven-record cap a household could have additional members. Our two-person couple example avoids that issue. The hierarchical file identifies fewer CMAs and uses broader categories for some variables. [Statistics Canada, hierarchical PUMF methodology](https://www.statcan.gc.ca/sites/default/files/media/14285-eng.pdf)
+The two files use separate samples and their IDs cannot link records across files. At the seven-record cap a household could have additional members. The `r count_label(nrow(lone_partners))` partners without a partner's row on the `CF_ID` slide are such cases. The hierarchical file identifies fewer CMAs and uses broader categories for some variables. [Statistics Canada, hierarchical PUMF methodology](https://www.statcan.gc.ca/sites/default/files/media/14285-eng.pdf)
 :::
 
 ## Which source would you open first?
