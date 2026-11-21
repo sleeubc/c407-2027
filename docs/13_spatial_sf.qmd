@@ -444,7 +444,7 @@ Can we match sales to local areas by name, with a join from deck 12? Only `r nro
 
 ::: {.notes}
 - `anti_join()` accepts an sf object as `y`. It returns only the columns of `x`, so the result here is a plain tibble.
-- Join on codes when both tables have them, such as `neigh_id` within BC Assessment data or `GeoUID` in census data (deck 14).
+- Join on codes when both tables have them, such as `neigh_id` within BC Assessment data or `GeoUID` in census data (the census deck).
 - `semi_join()`, the opposite of `anti_join()`, keeps the rows of `x` that do match. It counts the matching names in the hidden chunk.
 :::
 

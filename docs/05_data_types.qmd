@@ -138,7 +138,7 @@ preview_table(preview_pumf)
 
 ::: {.notes}
 - Four people in Vancouver CMA from the 2021 PUMF, with 7 of its 144 columns.
-- The smallest area in the PUMF is a CMA. A question about neighbourhoods needs the Census Profile, where a row is an area. Deck 14 covers both.
+- The smallest area in the PUMF is a CMA. A question about neighbourhoods needs the Census Profile, where a row is an area. The census deck covers both.
 :::
 
 ## Quick check: what is one row?
@@ -270,7 +270,7 @@ Ask what a source counts before you ask what it shows.
 
 ::: {.notes}
 - 2021 Census: Vancouver CMA 2,642,825; City of Vancouver 662,248.
-- Census tract and dissemination-area boundaries change between censuses. Deck 14 shows what that does to a comparison of 2016 with 2021.
+- Census tract and dissemination-area boundaries change between censuses. The census deck's "Comparing two censuses" slide lists what changes between 2016 and 2021.
 :::
 
 # Match the data to the question

@@ -1,6 +1,6 @@
 ---
 title: "Canadian Census"
-subtitle: "Census Profile, PUMF (Individual, Hierarchial)"
+subtitle: "Census Profile, PUMF (Individual, Hierarchical)"
 author: "Sanghoon Lee"
 date: today
 date-format: "D MMMM YYYY"
@@ -998,7 +998,7 @@ pumf_ind |>
 :::
 
 ::: notes
-- Adapted from deck 14. The code is written for the exercise, not taken from a tested agent run, so the slide says "suppose".
+- Adapted from the former census deck (14). The code is written for the exercise, not taken from a tested agent run, so the slide says "suppose".
 - Give students a minute with the output before the answer. Each mistake shows in the table: a third group, averages near $17 million, and populations in the tens of thousands for a metro area of about 2.6 million people.
 :::
 
@@ -1563,6 +1563,7 @@ The two PUMFs also differ in which variables they publish. If only the hierarchi
 
 | In `c407/data/` | Individual                 | Hierarchical                |
 |-----------------|----------------------------|-----------------------------|
+| 2016            | `2016_census_pumf_ind.rds` | `2016_census_pumf_hier.rds` |
 | 2021            | `2021_census_pumf_ind.rds` | `2021_census_pumf_hier.rds` |
 
-The **PDF guides** beside the PUMFs define each variable and its special codes. For Census Profile maps and counts, use `cancensus` to request your own geography and variables. [More on using Census Profile data in R](14_census.html)
+The **PDF guides** beside the PUMFs define each variable and its special codes. For Census Profile counts and maps, ask the AI to download them with `cancensus`, then check the level, region and characteristics in its code.

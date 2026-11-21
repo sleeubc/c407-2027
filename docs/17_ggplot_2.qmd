@@ -340,7 +340,7 @@ pumf <- read_rds("data/2021_census_pumf_ind.rds")
 pumf |> map_chr(\(col) class(col)[1]) |> table()
 ```
 
-Like `day`, the PUMF from deck 14 stores categories as factors.
+Like `day`, the PUMF from the census deck stores categories as factors.
 
 ```{r}
 #| label: tenur-levels

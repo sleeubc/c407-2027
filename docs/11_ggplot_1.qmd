@@ -338,7 +338,7 @@ kerr17 |>
 | `geom_col()`, `geom_point()`, `geom_line()` | Nothing: they draw the values as given |
 
 ::: {.key-point}
-When a geom computes, ask what it computed. `geom_bar()` counts rows, not people (deck 14).
+When a geom computes, ask what it computed. `geom_bar()` counts rows, not people (the census deck).
 :::
 
 ::: {.notes}
