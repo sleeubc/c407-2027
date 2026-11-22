@@ -520,6 +520,32 @@ calgary_in <- function(period_label) calgary$VALUE[calgary$period == period_labe
 
 # CMHC {style="box-sizing: border-box;"}
 
+## Browse CMHC's portal
+
+:::: columns
+::: {.column width="64%"}
+![](images/05_cmhc_hmip_full_view.png){fig-alt="CMHC's Housing Market Information Portal in Full View for Vancouver: the left menu lists all six survey groups, with Primary Rental Market expanded to show Vacancy Rate, Availability Rate, Average Rent, % Change of Average Rent, Median Rent, Rental Universe, and Summary Statistics; the right side shows the Vancouver map and submarket boundaries."}
+:::
+
+::: {.column width="34%"}
+::: small
+On CMHC's [Housing Market Information Portal](https://www03.cmhc-schl.gc.ca/hmip-pimh/en):
+
+- Pick a place, then click **FULL VIEW**.
+- Open any survey on the left to see every **series** it publishes (such as Vacancy Rate or Average Rent).
+- Click a series to preview its table, breakdowns, and filters.
+
+Name the **survey**, **series**, and **place** in your prompt, and let your agent pull it with `cmhc`.
+:::
+:::
+::::
+
+::: notes
+- Screenshot taken on 2026-11-21 in Full View for Vancouver, with Primary Rental Market expanded. The first time you open the portal, accept the Terms and Conditions modal to reach this view.
+- The portal shows the exact surveys and series that the `cmhc` R package downloads. Clicking any series opens its interactive table, where you can see available breakdowns (such as Bedroom Type or Year of Construction) and submarket geographies (Census Subdivision, Zone, Neighbourhood, Census Tract), or download a CSV directly.
+- From R, `cmhc::list_cmhc_tables()` lists all 306 survey, series, dimension, and breakdown combinations the package supports, and `cmhc::select_cmhc_table()` builds a `get_cmhc()` call interactively.
+:::
+
 ## What CMHC publishes
 
 ::: smaller
