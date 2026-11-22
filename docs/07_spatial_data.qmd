@@ -1,0 +1,888 @@
+---
+title: "Spatial data and geoprocessing"
+subtitle: "sf, coordinate systems, vector operations, and rasters"
+author: "Sanghoon Lee"
+date: today
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [simple, c407_revealjs.scss]
+    slide-number: c/t
+    transition: fade
+    background-transition: fade
+    center: false
+    width: 1280
+    height: 720
+    margin: 0.08
+    navigation-mode: linear
+    controls: true
+    progress: true
+    history: false
+    hash: true
+    link-external-newwindow: true
+    include-after-body: c407_table_scroll.html
+execute:
+  echo: false
+  error: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(sf)
+library(terra)
+library(exactextractr)
+library(tmap)
+library(VancouvR)
+tmap_mode("plot")
+source("docs/c407_preview.R")
+knitr::opts_knit$set(root.dir = normalizePath("distribution/c407"))
+knitr::opts_chunk$set(fig.width = 7, fig.height = 4.2, dpi = 150, fig.align = "center")
+count_label <- scales::label_number(accuracy = 1, big.mark = ",")
+share_label <- scales::label_percent(accuracy = 0.1)
+dollars <- scales::label_dollar(accuracy = 1)
+```
+
+```{r}
+#| label: source-data
+#| include: false
+# Shared reference layers for conceptual slides and checks.
+bca_all <- readRDS("data/bca262.rds")
+local_areas_ref <- get_cov_data("local-area-boundary")
+stations_ref <- get_cov_data("rapid-transit-stations")
+lines_ref <- get_cov_data("rapid-transit-lines")
+floodplain_ref <- get_cov_data("designated-floodplain")
+parks_burnaby <- st_read("data/Park_Inventory.geojson", quiet = TRUE)
+dem_ref <- rast("data/vancouver_dem_30m.tif")
+lc_ref <- rast("data/vancouver_landcover_10m.tif")
+vpd_ref <- read_csv(
+  "data/crimedata_csv_AllNeighbourhoods_2026/crimedata_csv_AllNeighbourhoods_2026.csv",
+  show_col_types = FALSE
+)
+```
+
+## Two kinds of spatial data: vector and raster
+
+Every map layer in R is either **vector** (discrete shapes) or **raster** (a grid of cells).
+
+::: smaller
+|  | Vector (`sf`) | Raster (`terra`) |
+|:---|:---|:---|
+| **Represents** | Discrete features: points, lines, polygons | Continuous surfaces or pixel grids |
+| **Stored as** | A table with a `geometry` column | A matrix of cells with a fixed cell size (resolution) |
+| **Course examples** | Home sales (`bca`), SkyTrain stations & lines, local areas, zoning, floodplain, Burnaby parks, census tracts | Elevation (`vancouver_dem_30m.tif`), satellite land cover (`vancouver_landcover_10m.tif`), urban heat, nightlights |
+| **File formats** | GeoJSON (`.geojson`), Shapefile (`.shp` + companions), GeoPackage (`.gpkg`), CSV with coordinates | GeoTIFF (`.tif`), Cloud-Optimized GeoTIFF (COG) |
+:::
+
+::: notes
+- In deck 06 we mapped Vancouver zoning and joined VPD crimes by neighbourhood name. This deck opens up how spatial data works so you can join by **location**, measure **distances** and **areas**, and combine vectors with **rasters**.
+- Note on packages: `sf`, `tmap`, and `VancouvR` are in the deck 01 install list; `terra` and `exactextractr` are on CRAN for rasters (your agent can install them in the Console when needed).
+:::
+
+## Vector shapes: points, lines, and polygons
+
+:::: columns
+::: {.column width="54%"}
+```{r}
+#| label: vector-layers-demo
+#| fig-width: 5.8
+#| fig-height: 4.3
+#| out-width: "100%"
+#| fig-alt: "Vector map of the City of Vancouver showing three geometry types stacked: grey polygons for the 22 local areas, blue lines for rapid transit routes, and red dots for SkyTrain stations."
+tm_shape(local_areas_ref) +
+  tm_polygons(fill = "grey95", col = "grey65", lwd = 0.7) +
+  tm_shape(lines_ref) +
+  tm_lines(col = "#0b6b8a", lwd = 2.2) +
+  tm_shape(stations_ref) +
+  tm_dots(fill = "#c9283e", size = 0.45) +
+  tm_layout(frame = FALSE)
+```
+:::
+
+::: {.column width="44%"}
+::: small
+An **`sf`** object is a regular tibble with a sticky **`geometry`** column and a 5-line spatial header:
+
+- **`POINT`**: one `(x, y)` pair — a home sale, SkyTrain station, or crime.
+- **`LINESTRING`**: ordered points — a SkyTrain line or bikeway.
+- **`POLYGON`**: a closed ring — a local area, zoning district, park, or census tract.
+
+`dplyr` verbs (`filter()`, `mutate()`, `select()`) work normally and keep `geometry` attached; `st_drop_geometry()` returns a plain tibble.
+:::
+:::
+::::
+
+::: notes
+- Because `geometry` is sticky, `select(local_areas, name)` still keeps `geometry`. Dropping it with `st_drop_geometry()` speeds up summaries and produces clean tables.
+- Notice the Expo Line stops at the city boundary here because `tm_shape(local_areas_ref)` comes first and sets the map extent—and `rapid-transit-stations` only includes the 22 stations inside the City of Vancouver.
+:::
+
+## Three ways vector data enters R
+
+::: smaller
+| Source | How R reads it | Example |
+|:---|:---|:---|
+| **R package** | `get_cov_data()`, `get_census(geo_format = "sf")` | `local-area-boundary`, `designated-floodplain`, 2021 Census tracts |
+| **Spatial file** | `st_read("data/...")` | `data/Park_Inventory.geojson` (`r nrow(parks_burnaby)` Burnaby parks) or `.shp` (keep `.shp`, `.shx`, `.dbf`, `.prj` together) |
+| **Coordinate columns** | `st_as_sf(coords = c("lon", "lat"), crs = 4326)` | `data/bca262.rds` (drop `NA` coordinates first) or VPD CSV (`coords = c("X", "Y")`, `crs = 26910`) |
+:::
+
+::: {.key-point}
+To R, `lon` and `lat` in `bca262.rds` are ordinary numbers until `st_as_sf()` turns them into points and declares their coordinate system.
+:::
+
+::: notes
+- `st_as_sf()` stops with an error if any row has `NA` in a coordinate column, so agents filter `!is.na(lon), !is.na(lat)` first and report how many rows were dropped.
+- Passing `remove = FALSE` keeps the original `lon` and `lat` columns alongside `geometry`.
+- `data/Park_Inventory/` also holds the Shapefile version of Burnaby's parks (`Park_Inventory.shp` plus its companion files); GeoJSON is a single file and easier to share.
+:::
+
+# Coordinate reference systems {style="box-sizing: border-box;"}
+
+## Degrees versus metres: every CRS has an EPSG code
+
+A **coordinate reference system (CRS)** tells R what the coordinate numbers mean—degrees on a globe, or metres on a flat map.
+
+::: smaller
+| EPSG code | Name | Units | Use it for |
+|:---|:---|:---|:---|
+| **4326** | WGS 84 | degrees | Longitude & latitude: `bca`, City open data, GPS, rasters |
+| **26910** (or **32610**) | UTM Zone 10N | metres | **Distances, buffers, and areas** in Vancouver / southern BC |
+| **3347** | StatCan Lambert | metres | Maps of all of Canada |
+:::
+
+::: {.key-point}
+Degrees are fine for storing points and drawing maps. **Always transform to metres before measuring distances, buffers, or areas.**
+:::
+
+::: notes
+- `EPSG:26910` (NAD83 / UTM zone 10N) and `EPSG:32610` (WGS 84 / UTM zone 10N) differ by less than a metre in Vancouver; both give the same distances, buffers, and areas for real estate work.
+- Why not leave data in `4326` for buffers? Although `sf` uses spherical geometry (`s2`) for distances in `4326`, buffers in `s2` are approximate—and if an agent runs `sf_use_s2(FALSE)` to silence a geometry error, `st_buffer(x, 500)` in `4326` draws circles **500 degrees wide**! Projecting to metres avoids both traps.
+- Both layers in any spatial join or intersection must share the same CRS; `st_transform(layer_a, st_crs(layer_b))` aligns them.
+:::
+
+## `st_transform()` changes the numbers, not the places
+
+```{r}
+#| label: crs-bbox-demo
+#| echo: true
+st_bbox(stations_ref) |> round(3)
+stations_ref |> st_transform(26910) |> st_bbox() |> round()
+```
+
+`st_bbox()` gives the bounding box around all 22 SkyTrain stations: in degrees (`4326`) on top, and in metres (`26910`) below—spanning **6.6 km** east–west and **8.5 km** north–south.
+
+::: notes
+- Notice the magnitude of UTM Zone 10N coordinates in Vancouver: `x` (easting) is around 490,000 m and `y` (northing) is around 5,455,000 m. Remembering those ballpark numbers makes it effortless to spot UTM coordinates in raw CSV files like VPD's.
+:::
+
+## Two silent CRS traps: always map new points first
+
+```{r}
+#| label: crs-traps-prep
+#| include: false
+vpd_zero_n <- sum(vpd_ref$X == 0)
+vpd_sample <- vpd_ref |> filter(X != 0) |> slice_head(n = 1)
+```
+
+1. **Swapped coordinates:** `st_as_sf(coords = c("lat", "lon"), crs = 4326)` puts `x = 49.2` and `y = -123.1` (an impossible latitude)—**without throwing an error**. `coords` is always `c(x, y)` = **longitude first, latitude second**.
+2. **Wrong declared CRS (VPD from deck 06):** VPD's PDF says *"latitude and longitude"* on page 3 and *"UTM Zone 10"* on page 6. An `X` of **`r count_label(vpd_sample$X)`** cannot be a longitude—those are metres (`crs = 26910`).
+
+::: {.warning}
+In VPD's 2026 file, **`r vpd_zero_n` rows** have `X = 0, Y = 0` (`Offence Against a Person` and `Homicide`). Dropping `X == 0` to map points silently removes **100% of violent crime**—always state what was dropped.
+:::
+
+::: notes
+- If you pass `crs = 4326` when building `sf` points from VPD's `X, Y`, R runs with no error and puts every crime at longitude ~492,000°.
+- Putting new points over a basemap or `local_areas` catches both traps in two seconds.
+:::
+
+# Vector geoprocessing {style="box-sizing: border-box;"}
+
+## Four core vector operations in `sf`
+
+::: smaller
+| Operation | `sf` functions | Real estate / urban question | Watch for |
+|:---|:---|:---|:---|
+| **Point-in-polygon** | `st_join()`, `st_filter()`, `st_intersects()` | Which local area or floodplain is each sale in? | Overlapping polygons duplicate rows in `st_join()` |
+| **Buffers** | `st_buffer()`, `st_union()` | Which homes are within 500 m of a SkyTrain station? | Project to metres first; dissolve overlapping buffers |
+| **Distances** | `st_nearest_feature()`, `st_distance()`, `st_is_within_distance()` | How far is each sale from the nearest station or park? | Straight-line ≠ walking; missing stations across city borders |
+| **Clip & area** | `st_intersection()`, `st_area()` | Share of each area covered by zoning or parks | Clipping removes outside polygons; check denominator |
+:::
+
+::: notes
+- We already saw `st_intersection()` and `st_area()` in deck 06 when the agent clipped Vancouver zoning to `local-area-boundary`.
+- Below we test an agent on point-in-polygon (floodplain) and buffers/distances (SkyTrain), then turn to rasters.
+:::
+
+## Why join by location instead of neighbourhood name
+
+```{r}
+#| label: kerrisdale-check
+#| include: false
+kerr_2025 <- bca_all |>
+  filter(juris_label == "City of Vancouver", neigh_label == "Kerrisdale",
+         year(sale_date) == 2025, !is.na(lon), !is.na(lat)) |>
+  st_as_sf(coords = c("lon", "lat"), crs = 4326) |>
+  st_join(local_areas_ref)
+kerr_counts <- kerr_2025 |> st_drop_geometry() |> count(name, sort = TRUE)
+```
+
+:::: columns
+::: {.column width="54%"}
+```{r}
+#| label: kerrisdale-map
+#| fig-width: 5.5
+#| fig-height: 4.3
+#| out-width: "100%"
+#| fig-alt: "Map of 2025 BC Assessment sales labelled Kerrisdale plotted over City of Vancouver local area boundaries: points spill across Kerrisdale, Arbutus Ridge, Shaughnessy, and Dunbar-Southlands."
+tm_shape(local_areas_ref |> filter(name %in% kerr_counts$name)) +
+  tm_polygons(fill = "grey95", col = "grey45", lwd = 1) +
+  tm_text("name", size = 0.65) +
+  tm_shape(kerr_2025) +
+  tm_dots(fill = "name", size = 0.3, fill.legend = tm_legend_hide()) +
+  tm_layout(frame = FALSE)
+```
+:::
+
+::: {.column width="44%"}
+::: small
+In `bca262.rds`, **2025 sales labelled `"Kerrisdale"`** (`r nrow(kerr_2025)` sales) land in **`r nrow(kerr_counts)` different City local areas**:
+
+```{r}
+#| label: kerrisdale-table
+kerr_counts |>
+  rename(`City local area` = name, Sales = n) |>
+  knitr::kable(format = "html", align = c("l", "r"))
+```
+
+Two agencies rarely draw the same neighbourhood boundaries. Match points to areas by **location** (`st_join()`), not by name.
+:::
+:::
+::::
+
+::: notes
+- Remember deck 06's exception: for VPD crime, joining by name was forced because 496 violent crimes had `X = Y = 0`. When points *do* have valid coordinates (as in `bca262.rds`), spatial joins avoid silent boundary mismatches like Kerrisdale.
+:::
+
+---
+
+Parts of Vancouver along False Creek and the Fraser River sit in the city's designated floodplain.
+
+**How many 2025 Vancouver home sales were inside the designated floodplain, and did they sell for less?**
+
+::: notes
+- Ask students two things before showing the agent's work: (1) what spatial trap could inflate the count of floodplain sales? (overlapping polygons!) (2) if floodplain sales have a lower median price, does that mean buyers discount flood risk? (watch housing type mix!)
+:::
+
+## We asked an agent: floodplain sales
+
+::: small
+```text
+Using data/bca262.rds and Vancouver's designated-floodplain and
+local-area-boundary datasets from VancouvR, count how many 2025 City
+of Vancouver home sales were inside the designated floodplain, compare
+their median price with sales outside it, and map the floodplain with
+the sales inside it.
+```
+:::
+
+It did not stop to ask. It noticed **five overlapping pairs** among the 8 floodplain polygons (32 sales fall in two polygons), dissolved them with `st_union()`, and then flagged the composition trap:
+
+> "The count is 413 of the 7,662 located 2025 City of Vancouver sales (5.4%) inside the designated floodplain. Their median price is \$826,000, against \$1,120,000 outside, a gap of 26%... Most of that gap is housing mix, not a flood-risk discount."
+
+::: notes
+- Tested on 2026-11-21 with Claude Code 2.1.330 on Sonnet 5.5 at high effort in two fresh copies of the student `c407` folder, each with a minimal `scripts/vancouver_floodplain.qmd` open. The prompt is exactly as shown. The quote and code on the next slides are from run 2.
+- How run 1 differed: `designated-floodplain` has 8 polygons (`Designated Floodplain (FCL 4.6m)`, `Fraser Risk Today 1/500 Storm`, `Still Creek Floodplain`, and `Wave Effect Zone`). Run 1 filtered to `name == "Designated Floodplain (FCL 4.6m)"` only and got **412 sales** (median \$825,500 vs. \$1,120,000). Run 2 kept all 8 polygons (413 sales) and explicitly checked that filtering changes the count by only 1 sale. Both runs dissolved the polygons with `st_union()` and flagged the 97% vs. 72% strata mix.
+:::
+
+## The agent's code: dissolve, turn into points, and flag
+
+```{r}
+#| label: floodplain-load-hidden
+#| include: false
+bca_sales <- readRDS("data/bca262.rds")
+floodplain_features <- get_cov_data("designated-floodplain")
+local_areas <- get_cov_data("local-area-boundary")
+```
+
+::: small
+```{r}
+#| label: floodplain-agent-code
+#| echo: true
+#| output: false
+#| code-line-numbers: "|4|8-11|15-16"
+# The floodplain layer has several overlapping polygons (Fraser, False Creek,
+# Still Creek, wave zone). st_union() dissolves them into one shape so that a
+# sale inside two polygons is only counted once.
+floodplain <- st_union(floodplain_features)
+
+sales_2025 <- bca_sales |>
+  filter(year(sale_date) == 2025, juris_label == "City of Vancouver") |>
+  filter(!is.na(lon), !is.na(lat)) |>
+  st_as_sf(coords = c("lon", "lat"), crs = 4326, remove = FALSE)
+
+# st_intersects() lists, for each sale, which floodplain shapes it falls in.
+# lengths() counts them, so "> 0" means the sale is inside the floodplain.
+sales_2025 <- sales_2025 |>
+  mutate(in_floodplain = lengths(st_intersects(geometry, floodplain)) > 0)
+```
+:::
+
+Line 4 dissolves the overlapping floodplain polygons before testing each sale. Lines 6–9 drop 4 sales missing coordinates (`7,666 → 7,662`) and build `sf` points.
+
+::: notes
+- Run 2's chunks `load-data` (the `st_union()` line), `sales-2025`, and `flag-floodplain`, verbatim (its earlier lines load `data/bca262.rds`, `designated-floodplain`, and `local-area-boundary`).
+- What would happen with a naive `st_join(sales_2025, floodplain_features, left = FALSE)`? It returns **445 rows** instead of **413**—silently counting **32 sales twice** because five pairs of floodplain polygons overlap! `st_union()` (or `st_filter(sales_2025, floodplain_features)`) guarantees each sale is counted once.
+:::
+
+---
+
+```{r}
+#| label: map-floodplain-sales
+#| fig-width: 9.2
+#| fig-height: 4.8
+#| out-width: "100%"
+#| fig-alt: "Map of Vancouver's 22 local areas in light grey, the designated floodplain in translucent blue along False Creek and the Fraser River, and 413 red dots marking 2025 sales inside the floodplain, mostly clustered around False Creek and River District."
+# Run 2's chunk `map-floodplain-sales`, verbatim.
+sales_in_floodplain <- sales_2025 |>
+  filter(in_floodplain)
+
+tm_shape(local_areas) +
+  tm_polygons(fill = "grey95", col = "grey70") +
+  tm_shape(floodplain) +
+  tm_polygons(fill = "steelblue", fill_alpha = 0.5, col = "steelblue") +
+  tm_shape(sales_in_floodplain) +
+  tm_dots(fill = "firebrick", size = 0.3) +
+  tm_title("2025 sales inside the designated floodplain")
+```
+
+::: notes
+- Run 2's chunk `map-floodplain-sales`, verbatim.
+- Notice where the 413 sales cluster: False Creek (Olympic Village, Yaletown, Coal Harbour) and the Fraser Riverfront (River District / Marpole)—almost all dense condo developments!
+:::
+
+## Check: overlapping polygons and housing mix
+
+```{r}
+#| label: floodplain-checks
+#| include: false
+naive_fp_n <- nrow(st_join(sales_2025, floodplain_features, left = FALSE))
+fp_by_type <- sales_2025 |>
+  st_drop_geometry() |>
+  summarize(sales = n(), median_price = median(price),
+            .by = c(in_floodplain, act_use_cat)) |>
+  arrange(act_use_cat, desc(in_floodplain))
+```
+
+:::: columns
+::: {.column width="48%"}
+**1. Spatial trap: row duplication**
+
+- Naive `st_join(..., left = FALSE)`: **`r naive_fp_n` rows**
+- Dissolved (`st_union()` / `st_filter()`): **`r nrow(sales_in_floodplain)` sales**
+- **`r naive_fp_n - nrow(sales_in_floodplain)` sales** sit inside two overlapping floodplain zones and would be double-counted.
+:::
+
+::: {.column width="50%"}
+**2. Economic trap: housing mix**
+
+::: smaller
+```{r}
+#| label: floodplain-mix-table
+fp_by_type |>
+  transmute(
+    Type = act_use_cat,
+    Floodplain = if_else(in_floodplain, "Inside", "Outside"),
+    Sales = count_label(sales),
+    `Median price` = dollars(median_price)
+  ) |>
+  knitr::kable(format = "html", align = c("l", "l", "r", "r"))
+```
+:::
+:::
+::::
+
+::: fragment
+**97%** of floodplain sales are strata units (vs. **72%** outside). Within strata alone, the \$294,000 pooled gap shrinks to **\$21,888** (\$820,000 vs. \$841,888).
+:::
+
+::: notes
+- Two lessons on one slide: (1) always compare row counts before and after every spatial join; (2) spatial operations don't cure confounding—a raw price gap across a boundary still mixes condos and detached houses!
+- Only 14 single-family houses sold inside the floodplain in 2025.
+:::
+
+---
+
+Transit access is a classic question in urban economics—and a classic buffer-and-distance problem.
+
+**In 2025, did Vancouver strata units within 500 m of a SkyTrain station sell for more per square foot?**
+
+::: notes
+- Ask students what spatial steps are required before showing the agent's code: (1) convert `bca` sales to `sf` points; (2) transform both sales and stations to metres (`EPSG:26910`); (3) draw 500 m buffers and merge overlaps (`st_union()`)—or test distance directly with `st_is_within_distance()`.
+:::
+
+## We asked an agent: 500 m SkyTrain buffers
+
+::: small
+```text
+Using data/bca262.rds and Vancouver's rapid-transit-stations and
+local-area-boundary datasets from VancouvR, compare the median price
+per square foot of 2025 City of Vancouver strata sales within 500 m of
+a SkyTrain station versus farther away, and map the 500 m buffers.
+```
+:::
+
+It did not stop to ask. It projected everything to **UTM Zone 10N (`26910`)**, dissolved overlapping station buffers with `st_union()`, and tested distance with `st_is_within_distance()`:
+
+> "The median 2025 strata sale within 500 m of a station is **\$1,093 per square foot**, against **\$1,072** farther away. That is a gap of \$21, or 1.9%, from 1,776 sales near a station and 3,805 farther away."
+
+::: notes
+- Tested on 2026-11-21 with Claude Code 2.1.330 on Sonnet 5.5 at high effort in two fresh copies of the student `c407` folder, each with a minimal `scripts/vancouver_skytrain.qmd` open. The prompt is exactly as shown. The quote and code on the next slides are from run 1.
+- Run 2 got the exact same counts (1,776 near, 3,805 far) and exact same medians (\$1,093 vs. \$1,072/sq ft). Run 1 used `st_is_within_distance(sales_sf, stations, dist = 500)` directly on the station points, while Run 2 used `lengths(st_intersects(strata_points, station_buffers)) > 0` on the dissolved buffers—both avoid double-counting.
+- Run 2 also checked unit size: median floor area is **759 sq ft** within 500 m vs. **844 sq ft** farther away (smaller units often sell at higher \$/sq ft). Both runs checked dropping strata row houses (`774` sales): \$1,084 vs. \$1,060.
+:::
+
+## The agent's code: project to metres and buffer
+
+```{r}
+#| label: skytrain-sales-hidden
+#| include: false
+metric_crs <- 26910
+strata_sales_2025 <- readRDS("data/bca262.rds") |>
+  filter(
+    juris_label == "City of Vancouver",
+    act_use_cat == "Strata Res",
+    year(sale_date) == 2025
+  ) |>
+  drop_na(floorarea, lon, lat) |>
+  mutate(price_per_sqft = price / floorarea)
+```
+
+::: small
+```{r}
+#| label: skytrain-geography-code
+#| echo: true
+#| output: false
+#| code-line-numbers: "|1-5|9-11"
+stations <- get_cov_data("rapid-transit-stations") |>
+  st_transform(metric_crs)
+
+local_areas_m <- get_cov_data("local-area-boundary") |>
+  st_transform(metric_crs)
+
+# Waterfront and Commercial-Broadway each appear twice (one point per line);
+# merging the buffers into one shape removes the overlap.
+station_buffers <- stations |>
+  st_buffer(dist = 500) |>
+  st_union()
+```
+:::
+
+With `metric_crs <- 26910` (UTM 10N), `st_buffer(dist = 500)` draws 500-metre circles and `st_union()` merges overlapping circles into one shape.
+
+::: notes
+- Run 1's chunk `load-geography`, verbatim (`local_areas_m` renamed only so it does not overwrite `local_areas` from the floodplain chunks; its `load-sales` chunk filtered `bca262.rds` to 5,581 City of Vancouver 2025 strata sales with floor area and coordinates).
+- Notice the comment on lines 7–8: `rapid-transit-stations` even has duplicate points for interchange stations (Waterfront and Commercial-Broadway), and downtown stations sit less than 1 km apart.
+:::
+
+## The agent's code: classify sales within 500 m
+
+::: small
+```{r}
+#| label: skytrain-classify-code
+#| echo: true
+#| output: false
+#| code-line-numbers: "|1-3|7|9-16"
+sales_sf <- strata_sales_2025 |>
+  st_as_sf(coords = c("lon", "lat"), crs = 4326) |>
+  st_transform(metric_crs)
+
+# For each sale, a list of the stations within 500 m (straight-line distance).
+# An empty list means no station is that close.
+stations_within_500m <- st_is_within_distance(sales_sf, stations, dist = 500)
+
+sales_sf <- sales_sf |>
+  mutate(
+    distance_group = if_else(
+      lengths(stations_within_500m) > 0,
+      "Within 500 m",
+      "Farther than 500 m"
+    )
+  )
+```
+:::
+
+`st_is_within_distance()` + `lengths() > 0` classifies every sale **exactly once** (5,581 rows before and after).
+
+::: notes
+- Run 1's chunk `classify-sales`, verbatim.
+- Run 2 classified sales with `lengths(st_intersects(strata_points, station_buffers)) > 0` instead—giving the exact same 1,776 near and 3,805 far sales.
+:::
+
+---
+
+```{r}
+#| label: map-buffers
+#| fig-width: 9.2
+#| fig-height: 4.8
+#| out-width: "100%"
+#| fig-alt: "Map of City of Vancouver local areas with 500-metre translucent blue buffers merged around the 22 SkyTrain stations (red dots) along the Expo, Millennium, and Canada Lines; the west side and southeast lie outside all buffers."
+# Run 1's chunk `map-buffers`, verbatim (using local_areas_m).
+tm_shape(local_areas_m) +
+  tm_polygons(fill = "grey95", col = "grey60", lwd = 0.5) +
+  tm_shape(station_buffers) +
+  tm_polygons(fill = "steelblue", fill_alpha = 0.4, col = "steelblue") +
+  tm_shape(stations) +
+  tm_dots(fill = "darkred", size = 0.5) +
+  tm_add_legend(
+    type = "polygons",
+    labels = "Within 500 m of a station",
+    fill = "steelblue",
+    fill_alpha = 0.4
+  ) +
+  tm_add_legend(type = "symbols", labels = "SkyTrain station", fill = "darkred") +
+  tm_layout(frame = FALSE)
+```
+
+::: notes
+- Run 1's chunk `map-buffers`, verbatim.
+- Look closely at the merged downtown blob: 500 m circles around Waterfront, Burrard, Granville, Vancouver City Centre, Stadium-Chinatown, and Yaletown all overlap heavily!
+- Also look at the eastern edge (Boundary Road) and southern edge (Fraser River): Burnaby's Joyce-adjacent stations (Patterson, Gilmore) and Richmond's Bridgeport station sit just across the city border, invisible in CoV's dataset.
+:::
+
+## Check: three spatial traps in buffer analyses
+
+```{r}
+#| label: buffer-dup-check
+#| include: false
+raw_buf <- st_buffer(stations, 500)
+naive_buf_rows <- nrow(st_join(sales_sf, raw_buf))
+```
+
+1. **Overlapping buffers duplicate rows:** A naive `st_join(sales_sf, st_buffer(stations, 500))` turns **`r count_label(nrow(sales_sf))` sales** into **`r count_label(naive_buf_rows)` rows** because downtown buffers overlap and interchange stations appear twice. Always dissolve (`st_union()`) or use `st_is_within_distance()`.
+2. **Municipal border effects (deck 06 callback):** `rapid-transit-stations` stops at the City of Vancouver border—stations in Burnaby and Richmond are missing, so sales near the edge can be misclassified as "far".
+3. **Straight-line ≠ walking, and location confounds price:** A 500 m circle ignores False Creek and street grids; units near stations are also smaller (759 vs. 844 sq ft in run 2) and sit in different neighbourhoods.
+
+::: notes
+- Look at that duplication count: `r count_label(nrow(sales_sf))` sales jump to `r count_label(naive_buf_rows)` rows—adding `r count_label(naive_buf_rows - nrow(sales_sf))` duplicate rows, all concentrated in high-price Downtown! That would distort any mean or regression run on the joined table.
+- For projects crossing municipal borders, pull transit stops from **TransLink GTFS** or **OpenStreetMap (`osmdata`)** instead of one city's portal.
+:::
+
+## Practice - Vector geoprocessing with AI
+
+Pick **one** exercise, prompt your agent, and verify its row counts and CRS:
+
+1. **Polygon intersection (`st_intersection` + `st_area`):** Using `data/Park_Inventory.geojson` (Burnaby parks) and Burnaby's 2021 Census tracts (`cancensus`, `CSD = "5915025"`), find which census tract has the highest share of land covered by parks and map it.
+   - *Check:* Did the agent align CRSs to metres (`26910`) and handle any overlapping park polygons?
+2. **Nearest distance (`st_nearest_feature` + `st_distance`):** Measure each 2025 City of Vancouver sale's distance to the nearest `non-market-housing` or `rapid-transit-stations` point from `VancouvR`, and check whether row counts changed.
+
+::: notes
+- Give students 8–10 minutes.
+- In Exercise 1, Burnaby's `Park_Inventory.geojson` is in `EPSG:4326` and `cancensus` tracts are in `EPSG:4326`; both must be transformed to `EPSG:26910` before `st_intersection()` and `st_area()`. Also watch for Burnaby Mountain / Deer Lake / Central Park dominating tract park shares!
+:::
+
+# Raster data {style="box-sizing: border-box;"}
+
+## Two real Vancouver rasters: continuous and categorical
+
+:::: columns
+::: {.column width="49%"}
+**Continuous: Elevation (30 m)**
+
+```{r}
+#| label: dem-preview-map
+#| fig-width: 5.2
+#| fig-height: 3.7
+#| out-width: "100%"
+#| fig-alt: "30-metre Copernicus digital elevation model of Vancouver clipped to the city: low elevations near sea level along the Fraser River and False Creek in pale yellow, rising to over 150 metres at Little Mountain / Queen Elizabeth Park in dark brown."
+dem_city <- mask(crop(dem_ref, vect(local_areas_ref)), vect(local_areas_ref))
+tm_shape(dem_city) +
+  tm_raster(
+    col.scale = tm_scale_continuous(values = "brewer.yl_or_br"),
+    col.legend = tm_legend(title = "Elevation (m)", position = tm_pos_in("left", "bottom"))
+  ) +
+  tm_shape(local_areas_ref) +
+  tm_borders(col = "grey30", lwd = 0.6) +
+  tm_layout(frame = FALSE)
+```
+
+::: tiny
+`data/vancouver_dem_30m.tif` — Copernicus 30 m DEM (metres).
+:::
+:::
+
+::: {.column width="49%"}
+**Categorical: Land cover (10 m)**
+
+```{r}
+#| label: lc-preview-map
+#| fig-width: 5.2
+#| fig-height: 3.7
+#| out-width: "100%"
+#| fig-alt: "10-metre ESA WorldCover 2021 satellite land cover raster of Vancouver: dense dark green tree cover across the west side, red-grey built-up areas in downtown and east Vancouver, and blue water along the coast."
+lc_city <- mask(crop(lc_ref, vect(local_areas_ref)), vect(local_areas_ref))
+levels(lc_city) <- data.frame(
+  value = c(10, 30, 40, 50, 60, 80, 90),
+  label = c("Tree cover", "Grassland", "Cropland", "Built-up", "Bare", "Water", "Wetland")
+)
+tm_shape(lc_city) +
+  tm_raster(
+    col.scale = tm_scale_categorical(
+      values = c("Tree cover" = "#2d7f3e", "Grassland" = "#c9df8a", "Cropland" = "#f0d060",
+                 "Built-up" = "#c94c4c", "Bare" = "#b8b8b8", "Water" = "#4f8ec9", "Wetland" = "#7ec4cf")
+    ),
+    col.legend = tm_legend(title = "Land cover", position = tm_pos_in("left", "bottom"))
+  ) +
+  tm_shape(local_areas_ref) +
+  tm_borders(col = "grey25", lwd = 0.6) +
+  tm_layout(frame = FALSE)
+```
+
+::: tiny
+`data/vancouver_landcover_10m.tif` — ESA WorldCover 2021 (class codes).
+:::
+:::
+::::
+
+::: notes
+- Both GeoTIFFs sit in `data/` (~990 KB and ~314 KB) and were cropped directly from free, no-key **Cloud-Optimized GeoTIFFs (COGs)** on AWS Open Data using `terra::rast("/vsicurl/...")`!
+  - Copernicus 30 m DEM: `/vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N49_00_W124_00_DEM/Copernicus_DSM_COG_10_N49_00_W124_00_DEM.tif`
+  - ESA WorldCover 10 m: `/vsicurl/https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N48W126_Map.tif`
+- Using `/vsicurl/` with `terra::crop()` downloads only the pixels inside a bounding box—so students can pull elevation or land cover for **any city in the world** in two seconds.
+- Notice the fundamental difference: for a **continuous** raster (elevation, temperature, nightlights), averages and medians make sense; for a **categorical** raster (land cover codes `10`, `50`, `80`), averaging the codes is meaningless—you compute **class shares**!
+:::
+
+## Extracting a raster at points: elevation and the floodplain
+
+```{r}
+#| label: dem-floodplain-extract
+#| echo: true
+#| output: false
+dem <- rast("data/vancouver_dem_30m.tif")
+
+# Match CRS, then extract the elevation cell underneath each 2025 home sale
+sales_elev <- sales_2025 |>
+  mutate(elev_m = terra::extract(dem, vect(geometry))[, 2])
+```
+
+```{r}
+#| label: dem-floodplain-summary
+elev_summary <- sales_elev |>
+  st_drop_geometry() |>
+  summarize(
+    Sales = count_label(n()),
+    `Median elevation` = paste0(sprintf("%.1f", median(elev_m, na.rm = TRUE)), " m"),
+    `10th–90th percentile` = paste0(
+      sprintf("%.1f", quantile(elev_m, 0.1, na.rm = TRUE)), "–",
+      sprintf("%.1f", quantile(elev_m, 0.9, na.rm = TRUE)), " m"
+    ),
+    .by = in_floodplain
+  ) |>
+  arrange(desc(in_floodplain)) |>
+  mutate(Floodplain = if_else(in_floodplain, "Inside", "Outside"), .before = 1) |>
+  select(-in_floodplain)
+```
+
+::: smaller
+```{r}
+#| label: dem-floodplain-table
+knitr::kable(elev_summary, format = "html", align = c("l", "r", "r", "r"))
+```
+:::
+
+Extracting a continuous raster at points (`terra::extract()`) ties our vector and raster layers together—and cross-checks our floodplain join: sales inside the floodplain sit **`r sprintf("%.1f", median(sales_elev$elev_m[!sales_elev$in_floodplain], na.rm = TRUE) - median(sales_elev$elev_m[sales_elev$in_floodplain], na.rm = TRUE))` m lower** on average.
+
+::: notes
+- `terra::extract()` returns a two-column data frame (`ID` and the raster value), so `[, 2]` pulls the elevation vector.
+- Notice the 90th percentile inside the floodplain is still around ~12 m: high-rise condos and radar-derived DSM/DEM heights include surface features, and small GPS offsets near steep waterfront slopes can shift a point a few metres up-slope.
+- In real estate projects, the same one-line `terra::extract()` attaches elevation, slope (`terra::terrain(dem, "slope")`), surface temperature, or air pollution to every home sale.
+:::
+
+---
+
+Tree canopy cools cities and is heavily capitalized into housing markets—and varies sharply across Vancouver.
+
+**Which Vancouver neighbourhoods have the most (and least) tree cover?**
+
+::: notes
+- Ask students to predict the top and bottom neighbourhoods before showing the agent's work—and ask what tricky denominator issue arises when a neighbourhood polygon overlaps English Bay, False Creek, or the Fraser River!
+:::
+
+## We asked an agent: tree cover from a 10 m raster
+
+::: small
+```text
+Using data/vancouver_landcover_10m.tif (ESA WorldCover 2021, where code
+10 is tree cover and 80 is permanent water) and Vancouver's
+local-area-boundary from VancouvR, calculate each neighbourhood's tree
+cover share and map it.
+```
+:::
+
+::: {.small .compact}
+It inspected all 4.23 million cells, then stopped before editing our file: *"I haven't edited the `.qmd` yet. One choice changes the results, and you should make it."*
+
+- **Water cells (code 80)** make up **0% to 17.6%** of neighbourhood boundaries along the shoreline.
+- **Options:** **A. Share of land area (recommended)** — `tree / (all - water)`; **B. Share of total area** — `tree / all` (penalises Kitsilano: 40% vs. 47%, West Point Grey: 53% vs. 60%, Downtown: 12% vs. 15%, and flips Kerrisdale vs. Dunbar-Southlands); **C. Map both**.
+
+We replied: *A. Share of land area (exclude water cells).*
+:::
+
+::: notes
+- Tested on 2026-11-21 with Claude Code 2.1.330 on Sonnet 5.5 at high effort in two fresh copies of the student `c407` folder, each with a minimal `scripts/vancouver_canopy.qmd` open. The prompt is exactly as shown. The quote and code on the next slides are from run 1.
+- How run 2 differed: Run 2 did not stop to ask—it inferred from our mentioning code 80 that we wanted `frac_10 / (1 - frac_80)` (Option A), produced identical shares, and even looked up the City of Vancouver Park Board's 2024 LiDAR canopy study (~25%) to compare against WorldCover's 36% citywide share!
+:::
+
+## The agent's code: zonal fractions with `exact_extract()`
+
+```{r}
+#| label: tree-load-hidden
+#| include: false
+neighbourhoods <- get_cov_data("local-area-boundary") |>
+  select(name)
+landcover <- rast("data/vancouver_landcover_10m.tif")
+```
+
+::: {style="font-size: 0.74em"}
+```{r}
+#| label: tree-share-agent-code
+#| echo: true
+#| output: false
+#| code-line-numbers: "|1-7|12-17|19-20"
+class_shares <- exact_extract(
+  landcover,
+  neighbourhoods,
+  fun = "frac",
+  append_cols = "name",
+  progress = FALSE
+)
+
+# Water (code 80) is removed from the denominator, so the share is trees
+# divided by land. Shorelines and harbour edges inside a boundary would
+# otherwise make waterfront neighbourhoods look less green.
+tree_shares <- class_shares |>
+  mutate(
+    water_pct = 100 * frac_80,
+    tree_pct_land = 100 * frac_10 / (1 - frac_80)
+  ) |>
+  select(name, water_pct, tree_pct_land)
+
+neighbourhood_trees <- neighbourhoods |>
+  left_join(tree_shares, by = "name", relationship = "one-to-one")
+```
+:::
+
+::: small
+`exact_extract(..., fun = "frac")` weights partial boundary cells and returns one share column per class (`frac_10`, `frac_80`, …); line 15 removes water from the denominator.
+:::
+
+::: notes
+- Run 1's chunk `tree-share`, verbatim (its `load-data` chunk ran `get_cov_data("local-area-boundary") |> select(name)` and `rast("data/vancouver_landcover_10m.tif")`).
+- Notice why `exactextractr::exact_extract()` is preferred over basic `terra::extract()` for polygons: it is fast on millions of pixels and weights boundary cells by the exact fraction inside each polygon.
+- Both `landcover` and `neighbourhoods` are in `EPSG:4326`, so they align without resampling the raster (in general, always project the *vector* to the raster's CRS rather than resampling a categorical raster!).
+:::
+
+---
+
+```{r}
+#| label: tree-share-map
+#| fig-width: 9.2
+#| fig-height: 4.9
+#| out-width: "100%"
+#| fig-alt: "Choropleth map of Vancouver's 22 local areas coloured by ESA WorldCover 2021 tree cover as a share of land area: darkest greens cluster in the southwest (Shaughnessy 82.9%, Kerrisdale 62.9%, Dunbar-Southlands 62.3%), palest greens in Strathcona (10.0%), Sunset (14.8%), and Downtown (14.9%)."
+# Run 1's chunk `tree-share-map`, verbatim.
+tm_shape(neighbourhood_trees) +
+  tm_polygons(
+    fill = "tree_pct_land",
+    fill.scale = tm_scale_intervals(
+      style = "quantile",
+      n = 5,
+      # Light-to-medium greens only, so black labels stay readable
+      values = c("#edf8e9", "#c7e9c0", "#a1d99b", "#74c476", "#41ab5d")
+    ),
+    fill.legend = tm_legend(title = "Tree cover\n(% of land area)"),
+    col = "white"
+  ) +
+  tm_text("name", size = 0.45)
+```
+
+::: notes
+- Run 1's chunk `tree-share-map`, verbatim.
+- Top three: Shaughnessy (82.9%), Kerrisdale (62.9%), Dunbar-Southlands (62.3%). Bottom three: Strathcona (10.0%), Sunset (14.8%), Downtown (14.9%). Citywide across the 22 local areas: 36.0%.
+- Note how Run 1 chose a light-to-medium green ramp (`#edf8e9` to `#41ab5d`) specifically so the black neighbourhood labels stay legible!
+:::
+
+## Check the agent's claim: 36% vs. the City's 25%
+
+```{r}
+#| label: tree-benchmark-check
+#| include: false
+city_shares_check <- exact_extract(landcover, st_union(neighbourhoods), fun = "frac", progress = FALSE)
+city_tree_pct <- round(100 * city_shares_check$frac_10 / (1 - city_shares_check$frac_80), 1)
+```
+
+::: {.small .compact}
+- **Run 1 guessed:** *"At 10 m resolution, a cell is labelled 'tree cover' only when trees dominate it. Scattered small street trees may be missed"*—implying 10 m pixels **undercount** canopy.
+- **Run 2 checked a published benchmark:** Vancouver Park Board's 2024 LiDAR canopy study puts citywide canopy at **~25%**—far *below* WorldCover's **`r city_tree_pct`%**!
+- **Why the gap?** A 10 m satellite cell in leafy low-density neighbourhoods (e.g., Shaughnessy at **82.9%**) can be labelled 100% "tree cover" even when roofs, lawns, and driveways sit underneath; LiDAR measures actual canopy crown area at sub-metre precision.
+:::
+
+::: {.key-point}
+Always compare a raster summary against an outside benchmark—and remember **Stanley Park** sits outside the 22 local areas, so it is missing from both the map and the `r city_tree_pct`% citywide figure.
+:::
+
+::: notes
+- Source found by Run 2: Vancouver Board of Parks and Recreation, *Urban Forest Canopy Cover Update* memo (June 28, 2024), putting citywide LiDAR canopy at ~25% in 2022.
+- Lesson: ESA WorldCover 10 m is great for **comparing neighbourhoods relative to each other**, not for quoting an exact LiDAR canopy percentage!
+:::
+
+## Practice - Raster geoprocessing with AI
+
+Pick **one** exercise, prompt your agent, and check its denominator and CRS:
+
+1. **Points on a continuous raster:** Using `data/vancouver_dem_30m.tif` and `data/bca262.rds`, extract the elevation of every 2025 City of Vancouver single-family sale. Do homes at higher elevations sell for more per square foot? *(Hint: check whether elevation is just proxying for neighbourhood!)*
+2. **Polygons on a categorical raster + Census:** Calculate tree cover share (`data/vancouver_landcover_10m.tif`) for Vancouver's **2021 Census tracts** (`cancensus`), join to median household income (`v_CA21_906`), and plot the relationship.
+
+::: notes
+- Give students 8–10 minutes.
+- Exercise 2 is a classic urban economics / environmental justice chart connecting Deck 04 (`cancensus` polygons + income) directly to Deck 07 (`terra` + `exactextractr` satellite land cover)!
+- Remind students: when extracting from a raster with `cancensus` tracts, keep water out of the denominator (`code 80`) and check whether Stanley Park's tract has missing income (`NA`).
+:::
+
+# Putting spatial analysis together {style="box-sizing: border-box;"}
+
+## Six checks for every spatial analysis
+
+::: {.small .compact}
+1. **Map new points before analysing them.** Catches swapped `c("lat", "lon")`, wrong declared CRS (like VPD's UTM `X, Y`), and stray polygons (like Stanley Park + Burrard Inlet in deck 06).
+2. **Project to metres before measuring.** Use `EPSG:26910` (UTM 10N) in BC before `st_buffer()`, `st_distance()`, or `st_area()`.
+3. **Compare row counts after every spatial join.** Overlapping polygons (floodplain) or buffers (SkyTrain) silently duplicate rows—dissolve with `st_union()`, or use `st_filter()` / `st_is_within_distance()`.
+4. **Watch the edges.** Municipal open data stops at the city line (Burnaby/Richmond stations missing; Stanley Park outside the 22 local areas).
+5. **Check raster codes, denominators, and resolution.** Never average categorical codes; decide how to treat water/`NA` cells; compare against a published benchmark.
+6. **Spatial precision does not remove confounding.** Floodplain and SkyTrain price gaps still reflect condo mix, unit size, and neighbourhood.
+:::
+
+::: notes
+- Every single one of these six checks came directly from real bugs or traps we saw in decks 06 and 07!
+:::
+
+## Which spatial operation fits your question?
+
+::: {style="font-size: 0.74em"}
+| Question | Data pair | Operation in R |
+|:---|:---|:---|
+| Which neighbourhood or zone is each sale in? | Points + polygons | `st_join()` or `st_filter()` |
+| Which homes are within 500 m of transit, a park, or a school? | Points + points/lines | `st_transform(26910)` → `st_buffer()` + `st_union()`, or `st_is_within_distance()` |
+| How far is each home from the nearest amenity? | Points + points/lines | `st_nearest_feature()` + `st_distance(..., by_element = TRUE)` |
+| What share of a neighbourhood is zoned R1-1 or covered by parks? | Polygons + polygons | `st_intersection()` + `st_area()` |
+| What is the elevation or heat at each home sale? | Points + continuous raster | `terra::extract()` |
+| What share of each neighbourhood or tract is tree cover? | Polygons + categorical raster | `exactextractr::exact_extract(..., fun = "frac")` |
+:::
+
+::: notes
+- Together, decks 04–07 give students the full data toolkit for their COMM 407 research project: Census (04), StatCan & CMHC (05), Open Data (06), and Spatial & Raster Geoprocessing (07).
+:::
