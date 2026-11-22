@@ -1,0 +1,710 @@
+---
+title: "Open data"
+subtitle: "City of Vancouver, VPD, and public portals"
+author: "Sanghoon Lee"
+date: today
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [simple, c407_revealjs.scss]
+    slide-number: c/t
+    transition: fade
+    background-transition: fade
+    center: false
+    width: 1280
+    height: 720
+    margin: 0.08
+    navigation-mode: linear
+    controls: true
+    progress: true
+    history: false
+    hash: true
+    link-external-newwindow: true
+    include-after-body: c407_table_scroll.html
+execute:
+  echo: false
+  error: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(sf)
+library(tmap)
+library(VancouvR)
+tmap_mode("plot")
+source("docs/c407_preview.R")
+knitr::opts_knit$set(root.dir = normalizePath("distribution/c407"))
+knitr::opts_chunk$set(fig.width = 7, fig.height = 4.2, dpi = 150, fig.align = "center")
+count_label <- scales::label_number(accuracy = 1, big.mark = ",")
+share_label <- scales::label_percent(accuracy = 0.1)
+```
+
+```{r}
+#| label: source-data
+#| include: false
+# Reference counts for slides and speaker notes.
+cov_datasets <- list_cov_datasets()
+n_cov_datasets <- nrow(cov_datasets)
+```
+
+## How open data differs from Census, StatCan, and CMHC
+
+Cities, police agencies, provinces, and civic projects publish their own records online—often down to individual addresses, parcels, or incidents.
+
+::: smaller
+|  | Census (deck 04) | StatCan & CMHC (deck 05) | Open data (deck 06) |
+|--------------|----------------------|------------------------------------|----------------------|
+| **Built for** | Statistical measurement | Statistical measurement | Running a city, agency, or service |
+| **One row** | A place (Profile) or a person (PUMF) | A place, period, and category | A zone, permit, storefront, or incident |
+| **Time** | Every 5 years, fixed vintages | Monthly to annual time series | Often **today only** (current snapshot) or live rolling feeds |
+| **Coverage** | All of Canada | Canada, provinces, CMAs, tracts | Stops at one city's or agency's border |
+:::
+
+Open data fills gaps federal agencies never publish—zoning, building permits, crime, transit—but comes with fewer guardrails.
+
+::: notes
+- Administrative records are by-products of operations: a building permit system records what builders applied for, not whether a home was finished; a police records system records founded incidents reported to police, not all offences.
+- Because portals are live, records can be updated, corrected, or archived without notice. For a project, always save a dated copy in `data/` and record the URL and download date.
+- Many open datasets also carry a location (`geometry` or coordinates). We will map two of them today; deck 07 unpacks `sf`, coordinate reference systems, geoprocessing, and rasters.
+:::
+
+# City of Vancouver Open Data {style="box-sizing: border-box;"}
+
+## Browse the Open Data Portal
+
+:::: columns
+::: {.column width="62%"}
+![](images/06_cov_zoning_page.png){fig-alt="City of Vancouver Open Data Portal page for Zoning districts and labels: Overview and Description on the left; on the right, Themes (Property and development), Modification date (Nov 19, 2026), Records count (1,637), Technical identifier (zoning-districts-and-labels), and Explore data button."}
+:::
+
+::: {.column width="36%"}
+::: small
+On [opendata.vancouver.ca](https://opendata.vancouver.ca/), open **Catalogue** (`r n_cov_datasets` datasets) and click any entry to check:
+
+- **Technical identifier** on the right—here `zoning-districts-and-labels`.
+- **Records count** and **Modification date**.
+- **Explore data** to preview the table, map, fields, and export formats.
+
+No API key is needed. Give the identifier to `VancouvR::get_cov_data()`, or to your agent.
+:::
+:::
+::::
+
+::: notes
+- Screenshot taken on 2026-11-21 for `zoning-districts-and-labels` (last modified Nov 19, 2026; 1,637 records).
+- The technical identifier is also the part of the URL after `/dataset/`.
+- `VancouvR` is in the deck 01 install list. `VancouvR::list_cov_datasets()` lists all `r n_cov_datasets` datasets directly from R.
+- Clicking **Explore data** shows the field descriptions, a table preview, a map preview (for spatial datasets), and an Export tab (CSV, Excel, GeoJSON, Shapefile).
+:::
+
+## What the portal publishes
+
+::: smaller
+| Technical identifier | One row is | Watch for |
+|:---|:---|:---|
+| `zoning-districts-and-labels` | A zoning polygon | Current zoning only—no history |
+| `local-area-boundary` | One of 22 local areas | City of Vancouver only; excludes Stanley Park |
+| `rapid-transit-stations`, `rapid-transit-lines` | A SkyTrain station or line | Only stations inside the City of Vancouver |
+| `designated-floodplain` | A floodplain zone | Overlapping polygons (deck 07) |
+| `issued-building-permits` | One issued permit | Starts in 2017; permits are not completions |
+| `storefronts-inventory` | A surveyed storefront-year | Survey coverage expanded over time; some duplicate IDs |
+| `property-tax-report` | One property-year | Large table (~220k rows/year); filter server-side with `where =` |
+:::
+
+::: notes
+- For large tables like `property-tax-report` or `business-licences`, `get_cov_data()` accepts a `where =` argument (SQL-style filter, e.g., `where = "tax_assessment_year = '2025'"`) and `select =` so you download only the rows and columns you need—the same habit as filtering a StatCan template in deck 05.
+- Reminder: City of Vancouver had 662,248 residents in the 2021 Census, about one-quarter of the Vancouver CMA (2.64 million). Do not call City of Vancouver numbers "Metro Vancouver".
+:::
+
+---
+
+Vancouver is famous for dense condo towers downtown surrounded by low-density residential neighbourhoods. In 2023, the city replaced its single-family `RS` zones with `R1-1` (*Residential Inclusive*).
+
+**How is land in the City of Vancouver zoned today?**
+
+::: notes
+- Ask students to guess before showing anything: roughly what share of Vancouver's zoned land is `Residential Inclusive` (`R1-1`)? What share is commercial or industrial?
+- Answer: after clipping to the 22 local area boundaries, `Residential Inclusive` (`R1-1`) covers 53.1% of zoned land, followed by `Comprehensive Development` (16.5%) and `Residential` (15.6%).
+:::
+
+## We asked an agent
+
+::: small
+```text
+Use the VancouvR package to download Vancouver's zoning districts and
+local area boundaries. Map Vancouver's zoning by zoning classification
+with the local area boundaries on top, and calculate each
+classification's share of zoned land.
+```
+:::
+
+It added the download chunk, inspected both layers in `temp/`, then stopped before mapping or calculating shares: *"I haven't written the map or the share calculation yet, because the denominator for 'zoned land' changes your answer and you should choose it."*
+
+::: small
+- **What it found:** Zoning sums to 125.6 km² vs. 118.8 km² for the 22 local areas: *"8.6 km² of zoning (about 7% of the total) lies outside the local areas. Almost all of it is one `R1-1` (Residential Inclusive) polygon over the water of Burrard Inlet, north of Stanley Park and downtown."*
+- **Its options:** **1. Clip zoning to the local area boundaries (recommended)**, **2. Keep every polygon as downloaded**, or **3. Drop only polygons entirely outside the local areas**.
+:::
+
+We replied: *Option 1: clip zoning to the local area boundaries.*
+
+::: notes
+- Tested on 2026-11-21 with Claude Code 2.1.330 on Sonnet 5.5 at high effort in two fresh copies of the student `c407` folder, each with a minimal `scripts/vancouver_zoning.qmd` open. The prompt is exactly as shown. The quote and the code on the next slides are from run 1.
+- Run 2 also stopped to ask the exact same question before editing the `.qmd` at all, and showed a side-by-side table of shares before and after clipping (Residential Inclusive: 56.3% unclipped vs. 53.1% clipped). Both runs recommended Option 1.
+- Notice we will fact-check the agent's claim about that 8.6 km² polygon ("over the water of Burrard Inlet") on a later slide!
+:::
+
+## The agent's code: download and clip
+
+::: small
+```{r}
+#| label: download-vancouver-data
+#| echo: true
+#| output: false
+#| code-line-numbers: "|3-4|10|12-15"
+# Both datasets come from the City of Vancouver Open Data portal (no API key needed).
+# They arrive as sf objects in longitude/latitude (EPSG:4326).
+zoning_districts <- get_cov_data("zoning-districts-and-labels", format = "geojson")
+local_areas <- get_cov_data("local-area-boundary", format = "geojson")
+
+# Keep only zoning inside the local area boundaries. One R1-1 polygon covers open
+# water in Burrard Inlet, which is not land. The "attribute variables are assumed
+# to be spatially constant" warning is hidden: each piece keeps its district's labels.
+# Areas need a projected CRS in metres, so we use UTM zone 10N (EPSG:26910).
+local_areas_utm <- st_transform(local_areas, 26910)
+
+zoning_clipped <- zoning_districts |>
+  st_transform(26910) |>
+  select(zoning_classification, zoning_district) |>
+  st_intersection(st_union(local_areas_utm))
+```
+:::
+
+Lines 3–4 download both layers from the portal. Lines 10–15 convert them to metres and clip zoning to the merged local area outline (deck 07 covers how `sf` does this).
+
+::: notes
+- Run 1's chunks `download-vancouver-data` and `clip-zoning`, verbatim (combined into one display block; its `setup` chunk loads `tidyverse`, `sf`, `tmap`, and `VancouvR`).
+- `get_cov_data()` returns GeoJSON by default when spatial data is available; passing `format = "geojson"` makes it explicit.
+- Run 2 projected to EPSG:32610 (WGS 84 / UTM zone 10N) instead of EPSG:26910 (NAD83 / UTM zone 10N); in Vancouver the two differ by less than a metre and gave identical area shares to 0.1%.
+:::
+
+## What `get_cov_data()` returns
+
+Each row is one polygon, with its attributes plus a `geometry` column at the right. Click `POLYGON` in the last column to see its coordinates.
+
+::: panel-tabset
+### Zoning districts
+
+```{r}
+#| label: zoning-raw-preview
+raw_preview(zoning_districts, "City of Vancouver zoning-districts-and-labels", n = 20)
+```
+
+### Local areas
+
+```{r}
+#| label: local-areas-raw-preview
+raw_preview(local_areas, "City of Vancouver local-area-boundary", n = 22)
+```
+:::
+
+::: notes
+- `zoning-districts-and-labels` has `r count_label(nrow(zoning_districts))` rows and `r ncol(zoning_districts)` columns: three levels of zoning detail (`zoning_classification`, `zoning_category`, `zoning_district`), plus `cd_1_number` for Comprehensive Development bylaws, and text copies of the geometry (`geom`, `geo_point_2d`).
+- `local-area-boundary` has `r nrow(local_areas)` rows—Vancouver's 22 neighbourhoods, with `name` and `geometry`.
+- Because both come back as `sf` objects, `tmap` can map them directly.
+:::
+
+---
+
+```{r}
+#| label: map-zoning
+#| fig-width: 9.5
+#| fig-height: 4.8
+#| out-width: "100%"
+#| fig-alt: "Map of City of Vancouver zoning classifications clipped to the 22 local area boundaries: Residential Inclusive covers most of the west and south sides, Comprehensive Development dots downtown and major corridors, and Industrial runs along the Fraser River and Burrard Inlet."
+# Run 1's chunk `map-zoning`, verbatim.
+tm_shape(zoning_clipped) +
+  tm_fill(
+    fill = "zoning_classification",
+    fill.scale = tm_scale_categorical(values = "brewer.set2"),
+    fill.legend = tm_legend(title = "Zoning classification")
+  ) +
+  tm_shape(local_areas) +
+  tm_borders(col = "black", lwd = 1.5)
+```
+
+::: notes
+- Run 1's chunk `map-zoning`, verbatim.
+- Run 2 used `tm_polygons(..., lwd = 0)` plus `tm_text("name", ...)` to label each local area and moved the legend outside the frame.
+- Point out the broad geography: `Residential Inclusive` (`R1-1`) fills most of the west side and south-east; `Comprehensive Development` (`CD-1`) clusters in Downtown, False Creek, Oakridge, and along corridors; `Industrial` lines Burrard Inlet, False Creek Flats, and the Fraser River; `Limited Agriculture` is Southlands in the south-west corner.
+:::
+
+## The agent's code: share of zoned land
+
+::: small
+```{r}
+#| label: zoning-shares
+#| echo: true
+#| output: false
+#| code-line-numbers: "|2|3|4-8|9"
+zoning_shares <- zoning_clipped |>
+  mutate(area_km2 = as.numeric(st_area(geometry)) / 1e6) |>
+  st_drop_geometry() |>
+  summarize(
+    polygons = n(),
+    area_km2 = sum(area_km2),
+    .by = zoning_classification
+  ) |>
+  mutate(share_pct = round(100 * area_km2 / sum(area_km2), 1)) |>
+  arrange(desc(area_km2))
+```
+:::
+
+Line 2 computes each polygon's area in km² from the projected geometry. Line 3 drops the geometry so the summary is a plain table. Lines 4–9 count polygons, sum area, and divide by total zoned land.
+
+::: notes
+- Run 1's chunk `zoning-shares`, verbatim.
+- Total zoned area inside the local areas is `r round(sum(zoning_shares$area_km2), 1)` km² out of `r round(as.numeric(sum(st_area(local_areas_utm))) / 1e6, 1)` km² (`r round(100 * sum(zoning_shares$area_km2) / (as.numeric(sum(st_area(local_areas_utm))) / 1e6), 1)`%). The missing ~1.9 km² is mostly water and unzoned foreshore/rights-of-way inside the boundary file.
+:::
+
+## Rows are not land area
+
+::: smaller
+```{r}
+#| label: zoning-shares-table
+zoning_shares |>
+  transmute(
+    Classification = zoning_classification,
+    Polygons = count_label(polygons),
+    `Area (km²)` = sprintf("%.1f", area_km2),
+    `Share of zoned land` = paste0(sprintf("%.1f", share_pct), "%")
+  ) |>
+  knitr::kable(format = "html", align = c("l", "r", "r", "r"))
+```
+:::
+
+::: fragment
+Comprehensive Development has **`r count_label(zoning_shares$polygons[zoning_shares$zoning_classification == "Comprehensive Development"])` polygons** (`r share_label(zoning_shares$polygons[zoning_shares$zoning_classification == "Comprehensive Development"] / sum(zoning_shares$polygons))` of rows) but only **`r zoning_shares$share_pct[zoning_shares$zoning_classification == "Comprehensive Development"]`%** of zoned land. Residential Inclusive has **`r zoning_shares$polygons[zoning_shares$zoning_classification == "Residential Inclusive"]` polygons** covering **`r zoning_shares$share_pct[zoning_shares$zoning_classification == "Residential Inclusive"]`%**.
+:::
+
+::: notes
+- Counting rows (`count(zoning_classification)`) is a classic mistake on spatial data: site-by-site `CD-1` rezonings create hundreds of tiny polygons, while `R1-1` spans huge contiguous blocks.
+:::
+
+## Check the agent's claim: what did the clip remove?
+
+```{r}
+#| label: outside-polygon-check
+#| include: false
+outside_zoning <- st_difference(st_transform(zoning_districts, 26910), st_union(local_areas_utm)) |>
+  mutate(area_km2 = as.numeric(st_area(geometry)) / 1e6)
+outside_big <- slice_max(outside_zoning, area_km2, n = 1)
+outside_km2 <- round(outside_big$area_km2, 1)
+unclipped_r1_share <- round(
+  100 * as.numeric(sum(st_area(filter(st_transform(zoning_districts, 26910),
+                                      zoning_classification == "Residential Inclusive")))) /
+    as.numeric(sum(st_area(st_transform(zoning_districts, 26910)))),
+  1
+)
+```
+
+:::: columns
+::: {.column width="56%"}
+```{r}
+#| label: outside-basemap-check
+#| fig-width: 6.0
+#| fig-height: 4.3
+#| out-width: "100%"
+#| fig-alt: "The removed R1-1 polygon shown in red over an OpenStreetMap basemap of Vancouver: it is a large rectangle covering both Stanley Park and the surrounding waters of Burrard Inlet north of downtown."
+tm_basemap("OpenStreetMap") +
+  tm_shape(local_areas_utm, bbox = st_bbox(st_transform(zoning_districts, 26910))) +
+  tm_borders(col = "black", lwd = 1.3) +
+  tm_shape(outside_big) +
+  tm_polygons(fill = "#c9283e", fill_alpha = 0.45, col = "#8b1a2b", lwd = 1.2) +
+  tm_layout(frame = FALSE)
+```
+:::
+
+::: {.column width="42%"}
+::: small
+Both runs inspected the extra **`r outside_km2` km²** `R1-1` polygon without a basemap and called it **"open water in Burrard Inlet."**
+
+With OpenStreetMap underneath, the red rectangle covers **both Stanley Park** (~4 km² of parkland, zoned `R1-1` in the bylaw) **and Burrard Inlet water** (~4.6 km²).
+
+Clipping was still right—neither is neighbourhood residential land—and kept `R1-1` from inflating to **`r unclipped_r1_share`%**.
+:::
+:::
+::::
+
+::: notes
+- This is a great illustration of checking an agent's explanation, not just its final number.
+- Without a basemap, the agent saw a red shape north of the 22 local area outlines and concluded it was all open water in Burrard Inlet (Run 1: "over the water of Burrard Inlet, north of Stanley Park and downtown. I confirmed this on a diagnostic map. It isn't land." Run 2: "extends about 8.6 km² into Burrard Inlet, north of the city... That is open water, not zoned land.").
+- In fact, `local-area-boundary` excludes Stanley Park, and the City's zoning bylaw includes Stanley Park inside an `R1-1` bounding rectangle that also extends over Burrard Inlet.
+- Deck 07 shows how to add a basemap (`tm_basemap("OpenStreetMap")`) and inspect spatial layers interactively.
+:::
+
+## Open data is often a snapshot, not history
+
+```{r}
+#| label: r1-check
+#| include: false
+r1_districts <- zoning_districts |>
+  st_drop_geometry() |>
+  filter(zoning_classification == "Residential Inclusive") |>
+  distinct(zoning_district) |>
+  pull(zoning_district)
+has_rs <- any(str_starts(zoning_districts$zoning_district, "RS"))
+```
+
+- Every `Residential Inclusive` polygon in today's file is coded **`r str_c(r1_districts, collapse = ", ")`**.
+- Number of single-family `RS` polygons left in the table: **`r sum(str_starts(zoning_districts$zoning_district, "RS"))`**.
+- The portal replaced `RS` zones with `R1-1` after Vancouver's 2023 multiplex rezoning—there is no year column and no 2020 snapshot here.
+
+::: {.key-point}
+Many municipal tables show **today only**. Before designing a before-and-after question, check whether the dataset actually has historical dates—and save a dated local copy in `data/` when you download it.
+:::
+
+::: notes
+- The same snapshot rule applies to `non-market-housing`, `rapid-transit-stations`, `business-licences` (current year only, unless you pull the archived years dataset), and OpenStreetMap.
+- Even when a portal publishes historical rows, older years are often split into separate archive datasets (e.g., `property-tax-report` vs. older property tax archives) or truncated (e.g., `issued-building-permits` starts in 2017).
+:::
+
+## Practice - Browse City of Vancouver Open Data
+
+1. Open [opendata.vancouver.ca](https://opendata.vancouver.ca/) and find one dataset besides zoning or local areas—for example, `issued-building-permits`, `storefronts-inventory`, `non-market-housing`, or `property-tax-report`.
+2. Note its **technical identifier**, **records count**, and **modification date**.
+3. Ask AI to inspect it with `VancouvR` (using `where =` if it has more than 10,000 rows) *without analysing yet*: what is one row, which years does it cover, and what does it leave out?
+
+::: notes
+- Give students 5–8 minutes.
+- Good teaching moments to surface if students pick these:
+  - `issued-building-permits`: starts in 2017, includes renovations and demolitions alongside new buildings, and permits issued ≠ homes completed.
+  - `storefronts-inventory`: survey coverage grew over time and a small number of `store_id`s appear twice in the same year (see the storefront example presentation).
+  - `property-tax-report`: ~220,000+ rows per year, so filtering with `where =` is essential.
+:::
+
+# Open data without an R package {style="box-sizing: border-box;"}
+
+## Direct downloads: VPD GeoDASH
+
+:::: columns
+::: {.column width="60%"}
+![](images/06_vpd_geodash.png){fig-alt="Vancouver Police Department Crime Data Download page on GeoDASH: legal disclaimer highlighted in yellow explaining PRIME BC records, Offence Against a Person aggregation, All Offence vs. StatCan UCR Most Serious Offence scoring, Sunday update schedule, and checkbox to accept the disclaimer."}
+:::
+
+::: {.column width="38%"}
+::: small
+Most local portals have **no R package**. On [VPD GeoDASH](https://geodash.vpd.ca/opendata/):
+
+1. Read the **disclaimer and notes**—here they explain what is aggregated, excluded, and updated each Sunday.
+2. Tick the box, download the ZIP, and unzip into **`data/`**.
+3. Keep the accompanying **PDF guide** alongside the CSV, and note the URL and download date.
+
+Our `data/` folder holds a **March 8, 2026** download (`crimedata_csv_AllNeighbourhoods_2026/`).
+:::
+:::
+::::
+
+::: notes
+- Screenshot taken on 2026-11-21 from `https://geodash.vpd.ca/opendata/`.
+- Notice two crucial details right on the disclaimer page: (1) `'Offence Against a Person'` bundles robbery, assault, sexual assault, and domestic assault into one category to protect privacy; (2) GeoDASH uses `'All Offence'` founded-incident reporting, which is **not comparable** to Statistics Canada's UCR Survey (`Most Serious Offence`).
+- Saving downloaded files in `data/` with the documentation PDF is the standard workflow for any non-package open dataset (including Burnaby's `Park_Inventory.geojson`, which is also in `data/`).
+:::
+
+## What the VPD file looks like
+
+```{r}
+#| label: vpd-raw-preview
+vpd_preview <- read_csv(
+  "data/crimedata_csv_AllNeighbourhoods_2026/crimedata_csv_AllNeighbourhoods_2026.csv",
+  show_col_types = FALSE
+)
+raw_preview(vpd_preview, "VPD crimedata_csv_AllNeighbourhoods_2026.csv", n = 20)
+```
+
+Scroll down a few rows: `HUNDRED_BLOCK` becomes `"OFFSET TO PROTECT PRIVACY"`, and `HOUR`, `MINUTE`, `X`, and `Y` all turn to **`0`**.
+
+::: notes
+- Each row is one founded incident from January 1 to March 6, 2026 (`r count_label(nrow(vpd_preview))` rows total, 10 columns).
+- Notice `X` (~492,000) and `Y` (~5,458,000): those are metres in UTM Zone 10N, not longitude and latitude. Deck 07 maps these points directly.
+- Notice also that rows 7 onward (which are `Offence Against a Person`) have `X = 0`, `Y = 0`, `HOUR = 0`, `MINUTE = 0`, and `HUNDRED_BLOCK = "OFFSET TO PROTECT PRIVACY"`—yet `NEIGHBOURHOOD` is still filled in!
+:::
+
+---
+
+Police records are among the most popular open datasets in urban research—and among the easiest to misread.
+
+**Which Vancouver neighbourhoods had the most reported crimes in early 2026?**
+
+::: notes
+- Ask students what could go wrong when joining VPD's CSV to CoV's `local-area-boundary` file before showing the agent's response.
+- Answer: Downtown leads by a wide margin (1,916 non-collision crimes, 34% of the 5,654 mapped), followed by Strathcona (511), West End (455), and Mount Pleasant (426). But getting that map right requires catching vehicle collisions, a partial year, privacy-masked rows, and three neighbourhood names that do not match the City's boundary file.
+:::
+
+## We asked an agent
+
+::: small
+```text
+Map reported crimes by neighbourhood in Vancouver using the VPD crime
+file in data/ and Vancouver's local area boundaries from VancouvR.
+```
+:::
+
+::: {.small .compact}
+It read the CSV and the VPD PDF in `data/`, then stopped before editing our file: *"I haven't changed `scripts/vancouver_crime.qmd` yet, because three choices would change what the map shows."*
+
+- **Crime types:** **A.** All 11 types (includes 213 traffic collisions), **B (recommended).** Exclude both collision types, or **C.** Separate violent/property maps.
+- **Metric:** **A (recommended).** Raw counts (notes Downtown's daytime population), **B.** Per km², or **C.** Rate per 1,000 residents.
+- **Names:** Recode **Central Business District** (1,956 rows) to **Downtown**; decide on **Musqueam** (3 rows) and **Stanley Park** (10 rows), which have no City polygon.
+
+We replied: *Exclude the two vehicle collision types. Map raw counts, joined by neighbourhood name: recode Central Business District to Downtown, and drop Stanley Park and Musqueam (report them in a note). Keep all dates in the file and label the partial period clearly.*
+:::
+
+::: notes
+- Tested on 2026-11-21 with Claude Code 2.1.330 on Sonnet 5.5 at high effort in two fresh copies of the student `c407` folder, each with a minimal `scripts/vancouver_crime.qmd` open. The prompt is exactly as shown. The quote and the code on the next slides are from run 1.
+- Both runs read `VPD OpenData Crime Incidents Description.pdf`, caught the partial period (Jan 1 to Mar 6, 2026), flagged the 213 vehicle collisions, flagged the 496 zero-coordinate privacy-masked rows, spotted that the PDF's claim about missing neighbourhoods for collisions and bike thefts was false in this file, and caught all three unmatched neighbourhood names.
+- Run 1 initially suggested folding Musqueam's 3 rows into Dunbar-Southlands (because its 2 geolocated rows fall inside that polygon); we asked both runs to drop Stanley Park and Musqueam and report them instead, since Musqueam is a separate First Nation with a policing agreement (PDF p. 6).
+- Run 2 also asked whether to drop partial March (6 days), used `anti_join()` to record the dropped areas, checked point locations against polygons (finding ~3.5% near-border disagreements), and mapped counts with 5 **quantile** classes instead of Run 1's **jenks** breaks.
+:::
+
+## The agent's code: read, filter, and recode
+
+::: {style="font-size: 0.72em"}
+```{r}
+#| label: read-and-clean-crime
+#| echo: true
+#| output: false
+#| code-line-numbers: "|1-3|6-7|10-16"
+crime <- read_csv(
+  "data/crimedata_csv_AllNeighbourhoods_2026/crimedata_csv_AllNeighbourhoods_2026.csv"
+)
+
+# Traffic collisions are not offences, so they are excluded (decision: drop both collision types).
+crime_incidents <- crime |>
+  filter(!str_detect(TYPE, "^Vehicle Collision"))
+
+# VPD calls the downtown area "Central Business District"; the city's boundary file calls it "Downtown".
+crime_incidents <- crime_incidents |>
+  mutate(
+    NEIGHBOURHOOD = if_else(
+      NEIGHBOURHOOD == "Central Business District",
+      "Downtown",
+      NEIGHBOURHOOD
+    )
+  )
+```
+:::
+
+Lines 6–7 drop `r nrow(crime) - nrow(crime_incidents)` vehicle collisions (`r count_label(nrow(crime))` → `r count_label(nrow(crime_incidents))` rows). Without lines 10–16, Downtown comes out blank on the map and **1,916 crimes** (one-third of the city) vanish.
+
+::: notes
+- Run 1's chunk `read-crime` (file read) and the first half of `prepare-crime`, verbatim.
+- `str_detect(TYPE, "^Vehicle Collision")` matches both `"Vehicle Collision or Pedestrian Struck (with Injury)"` and `"(with Fatality)"`.
+:::
+
+## The agent's code: count and join to boundaries
+
+::: {style="font-size: 0.72em"}
+```{r}
+#| label: join-crime-boundaries
+#| echo: true
+#| output: false
+#| code-line-numbers: "|2-10|13-19"
+# These two VPD neighbourhoods have no polygon in the city's 22 local areas, so they cannot be mapped.
+not_mapped <- c("Stanley Park", "Musqueam")
+
+crime_unmapped <- crime_incidents |>
+  filter(NEIGHBOURHOOD %in% not_mapped) |>
+  count(NEIGHBOURHOOD, name = "crime_count")
+
+crime_counts <- crime_incidents |>
+  filter(!NEIGHBOURHOOD %in% not_mapped) |>
+  count(NEIGHBOURHOOD, name = "crime_count")
+
+# one-to-one: each local area appears once in both tables, so duplicate names would stop with an error.
+crime_map_data <- local_areas |>
+  left_join(
+    crime_counts,
+    by = c("name" = "NEIGHBOURHOOD"),
+    relationship = "one-to-one"
+  )
+```
+:::
+
+Lines 2–10 track the `r sum(crime_unmapped$crime_count)` unmapped crimes (`Stanley Park` 10, `Musqueam` 2) separately from the `r count_label(sum(crime_counts$crime_count))` mapped across 22 local areas. `relationship = "one-to-one"` catches any duplicate name.
+
+::: notes
+- The second half of Run 1's `prepare-crime` and its `join-crime-boundaries` chunk, verbatim.
+- Notice Musqueam fell from 3 rows in the raw file to 2 after dropping collisions (one of its 3 rows was a collision).
+:::
+
+---
+
+```{r}
+#| label: crime-period-and-map
+#| fig-width: 9.2
+#| fig-height: 5.0
+#| out-width: "100%"
+#| fig-alt: "Choropleth map of Vancouver's 22 local areas coloured by reported crimes from Jan 1 to Mar 6, 2026 using Jenks breaks: Downtown stands out in dark red (1,916), Strathcona, West End, and Mount Pleasant in orange-red, and west-side neighbourhoods in pale yellow."
+# Run 1's date label and chunk `map-crime-counts`, verbatim.
+crime_period <- crime |>
+  summarize(
+    first_date = min(make_date(YEAR, MONTH, DAY)),
+    last_date = max(make_date(YEAR, MONTH, DAY))
+  )
+
+period_label <- str_c(
+  month(crime_period$first_date, label = TRUE), " ",
+  day(crime_period$first_date), ", ",
+  year(crime_period$first_date),
+  " to ",
+  month(crime_period$last_date, label = TRUE), " ",
+  day(crime_period$last_date), ", ",
+  year(crime_period$last_date)
+)
+
+tm_shape(crime_map_data) +
+  tm_polygons(
+    fill = "crime_count",
+    fill.scale = tm_scale_intervals(style = "jenks", values = "brewer.yl_or_rd"),
+    fill.legend = tm_legend(title = "Reported crimes"),
+    col = "white"
+  ) +
+  tm_title(str_c("Reported crimes by neighbourhood, ", period_label, " (partial period)")) +
+  tm_layout(frame = FALSE)
+```
+
+::: notes
+- Run 1's chunk `map-crime-counts`, verbatim.
+- Mapped total: `r count_label(sum(crime_counts$crime_count))` crimes (`r period_label`). Top four neighbourhoods: Downtown (1,916, 34%), Strathcona (511), West End (455), Mount Pleasant (426)—59% of the city. Lowest: Arbutus Ridge (28). Not mapped: Stanley Park (10) and Musqueam (2).
+- Worth pointing out how Run 2's map looked different: Run 2 used `style = "quantile"` (5 equal-count bins), which put Downtown (1,916) in the same dark-red top bin as neighbourhoods around 340–511. Both runs flagged the choice of breaks in their review notes!
+:::
+
+## Check the agent's choices: four open-data traps
+
+```{r}
+#| label: vpd-boundary-check
+#| include: false
+vpd_pts <- crime_incidents |>
+  filter(X != 0) |>
+  st_as_sf(coords = c("X", "Y"), crs = 26910) |>
+  st_join(local_areas_utm) |>
+  st_drop_geometry()
+cbd_pts <- filter(vpd_pts, NEIGHBOURHOOD == "Downtown")
+cbd_match_n <- sum(cbd_pts$name == "Downtown", na.rm = TRUE)
+cbd_total_n <- nrow(cbd_pts)
+mapped_pts <- filter(vpd_pts, !NEIGHBOURHOOD %in% not_mapped)
+all_match_n <- sum(mapped_pts$NEIGHBOURHOOD == mapped_pts$name, na.rm = TRUE)
+all_total_n <- nrow(mapped_pts)
+n_zero_xy <- sum(crime_incidents$X == 0)
+```
+
+::: {.small .compact}
+1. **Do the boundaries actually match?** Run 1 flagged: *"I have not checked that the two boundaries match exactly."* Checking the `X, Y` points confirms **`r share_label(cbd_match_n / cbd_total_n)`** (`r count_label(cbd_match_n)` of `r count_label(cbd_total_n)`) of `Central Business District` points fall inside CoV's `Downtown` polygon (`r share_label(all_match_n / all_total_n)` across all 22 areas; `r all_total_n - all_match_n` offset points land across a border).
+2. **Why join by name instead of `X, Y`?** All **`r n_zero_xy`** violent offences (`Offence Against a Person` + `Homicide`) have `X = Y = 0`. A point-in-polygon join would silently erase **100% of violent crime**.
+3. **Check the file, not just the PDF:** VPD's PDF (p. 4) says collisions and bike thefts have *"no neighbourhood information"*—yet every row in the 2026 CSV has one. Page 3 says *"latitude and longitude"* while page 6 says *"UTM Zone 10"*.
+4. **Counts ≠ risk:** Downtown's 1,916 incidents mix residents with commuters and shoppers; VPD records *reported* founded incidents ("All Offence"), not all crime and not StatCan UCR.
+:::
+
+::: notes
+- Look at trap #2: in deck 07, when we map individual crime *points*, we must explicitly state that `X == 0` removes every violent offence!
+- Look at trap #3: open-data documentation often lags behind changes to the data pipeline. Always verify claims in the PDF against the actual CSV.
+- One more trap documented on page 5 of the VPD PDF: `X NK_LOC ST` is VPD's default address for incidents with an unknown location, and it is geolocated to `312 Main Street` (the old VPD headquarters in Strathcona / Downtown Eastside).
+- Also note from the crime example presentation (`example_vancouver_crime.html`): VPD's multi-year `crimedata_csv_all_years.zip` snapshot was missing the entire year 2022—another reason to count rows by year before plotting trends!
+:::
+
+# Beyond Vancouver {style="box-sizing: border-box;"}
+
+## Other open data portals for your project
+
+::: {style="font-size: 0.72em"}
+| Portal | What it has | In R | Watch for |
+|:---|:---|:---|:---|
+| [**BC Data Catalogue**](https://catalogue.data.gov.bc.ca) | Provincial & Metro-wide: ALR, schools, housing targets, boundaries | `bcdata` or download | Filter large spatial layers first |
+| **Other Metro Van cities** ([Burnaby](https://data.burnaby.ca), [Surrey](https://data.surrey.ca), [Richmond](https://data.richmond.ca)) | Parks (`Park_Inventory.geojson`), permits, zoning, parcels | CSV / GeoJSON / Shapefile | Schemas differ across cities |
+| [**TransLink Open Data**](https://www.translink.ca/about-us/doing-business-with-translink/app-developer-resources/open-data) | GTFS transit stops & schedules; annual ridership reports | ZIP / CSV download | Schedules cover one service period |
+| [**OpenStreetMap**](https://www.openstreetmap.org) | Crowd-sourced amenities, transit, bikeways, buildings—worldwide | `osmdata` package | Uneven coverage; snapshot only |
+| [**Inside Airbnb**](https://insideairbnb.com) | Scraped short-term rental listings, prices, host counts | `.csv.gz` download | Listings ≠ bookings; ~150 m jitter |
+| **Other cities & national** ([Toronto](https://open.toronto.ca), [Open Canada](https://open.canada.ca), [Zillow](https://www.zillow.com/research/data/)) | Multi-city datasets, federal open data, US home value & rent indexes | `opendatatoronto` or CSV | Check geography and vintage |
+:::
+
+::: notes
+- Students working outside the City of Vancouver—in Burnaby, Surrey, Toronto, Calgary, or US cities—should look here first.
+- `bcdata` and `osmdata` are on CRAN (your agent can install them in the Console when needed).
+- Burnaby's `Park_Inventory.geojson` and `Park_Inventory/` Shapefile are already in `data/`; deck 07 reads them with `st_read()`.
+- Zillow Research Data (ZHVI, ZORI) is a popular, clean CSV source for students comparing US cities.
+:::
+
+## Four habits for open data in your project
+
+::: {.small .compact}
+1. **Save a dated snapshot in `data/`.** Live portals change or drop old years; record the source URL and download date in your `.qmd`.
+2. **Audit the raw file before plotting.** Check row counts by year and place, partial first/last periods, sentinel values (`0, 0`, `"OFFSET TO PROTECT PRIVACY"`), and non-target rows mixed in (like vehicle collisions).
+3. **Verify the documentation against the file.** Portal pages and PDFs go out of date or contradict themselves.
+4. **Check units and boundaries.** City of Vancouver ≠ Vancouver CMA; polygon counts ≠ land area; two agencies' neighbourhood names rarely match without checking.
+:::
+
+::: {.key-point}
+With statistical agencies, the main traps are denominators, weights, and periods. With open data, the main traps are **what was recorded, what was masked, and what changed since last year**.
+:::
+
+::: notes
+- These four habits map directly onto the checks in the student `AGENTS.md` and the "Credible analysis" and "Reproducibility" criteria on the research project page.
+- Remind students: if a portal is updated weekly (like VPD) or daily (like CoV), downloading fresh data the night before your presentation can change your numbers and break inline claims unless you freeze a copy in `data/`.
+:::
+
+## Practice - Audit an open dataset
+
+1. Pick one portal from the table above (or VPD GeoDASH / Burnaby Open Data / BC Data Catalogue) and find a dataset that could fit a project question.
+2. Download a file into `data/` (or pull a small subset with an R package), and save its documentation or portal URL.
+3. Ask AI—*without analysing yet*—for:
+   - the row count, date range, and unit of observation;
+   - any missing, zero, or privacy-masked codes; and
+   - one thing the dataset **cannot** tell you.
+4. Check at least one of the agent's claims yourself against the portal page or raw rows.
+
+::: notes
+- About 10 minutes. Students who already have a project idea should use a real candidate dataset for question registration.
+- Push students on step 4: open the CSV or portal metadata and verify one count, one date, or one column definition directly.
+:::
+
+# Putting the sources together {style="box-sizing: border-box;"}
+
+## What each source counts—and leaves out
+
+::: {style="font-size: 0.74em"}
+| Data | Counts | Watch for |
+|:---|:---|:---|
+| **CoV zoning** (`VancouvR`) | Current zoning polygons in City of Vancouver | Today only (no pre-2023 `RS-1`); rows ≠ land area; Stanley Park / Burrard Inlet outside the 22 local areas |
+| **CoV permits & licences** (`VancouvR`) | Issued permits or active licences | Permits ≠ completions; unlicensed activity missing; older years in separate archives |
+| **VPD GeoDASH** (CSV download) | Founded incidents reported to VPD ("All Offence") | Unreported crime missing; vehicle collisions mixed in; `X = Y = 0` hides violent crime; not StatCan UCR |
+| **OpenStreetMap** (`osmdata`) | Volunteer-mapped features worldwide | Uneven coverage across neighbourhoods; current snapshot only |
+| **Inside Airbnb** (`.csv.gz`) | Scraped public listings on one date | Listings ≠ bookings; coordinates jittered ~150 m |
+:::
+
+::: notes
+- Ask students to notice the unifying theme: every open dataset reflects the process that generated it (a bylaw map, a permitting desk, a police records system, volunteers, or a web scraper).
+:::
+
+## Which source would you open first?
+
+::: smaller
+| What does your question need? | Where to start |
+|:---|:---|
+| Characteristics of people and households, by small area or microdata | **Census** (deck 04) |
+| Annual population growth, prices, housing starts, rents, vacancies | **StatCan & CMHC** (deck 05) |
+| Individual home sales, prices, floor area, and sale dates in Metro Van | **BC Assessment** (`data/bca262.rds`) |
+| Zoning, permits, storefronts, parks, crime, transit, or amenities | **Open data** (deck 06) |
+:::
+
+::: fragment
+Today we mapped polygons and joined VPD crimes by **neighbourhood name**. Next class (**deck 07**), we open up `sf`, coordinate systems, geoprocessing (spatial joins, buffers, distances), and rasters—so you can combine any layers by **location**.
+:::
+
+::: notes
+- Deck 07 will bring back `bca262.rds`, CoV layers (`rapid-transit-stations`, `designated-floodplain`, `local-area-boundary`), Burnaby parks (`Park_Inventory.geojson`), VPD's UTM coordinates (`X, Y`), and add raster data (elevation and urban heat / land cover).
+- Remind students to check the "Where to find data" table on the research project page as they narrow their project question.
+:::
