@@ -161,7 +161,7 @@ Run this once in the **Console**:
 install.packages(c(
   "tidyverse", "rmarkdown", "ggrepel", "sf", "tmap", "maptiles",
   "cancensus", "cansim", "cmhc", "VancouvR", "tidygeocoder", "fixest",
-  "modelsummary"
+  "modelsummary", "matrixStats"
 ))
 ```
 

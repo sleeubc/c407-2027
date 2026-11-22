@@ -228,7 +228,7 @@ Answers from a sample of people or buildings: the long-form census, CMHC's Renta
 
 ::: {.notes}
 - `bca` is a record: every sale, but no information on the buyer. The PUMF is a survey: income, education, and immigration for each person, but 1 person in 37 and no location below the CMA.
-- CMHC marks the reliability of each survey estimate with a letter. Deck 15 reads those codes.
+- CMHC grades the reliability of each survey estimate and withholds the weakest. The StatCan and CMHC deck maps how many census tracts have a published rent.
 :::
 
 ## Every source leaves someone out

@@ -368,21 +368,24 @@ next to the bars.
 ```
 :::
 
-It found the two vectors, then stopped before drawing: "the 'PR' geography level in cancensus includes the 3 territories along with the 10 provinces." It offered two options and recommended the second.
+It found the two vectors, then stopped before drawing:
+
+> The definition of "transit share" changes the numbers, and your course rules say to stop and ask before picking one.
 
 ::: small
-1. 10 provinces only — strict reading of "by province."
-2. All 13 (10 provinces + 3 territories) — matches what the PR-level query returns natively.
+- **Denominator:** "Commuters only" or "All employed people, including those working at home."
+- **Regions:** "All 13 provinces and territories" or "The 10 provinces only."
 :::
 
-We replied: *Keep the ten provinces.*
+We replied: *Option 1 with the ten provinces.*
 
 **Its answer:** British Columbia `r share_label(province_value("British Columbia", "of_commuters"))`, Quebec `r share_label(province_value("Quebec", "of_commuters"))`, Ontario `r share_label(province_value("Ontario", "of_commuters"))`, down to Prince Edward Island `r share_label(province_value("Prince Edward Island", "of_commuters"))`.
 
 ::: notes
-- Tested on 2026-11-20 with Claude Code (Sonnet 5) in two fresh copies of the student `c407` folder, each with a minimal `scripts/transit_share.qmd` open. The CensusMapper key was set in `.Renviron`. The prompt is exactly as shown. The exchange is quoted from run 2.
-- Both runs looked up the vectors with `cancensus`, chose `v_CA21_7644` ÷ `v_CA21_7632`, and asked about the territories before drawing, as the student `AGENTS.md` requires before a choice that changes the result. Run 1 recommended the ten provinces; run 2 recommended all 13: "I'd lean this way since territories have very different transit infrastructure and it's informative context, but it's your call." Both received the same reply.
-- Neither run asked what "public transit share" divides by. Both used the total at the top of the main-mode table, the standard choice. The slide after the chart shows why it matters.
+- Tested on 2026-11-21 with Claude Code 2.1.330 on Sonnet 5.5 in two fresh copies of the student `c407` folder, each with a minimal `scripts/transit_share.qmd` open. The CensusMapper key was set in `.Renviron`. The prompt is exactly as shown. The exchange and the code on the next slides are from run 1.
+- Both runs looked up the vectors with `cancensus` and chose `v_CA21_7644` ÷ `v_CA21_7632`. Run 1 asked about the denominator and the territories before drawing, as the student `AGENTS.md` requires before a choice that changes the result, and recommended option 1 with the ten provinces. Its full options explain each one: commuters are "the standard published 'share of commuters who take transit'"; the all-employed version "needs a second table with place-of-work status, which I haven't looked up or checked."
+- A student who saw "The same characteristics at every level" knows a share divides by the total at the top of its table, so the reply picks option 1.
+- Run 2 did not ask. It used the same vectors and the ten provinces, but described the denominator wrongly. The slide after the chart checks its claim.
 - Both runs got the same ten shares, which match ours.
 :::
 
@@ -393,28 +396,60 @@ We replied: *Keep the ten provinces.*
 #| label: agent-transit-data
 #| echo: true
 #| output: false
-#| code-line-numbers: "|5-8|11"
+#| code-line-numbers: "|7-10"
 library(tidyverse)
 library(cancensus)
 
-transit_by_province <- get_census(
+# cancensus reads the API key from the CM_API_KEY environment variable.
+# level = "PR" returns provinces and territories; C = "01" is all of Canada.
+commuting_raw <- get_census(
   dataset = "CA21",
-  regions = list(PR = c("10", "11", "12", "13", "24", "35", "46", "47", "48", "59")),
+  regions = list(C = "01"),
   level = "PR",
-  vectors = c(commuters_total = "v_CA21_7632", commuters_transit = "v_CA21_7644")
-) |>
-  select(province = `Region Name`, commuters_total, commuters_transit) |>
-  mutate(transit_share = commuters_transit / commuters_total) |>
-  arrange(desc(transit_share))
+  vectors = c(commuters = "v_CA21_7632", transit = "v_CA21_7644"),
+  quiet = TRUE
+)
 ```
 :::
 
 ::: notes
-- Run 2's code, verbatim: its setup chunk at this point and its chunk `get-transit-data`. Later the agent added `library(sf)` and `library(tmap)` to the setup chunk for the map.
-- Lines 5–8 are the four arguments: `dataset`, `regions`, `level` and `vectors`. The prompt said "2021" and "by province"; the agent looked up the two vector codes itself. Their labels match the Profile rows "Public transit" and "Total - Main mode of commuting …".
-- Line 6 keeps the ten provinces by listing their codes. Run 1 downloaded all 13 and dropped the territories with `filter(!GeoUID %in% c("60", "61", "62"))`. Both give the same rows. A wrong code here would silently drop or add a province, so count the rows: ten.
-- The names in `vectors` (`commuters_total =`) become the column names.
-- Line 11 is the share: the transit count divided by the total at the top of the table, for the same province.
+- Run 1's code, verbatim: its setup chunk at this point and its chunk `download-commuting`. Later the agent added `library(sf)` and `library(tmap)` to the setup chunk for the map.
+- Lines 7–10 are the four arguments: `dataset`, `regions`, `level` and `vectors`. The prompt said "2021" and "by province"; the agent looked up the two vector codes itself. Their labels match the Profile rows "Public transit" and "Total - Main mode of commuting …".
+- `regions = list(C = "01")` is all of Canada, and `level = "PR"` splits it into its 13 provinces and territories.
+- The names in `vectors` (`commuters =`) become the column names. `quiet = TRUE` hides the download messages.
+:::
+
+## The agent's code: keep the ten provinces
+
+::: small
+```{r}
+#| label: agent-transit-share
+#| echo: true
+#| output: false
+#| code-line-numbers: "|3,6|9"
+# Keep the ten provinces only. The territories have very small counts
+# (e.g. a few hundred transit commuters), so their shares are noisy.
+province_codes <- c("10", "11", "12", "13", "24", "35", "46", "47", "48", "59")
+
+transit_share <- commuting_raw |>
+  filter(GeoUID %in% province_codes) |>
+  mutate(
+    province = str_remove(`Region Name`, " \\(.*\\)"), # drop "(B.C.)" etc.
+    transit_share = transit / commuters * 100
+  ) |>
+  select(province, commuters, transit, transit_share) |>
+  arrange(desc(transit_share))
+```
+:::
+
+Lines 3 and 6 are our reply: keep the rows whose code is one of the ten provinces. Line 9 is the share, as a percent: the transit count divided by the total at the top of the table, for the same province.
+
+::: notes
+- Run 1's chunk `transit-share`, verbatim.
+- A wrong code in line 3 would silently drop a province, so count the rows: ten. Run 2 dropped the territories by name instead: `filter(!province %in% territories)`.
+- The comment gives a different reason from ours. The territories are not provinces, and their counts are small.
+- `str_remove()` deletes the abbreviation in brackets, so "British Columbia (B.C.)" becomes "British Columbia".
+- The data frame and its share column are both called `transit_share`. R keeps them apart, but a different name for one of them would be easier to read.
 :::
 
 ## The agent's chart code
@@ -423,45 +458,77 @@ transit_by_province <- get_census(
 ```{r}
 #| label: agent-transit-plot
 #| echo: true
-#| output: false
-transit_by_province |>
+#| eval: false
+#| code-line-numbers: "|3-5|6-12"
+transit_share |>
+  # fct_reorder() sorts the bars by share; the largest share is drawn on top.
   mutate(province = fct_reorder(province, transit_share)) |>
   ggplot(aes(x = transit_share, y = province)) +
-  geom_col(fill = "steelblue") +
+  geom_col(fill = "#2a78d6", width = 0.6) +
   geom_text(
-    aes(label = scales::percent(transit_share, accuracy = 0.1)),
-    hjust = -0.1,
-    size = 3.5
+    # sprintf("%.1f") always shows one decimal, so 9.0 is not printed as "9".
+    aes(label = sprintf("%.1f%%", transit_share)),
+    hjust = -0.15,
+    colour = "#0b0b0b",
+    size = 3.6
   ) +
-  scale_x_continuous(
-    labels = scales::percent,
-    expand = expansion(mult = c(0, 0.15))
-  ) +
-  labs(
-    title = "Public transit share of commuting, 2021",
-    x = "Share of commuters using public transit",
-    y = NULL
-  ) +
-  theme_minimal()
+  # Extra room on the right so the labels at the bar tips are not clipped.
+  scale_x_continuous(expand = expansion(mult = c(0, 0.12))) +
 ```
 :::
 
 ::: notes
-- Run 2's chunk `fig-transit-share`, verbatim, without its `fig-cap` option. Map each phrase of the prompt to the code:
-  - "a horizontal bar chart" → `geom_col()` with the provinces on the y-axis (lines 3–4).
-  - "sorted in descending order" → `fct_reorder(province, transit_share)` (line 2): the largest share sits at the top.
-  - "the shares shown as numbers next to the bars" → `geom_text()` with percent labels, nudged right by `hjust = -0.1` (lines 5–9).
-- Unasked: the title, the axis labels, the extra space on the right for the labels (`expand`), and `theme_minimal()`.
+- The first half of run 1's chunk `transit-share-chart`, verbatim, without its `fig-height` and `fig-width` options. Map each phrase of the prompt to the code:
+  - "a horizontal bar chart" → `geom_col()` with the provinces on the y-axis (lines 4–5).
+  - "sorted in descending order" → `fct_reorder(province, transit_share)` (line 3): the largest share sits at the top.
+  - "the shares shown as numbers next to the bars" → `geom_text()` with the shares as labels, nudged right by `hjust = -0.15` (lines 6–12).
+- `sprintf("%.1f%%", ...)` writes each number with one decimal and a % sign. The comment says why: the agent's first render printed "9%" for Quebec.
+:::
+
+## The agent's chart code: titles and styling
+
+::: tiny
+```{r}
+#| label: agent-transit-style
+#| echo: true
+#| eval: false
+#| code-line-numbers: "|3,6"
+  labs(
+    title = "Public transit share of commuters, 2021",
+    subtitle = "Employed people aged 15+ with a usual place of work or no fixed workplace address",
+    x = NULL,
+    y = NULL,
+    caption = "Source: Statistics Canada, 2021 Census (via cancensus). Excludes people who worked at home."
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    axis.text.x = element_blank(),
+    axis.text.y = element_text(colour = "#0b0b0b"),
+    plot.title.position = "plot",
+    plot.caption.position = "plot",
+    plot.subtitle = element_text(colour = "#52514e"),
+    plot.caption = element_text(colour = "#898781")
+  )
+```
+:::
+
+::: notes
+- The rest of run 1's chunk `transit-share-chart`, verbatim.
+- Lines 3 and 6 say who is counted: the subtitle names the denominator, and the caption says people who worked at home are left out. The agent wrote this without being asked.
+- Unasked: the title, the grey text, and a `theme()` that removes the grid lines and the x-axis numbers. The numbers on the bars replace the axis.
 :::
 
 ---
 
 ```{r}
 #| label: agent-transit-chart
+#| ref.label: [agent-transit-plot, agent-transit-style]
 #| fig-width: 8.5
 #| fig-height: 4.6
 #| out-width: "100%"
-last_plot()
 ```
 
 ::: notes
@@ -469,7 +536,9 @@ last_plot()
 - The three provinces with the largest transit systems lead. The next slide asks what "commuters" leaves out.
 :::
 
-## Who counts as a commuter?
+## Check the agent's claim: who counts as a commuter?
+
+Run 2 did not ask. It used the same total and wrote: "That total includes people who work at home. Dividing only by people who commute out of the home would give higher shares."
 
 The main-mode table counts only people with a usual place of work or no fixed workplace address. People who **worked at home** are not in it.
 
@@ -486,10 +555,12 @@ province_commutes |>
 :::
 
 ::: fragment
-Census day was in May 2021, during the pandemic. A total from another table answers a different question: divide by the total at the top of the **same** table.
+The claim is backwards: the total leaves out people who worked at home, so its shares are the higher ones. Census day was in May 2021, during the pandemic. Read the Total row to see who a table counts.
 :::
 
 ::: notes
+- Run 2 wrote the claim in its reply, under "Check these choices", and offered the other version: "tell me if you want the other version." Its `.qmd` repeats the mistake right after the vector's label: "divided by the employed labour force aged 15+ with a usual place of work or no fixed workplace address (`v_CA21_7632`). People who work at home are in the denominator."
+- Run 1 read the same label and got it right: "The denominator leaves out people who worked at home."
 - On the Profile page, the commuting table's Total row reads "Total - Main mode of commuting for the employed labour force aged 15 years and over with a usual place of work or no fixed workplace address - 25% sample data". The Total row names who is counted.
 - "All employed" is the top of the place-of-work table, `v_CA21_7602`; "worked at home" is `v_CA21_7605` in that table.
 - For a developer pricing land near stations, the commuter share is the relevant one: how people who travel to work get there. But in 2021 it describes a smaller, unusual group of workers.
@@ -512,111 +583,182 @@ municipal boundaries, using cancensus and tmap.
 #| label: agent-vancouver-tracts
 #| echo: true
 #| output: false
-#| code-line-numbers: "|2-6|11-16"
-vancouver_ct <- get_census(
+#| code-line-numbers: "|6-7|9"
+# geo_format = "sf" returns the boundaries together with the data.
+vancouver_vectors <- c(commuters = "v_CA21_7632", transit = "v_CA21_7644")
+
+vancouver_tracts_raw <- get_census(
   dataset = "CA21",
   regions = list(CMA = "59933"),
   level = "CT",
-  vectors = c(commuters_total = "v_CA21_7632", commuters_transit = "v_CA21_7644"),
-  geo_format = "sf"
-) |>
-  select(GeoUID, name, commuters_total, commuters_transit) |>
-  mutate(transit_share = commuters_transit / commuters_total)
-
-vancouver_csd <- get_census(
-  dataset = "CA21",
-  regions = list(CMA = "59933"),
-  level = "CSD",
-  geo_format = "sf"
-) |>
-  select(GeoUID, name)
+  vectors = vancouver_vectors,
+  geo_format = "sf",
+  quiet = TRUE
+)
 ```
 :::
 
 ::: notes
-- Tested on 2026-11-20 in the same two sessions, after the bar chart. The prompt is exactly as shown. The code is run 2's chunk `get-vancouver-ct`, verbatim.
-- Compared with the province code, two arguments change: `regions = list(CMA = "59933")` and `level = "CT"`. `geo_format = "sf"` adds the tract boundaries for the map.
-- The second call downloads only the municipal (CSD) boundaries: no `vectors`.
+- Tested on 2026-11-21 in the same two sessions, after the bar chart. The prompt is exactly as shown. The code on this slide and the next four is run 1's, verbatim. This slide is the start of its chunk `download-vancouver-tracts`.
+- Compared with the province code, two arguments change: `regions = list(CMA = "59933")` and `level = "CT"` (lines 6–7). `geo_format = "sf"` adds the tract boundaries for the map (line 9).
+- Neither run asked a question. Both downloaded the same 535 tracts and drew fixed breaks at 5-point steps.
 :::
 
-## The agent's map code
+## The agent's code: municipal boundaries
 
 ::: small
 ```{r}
-#| label: agent-vancouver-map
+#| label: agent-vancouver-boundaries
 #| echo: true
 #| output: false
+#| code-line-numbers: "|5"
+# Municipalities are census subdivisions (CSD); only their outlines are needed.
+vancouver_municipalities <- get_census(
+  dataset = "CA21",
+  regions = list(CMA = "59933"),
+  level = "CSD",
+  geo_format = "sf",
+  quiet = TRUE
+)
+```
+:::
 
+The second call downloads the municipalities, census subdivisions, for the same CMA. It has no `vectors`: the map needs only their outlines.
+
+::: notes
+- The end of run 1's chunk `download-vancouver-tracts`, verbatim.
+- Line 5 is the only change from the tract call, apart from the missing `vectors`.
+:::
+
+## The agent's code: project both layers
+
+::: small
+```{r}
+#| label: agent-vancouver-project
+#| echo: true
+#| output: false
+#| code-line-numbers: "|1-4|11|12,15"
 library(sf)
 library(tmap)
 
-tmap_mode("plot")
+tmap_mode("plot") # static maps
 
-tm_shape(vancouver_ct) +
-  tm_fill(
+# Tracts with suppressed counts have NA commuters and transit. Dividing keeps
+# them NA, and tmap draws them in grey as "No data" instead of as zero.
+# Boundaries are projected to BC Albers (EPSG:3005) so shapes are not stretched
+# at this latitude. The unprojected tracts stay in vancouver_tracts_raw.
+vancouver_tracts <- vancouver_tracts_raw |>
+  mutate(transit_share = transit / commuters * 100) |>
+  st_transform(3005)
+
+vancouver_municipalities <- vancouver_municipalities |>
+  st_transform(3005)
+```
+:::
+
+::: notes
+- Lines 1–4 are the three lines the agent added to its setup chunk for the map. The rest is its chunk `vancouver-tract-share`, verbatim.
+- Line 11 is the same share as in the province chart, as a percent.
+- Lines 12 and 15 reproject both layers with `st_transform()` from `sf`. EPSG:3005 is BC's standard map projection. Without it, the map would still draw, slightly stretched.
+:::
+
+## The agent's map code: fill the tracts
+
+::: small
+```{r}
+#| label: agent-vancouver-map-fill
+#| echo: true
+#| eval: false
+#| code-line-numbers: "|3-5|6|10-11|14-15"
+# Fixed breaks (not quantiles) so a colour means the same share everywhere and
+# the legend reads in round numbers. Tracts are left-closed: [0, 5), [5, 10), ...
+tm_shape(vancouver_tracts) +
+  tm_polygons(
     fill = "transit_share",
-    fill.scale = tm_scale_intervals(style = "jenks", values = "brewer.blues"),
-    fill.legend = tm_legend(title = "Transit share")
+    fill.scale = tm_scale_intervals(
+      breaks = c(0, 5, 10, 15, 20, 25, 50),
+      values = "brewer.blues",
+      labels = c("0 to <5", "5 to <10", "10 to <15", "15 to <20", "20 to <25", "25 or more"),
+      value.na = "grey85",
+      label.na = "No data"
+    ),
+    fill.legend = tm_legend(title = "Public transit\nshare (%)"),
+    col = "white",
+    lwd = 0.1
   ) +
-  tm_shape(vancouver_csd) +
-  tm_borders(col = "grey20", lwd = 0.4) +
+```
+:::
+
+::: notes
+- The first half of run 1's chunk `vancouver-tract-map`, verbatim, without its `fig-width` and `fig-height` options.
+- Lines 3–5 fill each tract by its share.
+- Line 6, `tm_scale_intervals()`, sorts the shares into classes. The agent chose the breaks itself and said so in its reply: "You didn't specify classes, so this is my choice and it affects how the map reads." Deck 19 covers classification.
+- Lines 10–11 draw the six tracts without data in light grey, labelled "No data".
+- Lines 14–15 draw thin white tract outlines. Line 13 titles the legend.
+:::
+
+## The agent's map code: boundaries and titles
+
+::: tiny
+```{r}
+#| label: agent-vancouver-map-borders
+#| echo: true
+#| eval: false
+#| code-line-numbers: "|1-2"
+  tm_shape(vancouver_municipalities) +
+  tm_borders(col = "grey20", lwd = 0.5) +
+  tm_title("Public transit share of commuters by census tract, 2021") +
+  tm_credits(
+    "Vancouver CMA. Thin dark lines: municipal boundaries. Source: Statistics Canada, 2021 Census (via cancensus).",
+    position = tm_pos_out("center", "bottom")
+  ) +
   tm_layout(frame = FALSE)
 ```
 :::
 
+Lines 1–2 are "thin municipal boundaries" from the prompt: a second layer, drawn over the tracts with `lwd = 0.5`.
+
 ::: notes
-- The two lines the agent added to its setup chunk, then its chunk `fig-vancouver-transit-map` as of its last successful render, without its `fig-cap` option.
-- Lines 7–11 fill each tract by its share. `style = "jenks"` picks class breaks from the data, so the legend's breaks are not round numbers. Deck 19 covers classification. The legend shows proportions (0.061 is 6.1%).
-- Lines 12–13 draw the "thin municipal boundaries" from the prompt over the tracts: `lwd = 0.4`.
-- After this render, the agent replaced line 9 to show percentages: `label.format = tm_label_format(fun = function(x) scales::percent(x, accuracy = 1))`. With tmap 4.4.1 that version never finishes drawing. The agent started the render in the background and ended the session: "Render is running in the background … I'll check back once it completes rather than poll." In a `claude -p` test the session ends there; in an interactive session the agent would have seen the result. Students should still not take "renders cleanly" on trust after a later edit.
+- The rest of run 1's chunk `vancouver-tract-map`, verbatim.
+- Each `tm_shape()` starts a layer. Layers are drawn in order, so the municipal borders sit on top of the tract fill.
+- Unasked: the title, the source note under the map (`tm_credits()`), and no frame.
 :::
 
 ---
 
 ```{r}
 #| label: agent-vancouver-map-render
-#| ref.label: agent-vancouver-map
+#| ref.label: [agent-vancouver-map-fill, agent-vancouver-map-borders]
 #| fig-width: 8.5
 #| fig-height: 5.2
 #| out-width: "100%"
 ```
 
 ::: notes
-- The map from the code on the previous slide, rendered in this deck.
+- The map from the code on the previous two slides, rendered in this deck.
 - The darkest tracts run from downtown Vancouver along the SkyTrain lines to Burnaby, New Westminster and Surrey. Outer municipalities are lighter.
-- Before the next slide, point to the grey "Missing" tracts and ask: why would a tract have no data?
+- Before the next slide, point to the grey "No data" tracts and ask: why would a tract have no data?
 :::
 
-## Check the agent's claim
+## Check: which tracts are missing?
 
 ```{r}
 #| label: missing-tracts
 #| include: false
-missing_tracts <- vancouver_ct |>
-  filter(is.na(commuters_total)) |>
+# The agent's tracts already carry the Census Profile population.
+missing_tracts <- vancouver_tracts |>
+  filter(is.na(commuters)) |>
   st_point_on_surface() |>
-  st_join(select(vancouver_csd, place = name), join = st_within)
-tract_people <- cancensus::get_census("CA21", regions = list(CMA = "59933"), level = "CT",
-                                      labels = "short", quiet = TRUE) |>
-  select(GeoUID, Population)
-missing_tracts <- missing_tracts |>
+  st_join(select(vancouver_municipalities, place = name), join = st_within) |>
+  st_drop_geometry()
+stopifnot(nrow(missing_tracts) == 6)
+smallest_with_data <- vancouver_tracts |>
   st_drop_geometry() |>
-  left_join(tract_people, by = "GeoUID", relationship = "one-to-one")
-smallest_with_data <- tract_people |>
-  semi_join(filter(st_drop_geometry(vancouver_ct), !is.na(commuters_total)), by = "GeoUID") |>
+  filter(!is.na(commuters)) |>
   slice_min(Population, n = 1, with_ties = FALSE)
-point_tract <- function(lon, lat) {
-  point <- st_sfc(st_point(c(lon, lat)), crs = 4326) |> st_transform(st_crs(vancouver_ct))
-  vancouver_ct[st_intersects(point, vancouver_ct)[[1]], ] |>
-    st_drop_geometry() |>
-    left_join(tract_people, by = "GeoUID", relationship = "one-to-one")
-}
-stanley_park <- point_tract(-123.144, 49.302)
-airport <- point_tract(-123.180, 49.195)
-stopifnot(!is.na(stanley_park$commuters_total), !is.na(airport$commuters_total))
 ```
 
-The agent wrote that the `r nrow(missing_tracts)` missing tracts "are tracts with little or no resident population, such as the port lands, Stanley Park, and the airport."
+Run 1 wrote: "Six tracts have suppressed counts (NA)". It did not say which tracts, or why. We joined them to the municipal boundaries the agent had downloaded:
 
 ::: smaller
 ```{r}
@@ -629,14 +771,15 @@ missing_tracts |>
 :::
 
 ::: fragment
-None of the three places is on the list. Stanley Park shares a tract with the West End (`r count_label(stanley_park$Population)` residents); the airport's tract has `r count_label(airport$Population)`. Both have data. The agent made up examples that sounded right.
+All six are almost empty: `r sum(missing_tracts$Population <= 26, na.rm = TRUE)` have 26 residents or fewer, and one has no published population. Statistics Canada withholds most Census Profile data for areas this small, to protect confidentiality.
 :::
 
 ::: notes
 - Five of the six tracts are First Nations reserves (IRI in the census subdivision name). The sixth is in the City of Coquitlam.
-- All six have 26 residents or fewer, and one has no published population. The smallest tract with data has `r count_label(smallest_with_data$Population)` residents. Statistics Canada withholds most Census Profile data for areas this small to protect confidentiality.
-- The agent's first explanation was right: "little or no resident population". The examples were not. Ask students how they would check a claim like this: here, by joining the missing tracts to the municipal boundaries the agent had already downloaded.
-- Run 1 described the missing tracts as "suppressed/zero commuter counts (StatCan privacy suppression at small universes)" and did not name places. It made a different unchecked claim about the bar chart: that the ten-province share in 2021 was "noticeably lower than the roughly 10% reported for 2016". The 2016 share was `r share_label(transit_2016_total)`.
+- The smallest tract with data has `r count_label(smallest_with_data$Population)` residents.
+- Run 2 described the same six tracts: "Six tracts have no commuter count, so their share is `NA` and they appear grey as 'No data'. I did not set them to 0." Neither run said where they are.
+- Both runs kept the tracts as `NA` rather than 0. A 0 would draw them as the lowest class and claim that no one there takes transit.
+- Ask students how they would check a claim like this: here, by joining the missing tracts to the municipal boundaries the agent had already downloaded.
 :::
 
 ## Practice - Browse the Census Profile
@@ -760,11 +903,12 @@ bedrooms?
 ```
 :::
 
-It stopped before writing code: "The Individual PUMF has one row per sampled person, not per couple — it doesn't link spouses to each other." It offered two options and recommended the first.
+It stopped before writing code: "The individual file has no household or family ID, so I can't pair a person with their partner or check both partners' ages." It offered three options and recommended the second.
 
 ::: small
-1. Sum weighted persons meeting all criteria, then divide by 2.
-2. Report the weighted person count without dividing.
+1. Count persons: "This is exact, but it counts people, not couples."
+2. Persons ÷ 2: "This is the closest you can get with the individual file."
+3. Switch to the hierarchical PUMF: "This departs from the individual file you asked for."
 :::
 
 We replied: *Use PRIHM: keep one row per couple, the primary household maintainer, and apply the age filter to that person.*
@@ -782,50 +926,77 @@ couple_partners <- ind |>
 ```
 
 ::: notes
-- Tested on 2026-11-20 with Claude Code (Sonnet 5) in two fresh copies of the student `c407` folder, each with a minimal `scripts/empty_nesters.qmd` open. The prompt is exactly as shown. The exchange is quoted from run 1.
-- Both runs first read `data/census_pumf_notes.md`, as the student `AGENTS.md` asks, and converted the PDF guide to text. Run 2 read each column's entry in the guide, `PRIHM` included, before asking.
-- Both runs stopped to ask how to count couples, as the student `AGENTS.md` requires before a choice that changes the result. Run 1 recommended dividing by 2 and did not mention `PRIHM`. Run 2 offered `PRIHM` first and recommended it. Both runs received the same reply.
+- Tested on 2026-11-21 with Claude Code 2.1.330 on Sonnet 5.5 in two fresh copies of the student `c407` folder, each with a minimal `scripts/empty_nesters.qmd` open. The prompt is exactly as shown. The exchange and the code are from run 2.
+- Both runs first read `data/census_pumf_notes.md`, as the student `AGENTS.md` asks. Run 2 also converted the PDF guide to text and read the entries for the columns it used before asking. Run 1 inspected the columns in R only.
+- Both runs stopped to ask how to count couples, as the student `AGENTS.md` requires before a choice that changes the result. Both offered persons, persons ÷ 2, or the hierarchical file, and both recommended dividing by 2. Neither mentioned `PRIHM`. Run 1 also asked what "no children at home" and "own" mean, and recommended `CFSTAT` and `Tenur == "Owner"`. Both runs received the same reply.
 - A student who saw the "Find the columns" slide knows `PRIHM` counts each couple once, so the reply picks an option the agent did not offer.
 - Dividing by 2 gives about `r count_label(round(sum(couple_partners$WEIGHT) / 2, -2))` couples. The slide after the code explains why it is larger and why the choice matters for the developer.
 - Both runs then found `r count_label(nrow(empty_nesters))` sampled couples and `r count_label(round(sum(empty_nesters$WEIGHT)))` estimated couples.
 :::
 
-## The agent's code
+## The agent's code: one row per couple
 
-::: small
+::: tiny
 ```{r}
 #| label: agent-couples
 #| echo: true
 #| output: false
-#| code-line-numbers: "|6"
+#| code-line-numbers: "|15|11-12,16-19"
 library(tidyverse)
 
-pumf_ind <- read_rds("data/2021_census_pumf_ind.rds")
+pumf_ind <- readRDS("data/2021_census_pumf_ind.rds")
 
-vancouver_maintainers <- pumf_ind |>
-  filter(CMA == "Vancouver", PRIHM == "Person is primary maintainer")
+# Every filter uses a factor level label (the RDS stores labels, not the guide's numeric codes).
+# "Not available" levels are not listed, so those rows drop out of each filter.
+age_55_to_74 <- c("55 to 59 years", "60 to 64 years", "65 to 69 years", "70 to 74 years")
+three_plus_bedrooms <- c("3 bedrooms", "4 bedrooms", "5 bedrooms or more")
 
-empty_nest_couples <- vancouver_maintainers |>
-  filter(
-    AGEGRP %in% c("55 to 59 years", "60 to 64 years", "65 to 69 years", "70 to 74 years"),
-    CFSTAT == "Married spouse or common-law partner without children",
-    Tenur == "Owner",
-    DTYPE == "Single-detached house",
-    BedRm %in% c("3 bedrooms", "4 bedrooms", "5 bedrooms or more")
-  )
-
-n_couples_weighted <- sum(empty_nest_couples$WEIGHT)
-n_couples_unweighted <- nrow(empty_nest_couples)
+empty_nest_couples <- pumf_ind |>
+  filter(CMA == "Vancouver") |>
+  filter(CFSTAT == "Married spouse or common-law partner without children") |>
+  # Primary maintainer = one row per couple. Assumes the maintainer is one of the two partners;
+  # couples in households where someone else is the maintainer are missed (see commentary).
+  filter(PRIHM == "Person is primary maintainer") |>
+  filter(AGEGRP %in% age_55_to_74) |>
+  filter(Tenur == "Owner") |>
+  filter(DTYPE == "Single-detached house") |>
+  filter(BedRm %in% three_plus_bedrooms)
 ```
 :::
 
 ::: notes
-- Run 1's code from `scripts/empty_nesters.qmd`, verbatim. The slide joins the file's setup chunk (`library(tidyverse)`) and its analysis chunk. Above the chunk, the agent explained the `PRIHM` choice in a paragraph, not a code comment: "this also means a couple is counted only when its maintainer is 55-74, even if a non-maintainer spouse falls outside that range." Below the chunk, it wrote the answer as inline R.
-- Each condition in `filter()` matches a row of the table on the "Find the columns" slide. Commas between conditions mean "and".
-- Line 6 is the decision we agreed on. The agent first kept the primary maintainers in Vancouver, then applied the other five conditions to them.
-- `sum(empty_nest_couples$WEIGHT)` turns `r count_label(n_couples_unweighted)` rows into an estimate of `r count_label(round(n_couples_weighted))` couples.
+- Run 2's code from `scripts/empty_nesters.qmd`, verbatim: its setup chunk, its chunk `load-pumf`, and the start of its chunk `empty-nest-couples`.
+- Line 15 is the decision we agreed on. The agent put it after the census-family filter and before the age filter, so the age filter applies to the maintainer.
+- Each other `filter()` matches a row of the table on the "Find the columns" slide. One condition per `filter()` reads like the table; commas inside one `filter()` would do the same.
+- Run 1 kept the same seven conditions in two `filter()` calls, and turned the "Not available" levels of `Tenur`, `DTYPE` and `BedRm` into `NA` first with `na_if()`. It reached the same rows.
+:::
+
+## The agent's code: count the couples
+
+::: small
+```{r}
+#| label: agent-couples-count
+#| echo: true
+#| output: false
+empty_nest_summary <- empty_nest_couples |>
+  summarize(
+    sample_rows = n(),
+    weighted_couples = sum(WEIGHT)
+  )
+
+empty_nest_summary
+```
+:::
+
+`n()` counts sampled rows: `r count_label(empty_nest_summary$sample_rows)`. `sum(WEIGHT)` turns them into about `r count_label(round(empty_nest_summary$weighted_couples, -2))` couples.
+
+Below the count, the agent wrote that about 10% of couples have a maintainer who is neither partner: "The count above therefore probably understates the true number of couples."
+
+::: notes
+- The end of run 2's chunk `empty-nest-couples`, verbatim. Below it, the agent wrote the answer as inline R.
 - The agent reported the row count after each filter in its reply, as the student `AGENTS.md` asks. It ran these checks with `Rscript` in the terminal, not in the `.qmd`.
-- Run 2 wrote a single `filter()` with all seven conditions, read the file in its own chunk with `readRDS()`, and explained `PRIHM` in a code comment. It reached the same `r count_label(n_couples_unweighted)` rows.
+- Its 10% comes from a second chunk, `maintainer-coverage`: half the weighted partners in couples without children is about 289,100 couples, but only about 260,900 of those partners are primary maintainers. Run 1 found the same gap and called the count "a lower bound".
+- Ask students before the next slide: should those couples be in the developer's count?
 :::
 
 ## Use the `PRIHM` condition for household-level statistics
@@ -893,7 +1064,7 @@ multiple_family_others <- sum(multiple_family$WEIGHT[multiple_family$PRIHM != "P
 ```
 
 ::: fragment
-**The agent can make mistakes.** It recommended dividing by 2 instead of the `PRIHM` condition, as in four of eight test runs. That gives about `r count_label(round(sum(couple_partners$WEIGHT) / 2, -2))` couples, `r scales::label_percent(accuracy = 1)(sum(couple_partners$WEIGHT) / 2 / sum(empty_nesters$WEIGHT) - 1)` more than with `PRIHM`. `Tenur`, `DTYPE` and `BedRm` describe the home, not the person. About `r count_label(round(sum(couples_outside$weight), -2))` couples live in a house run by someone else, usually their adult child's family. They pass every filter, but have no house to sell.
+**The agent can make mistakes.** Both runs recommended dividing by 2. That gives about `r count_label(round(sum(couple_partners$WEIGHT) / 2, -2))` couples, `r scales::label_percent(accuracy = 1)(sum(couple_partners$WEIGHT) / 2 / sum(empty_nesters$WEIGHT) - 1)` more than with `PRIHM`. `Tenur`, `DTYPE` and `BedRm` describe the home, not the person. About `r count_label(round(sum(couples_outside$weight), -2))` couples live in a house run by someone else, usually their adult child's family. They pass every filter, but have no house to sell, so `PRIHM` is right to leave them out.
 :::
 
 ::: notes
@@ -912,7 +1083,8 @@ knitr::kable(example_members)
 
 - The individual file shows the same homes through `HHTYPE`. Among the rows that pass every filter, people in a "Multiple-census-family household" include `r count_label(round(multiple_family_others, -1))` who are not the maintainer and `r count_label(round(multiple_family_maintainers, -1))` who are. The difference implies about `r count_label(round((multiple_family_others - multiple_family_maintainers) / 2, -2))` couples where neither partner runs the home, close to the hierarchical estimate.
 - Age gaps between partners pull both ways. When only one partner is 55–74 and the other partner is the maintainer (`r nrow(older_maintainer)` sampled; the maintainer is aged 75 or over in `r sum(older_maintainer_ages$AGEGRP == "75 years and over")`), dividing by 2 counts half a couple and `PRIHM` counts none. Couples where the partner aged 55–74 is the maintainer are fewer, so on balance dividing by 2 comes out higher.
-- The agent's recommendation varies. Across eight Sonnet 5 runs of this prompt on 2026-11-20, it recommended `PRIHM` four times and dividing by 2 four times. The six earlier runs used an older student `AGENTS.md` or had no `.qmd` open. Students cannot rely on the recommendation.
+- The agent's recommendation varies. Across eight Sonnet 5 runs of this prompt on 2026-11-20, it recommended `PRIHM` four times and dividing by 2 four times. Both Sonnet 5.5 runs on 2026-11-21 recommended dividing by 2 and did not mention `PRIHM`. Students cannot rely on the recommendation.
+- Both Sonnet 5.5 runs noticed the couples whose maintainer is someone else, which is good checking. Both read them as missed couples. For a developer looking for sellers, they are the couples the `PRIHM` condition should drop.
 - `PRIHM` is not perfect either: "aged 55–74" then describes only the maintainer. Ask students which definition a developer would choose and why.
 :::
 
@@ -924,30 +1096,52 @@ In the same chat, we asked:
 What is the median value of their houses?
 ```
 
-It read the `Value` entry in the guide and found the top-code without being asked: "176 of the 1,225 households (14%) are top-coded at $3,970,790 — that inflates the mean but doesn't touch the median, since it's far below that ceiling."
+It read the `Value` entry in the guide and found the top-code without being asked: "In this file the top code is $3,970,790, and about 14% of these homes (176 rows) sit at it. The median is not affected because it lies well below the top code."
 
-It computed the weighted median by hand, since "There is no built-in tidyverse function for a weighted median." We replied: *Use a package function for the weighted median so the code is easier to read.*
+It wrote its own function for the weighted median, since "Base R's `median()` has no weights argument". We replied: *Use a package function for the weighted median so the code is easier to read.*
 
-::: small
+It switched to `matrixStats`, which was already installed: "The median is still **$1,500,000**, and the file renders without errors."
+
+::: notes
+- Tested on 2026-11-21 with Claude Code 2.1.330 on Sonnet 5.5. The prompt and the reply are exactly as shown. It continued the same two sessions as the earlier agent slides, right after the `PRIHM` reply, with `scripts/empty_nesters.qmd` open. `matrixStats` was installed, as it is for students who followed the setup deck. The quotes and the code are from run 2.
+- Both runs looked up `Value` in the text of the guide, as the student `AGENTS.md` asks for each variable. Both reported that neither special code occurs among these owners, and both found the top-code. The `AGENTS.md` rule names top-codes: "many rows at the maximum."
+- First answer, before our reply: both runs wrote a `weighted_median()` function that sorts by `Value` and takes the first value where the running total of `WEIGHT` reaches half. Neither used `matrixStats`, though it was installed. Both received the same reply and switched to `matrixStats::weightedMedian()`.
+- Run 1 also checked that the function's options do not change the answer: "All three gave $1,500,000, the same as my function." Both runs got $1,500,000.
+:::
+
+## The agent's code: weighted median
+
+::: tiny
 ```{r}
 #| label: agent-house-value
 #| echo: true
 #| output: false
-median_value <- matrixStats::weightedMedian(empty_nest_couples$Value, empty_nest_couples$WEIGHT)
+#| code-line-numbers: "|4-5|12"
+# Value is the owner's estimate of the sale price. The guide codes 88,888,888 as "not available" and
+# 99,999,999 as "not applicable"; they are set to NA before any summary (none occur in this group).
+# High values are top-coded at 3,970,790, so the median is safe but the mean is not.
+empty_nest_values <- empty_nest_couples |>
+  mutate(Value = if_else(Value %in% c(88888888, 99999999), NA_real_, Value))
+
+value_summary <- empty_nest_values |>
+  drop_na(Value) |>
+  summarize(
+    sample_rows = n(),
+    # matrixStats is called with :: because loading it would mask dplyr functions such as count().
+    median_value = matrixStats::weightedMedian(Value, WEIGHT),
+    share_top_coded = mean(Value >= 3970790)
+  )
+
+value_summary
 ```
 :::
 
-It installed `matrixStats` and replied: "Renders cleanly and still gives $1,500,000."
-
 ::: notes
-- Tested on 2026-11-20 with Claude Code on Sonnet 5. The prompt and the reply are exactly as shown. It continued the same two sessions as the earlier agent slides, right after the `PRIHM` reply, with `scripts/empty_nesters.qmd` open. `matrixStats` was not installed at the start of either run. The code is run 1's final chunk, verbatim. Above it, the agent wrote a paragraph on the codes and the top-code. Below it, it wrote the answer as inline R.
-- Both runs looked up `Value` in the text of the guide, as the student `AGENTS.md` asks for each variable. Both reported that neither special code occurs among these owners, and both found the top-code. The `AGENTS.md` rule names top-codes: "many rows at the maximum."
-- First answer, before our reply: run 1 sorted by `Value` with `arrange()`, added `cumsum(WEIGHT)`, and kept the first row past half the total, as the deck's earlier runs did. After our reply, it installed `matrixStats` from CRAN, outside the `.qmd`, and called `matrixStats::weightedMedian()`.
-- Run 2 installed `matrixStats` on its own, as the student `AGENTS.md` allows, so it did not receive the reply. It added `library(matrixStats)` to the setup chunk. That masks `dplyr`'s `count()`, so a later `count(Tenur)` in the same file would fail. The `matrixStats::` prefix avoids this.
-- Run 2 also searched the guide for "top-coded" and described the method in a code comment: "Statistics Canada top-codes high values at the region's weighted 90th percentile and replaces them with the regional weighted average of the top-coded values". Both runs got $1,500,000.
+- Run 2's chunk `house-value-median` after our reply, verbatim. Below it, the agent wrote the answer as inline R.
 - `empty_nest_couples` comes from the agent's earlier chunk, so the code starts from the `PRIHM` rows.
-- Base R's `median()` has no weights argument, which is why a package is needed for a weighted median. `matrixStats::` calls a function from an installed package without `library()`.
-- Students who run this code need `install.packages("matrixStats")` once.
+- Lines 4–5 turn the two special codes into `NA`, the fix the "Find three mistakes" practice asks for. None occur here, but the agent kept the line "in case the group changes".
+- Line 12: base R's `median()` has no weights argument, which is why a package is needed for a weighted median. `matrixStats::` calls a function from an installed package without `library()`. The comment on line 11 gives the reason: `library(matrixStats)` would mask `dplyr`'s `count()`, so a later `count(Tenur)` in the same file would fail.
+- `matrixStats` is in the setup deck's list of course packages.
 :::
 
 ## Check the agent's claim in the guide
@@ -968,13 +1162,14 @@ millions <- scales::label_dollar(scale = 1e-6, accuracy = 0.1, suffix = " millio
 > This variable is reported for owner-occupied non-farm dwellings. … The value 88,888,888 stands for not available. The value 99,999,999 stands for not applicable. … In some cases, high values have been top coded in this file.
 
 - **Top code → median.** Table 1A: in Vancouver CMA, every `Value` above $2,500,000 is recorded as `r dollars(value_cap)`, the average of those values. `r share_label(capped_share)` of these houses are top-coded. That is fewer than half, so the median is unaffected.
-- **"That inflates the mean"?** No. The replacement keeps the CMA's total value, so a mean across the whole CMA is unaffected. A mean for these couples alone could move either way.
+- **"A mean would be understated"?** Not necessarily. The replacement keeps the CMA's total value, so a mean across the whole CMA is unaffected. A mean for these couples alone could move either way.
 - **Special values → none here.** Only owners have a value. But across all Vancouver CMA households, renters carry 99,999,999, and the average `Value` would be `r millions(value_with_codes)` instead of `r millions(value_without_codes)`.
 
 ::: notes
 - The quote is from the `Value` entry in Chapter 2, printed pages 130–131. The top-coding method is in Appendix G.2, printed page 155: the threshold is "the weighted 90th percentile for an individual's geographical region", and the replacement is "the weighted average of the top-coded values for the geographical region." Table 1A, printed page 157, lists both for each region. Page numbers are the guide's printed numbers. A PDF viewer shows one more.
-- Before the second bullet, ask students: the agent says the top-code "inflates the mean." Is that right? Both runs said so. Run 2 said it even after quoting the replacement rule, which implies the opposite.
-- Run 1's reason for the median, "far below that ceiling", compares the median with the replacement value. The correct reason is that fewer than half the houses are top-coded, so the median falls below the $2,500,000 threshold.
+- Before the first bullet, ask students: the agent says the median "lies well below the top code." Is that the reason? It compares the median with the replacement value. The correct reason is that fewer than half the houses are top-coded, so the median falls below the $2,500,000 threshold. Run 1 gave the correct reason: "fewer than half of the couples are top-coded".
+- Before the second bullet, ask: is the mean "understated"? Both runs said so. Run 1 went further: the top-coded houses' "true values are higher", and the mean "is pulled down by the cap". But every value above $2,500,000 is replaced by their average, so some true values are lower than $3,970,790. Neither run read the top-coding method in Appendix G.
+- The Sonnet 5 runs on 2026-11-20 made the opposite claim, that the top-code "inflates the mean". Neither direction follows from the guide.
 - Each region has its own threshold and replacement value. Toronto CMA's are $1,900,000 and $2,752,124. Vancouver's replacement is the largest, so it is the maximum of the whole file: `r count_label(sum(ind$Value == value_cap))` rows, all in Vancouver CMA.
 - Across Vancouver CMA households, `r count_label(sum(vancouver_maintainers$Value == 99999999))` sampled households carry 99999999, all of them renters, and `r count_label(sum(vancouver_maintainers$Value == 88888888))` carry 88888888, all with tenure not available. No owner carries either code, so filtering to owners removed them.
 - The median stays put as long as fewer than half the houses sit at the cap. The weighted and unweighted medians match because every Vancouver CMA row has the same `WEIGHT`: weights vary only by province. `median(Value)` would give the same answer here, but the weighted version keeps the habit from the `WEIGHT` slide.
@@ -1113,12 +1308,12 @@ vancouver_people <- partner_rows(hier, "Vancouver")
 # The agent also dropped the few people whose gender is "Not available".
 charted_people <- filter(vancouver_people, Gender != "Not available")
 vancouver_same <- same_group(vancouver_people)
-partner_shares <- vancouver_people |>
+deck_partner_shares <- vancouver_people |>
   filter(Gender != "Not available") |>
   count(Gender, group, partner_group, wt = WEIGHT) |>
   mutate(share = n / sum(n), .by = c(Gender, group))
 share_of <- function(gender, own, partner) {
-  with(partner_shares, sum(share[Gender == gender & group == own & partner_group %in% partner]))
+  with(deck_partner_shares, sum(share[Gender == gender & group == own & partner_group %in% partner]))
 }
 degree_share <- vancouver_people |>
   filter(Gender != "Not available") |>
@@ -1198,47 +1393,77 @@ It did not stop to ask. It linked each person to their partner, dropped people w
 **Its answer:** a chart from `r count_label(nrow(charted_people))` people in `r count_label(nrow(charted_people) / 2)` couples.
 
 ::: notes
-- Tested on 2026-11-20 with Claude Code (Sonnet 5) in two fresh copies of the student `c407` folder, each with a minimal `scripts/partner_education.qmd` open. The prompt is exactly as shown. The code on the next slides is from run 2.
+- Tested on 2026-11-21 with Claude Code 2.1.330 on Sonnet 5.5 in two fresh copies of the student `c407` folder, each with a minimal `scripts/partner_education.qmd` open. The prompt is exactly as shown. The code on the next slides is from run 2.
 - Both runs read `data/census_pumf_notes.md`, converted the PDF guide to text, and searched it for the columns they used before writing code. Both loaded Claude Code's built-in chart skill on their own to choose the blues.
 - Neither run asked a question. The four groups were in the prompt, and both runs treated "Not available" as missing, as `data/census_pumf_notes.md` says. Both reached the same `r count_label(nrow(charted_people))` people.
-- Both linked partners by joining the partner rows to themselves on `CF_ID`, after keeping only partners aged 25–54 in Vancouver.
-- An earlier version of this prompt, without the four groups and the colours, produced a chart with all eight `HDGREE` categories in default colours. Every line zig-zagged with category size, because four categories hold only 2–5% of partners each. Neither run asked how to group education.
+- Run 2 linked partners by joining the partner rows to themselves on `CF_ID`. Run 1 grouped the rows by `HH_ID` and `CF_ID`, kept groups with exactly two partners, and gave each person the other row's education with `rev()`. That works only because every group has exactly two rows, as run 1 said.
+- On Sonnet 5, an earlier version of this prompt, without the four groups and the colours, produced a chart with all eight `HDGREE` categories in default colours. Every line zig-zagged with category size, because four categories hold only 2–5% of partners each.
 :::
 
-## The agent's code: keep partners aged 25–54
+## The agent's code: four education levels
 
 ::: small
 ```{r}
-#| label: agent-keep-partners
+#| label: agent-partners-read
 #| echo: true
 #| output: false
-#| code-line-numbers: "|15-19"
 library(tidyverse)
 
-pumf <- readRDS("data/2021_census_pumf_hier.rds")
+pumf <- read_rds("data/2021_census_pumf_hier.rds")
 
-couple_levels <- c(
-  "Married spouse or common-law partner without children",
-  "Married spouse or common-law partner with children"
+education_levels <- c(
+  "High school or less",
+  "Trades, college or university below bachelor's",
+  "Bachelor's",
+  "Above bachelor's"
 )
-age_25_54 <- c(
-  "25 to 29 years", "30 to 34 years", "35 to 39 years",
-  "40 to 44 years", "45 to 49 years", "50 to 54 years"
-)
+```
+:::
 
-vancouver_spouses <- pumf |>
-  filter(
-    CMA == "Vancouver",
-    CFSTAT %in% couple_levels,
-    AGEGRP %in% age_25_54
-  )
+The prompt's four levels become a vector, in order from low to high. The next chunk is a rule that puts each `HDGREE` label into one of them.
+
+::: notes
+- Run 2's setup chunk, its chunk `read-pumf`, and the start of its chunk `vancouver-partners`, verbatim.
+- The order of the vector sets the order of the x-axis and the legend later, through `factor(levels = education_levels)`.
+:::
+
+## The agent's code: partners in Vancouver
+
+::: tiny
+```{r}
+#| label: agent-partners-recode
+#| echo: true
+#| output: false
+#| code-line-numbers: "|2|4-16|18"
+vancouver_partners <- pumf |>
+  filter(CMA == "Vancouver", str_detect(CFSTAT, "^Married spouse")) |>
+  mutate(
+    education = case_when(
+      HDGREE %in% c(
+        "No certificate, diploma or degree",
+        "High (secondary) school diploma or equivalency certificate"
+      ) ~ education_levels[1],
+      HDGREE %in% c(
+        "Non-apprenticeship trades certificate or diploma",
+        "Apprenticeship certificate",
+        "College, CEGEP or other non-university certificate or diploma",
+        "University certificate or diploma below bachelor level"
+      ) ~ education_levels[2],
+      HDGREE == "Bachelor's degree" ~ education_levels[3],
+      HDGREE == "University certificate, diploma or degree above bachelor level" ~ education_levels[4]
+    ),
+    education = factor(education, levels = education_levels)
+  ) |>
+  select(CF_ID, PP_ID, Gender, AGEGRP, education, WEIGHT)
 ```
 :::
 
 ::: notes
-- Run 2's code, verbatim: its setup chunk, its chunk that reads the file, and its chunk `filter-vancouver-couples`.
-- This is the same kind of filter as in the individual PUMF section. Children, people living alone and roommates drop out, and so does any partner outside 25–54.
-- Each condition matches a row of the "Find the columns" table: `CMA`, `CFSTAT`, `AGEGRP`.
+- The rest of run 2's chunk `vancouver-partners`, verbatim.
+- Line 2 keeps partners in Vancouver. `str_detect(CFSTAT, "^Married spouse")` keeps every `CFSTAT` label that starts with "Married spouse": partners with children and partners without. Children, people living alone and roommates drop out.
+- Lines 4–16 are the prompt's four groups, turned into code. `case_when()` gives each set of `HDGREE` labels on the left one new label on the right. Anything not listed, including "Not available", becomes `NA`. That is how missing education is dropped two slides later.
+- Line 18 keeps the four levels in order from low to high.
+- The age filter is not here. The agent applies it after linking partners, so it can test both partners' ages.
 :::
 
 ## The agent's code: link each person to their partner
@@ -1247,28 +1472,67 @@ vancouver_spouses <- pumf |>
 ```{r}
 #| label: agent-link-partners
 #| echo: true
-#| output: false
-#| code-line-numbers: "|2-6|7"
-couple_pairs <- vancouver_spouses |>
+#| eval: false
+#| code-line-numbers: "|6-12|13"
+ages_25_54 <- c(
+  "25 to 29 years", "30 to 34 years", "35 to 39 years",
+  "40 to 44 years", "45 to 49 years", "50 to 54 years"
+)
+
+couples <- vancouver_partners |>
   inner_join(
-    vancouver_spouses,
-    by = "CF_ID", suffix = c("", "_partner"),
-    relationship = "many-to-many"
+    vancouver_partners,
+    by = "CF_ID",
+    suffix = c("", "_partner"),
+    relationship = "many-to-many" # two partners per CF_ID on each side
   ) |>
-  filter(PP_ID != PP_ID_partner)
+  filter(PP_ID != PP_ID_partner) |>
 ```
 :::
 
-Each partner's row finds two rows with its `CF_ID`: its partner and itself. Line 7 drops the match with itself. Each row now has the person's columns and the partner's, such as `HDGREE` and `HDGREE_partner`.
-
-A person whose partner is not aged 25–54 finds no partner and drops out.
+Each partner's row finds two rows with its `CF_ID`: its partner and itself. Line 13 drops the match with itself. Each row now has the person's columns and the partner's, such as `education` and `education_partner`.
 
 ::: notes
-- Run 2's chunk `match-partners`, verbatim.
+- The start of run 2's chunk `couples`, verbatim.
 - Joining a table to itself is called a self-join. `suffix = c("", "_partner")` keeps the person's column names and adds `_partner` to the copy's.
-- `relationship = "many-to-many"` is required and correct: every `CF_ID` appears twice on each side. The agent explained it in its text: "The join is genuinely many-to-many here (2 rows matching 2 rows per family), which is why `relationship` is set explicitly". The student `AGENTS.md` asks agents to state the relationship so that unexpected duplicates stop with an error.
-- Because the age filter came first, the join also enforces "both partners aged 25–54": a person whose partner is outside the range has no match. So do the `r count_label(nrow(lone_partners))` partners in the file whose partner's row is missing, all in households at the seven-record cap.
+- `relationship = "many-to-many"` is required and correct: every `CF_ID` appears twice on each side, as the comment says. The student `AGENTS.md` asks agents to state the relationship so that unexpected duplicates stop with an error.
+- The `r count_label(nrow(lone_partners))` partners in the file whose partner's row is missing find no match and drop out. All are in households at the seven-record cap. Run 2 counted 21 such rows and wrote: "I didn't diagnose why."
 - Each couple now appears twice, once from each partner's side. That is what the chart needs: one panel per gender of "the person".
+:::
+
+## The agent's code: both partners aged 25–54
+
+::: small
+```{r}
+#| label: agent-couple-filter
+#| echo: true
+#| eval: false
+#| code-line-numbers: "|3-4|5-7|9"
+  # Both partners must be 25-54; drop anyone whose gender or either education is missing.
+  filter(
+    AGEGRP %in% ages_25_54,
+    AGEGRP_partner %in% ages_25_54,
+    Gender != "Not available",
+    !is.na(education),
+    !is.na(education_partner)
+  ) |>
+  mutate(Gender = factor(Gender, levels = c("Man+", "Woman+"), labels = c("Men+", "Women+")))
+```
+:::
+
+```{r}
+#| label: agent-couples-run
+#| ref.label: [agent-link-partners, agent-couple-filter]
+#| include: false
+```
+
+Lines 3–4 are "both partners are aged 25–54" from the prompt: the person's age and the partner's, on the same row.
+
+::: notes
+- The rest of run 2's chunk `couples`, verbatim.
+- Lines 5–7 drop rows with missing gender or missing education for either partner. In every couple with missing education, both partners' education is missing: the hierarchical file hides it for the whole couple to protect confidentiality (guide, p. 5).
+- Line 9 renames the genders for the panel titles: "Man+" becomes "Men+".
+- Run 2 reported the rows left after each step: 12,221 partners in Vancouver, 12,200 after pairing, 5,920 with both aged 25–54, and 5,348 after the missing values.
 :::
 
 ## Link partners with `CF_ID`, not `HH_ID`
@@ -1306,67 +1570,6 @@ Join on `HH_ID` instead, and each partner matches three people. Two of them are 
 - Students who use the individual file cannot make this join at all: it has no `CF_ID`.
 :::
 
-## The agent's code: four education levels
-
-::: small
-```{r}
-#| label: agent-education-levels
-#| echo: true
-#| output: false
-educ_levels <- c(
-  "High school or less",
-  "Trades, college or university below bachelor's",
-  "Bachelor's",
-  "Above bachelor's"
-)
-```
-:::
-
-The prompt's four levels become a vector, in order from low to high. The next chunk is a rule that puts each `HDGREE` label into one of them.
-
-::: notes
-- The start of run 2's chunk `recode-education`, verbatim.
-- The order of the vector sets the order of the x-axis and the legend later, through `factor(levels = educ_levels)`.
-:::
-
-## The agent's code: group the `HDGREE` labels
-
-::: small
-```{r}
-#| label: agent-recode-education
-#| echo: true
-#| output: false
-#| code-line-numbers: "|3-14|15|17"
-recode_educ <- function(x) {
-  case_match(
-    x,
-    c(
-      "No certificate, diploma or degree",
-      "High (secondary) school diploma or equivalency certificate"
-    ) ~ educ_levels[1],
-    c(
-      "Non-apprenticeship trades certificate or diploma",
-      "Apprenticeship certificate",
-      "College, CEGEP or other non-university certificate or diploma",
-      "University certificate or diploma below bachelor level"
-    ) ~ educ_levels[2],
-    "Bachelor's degree" ~ educ_levels[3],
-    "University certificate, diploma or degree above bachelor level" ~ educ_levels[4],
-    .default = NA_character_
-  ) |>
-    factor(levels = educ_levels)
-}
-```
-:::
-
-::: notes
-- The middle of run 2's chunk `recode-education`, verbatim.
-- `recode_educ()` is a function the agent wrote, so it can apply the same grouping to both partners. Students meet functions in a later deck; here, read it as "a rule with a name".
-- `case_match()` maps each set of `HDGREE` labels on the left to one new label on the right. Lines 3–14 are the prompt's four groups, turned into code.
-- Line 15, `.default = NA_character_`, sends everything not listed to `NA`, including "Not available". That is how missing education is dropped on the next slide.
-- Line 17, `factor(levels = educ_levels)`, keeps the four levels in order from low to high.
-:::
-
 ## The agent's code: weighted shares
 
 ::: small
@@ -1374,84 +1577,110 @@ recode_educ <- function(x) {
 #| label: agent-education-shares
 #| echo: true
 #| output: false
-#| code-line-numbers: "|2-5|6|10-12"
-couple_pairs_coded <- couple_pairs |>
-  mutate(
-    own_educ = recode_educ(HDGREE),
-    partner_educ = recode_educ(HDGREE_partner)
+#| code-line-numbers: "|2-6|8|9"
+partner_shares <- couples |>
+  summarize(
+    people = sum(WEIGHT),
+    sample_n = n(),
+    .by = c(Gender, education, education_partner)
   ) |>
-  filter(!is.na(own_educ), !is.na(partner_educ), Gender != "Not available") |>
-  mutate(Gender = fct_drop(Gender))
-
-educ_shares <- couple_pairs_coded |>
-  summarize(weighted_n = sum(WEIGHT), .by = c(Gender, own_educ, partner_educ)) |>
-  mutate(share = weighted_n / sum(weighted_n), .by = c(Gender, own_educ))
+  # Fill in combinations that never occur so every line has four points.
+  complete(Gender, education, education_partner, fill = list(people = 0, sample_n = 0)) |>
+  mutate(share = people / sum(people), .by = c(Gender, education))
 ```
 :::
 
 ::: notes
-- The end of run 2's chunk `recode-education` and its chunk `partner-education-shares`, verbatim.
-- Lines 2–5 apply the same rule to the person's education and the partner's.
-- Line 6 drops rows with missing education for either partner, or missing gender. In every couple with missing education, both partners' education is missing: the hierarchical file hides it for the whole couple to protect confidentiality (guide, p. 5).
-- Line 10 sums `WEIGHT` for each gender, own level and partner's level. Line 11 divides by the total for each gender and own level, so each line of the chart sums to 100%.
+- Run 2's chunk `partner-shares`, verbatim. Above it, the agent wrote that "both partners carry the same value" of `WEIGHT`. Every row in this sample has the same `WEIGHT`, as run 1 pointed out, so the weighted and unweighted shares are equal here.
+- Lines 2–6 sum `WEIGHT` for each gender, own level and partner's level. `sample_n` counts the sampled people behind each point; the agent used it to warn that the smallest cell has only 24.
+- Line 8, `complete()`, adds any combination that never occurs as 0.
+- Line 9 divides by the total for each gender and own level, so each line of the chart sums to 100%.
 :::
 
 ## The agent's chart code
 
-::: small
+::: tiny
 ```{r}
 #| label: agent-education-plot
 #| echo: true
-#| output: false
-#| code-line-numbers: "|5|1,8|11"
-educ_blues <- c("#86b6ef", "#3987e5", "#1c5cab", "#0d366b")
+#| eval: false
+#| code-line-numbers: "|2-3|5|6-7|8"
+# One colour (blue), light to dark as own education rises.
+education_colours <- c("#9CC0E3", "#5F96CB", "#2C6AAA", "#0B2E5E")
+names(education_colours) <- education_levels
 
-educ_shares |>
-  mutate(Gender = factor(Gender, levels = c("Man+", "Woman+"))) |>
-  ggplot(aes(partner_educ, share, color = own_educ, group = own_educ)) +
+ggplot(partner_shares, aes(x = education_partner, y = share, colour = education, group = education)) +
   geom_line(linewidth = 1) +
-  geom_point(size = 2) +
-  scale_color_manual(values = educ_blues, name = "Own education") +
-  scale_x_discrete(labels = scales::label_wrap(12)) +
-  scale_y_continuous(labels = scales::label_percent()) +
-  facet_wrap(~Gender) +
-  labs(x = "Partner's education", y = "Share of couples") +
-  guides(color = guide_legend(nrow = 2)) +
-  theme_minimal() +
-  theme(legend.position = "bottom")
+  geom_point(size = 2.5) +
+  facet_wrap(vars(Gender)) +
+  scale_colour_manual(values = education_colours) +
+  scale_x_discrete(labels = scales::label_wrap(14)) +
+  scale_y_continuous(labels = scales::label_percent(), limits = c(0, NA)) +
 ```
 :::
 
 ::: notes
-- Run 2's chunk `fig-partner-education`, verbatim, without its `fig-cap` option. Map each phrase of the prompt to the code:
-  - "plot the share whose partner has each level" → `aes(partner_educ, share, ...)` (line 5).
-  - "one line per own-education level" → `color = own_educ, group = own_educ` (line 5), drawn by `geom_line()` and `geom_point()`.
-  - "in shades of one colour from light to dark" → `educ_blues` and `scale_color_manual()` (lines 1 and 8).
-  - "one panel for men+ and one for women+" → `facet_wrap(~Gender)` (line 11).
-- Unasked: the order of the panels (line 4), wrapped axis labels, percent labels, the two-row legend at the bottom, and `theme_minimal()`.
-- `educ_blues` came from Claude Code's built-in chart skill. Run 1 picked a different four steps of blue from the same skill. Students without that skill will get other blues.
-- The y label says "Share of couples". Each point is a share of people with a given gender and education, so "Share of people" is more accurate.
+- The first half of run 2's chunk `fig-partner-education`, verbatim, without its `fig-width` and `fig-height` options. Map each phrase of the prompt to the code:
+  - "plot the share whose partner has each level" → `aes(x = education_partner, y = share, ...)` (line 5).
+  - "one line per own-education level" → `colour = education, group = education` (line 5), drawn by `geom_line()` and `geom_point()` (lines 6–7).
+  - "in shades of one colour from light to dark" → `education_colours` (lines 2–3), used by `scale_colour_manual()`.
+  - "one panel for men+ and one for women+" → `facet_wrap(vars(Gender))` (line 8).
+- `education_colours` came from Claude Code's built-in chart skill. Run 1 picked four other blues from the same skill. Students without that skill will get other blues.
+- `limits = c(0, NA)` starts the y-axis at zero.
+:::
+
+## The agent's chart code: titles and styling
+
+::: small
+```{r}
+#| label: agent-education-style
+#| echo: true
+#| eval: false
+#| code-line-numbers: "|5"
+  labs(
+    title = "Partners' education, by own education",
+    subtitle = "Couples in Vancouver CMA, both partners aged 25-54, 2021",
+    x = "Partner's education",
+    y = "Share of people in each own-education group",
+    colour = "Own education",
+    caption = "Source: 2021 Census hierarchical PUMF, weighted."
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    legend.position = "bottom",
+    strip.text = element_text(face = "bold", size = 13)
+  )
+```
+:::
+
+Line 5 says what each point is: a share of people with one gender and one education level.
+
+::: notes
+- The rest of run 2's chunk `fig-partner-education`, verbatim.
+- Unasked: the title, subtitle and caption, the legend at the bottom, bold panel titles, and `theme_minimal()`.
 :::
 
 ---
 
 ```{r}
 #| label: agent-education-chart
-#| fig-width: 8.5
-#| fig-height: 4.6
+#| ref.label: [agent-education-plot, agent-education-style]
+#| fig-width: 10
+#| fig-height: 5
 #| out-width: "100%"
-last_plot()
 ```
 
 ::: notes
-- The chart from the code on the previous slide, rendered in this deck.
+- The chart from the code on the previous two slides, rendered in this deck.
 - Each line peaks where the partner's education matches the person's own: like partners with like.
 - Before the next slide, ask students to compare the two panels. Do women+ and men+ with the same education have partners with the same education?
 :::
 
 ## Check the agent's claim
 
-The agent wrote: "The pattern looks similar for men+ and women+, suggesting it reflects how couples form in this population generally rather than a difference by gender."
+The agent wrote: "Among people with high school or less, 25% of men+ have a partner with a bachelor's or above, against 13% of women+."
 
 ::: smaller
 | Own education | Partner's education | Men+ | Women+ |
@@ -1462,14 +1691,16 @@ The agent wrote: "The pattern looks similar for men+ and women+, suggesting it r
 :::
 
 ::: fragment
-- **Not similar.** Women+ with a degree more often have a partner without one, and men+ with less education more often have a partner with a degree.
+- **Right.** And the gap runs both ways: women+ with a degree more often have a partner without one.
 - **Why?** In these couples, `r pct(degree_of("Woman+"))` of women+ and `r pct(degree_of("Man+"))` of men+ have a degree. There are not enough graduate men+ for every graduate woman+.
 - **Like with like still holds.** `r pct(vancouver_same[["same"]])` of couples share an education group, against `r pct(vancouver_same[["random"]])` if partners paired at random.
 :::
 
 ::: notes
-- The quote ends run 2's text below the chart. The earlier version of the prompt led to the same claim, in nearly the same words.
-- Run 1 reported the high school numbers itself but called the gap small: the pattern is "slightly stronger for women+ at the high-school-or-less end (61% vs. 47% for men+) and roughly symmetric at the top". It did not mention the middle of the table, where the panels differ most.
+- The quote is from run 2's reply, under "Gender asymmetry". The numbers match the table. A correct claim is still worth checking: it takes one line of R.
+- Run 1 reported the same numbers and called the gap "the largest difference between the panels". The high-school row with a high-school partner differs more: `r pct(share_of("Woman+", four_levels[1], four_levels[1]))` against `r pct(share_of("Man+", four_levels[1], four_levels[1]))`.
+- Neither run said why the panels differ. Both described the gap as an observation and left it there, which is right for a chart alone.
+- On Sonnet 5 (2026-11-20), the agent wrote the opposite: "The pattern looks similar for men+ and women+".
 - "Random pairing" squares the share of partners in each group and adds the four results. It is the share of couples that would match if partners were drawn at random from the same people.
 - The gap is recent. In Vancouver couples where both partners are 55–74, `r pct(degree_of("Man+", older_degree))` of men+ and `r pct(degree_of("Woman+", older_degree))` of women+ have a degree.
 - For housing: graduate couples put two graduate earners in one household, while many graduate women+ live with a partner without a degree.

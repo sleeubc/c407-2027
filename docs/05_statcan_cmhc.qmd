@@ -1,0 +1,1066 @@
+---
+title: "StatCan and CMHC data"
+subtitle: "Population estimates, housing starts, and rents"
+author: "Sanghoon Lee"
+date: today
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [simple, c407_revealjs.scss]
+    slide-number: c/t
+    transition: fade
+    background-transition: fade
+    center: false
+    width: 1280
+    height: 720
+    margin: 0.08
+    navigation-mode: linear
+    controls: true
+    progress: true
+    history: false
+    hash: true
+    link-external-newwindow: true
+    include-after-body: c407_table_scroll.html
+execute:
+  echo: false
+  error: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(dplyr)
+library(ggplot2)
+library(lubridate)
+library(cansim)
+library(sf)
+library(tmap)
+tmap_mode("plot")
+source("docs/c407_preview.R")
+knitr::opts_knit$set(root.dir = normalizePath("distribution/c407"))
+knitr::opts_chunk$set(fig.width = 6, fig.height = 3.0, dpi = 150, fig.align = "center")
+options(cansim.suppress_repair_warnings = TRUE)
+count_label <- scales::label_number(accuracy = 1, big.mark = ",")
+share_label <- scales::label_percent(accuracy = 0.1)
+pct <- scales::label_percent(accuracy = 1)
+dollars <- scales::label_dollar(accuracy = 1)
+```
+
+```{r}
+#| label: source-data
+#| include: false
+# Display only: the agent's code later in the deck downloads its own copies.
+# Partial downloads via the table template fetch only the needed series (~1 second).
+template_149 <- cansim::get_cansim_table_template("17-10-0149")
+n_template_series <- nrow(template_149)
+source_series <- template_149 |>
+  filter(
+    Gender == "Total - gender",
+    `Age group` == "All ages",
+    Geography == "Vancouver (CMA), British Columbia" |
+      (Geography == "Calgary (CMA), Alberta" &
+         `Components of population growth` == "Net interprovincial migration")
+  )
+rm(template_149)
+components_source <- cansim::get_cansim_data_for_table_coord_periods(source_series, factors = FALSE) |>
+  mutate(period = paste0(year(Date), "/", year(Date) + 1))
+van_components <- components_source |>
+  filter(GEO == "Vancouver (CMA), British Columbia")
+calgary <- components_source |>
+  filter(GEO == "Calgary (CMA), Alberta")
+rm(components_source)
+component_value <- function(component, period_label) {
+  with(van_components,
+       VALUE[`Components of population growth` == component & period == period_label])
+}
+
+pop_series <- cansim::get_cansim_table_template("17-10-0148") |>
+  filter(Geography == "Vancouver (CMA), British Columbia",
+         Gender == "Total - gender", `Age group` == "All ages")
+van_population <- cansim::get_cansim_data_for_table_coord_periods(pop_series, factors = FALSE) |>
+  transmute(year = year(Date), population = VALUE) |>
+  arrange(year) |>
+  mutate(change = population - lag(population))
+growth_to <- function(y) van_population$change[van_population$year == y]
+
+starts_raw <- cmhc::get_cmhc("Scss", "Starts", "Intended Market", "Historical Time Periods",
+                             geo_uid = "59933", frequency = "Annual")
+```
+
+## How they differ from the census
+
+Statistics Canada publishes much more besides the census. CMHC is the federal housing agency.
+
+::: smaller
+|  | Census (deck 04) | StatCan data tables | CMHC |
+|--------------|----------------------|------------------------------------|----------------------|
+| **Topics** | People, households, and dwellings | Every subject: prices, jobs, trade, health, business, population, housing | Housing: new homes, rents, vacancies |
+| **How often** | Every five years | Mostly monthly, quarterly, or annual | Monthly or annual |
+| **Smallest area** | Dissemination areas | Mostly CMAs | Census tracts |
+:::
+
+StatCan's data tables also include census tables, and copies of some CMHC tables, but only down to CMAs and other urban centres.
+
+Both are free and need no API key. In R, `cansim` reads StatCan's tables and `cmhc` reads CMHC's.
+
+::: notes
+- Statistics Canada's [Data page](https://www150.statcan.gc.ca/n1/en/type/data) listed 6,527 current tables on 2026-11-21; its Census filter gave 990 entries. Until 2018 the tables were called CANSIM tables, and the R package keeps the old name. Older reports cite CANSIM numbers: `cansim::cansim_old_to_new("051-0001")` returns the new number, 17-10-0005.
+- Most tables come from other surveys, such as the Labour Force Survey, and from administrative records, such as tax and immigration files. The population estimates in this deck start from the census and add births, deaths, and migration from those records, so they give a count for every CMA every year.
+- CMHC is the Canada Mortgage and Housing Corporation. It runs its own surveys and publishes them on the [Housing Market Information Portal](https://www03.cmhc-schl.gc.ca/hmip-pimh/en).
+- StatCan's copies: on the Data page, the survey filter "Canada Mortgage and Housing Corporation" listed 38 entries on 2026-11-21: starts, completions, vacancy rates, average rents, unsold new homes, and the 5-year mortgage rate. None goes below urban centres, and none covers condo rentals or seniors' housing. Table 34-10-0156-01, near the end of the deck, is one of them.
+- Both publish tables of numbers, not records of people: each number is already a count, an average, or a rate for one place and period. That is the main difference from the PUMF in deck 04.
+- `cansim` and `cmhc` are in the deck 01 install list.
+:::
+
+# Statistics Canada {style="box-sizing: border-box;"}
+
+## Browse the Data page
+
+:::: columns
+::: {.column width="62%"}
+![](images/05_statcan_data_page.png){fig-alt="Statistics Canada's Data page: filters for keyword, census, and subject on the left, with subjects such as Government, Health, Labour, and Population and demography; 6,527 tables on the right, the newest first, starting with daily foreign exchange rates, table 33-10-0036-01."}
+:::
+
+::: {.column width="36%"}
+::: small
+On [statcan.gc.ca](https://www.statcan.gc.ca/en/start), click [**Data**](https://www150.statcan.gc.ca/n1/en/type/data). Narrow the list by:
+
+- **Subject:** 31 of them. Housing is one, and about half of its entries are census tables.
+- **Geography** and **frequency**, such as census metropolitan area and monthly.
+- **Keyword**, such as *rent* or *migration*.
+
+Each result gives the **table number**, **geography**, and **frequency**. The table number is what you give `cansim`, or your agent.
+:::
+:::
+::::
+
+::: notes
+- Screenshot taken on 2026-11-21, with no filters. The newest tables come first, and they are about exchange rates and minerals, not housing. The other tabs hold community profiles, maps, public use microdata such as the census PUMF, and data visualizations.
+- With the Housing filter on the same day: 224 entries, 107 of them census tables. Its subtopics include dwelling characteristics, housing costs and affordability, housing price indexes, residential construction, and vacancy rates. Its survey filter includes Canada Mortgage and Housing Corporation and the Canadian Housing Statistics Program.
+- From R, `cansim::search_cansim_cubes("rent")` searches the table titles. An agent may search either way.
+- The research project page lists tables often used in housing projects.
+:::
+
+---
+
+New residents need homes. Each year, Statistics Canada splits every CMA's population growth into its sources.
+
+**Where do the Vancouver CMA's new residents come from?**
+
+::: notes
+- Ask students what they expect before showing anything: births, other countries, or other parts of Canada? Did growth change after 2022?
+- Answer: almost all growth comes from abroad. In 2023/2024, immigrants added `r count_label(component_value("Immigrants", "2023/2024"))` and non-permanent residents `r count_label(component_value("Net non-permanent residents", "2023/2024"))`, while births exceeded deaths by only `r count_label(component_value("Births", "2023/2024") - component_value("Deaths", "2023/2024"))`. Every year the CMA loses residents to the rest of BC (`r count_label(component_value("Net intraprovincial migration", "2023/2024"))` in 2023/2024). In 2024/2025 the number of non-permanent residents fell by `r count_label(-component_value("Net non-permanent residents", "2024/2025"))`, and the CMA grew by only `r count_label(growth_to(2025))`.
+:::
+
+## We asked an agent
+
+::: small
+```text
+Use the cansim package to download Statistics Canada's components of
+population growth for the Vancouver CMA. Plot each component by year
+since 2001, one line per component.
+```
+:::
+
+It found table 17-10-0149, downloaded Vancouver's 11 series in `temp/` to inspect them, then stopped before editing our file: "I haven't built the plot yet. I've downloaded and checked the data, and three choices below would change what the plot shows."
+
+::: small
+- **Components:** "A (recommended): The 8 that add to population change", "B: All 11", or "C: The same as A without Residual deviation."
+- **Signs:** "A (recommended): Plot them as negative contributions to growth" or "B: Plot them as stored (positive)."
+- **X-axis label:** "I'll label each period by its starting year and say 'July 1 to June 30' in the caption, so 2001 means 2001/02. Tell me if you'd rather show '2001/02'."
+:::
+
+We replied: *1A, 2A. Use the end year on the x-axis (so 2001/02 becomes 2002).*
+
+::: notes
+- Tested on 2026-11-21 with Claude Code 2.1.330 on Sonnet 5.5 at high effort in two fresh copies of the student `c407` folder, each with a minimal `scripts/population_growth.qmd` open. The prompt is exactly as shown. The exchange and the code on the next slides are from run 1.
+- Run 1 rejected the inactive table 17-10-0136 (2016 boundaries) and stopped to ask, as the student `AGENTS.md` requires before a choice that changes the result. It also checked the eight components against the July 1 population estimates in table 17-10-0148: "The gap is 0 in all 24 years."
+- Labelling each period by its end year matches the July 1 population estimate the period ends on, and lines up better with the CMHC data later in the deck.
+- Run 2 did not ask. It used the same template and partial-download pattern (fetching all 11 series first, then keeping the same 8), labelled periods by start year (`2001` to `2024`), and kept deaths and net emigration above zero, as published: "Flipping their signs would make the chart read as 'contribution to growth', and I can do that if you prefer."
+:::
+
+## The agent's code: download only the series you need
+
+::: small
+```{r}
+#| label: agent-population-download
+#| echo: true
+#| output: false
+#| code-line-numbers: "|1-5|9-15|17"
+components_to_keep <- c(
+  "Births", "Deaths", "Immigrants", "Net emigration",
+  "Net non-permanent residents", "Net interprovincial migration",
+  "Net intraprovincial migration", "Residual deviation"
+)
+
+# The template lists every series in the table; filtering it first means we
+# download only the Vancouver series we need instead of the whole table
+vancouver_template <- get_cansim_table_template("17-10-0149") |>
+  filter(
+    Geography == "Vancouver (CMA), British Columbia",
+    Gender == "Total - gender",
+    `Age group` == "All ages",
+    `Components of population growth` %in% components_to_keep
+  )
+
+components_raw <- get_cansim_data_for_table_coord_periods(vancouver_template)
+```
+:::
+
+Table 17-10-0149 has `r count_label(n_template_series)` series (every CMA, gender, and age group). Filtering the template first downloads just the `r nrow(vancouver_template)` series we need (`r nrow(components_raw)` rows) in about a second.
+
+::: notes
+- Run 1's chunk `download-components`, verbatim. Its `setup` chunk loads `tidyverse` and `cansim` and sets `options(cansim.suppress_repair_warnings = TRUE)`.
+- Why not `get_cansim("17-10-0149")`? Calling `get_cansim()` downloads the entire table — about 16 million rows — which takes a minute or two and repeats on every Quarto render unless you configure a persistent cache with `set_cansim_cache_path()`.
+- The student `AGENTS.md` instructs the agent to inspect a table's dimensions with `get_cansim_table_template()` first and use `get_cansim_data_for_table_coord_periods()` when it only needs a subset of a large table. Run 2 used the same two functions, filtering the template to all 11 Vancouver components (264 rows) and dropping the 3 emigration sub-components afterward.
+- Lines 1–5 are our reply "1A": the eight non-overlapping components. Lines 11–13 pick one category of each other dimension: one place, both genders together, all ages.
+:::
+
+## What `cansim` returns
+
+```{r}
+#| label: statcan-raw
+#| include: false
+vancouver_latest <- components_raw |>
+  filter(Date == max(Date))
+```
+
+Each row is one number: one place, one period, and one category of each dimension. Here are the `r nrow(vancouver_latest)` rows of `components_raw` for 2024/2025. Scroll across to `VALUE`.
+
+```{r}
+#| label: statcan-raw-table
+raw_preview(vancouver_latest, "Table 17-10-0149-01, Vancouver CMA, 2024/2025")
+```
+
+`REF_DATE` and `REF_DATE_2` give the start and end years of each July–June period.
+
+::: notes
+- These are rows of `components_raw`, the table the agent's code just downloaded. Residual deviation has `VALUE = NA` after 2020/2021.
+- The table itself has 11 components (emigrants, returning emigrants, and net temporary emigration sit alongside net emigration), plus every gender, age group, and CMA/CA in the same columns. Filtering the template dropped the extra categories before downloading.
+- Every StatCan partial download returns `REF_DATE`, `Date`, `GEO`, the table's dimension columns, `VALUE`, `val_norm`, `UOM`, and `VECTOR`. For July–June tables like this one, `get_cansim_data_for_table_coord_periods()` puts the start year in `REF_DATE` / `Date` and the end year in `REF_DATE_2` (blank on `NA` rows); full-table `get_cansim()` returns `"2024/2025"` in `REF_DATE`.
+:::
+
+## What the components count
+
+```{r}
+#| label: component-check
+#| include: false
+added <- with(van_components, sum(VALUE[period == "2024/2025"], na.rm = TRUE))
+```
+
+The table's footnotes define each row. An agent can read them with `get_cansim_table_notes()`.
+
+::: smaller
+| Component | In Vancouver CMA, from July 1 to June 30 |
+|:-------------------------------|:-----------------------------------------------------|
+| Births, Deaths | Babies born; people who died |
+| Immigrants | New permanent residents arriving from abroad |
+| Net emigration | Emigrants minus returning emigrants: **positive means people left** |
+| Net non-permanent residents | Change in the number of people on work or study permits and asylum claimants |
+| Net interprovincial migration | Moves in from other provinces minus moves out to them |
+| Net intraprovincial migration | Moves in from the rest of BC minus moves out to it |
+| Residual deviation | A correction spread over the years between two censuses |
+:::
+
+Births − deaths + immigrants − net emigration + the three net migration terms + the residual = the change in population.
+
+::: notes
+- A non-permanent resident has a usual residence in Canada and a work or study permit, or has claimed refugee status. Family members living with them count too.
+- Emigrants, returning emigrants, and net temporary emigration are also rows of the table: they are the parts of net emigration. Adding every row of the table counts emigration twice and adds deaths instead of subtracting them. For 2024/2025 that gives `r count_label(added)`; the population grew by `r count_label(growth_to(2025))`.
+- Residual deviation needs the next census count, so it is missing after 2020/2021. Net temporary emigration is no longer calculated after June 2016.
+- The footnotes also say that the 2024/2025 estimates are preliminary.
+:::
+
+## The agent's code: signs, years, and missing values
+
+::: small
+```{r}
+#| label: agent-population-prepare
+#| echo: true
+#| output: false
+#| code-line-numbers: "|4|8|12"
+population_components <- components_raw |>
+  transmute(
+    # Date is the start of the July-June period, so +1 gives the end year
+    year = year(Date) + 1,
+    component = as.character(`Components of population growth`),
+    # The table stores deaths and net emigration as positive numbers, but both
+    # reduce the population; negate them so every line is a contribution to growth
+    persons = if_else(component %in% c("Deaths", "Net emigration"), -VALUE, VALUE)
+  ) |>
+  # Residual deviation is NA from 2021/22 onward (not yet published); drop it
+  # explicitly so those years end the line rather than plotting as zero
+  filter(!is.na(persons))
+```
+:::
+
+Line 4 turns the start date into the end year. Line 8 flips the sign on deaths and net emigration. Line 12 drops the four `NA` rows of residual deviation after 2021.
+
+::: notes
+- Run 1's chunk `prepare-components`, verbatim.
+- `transmute()` creates the three columns we need and drops the rest.
+- Line 4: `Date` is `2001-01-01` for `2001/2002`, so `year(Date) + 1` gives `2002`.
+- Line 8: `if_else()` flips the sign only on the two components that remove people.
+- Line 12: dropping `NA` explicitly keeps `ggplot()` from warning about removed rows and ends the residual deviation line at 2021.
+:::
+
+---
+
+```{r}
+#| label: agent-population-chart
+#| fig-width: 9
+#| fig-height: 5.0
+#| out-width: "100%"
+# Run 1's chunk `plot-components`, verbatim.
+ggplot(population_components, aes(x = year, y = persons, colour = component)) +
+  geom_hline(yintercept = 0, colour = "grey60") +
+  geom_line(linewidth = 0.8) +
+  scale_colour_brewer(palette = "Dark2") +
+  scale_x_continuous(breaks = seq(2002, 2025, by = 4)) +
+  scale_y_continuous(labels = scales::label_comma()) +
+  labs(
+    x = "End year of the July 1 to June 30 period (2002 = 2001/02)",
+    y = "Persons (contribution to population growth)",
+    colour = NULL,
+    caption = "Source: Statistics Canada, Table 17-10-0149 (2021 boundaries). Most 2025 values are preliminary."
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+::: notes
+- Run 1's chart, rendered in this deck from its chunks `prepare-components` and `plot-components`, verbatim.
+- Net non-permanent residents rose to `r count_label(component_value("Net non-permanent residents", "2023/2024"))` in the year ending June 2024, then turned negative (`r count_label(component_value("Net non-permanent residents", "2024/2025"))`). Immigrants are the largest steady source. Intraprovincial migration is below zero every year.
+- Before the next slide, ask: run 1 told us these eight lines add up exactly to the change in population in every year — even after net temporary emigration stopped in 2016 and residual deviation went missing after 2021. Do they?
+:::
+
+## Check the agent's claim: do the eight lines add up?
+
+```{r}
+#| label: growth-signs
+#| include: false
+component_sums <- population_components |>
+  summarise(total = sum(persons, na.rm = TRUE), .by = year) |>
+  left_join(van_population, by = "year", relationship = "one-to-one")
+stopifnot(nrow(component_sums) == 24, all(component_sums$total == component_sums$change))
+latest <- population_components |>
+  filter(year == max(year), !is.na(persons))
+latest_year <- max(latest$year)
+signed_label <- scales::label_number(big.mark = ",", style_positive = "plus")
+```
+
+Run 1 told us: "The 8 top-level components add up exactly to the yearly change in the population estimate from table 17-10-0148. The gap is 0 in all 24 years."
+
+::: smaller
+```{r}
+#| label: growth-signs-table
+component_sums |>
+  filter(year %in% c(2016, 2017, 2021, 2025)) |>
+  transmute(`Year ending June 30` = as.character(year),
+            `Sum of the eight lines` = signed_label(total),
+            `Change in population (17-10-0148-01)` = signed_label(change)) |>
+  knitr::kable(format = "html", align = c("l", "r", "r"))
+```
+:::
+
+::: fragment
+They add up **exactly**, even after 2016 (when short-term emigrants moved into emigrants and returning emigrants, footnote 24) and after 2021 (when residual deviation is `NA` until the next census).
+:::
+
+::: notes
+- Checking a sum against a second table is the quickest test that you picked the right components and the right signs.
+- Footnote 25 gives the formula: net emigration is emigrants minus returning emigrants, plus net temporary emigration up to 2015/2016. After June 2016, short-term emigrants are counted inside emigrants and returning emigrants, so "the net temporary emigration component is no longer calculated" (footnote 24).
+- The change in population is the difference between two July 1 estimates in table 17-10-0148-01. For the latest year: `r count_label(van_population$population[van_population$year == latest_year - 1])` on July 1, 2024, and `r count_label(van_population$population[van_population$year == latest_year])` on July 1, 2025. In that year, births added `r count_label(component_value("Births", "2024/2025"))`, immigrants `r count_label(component_value("Immigrants", "2024/2025"))`, and non-permanent residents `r count_label(component_value("Net non-permanent residents", "2024/2025"))`.
+- Residual deviation is not published after 2020/2021, and the sum still matches: until the next census, StatCan builds each postcensal estimate by adding the seven components to the last one.
+- Notice also what Run 1 honestly flagged it had *not* verified: "I did not compare any value against a published StatCan figure outside the tables themselves."
+:::
+
+## Follow-up: add the total
+
+In the same chat, we asked:
+
+::: small
+```text
+Add the total change in population to the chart.
+```
+:::
+
+Instead of summing the eight lines, it pulled a second table — 17-10-0148-01, the July 1 population estimates — using the same template filter (1 series, 25 rows):
+
+::: small
+```{r}
+#| label: agent-total-download
+#| echo: true
+#| output: false
+population_template <- get_cansim_table_template("17-10-0148") |>
+  filter(
+    Geography == "Vancouver (CMA), British Columbia",
+    Gender == "Total - gender",
+    `Age group` == "All ages"
+  )
+
+population_raw <- get_cansim_data_for_table_coord_periods(population_template)
+```
+:::
+
+::: notes
+- Tested on 2026-11-21 with Claude Code 2.1.330 on Sonnet 5.5 at high effort, in the same two sessions, after the chart. The prompt is exactly as shown. The code is run 1's chunk `download-population`, verbatim.
+- Why pull a second table instead of adding the eight components? Run 1 explained in its reply: "The new line is the difference of two published estimates, not the sum of the plotted components, so the match above is a check on the data and not something the code guarantees."
+- Run 2 made the exact same choice, also using `get_cansim_table_template("17-10-0148")` and `get_cansim_data_for_table_coord_periods()` (25 rows): "The components table has no total row, so I took the total from the published July 1 population estimates in table 17-10-0148-01."
+:::
+
+## The agent's code: the total change
+
+::: small
+```{r}
+#| label: agent-total-change
+#| echo: true
+#| output: false
+#| code-line-numbers: "|2|8|11|13"
+total_change <- population_raw |>
+  arrange(Date) |>
+  transmute(
+    # Estimates are for July 1, so this year's estimate minus last year's is the
+    # change over the period that ends in this year, matching the end-year label above
+    year = year(Date),
+    component = "Total change in population",
+    persons = VALUE - lag(VALUE)
+  ) |>
+  # The first July 1 estimate has no earlier estimate to subtract
+  filter(!is.na(persons))
+
+components_with_total <- bind_rows(population_components, total_change)
+```
+:::
+
+Line 2 sorts by date before taking `lag()`. Line 8 subtracts the previous July 1 estimate. Line 11 drops 2001 (which has no earlier year). Line 13 stacks the total onto the eight components.
+
+::: notes
+- Run 1's chunk `prepare-total-change`, verbatim.
+- `arrange(Date)` before `lag()` is essential: without sorting, `lag()` subtracts whatever row happened to come above it.
+- Because Run 1 labelled each period by its end year (`2002` = `2001/2002`), `VALUE - lag(VALUE)` gives the change ending in `year(Date)`. Run 2 used start years (`2001` = `2001/2002`), so it wrote `lead(population) - population` instead and dropped 2025.
+- Run 1's reply highlighted why it pulled a second table: "The new line is the difference of two published estimates, not the sum of the plotted components, so the match above is a check on the data and not something the code guarantees."
+:::
+
+---
+
+```{r}
+#| label: agent-total-chart
+#| fig-width: 9
+#| fig-height: 5.0
+#| out-width: "100%"
+# Run 1's chunk `plot-components` after the follow-up, verbatim.
+# Name the colours so each component keeps its colour; the total is black and thicker
+component_colours <- c(
+  setNames(scales::brewer_pal(palette = "Dark2")(8), sort(components_to_keep)),
+  "Total change in population" = "black"
+)
+
+ggplot(components_with_total, aes(x = year, y = persons, colour = component)) +
+  geom_hline(yintercept = 0, colour = "grey60") +
+  geom_line(data = population_components, linewidth = 0.8) +
+  geom_line(data = total_change, linewidth = 1.5) +
+  scale_colour_manual(values = component_colours) +
+  scale_x_continuous(breaks = seq(2002, 2025, by = 4)) +
+  scale_y_continuous(labels = scales::label_comma()) +
+  labs(
+    x = "End year of the July 1 to June 30 period (2002 = 2001/02)",
+    y = "Persons (contribution to population growth)",
+    colour = NULL,
+    caption = "Source: Statistics Canada, Tables 17-10-0149 and 17-10-0148 (2021 boundaries). Most 2025 values are preliminary."
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+::: notes
+- Run 1's chart after the follow-up, rendered in this deck from its chunks `prepare-total-change` and `plot-components`, verbatim. The other eight lines keep the same colours.
+- The black line is the total change. It peaked at `r count_label(max(total_change$persons))` in the year ending `r total_change$year[which.max(total_change$persons)]` and fell to `r count_label(total_change$persons[total_change$year == max(total_change$year)])` in the year ending `r max(total_change$year)`. Most of the fall is net non-permanent residents.
+- Notice how Run 1 kept the component colours identical when adding a ninth series by naming the vector (`setNames(...)`) and assigning `"black"` to the total.
+:::
+
+## Check: which year?
+
+Each period runs from July 1 to June 30. Run 1 asked how to label it, and we chose the end year. Run 2 did not ask:
+
+- **Run 1** plots 2024/2025 at **2025** (`year(Date) + 1`): "with the end year on the x-axis (2002 = 2001/02)."
+- **Run 2** plots 2024/2025 at **2024** (`year(Date)`): "each 'year' is the start of a July 1 to June 30 period, so 2001 means 2001/2002 and 2024 means 2024/2025."
+
+::: fragment
+Both said what they did. But next to CMHC's calendar-year completions or its October vacancy rates, a one-year shift changes the story. Ask which dates every number covers.
+:::
+
+::: notes
+- Because `get_cansim_data_for_table_coord_periods()` puts `2024-01-01` in `Date` for `2024/2025`, `year(Date)` gives the start year (`2024`) while `year(Date) + 1` gives the end year (`2025`).
+- That same choice changed how each run computed the total from table 17-10-0148: Run 1 used `VALUE - lag(VALUE)` (aligning with the ending July 1), while Run 2 used `lead(population) - population` (aligning with the starting July 1).
+- The practice at the end of the deck combines these estimates with CMHC data, so the dates matter there.
+:::
+
+## Practice - Browse Statistics Canada
+
+1. On [Statistics Canada's Data page](https://www150.statcan.gc.ca/n1/en/type/data), find a table for your project question. Note its **number**, **geography**, and **frequency**.
+2. Ask AI to download it with `cansim` for one place and show you the rows for one period. Which categories are totals of others?
+3. Ask AI for the table's footnotes. Which periods are preliminary? Compare one value with the table's page.
+
+```{r}
+#| label: statcan-practice
+#| include: false
+# `calgary` comes from the source-data chunk at the top.
+calgary_in <- function(period_label) calgary$VALUE[calgary$period == period_label]
+```
+
+::: notes
+- Question 1: point students to the subjects first: Population and demography, Housing, Construction, Prices. A housing project usually needs a population or price table for the same CMA and period.
+- Question 2: totals sit in the same column as their parts, as with "Total - gender", "All ages", and net emigration.
+- Question 3: the footnotes are the documentation; an agent reads them with `get_cansim_table_notes()`. The agent's value must match the table's page on the StatCan site for the same place, period, and categories. If it does not, ask which filters it used.
+- Extension: where do Calgary's new residents come from? Unlike Vancouver, Calgary gains from other provinces: `r count_label(calgary_in("2022/2023"))` in 2022/2023 and `r count_label(calgary_in("2023/2024"))` in 2023/2024, net.
+:::
+
+# CMHC {style="box-sizing: border-box;"}
+
+## What CMHC publishes
+
+::: smaller
+| Survey | In `cmhc` | What it counts | How often |
+|:-----------------------|:---------|:---------------------------------------------|:------------|
+| Starts and Completions | `Scss` | New homes started, under construction, completed, and sold, by dwelling type and intended market | Monthly |
+| Rental Market | `Rms` | Purpose-built rentals in buildings of 3+ units: vacancies, rents, and number of units, by bedrooms, building age, and building size | Each October |
+| Secondary Rental Market | `Srms` | Condos rented out by their owners: rents, vacancies, and the share of condos rented | Each fall, large CMAs |
+| Seniors' Housing | `Seniors` | Seniors' residences: spaces, vacancies, and rents | Annual |
+:::
+
+Each survey reports Canada, provinces, and CMAs, and inside CMAs: survey zones, neighbourhoods, and census tracts.
+
+::: notes
+- The portal also republishes census tables, such as core housing need, for the same areas.
+- `cmhc::list_cmhc_tables()` lists every survey, series, dimension, and breakdown the package can download. The portal shows the same tables and downloads them as CSV files.
+- Survey zones and neighbourhoods are CMHC's own areas. Census tracts are the census deck's tracts, so CMHC data can be joined to census data by `GeoUID`.
+:::
+
+## Purpose-built rentals are a minority of rentals
+
+```{r}
+#| label: rental-coverage
+#| include: false
+universe <- cmhc::get_cmhc("Rms", "Rental Universe", "Bedroom Type", "Historical Time Periods",
+                           geo_uid = "59933") |>
+  filter(`Bedroom Type` == "Total") |>
+  transmute(year = lubridate::year(Date), units = Value)
+units_in <- function(y) universe$units[universe$year == y]
+condo_rentals <- cmhc::get_cmhc("Srms", "Rental Condo Universe", "Structure Size",
+                                "Historical Time Periods", geo_uid = "59933") |>
+  filter(`Structure Size` == "Total") |>
+  transmute(year = lubridate::year(Date), units = Value)
+other_rentals <- cmhc::get_cmhc("Srms", "Other Seconary Rental Universe", "Dwelling Type",
+                                "Historical Time Periods", geo_uid = "59933") |>
+  filter(`Dwelling Type` == "Total", !is.na(Value)) |>
+  transmute(year = lubridate::year(Date), units = Value)
+last_other <- slice_max(other_rentals, year, n = 1)
+renters_2021 <- cancensus::get_census("CA21", regions = list(CMA = "59933"),
+                                      vectors = c(renters = "v_CA21_4239"),
+                                      labels = "short", quiet = TRUE)$renters
+```
+
+| Vancouver CMA, 2021 | Units or households |
+|:-------------------------------------------------|-------------:|
+| Renter households (2021 Census) | `r count_label(renters_2021)` |
+| Purpose-built rental units (Rental Market Survey) | `r count_label(units_in(2021))` |
+| Condos rented out by their owners (Secondary Rental Market Survey) | `r count_label(condo_rentals$units[condo_rentals$year == 2021])` |
+
+The Rental Market Survey's rents and vacancy rates describe **purpose-built rentals only**, about `r pct(units_in(2021) / renters_2021)` of renter households.
+
+::: notes
+- The rest rent houses, duplexes, and basement or laneway suites. The Secondary Rental Market Survey estimated these "other secondary rentals" until `r last_other$year`, when it counted `r count_label(last_other$units)` in Vancouver CMA, and has published none since. (The `cmhc` package spells the series "Other Seconary Rental Universe".)
+- The purpose-built stock barely changed for 25 years: `r count_label(units_in(1990))` units in 1990, `r count_label(units_in(2016))` in 2016. By 2025 it reached `r count_label(units_in(2025))`, as the rental starts in the agent section below were completed.
+- A census household is one dwelling, so renter households and rental units can be compared, apart from vacant units.
+:::
+
+## Down to census tracts, where rentals exist
+
+```{r}
+#| label: tract-coverage
+#| include: false
+tract_rent <- cmhc::get_cmhc("Rms", "Average Rent", "Bedroom Type", "Census Tracts",
+                             geo_uid = "59933", year = 2025) |>
+  filter(`Bedroom Type` == "Total") |>
+  select(GeoUID, rent = Value)
+tract_units <- cmhc::get_cmhc("Rms", "Rental Universe", "Bedroom Type", "Census Tracts",
+                              geo_uid = "59933", year = 2025) |>
+  filter(`Bedroom Type` == "Total") |>
+  select(GeoUID, units = Value)
+stopifnot("933NA" %in% tract_units$GeoUID)  # the CMA total, listed with the tracts
+map_crs <- 3857  # Web Mercator keeps true north vertical across the CMA.
+coverage_levels <- c("Average rent published", "Rentals, rent not published", "No purpose-built rentals")
+tracts <- cancensus::get_census("CA21", regions = list(CMA = "59933"), level = "CT",
+                                geo_format = "sf", quiet = TRUE) |>
+  select(GeoUID) |>
+  left_join(tract_units, by = "GeoUID", relationship = "one-to-one") |>
+  left_join(tract_rent, by = "GeoUID", relationship = "one-to-one") |>
+  mutate(coverage = factor(case_when(
+    !is.na(rent) ~ coverage_levels[1],
+    !is.na(units) ~ coverage_levels[2],
+    .default = coverage_levels[3]
+  ), levels = coverage_levels)) |>
+  st_transform(map_crs)
+municipalities <- cancensus::get_census("CA21", regions = list(CMA = "59933"), level = "CSD",
+                                        geo_format = "sf", quiet = TRUE) |>
+  st_transform(map_crs)
+n_coverage <- table(tracts$coverage)
+units_published <- sum(tracts$units[!is.na(tracts$rent)])
+cma_units <- tract_units$units[tract_units$GeoUID == "933NA"]
+```
+
+:::: columns
+::: {.column width="62%"}
+```{r}
+#| label: tract-coverage-map
+#| fig-width: 6
+#| fig-height: 4.6
+#| out-width: "100%"
+#| fig-alt: "Census tracts of Vancouver CMA coloured by whether CMHC publishes a 2025 average rent: teal tracts cluster in the West End, downtown, Kitsilano, Burnaby, and New Westminster; most suburban tracts have no purpose-built rentals."
+tm_shape(tracts) +
+  tm_polygons(fill = "coverage",
+              fill.scale = tm_scale_categorical(values = c("#10788a", "#a9bcc1", "#f3f7f7")),
+              fill.legend = tm_legend(title = "", position = tm_pos_in("left", "bottom")),
+              col = "white", lwd = 0.3) +
+  tm_shape(municipalities) +
+  tm_borders(col = "grey25", lwd = 0.6) +
+  tm_layout(frame = FALSE)
+```
+:::
+
+::: {.column width="36%"}
+::: small
+Average rent, all bedroom types, October 2025:
+
+- **`r n_coverage[[1]]`** tracts have a published rent.
+- **`r n_coverage[[2]]`** have rentals, but too few units or too weak a sample to publish.
+- **`r n_coverage[[3]]`** have no purpose-built rentals at all.
+
+The published tracts hold `r pct(units_published / cma_units)` of the CMA's purpose-built units.
+:::
+:::
+::::
+
+::: notes
+- The map joins CMHC's tract table to the 2021 census tract boundaries by `GeoUID`, as in deck 04.
+- One row of CMHC's tract table, `933NA`, is the whole CMA: `r count_label(cma_units)` units. Summing the `units` column without dropping it counts every unit twice.
+- `Quality` grades each published value from Excellent to "Fair (Use with Caution)". Withheld values come back as `NA`.
+- A map of CMHC rents by tract can colour only the teal tracts. An agent asked for one should say how many tracts it left blank, and why.
+:::
+
+## Who a new home is built for
+
+CMHC records each new home's **intended market** when construction starts:
+
+| Intended market | Built |
+|:----------------|:---------------------------------------------|
+| Homeowner | for its owner, outside a condo: most detached houses |
+| Condo | as a condo unit, for sale |
+| Rental | to be rented out: **purpose-built rental** |
+| Co-op | for a housing co-operative |
+
+A condo bought by an investor and rented out stays a **Condo** start.
+
+::: notes
+- The category is the builder's plan when construction starts, as CMHC records it.
+- `Unknown` holds a handful of units in a few early years.
+:::
+
+---
+
+For decades, most new homes in the Vancouver region were condos for sale, and renters rented them from investors.
+
+**Is the Vancouver CMA building more purpose-built rental housing?**
+
+```{r}
+#| label: starts-reference
+#| include: false
+starts_wide <- starts_raw |>
+  transmute(year = lubridate::year(Date), market = as.character(`Intended Market`), starts = Value) |>
+  tidyr::pivot_wider(names_from = market, values_from = starts) |>
+  mutate(share = Rental / All)
+starts_in <- function(y, col) starts_wide[[col]][starts_wide$year == y]
+low_year <- starts_wide$year[which.min(starts_wide$share)]
+high_year <- starts_wide$year[which.max(starts_wide$share)]
+```
+
+::: notes
+- Ask students what they expect before showing anything. Many will have heard of new rental towers near SkyTrain stations.
+- Answer: yes. Rentals were `r pct(starts_in(low_year, "share"))` of starts in `r low_year` and `r pct(starts_in(high_year, "share"))` in `r high_year`. In 2025, `r count_label(starts_in(2025, "Rental"))` of `r count_label(starts_in(2025, "All"))` starts were rentals.
+:::
+
+## We asked an agent
+
+::: small
+```text
+Use the cmhc package to calculate the share of housing starts in the
+Vancouver CMA that were purpose-built rentals, each year since 1990.
+Show it as a line chart.
+```
+:::
+
+It did not stop to ask. It named its two choices afterwards: `Rental` starts divided by all starts. Then it said what it had not checked:
+
+> I didn't check the CMHC documentation for how it defines "Rental", and I haven't looked into what caused the 2001 spike.
+
+**Its answer:** the rental share fell to `r pct(starts_in(low_year, "share"))` in `r low_year`, then climbed to `r pct(starts_in(high_year, "share"))` in `r high_year`.
+
+::: notes
+- Tested on 2026-11-21 with Claude Code 2.1.330 on Sonnet 5.5 in two fresh copies of the student `c407` folder, each with a minimal `scripts/rental_starts.qmd` open. The prompt is exactly as shown. The quote and the code on the next slides are from run 2.
+- Neither run asked a question. Both looked up Vancouver's code in `cmhc_cma_translation_data`, divided `Rental` by `All`, and checked that the categories add up to `All` in every year.
+- Both noticed the one-year spike in 2001. Run 2 said it had not looked into the cause; run 1 described it without explaining it. Run 1 also wrote: "I haven't checked whether CMHC's intended-market classification changed over 1990–2025, so the early and late years may not be strictly comparable."
+- Both runs rendered the file and wrote the answer as inline R, as the student `AGENTS.md` asks.
+:::
+
+## The agent's code: download the starts
+
+::: small
+```{r}
+#| label: agent-starts-data
+#| echo: true
+#| output: false
+#| code-line-numbers: "|7-12"
+library(tidyverse)
+library(cmhc)
+
+# GeoUID 59933 is the Vancouver CMA (METCODE 2410) in cmhc_cma_translation_data.
+# frequency = "Annual" returns calendar-year totals, 1990 onward.
+starts_by_market <- get_cmhc(
+  survey = "Scss",
+  series = "Starts",
+  dimension = "Intended Market",
+  breakdown = "Historical Time Periods",
+  geo_uid = "59933",
+  frequency = "Annual"
+)
+```
+:::
+
+::: notes
+- Run 2's setup chunk and its chunk `get-starts`, verbatim.
+- Map each phrase of the prompt to an argument (lines 7–12):
+  - "housing starts" → `survey = "Scss"` (Starts and Completions Survey) and `series = "Starts"`.
+  - "purpose-built rentals" → `dimension = "Intended Market"`, whose categories include `Rental`.
+  - "each year since 1990" → `breakdown = "Historical Time Periods"` (years for one place) and `frequency = "Annual"`.
+  - "in the Vancouver CMA" → `geo_uid = "59933"`, the same census code as in `get_census()`.
+- `breakdown = "Census Tracts"` with `year = 2025` would return places for one year instead, as on the map slide.
+:::
+
+## What `get_cmhc()` returns
+
+Each row is one number: one place, one year, and one intended market. The first 20 rows:
+
+```{r}
+#| label: cmhc-raw
+raw_preview(starts_by_market, "CMHC Starts and Completions Survey, Vancouver CMA", n = 20)
+```
+
+`r nrow(starts_by_market)` rows: `r n_distinct(starts_by_market$DateString)` years × `r n_distinct(starts_by_market[["Intended Market"]])` categories, one of which is the total, `All`.
+
+::: notes
+- These are rows of `starts_by_market`, the table the agent's code just downloaded.
+- The `cmhc` package returns fewer columns than `cansim`: the place code, the date as a date and as text, the category, the value, and the survey and series. Rent tables add a `Quality` column.
+- For annual data, `Date` is July 1 of each year, but the counts are calendar-year totals, as the agent's comment says. The agent uses `DateString`.
+:::
+
+## The agent's code: the rental share
+
+::: small
+```{r}
+#| label: agent-rental-share
+#| echo: true
+#| output: false
+#| code-line-numbers: "|4|7|8"
+# Keep only the two categories we need, then put them side by side
+# so that the share is one division per year.
+rental_share <- starts_by_market |>
+  filter(`Intended Market` %in% c("Rental", "All")) |>
+  mutate(year = as.integer(DateString)) |>
+  select(year, market = `Intended Market`, starts = Value) |>
+  pivot_wider(names_from = market, values_from = starts) |>
+  mutate(rental_share = Rental / All)
+```
+:::
+
+Line 4 keeps two of the six categories: `Rental` and the total, `All`. Line 7 puts them side by side, one row per year. Line 8 divides.
+
+::: notes
+- Run 2's chunk `rental-share`, verbatim. Students meet `pivot_wider()` in deck 12; here, read it as "one column per category".
+- The denominator is `All`, the total at the top of the table, as with the census shares in deck 04. It includes `Homeowner`, `Condo`, `Co-op`, and `Unknown`.
+- `DateString` is the year as text, such as "2025". `as.integer()` makes it a number for the x-axis.
+:::
+
+## The agent's chart code
+
+::: small
+```{r}
+#| label: agent-rental-plot
+#| echo: true
+#| output: false
+ggplot(rental_share, aes(x = year, y = rental_share)) +
+  geom_line(color = "#2a6fbb", linewidth = 0.9) +
+  scale_x_continuous(breaks = seq(1990, 2025, by = 5)) +
+  scale_y_continuous(
+    labels = scales::label_percent(),
+    limits = c(0, NA)
+  ) +
+  labs(
+    title = "Purpose-built rentals as a share of housing starts, Vancouver CMA",
+    x = NULL,
+    y = "Share of all starts",
+    caption = "Source: CMHC Starts and Completions Survey, via the cmhc package."
+  ) +
+  theme_minimal() +
+  theme(panel.grid.minor = element_blank())
+```
+:::
+
+::: notes
+- Run 2's chunk `rental-share-chart`, verbatim.
+- "Show it as a line chart" → `geom_line()`. Unasked: the title and source, percent labels, a label every five years, and a y-axis that starts at zero (`limits = c(0, NA)`). The agent explained the last one: "the y-axis starts at 0 so the share isn't visually exaggerated."
+:::
+
+---
+
+```{r}
+#| label: agent-rental-chart
+#| fig-width: 8.5
+#| fig-height: 4.6
+#| out-width: "100%"
+last_plot()
+```
+
+::: notes
+- The chart from the code on the previous slide, rendered in this deck.
+- Before the next slide, ask: a share can rise because the top grows or because the bottom shrinks. Which happened here? And what happened in 2001?
+:::
+
+## Check: what moved the share?
+
+A share rises if rental starts rise, or if the other starts fall.
+
+::: smaller
+```{r}
+#| label: starts-counts
+starts_wide |>
+  filter(year %in% c(1990, 2001, 2006, 2015, 2020, 2022, 2025)) |>
+  transmute(Year = as.character(year), Rental = count_label(Rental), Condo = count_label(Condo),
+            Homeowner = count_label(Homeowner), All = count_label(All), `Rental share` = pct(share)) |>
+  knitr::kable(format = "html", align = c("l", rep("r", 5)))
+```
+:::
+
+::: fragment
+Here the top grew: rental starts rose from about `r count_label(round(starts_in(2006, "Rental"), -2))` a year to about `r count_label(round(starts_in(2025, "Rental"), -2))`, while condo starts stayed high. The 2001 spike the agent did not explain was the other case: few homes of any kind were started. Ask the agent for the counts behind any share.
+:::
+
+::: notes
+- The agent dropped the counts: its table keeps only `Rental` and `All`. One more line, or one more question to the agent, shows them.
+- Neither run said why the share rose. Neither should from this chart alone: a chart of starts cannot separate rental incentives from rising rents, low interest rates, or the population growth in the StatCan section.
+- Toronto shows the other case. Its rental share also reached about 35% in 2025, but mainly because condo starts collapsed (practice).
+:::
+
+## Follow-up: rents in newer buildings
+
+In the same chat, we asked:
+
+::: small
+```text
+Are rents higher in newer rental buildings? Compare 2025 average rents
+in the Vancouver CMA by year of construction.
+```
+:::
+
+::: small
+```{r}
+#| label: agent-rent-era
+#| echo: true
+#| output: false
+#| code-line-numbers: "|5-7|14"
+# The Historical Time Periods breakdown returns every October survey for the
+# Vancouver CMA (GeoUID 59933). A "Centres" request for a single year returned
+# a server error, so we download all years and keep 2025 below.
+rents_by_construction <- get_cmhc(
+  survey = "Rms",
+  series = "Average Rent",
+  dimension = "Year of Construction",
+  breakdown = "Historical Time Periods",
+  geo_uid = "59933",
+  frequency = "Annual"
+)
+
+# "Total" is the average over all buildings, so it is not a construction period.
+rents_2025 <- rents_by_construction |>
+  filter(format(Date, "%Y") == "2025", `Year of Construction` != "Total") |>
+  select(construction_period = `Year of Construction`, average_rent = Value, Quality)
+```
+:::
+
+::: notes
+- Tested on 2026-11-21 in the same two sessions, after the rental share. The prompt is exactly as shown. The code is run 2's chunks `get-rents` and `rents-2025`, verbatim.
+- Compared with the starts code, three arguments change (lines 5–7): `survey = "Rms"` (Rental Market Survey), `series = "Average Rent"`, and `dimension = "Year of Construction"`. The breakdown and place stay the same.
+- Line 14 keeps 2025. CMHC's rental survey runs each October.
+- Run 2 did not ask. It answered: "yes, newer rental buildings charge much higher rents, but only the post-2000 group stands out." It reported that all four 2025 values are graded Excellent.
+- Run 1 downloaded the same table for each bedroom type, then stopped to ask whether to pool them or compare within each size. Comparing within each size holds unit size fixed, so we replied: *Option 2, with grouped bars.* Its numbers are on the next slide.
+:::
+
+## Check the agent's claim
+
+```{r}
+#| label: rent-era-check
+#| include: false
+era_rent <- function(era) rents_2025$average_rent[rents_2025$construction_period == era]
+# Run 1's request, one call per bedroom type.
+bedroom_types <- c("1 Bedroom", "2 Bedroom", "3 Bedroom +", "Total")
+rents_by_bedroom <- purrr::map(bedroom_types, \(bedrooms) {
+  cmhc::get_cmhc("Rms", "Average Rent", "Year of Construction", "Historical Time Periods",
+                 geo_uid = "59933", frequency = "Annual",
+                 filters = list(dwelling_type_desc_en = "Row / Apartment",
+                                bedroom_count_type_desc_en = bedrooms))
+}) |>
+  purrr::set_names(bedroom_types) |>
+  purrr::list_rbind(names_to = "bedrooms") |>
+  filter(format(Date, "%Y") == "2025", `Year of Construction` != "Total")
+stopifnot(nrow(rents_by_bedroom) == 16,
+          all(rents_by_bedroom$Value[rents_by_bedroom$bedrooms == "Total"] == rents_2025$average_rent))
+```
+
+Run 2 wrote: "CMHC gave no data when I tried to split by bedroom size. So I could not check whether newer buildings simply have bigger units or sit in pricier areas."
+
+::: smaller
+```{r}
+#| label: rent-bedroom-table
+rents_by_bedroom |>
+  mutate(bedrooms = recode(bedrooms, "1 Bedroom" = "1 bedroom", "2 Bedroom" = "2 bedrooms",
+                           "3 Bedroom +" = "3 or more", "Total" = "All units")) |>
+  select(`Unit size` = bedrooms, `Year of Construction`, Value) |>
+  tidyr::pivot_wider(names_from = `Year of Construction`, values_from = Value) |>
+  mutate(across(-`Unit size`, dollars)) |>
+  knitr::kable(format = "html", align = c("l", rep("r", 4)))
+```
+:::
+
+::: fragment
+- **CMHC has the data.** Run 2's script stopped when bachelor units came back empty. Run 1 asked for each size.
+- **Unit size is not the reason.** Within each size, buildings from 2000 or later cost more.
+- **Nor is age alone.** BC caps rent increases for sitting tenants; rents reset for new tenants.
+:::
+
+::: notes
+- Run 2 wrote the sentence in its reply. Its `.qmd` says only that "newer buildings may also differ in unit size, location and amenities".
+- Run 2's test script looped over "Bachelor", "1 Bedroom" and "2 Bedroom". The bachelor request came back "No data available.", the script stopped with an error, and the agent wrote its claim from that one failure. Run 1 made the same calls with `filters = list(dwelling_type_desc_en = "Row / Apartment", bedroom_count_type_desc_en = ...)`, saw the bachelor error, and left bachelor units out of its chart and of this table.
+- Run 1 wrote that the newest buildings' premium "is largest for the biggest units". Both runs noted that "2000 or Later" is CMHC's newest group, so it mixes buildings from 2000 with buildings from the 2020s. Run 1 also named tenure: "These are average rents across all occupied units, including long-term tenants whose rent increases are capped".
+- Newer buildings also differ in location, and an average rent mixes tenants who moved in recently with long-time tenants whose increases are capped. An old building with long-time tenants has a low average rent even if its asking rent for a vacant unit is high.
+- StatCan's experimental table 46-10-0092-01 compares asking rents for vacant units with rents paid by all tenants.
+:::
+
+## Practice - CMHC
+
+1. Calculate the rental share of starts for **Toronto** and **Calgary**. In 2025, did their shares rise for the same reason as Vancouver's?
+2. Do renters pay more in a **condo** than in a purpose-built rental? Compare 2025 average rents in Vancouver CMA from the Secondary Rental Market Survey and the Rental Market Survey.
+
+Ask AI which survey, series, and categories it used, and for the counts behind every share.
+
+```{r}
+#| label: cmhc-practice
+#| include: false
+other_starts <- purrr::map(c(Toronto = "35535", Calgary = "48825"), \(uid) {
+  cmhc::get_cmhc("Scss", "Starts", "Intended Market", "Historical Time Periods",
+                 geo_uid = uid, frequency = "Annual") |>
+    transmute(year = lubridate::year(Date), market = as.character(`Intended Market`), starts = Value) |>
+    tidyr::pivot_wider(names_from = market, values_from = starts)
+})
+other_in <- function(city, y, col) other_starts[[city]][[col]][other_starts[[city]]$year == y]
+condo_rent <- cmhc::get_cmhc("Srms", "Condo Average Rent", "Bedroom Type", "Historical Time Periods",
+                             geo_uid = "59933") |>
+  filter(`Bedroom Type` == "Total", lubridate::year(Date) == 2025) |>
+  pull(Value)
+purpose_rent <- rents_by_construction |>
+  filter(format(Date, "%Y") == "2025", `Year of Construction` == "Total") |>
+  pull(Value)
+```
+
+::: notes
+- Question 1: Toronto's rental share was `r pct(other_in("Toronto", 2025, "Rental") / other_in("Toronto", 2025, "All"))` in 2025, but its condo starts fell from `r count_label(other_in("Toronto", 2023, "Condo"))` in 2023 to `r count_label(other_in("Toronto", 2025, "Condo"))`: the bottom shrank. Calgary's was `r pct(other_in("Calgary", 2025, "Rental") / other_in("Calgary", 2025, "All"))`, with rental starts up from `r count_label(other_in("Calgary", 2020, "Rental"))` in 2020 to `r count_label(other_in("Calgary", 2025, "Rental"))`: the top grew, as in Vancouver. Toronto's code is `35535`, Calgary's `48825`.
+- Question 2: `r dollars(condo_rent)` a month for condos against `r dollars(purpose_rent)` for all purpose-built units and `r dollars(era_rent("2000 or Later"))` for those built in 2000 or later. Condos are newer on average, and their tenants may have moved in more recently. The condo survey has a `Quality` column too.
+:::
+
+# Putting the sources together {style="box-sizing: border-box;"}
+
+## Practice - Why did vacancies jump in 2025?
+
+```{r}
+#| label: vacancy-practice
+#| include: false
+completions <- cmhc::get_cmhc("Scss", "Completions", "Dwelling Type", "Historical Time Periods",
+                              geo_uid = "59933", frequency = "Annual") |>
+  filter(`Dwelling Type` == "All") |>
+  transmute(year = lubridate::year(Date), completions = Value)
+completed_in <- function(y) completions$completions[completions$year == y]
+stopifnot(completed_in(2025) == max(completions$completions))  # "a record" in the notes
+vacancy <- cmhc::get_cmhc("Rms", "Vacancy Rate", "Bedroom Type", "Historical Time Periods",
+                          geo_uid = "59933") |>
+  filter(`Bedroom Type` == "Total") |>
+  transmute(year = lubridate::year(Date), rate = Value)
+vacancy_in <- function(y) vacancy$rate[vacancy$year == y]
+earlier_high <- vacancy |> filter(year < 2025) |> slice_max(rate, n = 1)
+```
+
+In October 2025, the vacancy rate of purpose-built rentals in Vancouver CMA rose to **`r vacancy_in(2025)`%**, from `r vacancy_in(2024)`% a year earlier. The highest rate since 1990 before that was `r earlier_high$rate`% in `r earlier_high$year`.
+
+Ask AI to put these in one table, by year since 2015:
+
+1. Population growth in Vancouver CMA (StatCan)
+2. Housing completions in Vancouver CMA (CMHC)
+
+What changed between 2024 and 2025? Ask AI what period each number covers.
+
+::: notes
+- Answer: the population grew by `r count_label(growth_to(2024))` from July 2023 to July 2024, and by `r count_label(growth_to(2025))` from July 2024 to July 2025. Completions reached a record `r count_label(completed_in(2025))` in 2025, against `r count_label(completed_in(2024))` in 2024. Fewer new residents met more new homes.
+- Periods differ: population estimates run July to June, completions are calendar years, and the vacancy rate is measured each October. A careful table says which is which.
+- The fall in non-permanent residents (`r count_label(component_value("Net non-permanent residents", "2024/2025"))`) followed federal caps on study permits and temporary workers. The data show the timing; they do not prove the cause.
+- New residents per completed home: about `r round(growth_to(2023) / completed_in(2023), 1)` in 2023, `r round(growth_to(2025) / completed_in(2025), 1)` in 2025.
+:::
+
+## What each source counts
+
+::: smaller
+| Data | Counts | Watch for |
+|:---|:---|:---|
+| Population estimates | People on July 1, on 2021 boundaries for every year | Estimates, revised each year. The latest year is preliminary |
+| Components of growth | Flows from July 1 to June 30 | Totals and their parts are rows of the same column |
+| Consumer Price Index | Prices of a fixed basket of goods, 2002 = 100 | An index: compare growth, not levels |
+| CMHC starts in StatCan table 34-10-0156-01 | Units started, seasonally adjusted at **annual rates** | Each month is a yearly pace: do not add months |
+| CMHC Rental Market Survey | Purpose-built rentals in buildings of 3+ units, each October | Leaves out condos, houses, and suites rented by their owners |
+:::
+
+::: {.key-point}
+An agent can find and download a table. Whether the table counts what your question needs is your call.
+:::
+
+::: notes
+- Population estimates start from the last census and add births, deaths, and migration. They also adjust for people the census missed, so the 2021 estimate is higher than the census count.
+- CMHC's own monthly starts (`survey = "Scss"`) are counts that can be added up. StatCan's table 34-10-0156-01 republishes them as annual rates.
+:::
+
+## Which source would you open first?
+
+::: smaller
+| What does your question need? | Where to start |
+|------------------------------------|------------------------------------|
+| How many people live in a place, and where they came from, year by year | **StatCan** population estimates and components of growth |
+| Consumer prices, rents paid, new-home prices, mortgage rates | **StatCan** price indexes |
+| New homes started or completed, by type or intended market | **CMHC** Starts and Completions Survey |
+| Rents and vacancies in purpose-built rentals, by area | **CMHC** Rental Market Survey |
+| Characteristics of people and households, by small area | **Census** (deck 04) |
+:::
+
+Pick the source whose unit, place, and period match your question. Then let the AI find the table, and check what it counts.
+
+::: notes
+- Ask students to name a source, a place, and a period for a project they might like to pursue.
+- Individual home sales are in neither source: the course's BC Assessment file, `bca262.rds`, has one row per sale.
+:::

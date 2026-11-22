@@ -6,7 +6,8 @@
 
 ## Testing AI prompts for slides
 
-- Before drafting slides that show an agent's work, test the prompt for real. Run it twice, each time in a fresh copy of `distribution/c407`, with Claude Code on Sonnet 5: `claude -p "<prompt>" --model claude-sonnet-5`.
+- Before drafting slides that show an agent's work, test the prompt for real. Run it twice, each time in a fresh copy of `distribution/c407`, with the latest Claude Code on Sonnet 5.5 at high effort: `claude -p "<prompt>" --model claude-sonnet-5-5 --effort high`. The flag overrides any effort level in the user settings.
+- Run each test with a clean environment, `env -i HOME="$HOME" USER="$USER" PATH="$PATH" LANG=en_US.UTF-8 TMPDIR="$TMPDIR" claude -p ...`, so settings from the session running the tests, such as `CLAUDE_EFFORT`, do not change how the test runs behave.
 - Before each run, add a minimal `scripts/<topic>.qmd` (YAML and an empty `setup` chunk) for the agent to write to, as a student would have open in Positron. Tell the agent it is the open file with `--append-system-prompt "The user has scripts/<topic>.qmd open in the editor."`, not in the prompt, so the prompt on the slide stays exactly as tested.
 - If the agent stops to ask a question, answer with the analytically correct choice, as a student who followed the preceding slides would. Give both runs the same reply, continue with `claude -p --resume <session id>`, and show the exchange on the slide.
 - Show one run's code verbatim and quote the agent's words exactly. In the speaker notes, give the date and model, say that the prompt is exactly as shown, and describe how the other run differed.

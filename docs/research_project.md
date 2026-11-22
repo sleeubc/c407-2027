@@ -130,13 +130,29 @@ At question registration, identify a data source you have checked for access and
 | Source | What it has | In R |
 |---|---|---|
 | Course data (`data/` folder) | BC Assessment sales in Metro Vancouver, 2000 to March 2026; 2016 and 2021 Census PUMF | `read_rds()` |
-| [Statistics Canada data tables](https://www150.statcan.gc.ca/n1/en/type/data) | Prices, rents, population, income, and construction, often by CMA | `cansim` (deck 15) |
+| [Statistics Canada data tables](https://www150.statcan.gc.ca/n1/en/type/data) | Tables on every subject, including population, prices, rents, income, and construction, mostly by CMA | `cansim` (StatCan and CMHC deck) |
 | [Census Profile via CensusMapper](https://censusmapper.ca) | Census variables from 1996 to 2021, down to dissemination areas | `cancensus` (census deck) |
 | [CMHC Housing Market Information Portal](https://www03.cmhc-schl.gc.ca/hmip-pimh/en) | Rents, vacancy rates, and housing starts and completions, for CMAs and smaller zones | `cmhc` package |
 | [City of Vancouver Open Data](https://opendata.vancouver.ca) | Building permits, zoning, property tax, business licences, and more | `VancouvR` |
 | [Vancouver Police Department crime data](https://geodash.vpd.ca/opendata/) | Reported crimes by type, date, and location | CSV download (deck 13) |
 | [BC Data Catalogue](https://catalogue.data.gov.bc.ca) | Provincial government data on land, transportation, health, and more | Download |
 | [US Census Bureau ACS microdata](https://www.census.gov/programs-surveys/acs/microdata.html) | US person and household records, as in the ability sorting example | Download |
+
+Statistics Canada tables often used in housing projects. Each link opens the table's page, with its footnotes. For other subjects, browse the [Data page](https://www150.statcan.gc.ca/n1/en/type/data).
+
+| Table | What it measures | Places | Since |
+|:---|:---|:---|:---|
+| [17-10-0148-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710014801) | Population estimates, July 1 | CMAs and CAs | 2001, annual |
+| [17-10-0149-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710014901) | Components of population change: births, deaths, migration | CMAs and CAs | 2001/2002, annual |
+| [17-10-0022-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710002201) | Interprovincial migrants, by origin and destination | Provinces | 1971, annual |
+| [18-10-0004-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401) | Consumer Price Index, including rent | Provinces and 19 cities, including Vancouver and Victoria | 1914, monthly |
+| [18-10-0205-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810020501) | New housing price index: house and land | Provinces and most large CMAs | 1981, monthly |
+| [34-10-0292-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3410029201) | Building permits, by type of structure and type of work | CMAs | 2018, monthly |
+| [34-10-0145-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3410014501) | 5-year conventional mortgage rate (from CMHC) | Canada | 1951, monthly |
+| [46-10-0092-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=4610009201) | Asking rents and rents paid (experimental) | CMAs | 2019, quarterly |
+| [46-10-0095-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=4610009501) | Residential properties owned by investors | Six provinces, down to municipalities | 2022, annual |
+
+"Since" is the first year in the table; many places start later.
 
 If you compare two census years, check the "Comparing two censuses" slide in the census deck first: vector codes, tract boundaries, and PUMF variable names all change between censuses.
 
