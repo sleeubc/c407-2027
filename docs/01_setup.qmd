@@ -1,5 +1,5 @@
 ---
-title: "Set up R, Positron, and the course folder"
+title: "Set up R, Positron, and a coding agent"
 subtitle: "COMM 407 · Course setup"
 author: "Sanghoon Lee"
 date: today
@@ -188,6 +188,32 @@ set_cancensus_cache_path(tools::R_user_dir("cancensus", "cache"), install = TRUE
 
 ::: {.notes}
 Both `install = TRUE` calls write to the user-level `~/.Renviron`, keeping the API key outside `c407` and persisting across sessions. `tools::R_user_dir("cancensus", "cache")` picks the OS-standard local cache directory (avoiding OneDrive sync on Windows and keeping `c407` clean). Restarting R before checking confirms `~/.Renviron` loads on startup; `nzchar()` prints only `TRUE` or `FALSE`, so students can share their screen. If a student mistypes their key, rerun `set_cancensus_api_key(..., install = TRUE, overwrite = TRUE)`. If either check returns `FALSE` after restarting, make sure there is no `.Renviron` file inside `c407` overriding `~/.Renviron`. [cancensus setup guide](https://mountainmath.github.io/cancensus/articles/cancensus.html)
+:::
+
+## Install AI coding extensions in Positron
+
+A coding agent reads your `c407` folder, writes code, and runs it.
+
+1. Open the **Extensions** view (`Ctrl+Shift+X` on Windows, `Cmd+Shift+X` on macOS).
+2. Search for and install the official extension(s):
+
+| Extension | Publisher | Sign in with |
+|---|---|---|
+| **Codex** | OpenAI | ChatGPT account |
+| **Claude Code** | Anthropic | Claude account |
+| **Google Antigravity** | Google | Google account |
+
+3. Open the agent's panel and sign in (no API key needed).
+
+::: {.warning}
+Check the publisher before you install. Lookalike extensions exist.
+:::
+
+::: {.notes}
+- Positron installs extensions from Open VSX, not the VS Code Marketplace. If an extension does not appear in search, check Positron's Extension Gallery Source setting or install the agent's command-line version in Positron's Terminal.
+- Each tool requires an account or plan that includes it.
+- Codex and Google Antigravity read `AGENTS.md` automatically; Claude Code reads it through `CLAUDE.md`. Deck 03 checks that the agent reads the course rules.
+- Official setup references: https://developers.openai.com/codex/ide/, https://code.claude.com/docs/en/vs-code, and https://antigravity.google/docs/getting-started.
 :::
 
 ## Use this start-up routine every class
