@@ -169,8 +169,41 @@ You do not need to understand the code yet. Type it, and run it with the keys in
 ::: {.notes}
 - Say: `group_by()`, `summarise()`, and `ggplot()` come in decks 09–11. Today, type and run the code, and read the results.
 - Run a statement: `library(tidyverse)`. `Enter` makes a new line; `Ctrl/Command + Enter` sends the statement to the Console. A chunk can also run with **Run Cell** above it.
-- The `data` chunk prints nothing: `<-` stores each result as an object, `bca` and `avg_price`.
-- Check in the Console, not the document: `avg_price |> tail(4)` shows 2026 is partial (data end 11 March 2026). `View(bca)` opens the full table in the Data Explorer.
+- The `data` chunk prints nothing: `<-` stores each result as an object, `bca` and `avg_price` (the next slide shows how to inspect them).
+:::
+
+## Look up objects in your environment
+
+The `data` chunk prints nothing: `<-` saves `bca` and `avg_price` as **objects** in your current R session (along with `avg_price_plot`).
+
+:::: {.columns}
+::: {.column width="48%"}
+### Session → Variables
+
+- Click the **Session** icon in the right sidebar, then look under **Variables** to see every object, its type, and its size (rows × columns).
+- Click the **table icon** next to `bca` or `avg_price` to open it in the **Data Explorer** tab.
+:::
+
+::: {.column width="48%"}
+### Console
+
+| Command | What it does |
+|---|---|
+| `avg_price` | Prints a preview of the table |
+| `View(bca)` | Opens `bca` in the Data Explorer |
+| `ls()` | Lists all objects in the session |
+:::
+::::
+
+::: {.key-point}
+Inspect objects in **Session → Variables** or the **Console**, not inside your `.qmd` file.
+:::
+
+::: {.notes}
+- Have students check `avg_price` in **Session → Variables** or the Console (`avg_price |> tail(4)`) to see that 2026 is partial (data end 11 March 2026).
+- Sorting or filtering in the Data Explorer is only for looking — it does not modify `bca`.
+- `View()` does nothing when a document renders, so keep it in the Console.
+- These objects live only in your current R session: restarting R clears them, and rendering starts fresh (next section).
 :::
 
 # Render a report
