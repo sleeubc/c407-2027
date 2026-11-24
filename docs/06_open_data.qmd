@@ -55,6 +55,7 @@ non_market <- get_cov_data("non-market-housing")
 burnaby_parks <- st_read("data/Park_Inventory.geojson", quiet = TRUE)
 dem_ref <- rast("data/vancouver_dem_30m.tif")
 lc_ref <- rast("data/vancouver_landcover_10m.tif")
+lst_ref <- rast("data/vancouver_lst_30m_20260721.tif")
 ```
 
 ## How open data differs from Census, StatCan, and CMHC
@@ -548,23 +549,22 @@ tm_shape(burnaby_parks) +
 
 ## Satellite and grid data (rasters)
 
-Unlike tables or polygons, **rasters** store values in a grid of pixels—one number per cell, either **continuous** (elevation, heat) or **categorical** (land cover).
+Unlike tables or polygons, **rasters** store values in a pixel grid—either **continuous** (elevation, surface heat) or **categorical** (land cover). Three clipped Vancouver GeoTIFFs sit in `data/`:
 
-:::: columns
-::: {.column width="49%"}
-**Elevation (30 m grid)**
+::: panel-tabset
+### Elevation (30 m)
 
 ```{r}
 #| label: cov-dem-showcase
-#| fig-width: 5.2
-#| fig-height: 3.1
-#| out-width: "100%"
+#| fig-width: 7.4
+#| fig-height: 3.4
+#| out-width: "82%"
 #| fig-alt: "30-metre Copernicus digital elevation model of Vancouver: pale yellow near sea level along the Fraser River and False Creek, rising to over 150 metres at Queen Elizabeth Park in dark brown."
 dem_city <- mask(crop(dem_ref, vect(local_areas)), vect(local_areas))
 tm_shape(dem_city) +
   tm_raster(
     col.scale = tm_scale_continuous(values = "brewer.yl_or_br"),
-    col.legend = tm_legend(title = "Metres", position = tm_pos_in("left", "bottom"))
+    col.legend = tm_legend(title = "Elevation (m)", position = tm_pos_in("left", "bottom"))
   ) +
   tm_shape(local_areas) +
   tm_borders(col = "grey30", lwd = 0.6) +
@@ -572,18 +572,16 @@ tm_shape(dem_city) +
 ```
 
 ::: tiny
-`data/vancouver_dem_30m.tif` (Copernicus 30 m DEM)
-:::
+`data/vancouver_dem_30m.tif` — Copernicus 30 m DEM (metres above sea level).
 :::
 
-::: {.column width="49%"}
-**Land cover (10 m grid)**
+### Land cover (10 m)
 
 ```{r}
 #| label: cov-lc-showcase
-#| fig-width: 5.2
-#| fig-height: 3.1
-#| out-width: "100%"
+#| fig-width: 7.4
+#| fig-height: 3.4
+#| out-width: "82%"
 #| fig-alt: "10-metre ESA WorldCover 2021 satellite land cover raster of Vancouver: dark green tree cover on the west side, red built-up land downtown and in east Vancouver, and blue coastal water."
 lc_city <- mask(crop(lc_ref, vect(local_areas)), vect(local_areas))
 levels(lc_city) <- data.frame(
@@ -596,7 +594,7 @@ tm_shape(lc_city) +
       values = c("Tree cover" = "#2d7f3e", "Grassland" = "#c9df8a", "Cropland" = "#f0d060",
                  "Built-up" = "#c94c4c", "Bare" = "#b8b8b8", "Water" = "#4f8ec9", "Wetland" = "#7ec4cf")
     ),
-    col.legend = tm_legend(title = "Class", position = tm_pos_in("left", "bottom"))
+    col.legend = tm_legend(title = "Land cover", position = tm_pos_in("left", "bottom"))
   ) +
   tm_shape(local_areas) +
   tm_borders(col = "grey25", lwd = 0.6) +
@@ -604,14 +602,38 @@ tm_shape(lc_city) +
 ```
 
 ::: tiny
-`data/vancouver_landcover_10m.tif` (ESA WorldCover 2021)
+`data/vancouver_landcover_10m.tif` — ESA WorldCover 2021 (categorical class codes).
+:::
+
+### Summer surface heat (30 m)
+
+```{r}
+#| label: cov-lst-showcase
+#| fig-width: 7.4
+#| fig-height: 3.4
+#| out-width: "82%"
+#| fig-alt: "30-metre Landsat 8 land surface temperature map of Vancouver from July 21, 2026: blazing red rooftops and inland east-side neighbourhoods reaching 45 to 55 degrees Celsius, cool pale yellow over Queen Elizabeth Park and Shaughnessy, and cool blue water along the shoreline."
+la_utm <- st_transform(local_areas, crs(lst_ref))
+lst_city <- mask(crop(lst_ref, vect(la_utm)), vect(la_utm))
+tm_shape(lst_city) +
+  tm_raster(
+    col.scale = tm_scale_continuous(values = "-brewer.rd_yl_bu"),
+    col.legend = tm_legend(title = "Surface °C", position = tm_pos_in("left", "bottom"))
+  ) +
+  tm_shape(la_utm) +
+  tm_borders(col = "grey25", lwd = 0.6) +
+  tm_layout(frame = FALSE)
+```
+
+::: tiny
+`data/vancouver_lst_30m_20260721.tif` — Landsat 8 Collection 2 Level-2, July 21, 2026 (~12:07 PM PDT, 0.6% cloud).
 :::
 :::
-::::
 
 ::: notes
-- Both GeoTIFFs are already in `data/` (~991 KB and ~314 KB), cropped from free AWS Open Data Cloud-Optimized GeoTIFFs (COGs).
-- Deck 07 shows how to read rasters with `terra::rast()`, extract elevation at every home sale, and compute tree cover shares by neighbourhood or census tract.
+- All three GeoTIFFs sit in `data/` (~991 KB, ~314 KB, and ~784 KB), cropped from free Cloud-Optimized GeoTIFFs (AWS Open Data and Microsoft Planetary Computer).
+- On the Summer surface heat tab, remind students that Landsat measures **surface "skin" temperature** (rooftops, asphalt, tree crowns, water), not 2 m shaded air temperature—on a sunny summer day, dark roofs reach 50–55 °C while shaded parks stay in the 20s–30s.
+- Deck 07 shows how to read rasters with `terra::rast()`, extract elevation at home sales, compute tree cover shares, and mask coastal water cells out of surface temperature averages.
 :::
 
 ## Free global and regional raster datasets
@@ -621,8 +643,8 @@ tm_shape(lc_city) +
 |:---|:---|:---|:---|
 | [**Copernicus DEM**](https://registry.opendata.aws/copernicus-dem/) (AWS COG) | Ground elevation (metres) worldwide | 30 m | Views, slope, flood exposure |
 | [**ESA WorldCover**](https://esa-worldcover.org/) (AWS COG) | Land cover class (trees, built-up, grass, water) worldwide | 10 m | Urban canopy, impervious surface, green space |
+| [**Landsat 8/9 & MODIS LST**](https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2) (Planetary Computer) | Surface skin temperature: mid-morning 30 m (Landsat) or day & night 1 km (MODIS) | 30 m / 1 km | Urban heat islands, cooling value of trees, 2021 heat dome |
 | [**VIIRS Nighttime Lights**](https://eogdata.mines.edu/products/vnl/) | Satellite brightness at night, monthly & annual | ~500 m | Local economic activity, urban sprawl |
-| **Landsat / MODIS Surface Temp** (NASA / USGS) | Land surface temperature (urban heat) | 30 m – 1 km | Urban heat islands, cooling value of trees |
 | [**WorldPop**](https://www.worldpop.org/) / [**GHSL**](https://human-settlement.emergency.copernicus.eu/) | Estimated population & built-up area grids worldwide | 100 m | Fine-grained density outside Canada |
 :::
 

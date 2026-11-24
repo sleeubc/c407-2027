@@ -171,19 +171,23 @@ Installation can take several minutes. Rerun it if you get a new computer or a n
 Install packages in the Console, never inside a Quarto document.
 :::
 
-## Set up your CensusMapper API key {#censusmapper-key}
+## Set up your CensusMapper API key and cache {#censusmapper-key}
 
-1. Create a free account or sign in, then copy your personal API key from your account profile. [CensusMapper](https://censusmapper.ca/)
-2. With **c407** open in Positron, run `file.edit(".Renviron")` in the R Console. Add this line, replace the example text with your key, and save the file.
+1. Create a free account or sign in at [CensusMapper](https://censusmapper.ca/), then copy your API key from your account profile.
+2. Run this once in the **Console**, replacing `"your_key_here"` with your key (never put your key inside a `.qmd` file):
 
-```text
-CM_API_KEY=your_key_here
+```{r}
+#| label: cancensus-setup
+#| eval: false
+library(cancensus)
+set_cancensus_api_key("your_key_here", install = TRUE)
+set_cancensus_cache_path(tools::R_user_dir("cancensus", "cache"), install = TRUE)
 ```
 
-3. Restart the R session. In the Console, run `nzchar(Sys.getenv("CM_API_KEY"))`. **TRUE** means R found your key. You can now ask `cancensus` for data on a place or topic you choose.
+3. Restart the R session, then run `nzchar(Sys.getenv("CM_API_KEY"))` and `nzchar(Sys.getenv("CM_CACHE_PATH"))` in the Console. **TRUE** for both means R found your key and cache folder.
 
 ::: {.notes}
-Keep the key in your local .Renviron file. The check displays only TRUE or FALSE, so students can share their screen. If it returns FALSE, check that .Renviron is saved in the open c407 folder and restart R. [cancensus setup guide](https://mountainmath.github.io/cancensus/articles/cancensus.html)
+Both `install = TRUE` calls write to the user-level `~/.Renviron`, keeping the API key outside `c407` and persisting across sessions. `tools::R_user_dir("cancensus", "cache")` picks the OS-standard local cache directory (avoiding OneDrive sync on Windows and keeping `c407` clean). Restarting R before checking confirms `~/.Renviron` loads on startup; `nzchar()` prints only `TRUE` or `FALSE`, so students can share their screen. If a student mistypes their key, rerun `set_cancensus_api_key(..., install = TRUE, overwrite = TRUE)`. If either check returns `FALSE` after restarting, make sure there is no `.Renviron` file inside `c407` overriding `~/.Renviron`. [cancensus setup guide](https://mountainmath.github.io/cancensus/articles/cancensus.html)
 :::
 
 ## Use this start-up routine every class

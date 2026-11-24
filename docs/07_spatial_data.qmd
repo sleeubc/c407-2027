@@ -58,6 +58,7 @@ floodplain_ref <- get_cov_data("designated-floodplain")
 parks_burnaby <- st_read("data/Park_Inventory.geojson", quiet = TRUE)
 dem_ref <- rast("data/vancouver_dem_30m.tif")
 lc_ref <- rast("data/vancouver_landcover_10m.tif")
+lst_ref <- rast("data/vancouver_lst_30m_20260721.tif")
 vpd_ref <- read_csv(
   "data/crimedata_csv_AllNeighbourhoods_2026/crimedata_csv_AllNeighbourhoods_2026.csv",
   show_col_types = FALSE
@@ -840,12 +841,83 @@ Always compare a raster summary against an outside benchmark—and remember **St
 - Lesson: ESA WorldCover 10 m is great for **comparing neighbourhoods relative to each other**, not for quoting an exact LiDAR canopy percentage!
 :::
 
+## Combining rasters: summer heat and the water-pixel trap
+
+```{r}
+#| label: lst-water-check
+#| include: false
+la_lst <- st_transform(local_areas_ref, crs(lst_ref))
+lc_on_lst <- project(lc_ref, lst_ref, method = "mode")
+lst_land <- mask(lst_ref, lc_on_lst == 80, maskvalues = TRUE)
+lst_all_m <- exact_extract(lst_ref, la_lst, fun = "mean", append_cols = "name", progress = FALSE) |>
+  rename(all_c = mean)
+lst_land_m <- exact_extract(lst_land, la_lst, fun = "mean", append_cols = "name", progress = FALSE) |>
+  rename(land_c = mean)
+lst_comp <- lst_all_m |>
+  left_join(lst_land_m, by = "name") |>
+  left_join(tree_shares, by = "name") |>
+  mutate(diff_c = land_c - all_c)
+cor_all <- round(cor(lst_comp$all_c, lst_comp$tree_pct_land), 2)
+cor_land <- round(cor(lst_comp$land_c, lst_comp$tree_pct_land), 2)
+```
+
+:::: columns
+::: {.column width="54%"}
+```{r}
+#| label: lst-map-slide
+#| fig-width: 5.8
+#| fig-height: 4.1
+#| out-width: "100%"
+#| fig-alt: "Landsat 8 land surface temperature map of Vancouver on July 21, 2026: inland east Vancouver and False Creek Flats glow dark red at 45 to 55 degrees Celsius, Shaughnessy and parks stay cooler in pale yellow, and dark blue water bands line Downtown, Strathcona, and Kitsilano."
+lst_city_07 <- mask(crop(lst_ref, vect(la_lst)), vect(la_lst))
+tm_shape(lst_city_07) +
+  tm_raster(
+    col.scale = tm_scale_continuous(values = "-brewer.rd_yl_bu"),
+    col.legend = tm_legend(title = "Surface °C", position = tm_pos_in("left", "bottom"))
+  ) +
+  tm_shape(la_lst) +
+  tm_borders(col = "grey25", lwd = 0.7) +
+  tm_layout(frame = FALSE)
+```
+:::
+
+::: {.column width="44%"}
+::: {style="font-size: 0.72em"}
+```{r}
+#| label: lst-water-table
+lst_comp |>
+  filter(name %in% c("Sunset", "Strathcona", "Kitsilano", "Shaughnessy", "Downtown")) |>
+  arrange(desc(land_c)) |>
+  transmute(
+    Neighbourhood = name,
+    `All cells` = paste0(sprintf("%.1f", all_c), "°"),
+    `Land only` = paste0(sprintf("%.1f", land_c), "°"),
+    `Δ` = paste0("+", sprintf("%.1f", diff_c), "°")
+  ) |>
+  knitr::kable(format = "html", align = c("l", "r", "r", "r"))
+```
+:::
+
+::: small
+Without masking water (`code == 80` in `vancouver_landcover_10m.tif`), **~16 °C ocean pixels** pull Strathcona, Kitsilano, and Downtown down by **2.2 °C**—making Downtown look cooler than Shaughnessy! Masking water also tightens the heat–tree correlation (`r` = `r cor_all` → **`r cor_land`**).
+:::
+:::
+::::
+
+::: notes
+- Raster: `data/vancouver_lst_30m_20260721.tif`, Landsat 8 Collection 2 Level-2 (`ST_B10` / `lwir11`) from July 21, 2026 (~12:07 PM PDT, 0.64% cloud cover), pulled via Microsoft Planetary Computer STAC API and converted to Celsius (`DN * 0.00341802 + 149.0 - 273.15`).
+- Notice two distinct lessons: (1) combining a categorical raster (`vancouver_landcover_10m.tif`) to mask a continuous raster (`vancouver_lst_30m_20260721.tif`) removes coastal water bias; (2) even on land only, Downtown (`37.9 °C`) stays cooler than inland Sunset (`45.1 °C`) at midday because of coastal sea breeze and tall building shadows—and Landsat measures **surface skin temperature**, not 2 m air temperature (for nighttime heat waves, use MODIS `MOD11A1`/`MOD11A2` at 1 km).
+:::
+
 ## Practice - Raster geoprocessing with AI
 
 Pick **one** exercise, prompt your agent, and check its denominator and CRS:
 
-1. **Points on a continuous raster:** Using `data/vancouver_dem_30m.tif` and `data/bca262.rds`, extract the elevation of every 2025 City of Vancouver single-family sale. Do homes at higher elevations sell for more per square foot? *(Hint: check whether elevation is just proxying for neighbourhood!)*
+::: {.small .compact}
+1. **Points on a continuous raster:** Using `data/vancouver_dem_30m.tif` and `data/bca262.rds`, extract the elevation of every 2025 City of Vancouver single-family sale. Do homes at higher elevations sell for more per square foot? *(Check whether elevation just proxies for neighbourhood.)*
 2. **Polygons on a categorical raster + Census:** Calculate tree cover share (`data/vancouver_landcover_10m.tif`) for Vancouver's **2021 Census tracts** (`cancensus`), join to median household income (`v_CA21_906`), and plot the relationship.
+3. **Heat vs. trees (two rasters):** Using `data/vancouver_lst_30m_20260721.tif` and `data/vancouver_landcover_10m.tif`, compute mean **land-only** surface temperature and tree cover share by 2021 Census tract and plot the relationship.
+:::
 
 ::: notes
 - Give students 8–10 minutes.

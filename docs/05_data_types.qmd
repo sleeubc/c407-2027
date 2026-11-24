@@ -340,29 +340,33 @@ locate a sale, and three things this file cannot tell us.
 
 # Before next class
 
-## Get a census API key
+## Set up your census API key and cache
 
-Many projects use census data, which your agent downloads with the `cancensus` package. It needs a free key from CensusMapper.
+Many projects use census data, which your agent downloads with the `cancensus` package. It needs a free key from CensusMapper and a local cache folder.
 
-1. Sign up at [censusmapper.ca](https://censusmapper.ca/users/sign_up) and copy your API key.
-2. In the Console, run `file.edit(".Renviron")`. This creates the file in `c407` and opens it.
-3. Add this line with your own key, then save the file:
+1. Sign up at [censusmapper.ca](https://censusmapper.ca/users/sign_up) and copy your API key from your profile.
+2. Run this once in the **Console**, replacing `"your_key_here"` with your key:
 
-```text
-CM_API_KEY=your_key_here
+```{r}
+#| label: cancensus-setup
+#| eval: false
+library(cancensus)
+set_cancensus_api_key("your_key_here", install = TRUE)
+set_cancensus_cache_path(tools::R_user_dir("cancensus", "cache"), install = TRUE)
 ```
 
-4. Restart R: **Session → Restart R**.
+3. Restart R: **Session → Restart R**.
 
 ::: {.notes}
-TODO: Confirm in Positron that `file.edit(".Renviron")` opens the file in the editor.
+Both `install = TRUE` calls save settings to the user-level `~/.Renviron` (outside `c407`). If a student mistypes their key, rerun `set_cancensus_api_key(..., install = TRUE, overwrite = TRUE)`. Make sure no separate `.Renviron` exists inside `c407`, as it would override `~/.Renviron`.
 :::
 
-## Check the key without showing it
+## Check the key and cache without showing them
 
 ```{r}
 #| label: key-check
-Sys.getenv("CM_API_KEY") != ""
+nzchar(Sys.getenv("CM_API_KEY"))
+nzchar(Sys.getenv("CM_CACHE_PATH"))
 ```
 
-`TRUE` means R found your key. Keep it out of your code and your AI conversations, as deck 03 said.
+`TRUE` for both means R found your key and cache folder. Keep your key out of your code and your AI conversations, as deck 03 said.
