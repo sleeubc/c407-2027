@@ -143,6 +143,22 @@ To R, `lon` and `lat` in `bca262.rds` are ordinary numbers until `st_as_sf()` tu
 
 # Coordinate reference systems {style="box-sizing: border-box;"}
 
+## Why flattening the Earth distorts maps
+
+::: {style="display: flex; justify-content: center;"}
+{{< video https://youtu.be/uYPxb0veHUE start="105" width="800" height="450" >}}
+:::
+
+::: {.small style="text-align: center; margin-top: 0.4em;"}
+[Watch on YouTube (starts at 1:45)](https://youtu.be/uYPxb0veHUE?t=105) · CBC News, *About That* — how the Mercator projection stretches Greenland.
+:::
+
+::: notes
+- Play from 1:45 (`t=105`) to show how flattening a 3D globe onto a 2D Mercator map stretches high-latitude land areas, making Greenland look far larger than it is.
+- Bridge to the next slide: every flat map chooses a projection and coordinate system with trade-offs (angles vs. area vs. distance). That is why spatial data carries a CRS—and why we project to a local metre-based CRS (`EPSG:26910`) for Vancouver distances, buffers, and areas, or StatCan Lambert (`EPSG:3347`) for all-of-Canada maps.
+- Use the fallback YouTube link below the player if embedded playback is blocked in the classroom.
+:::
+
 ## Degrees versus metres: every CRS has an EPSG code
 
 A **coordinate reference system (CRS)** tells R what the coordinate numbers mean—degrees on a globe, or metres on a flat map.
