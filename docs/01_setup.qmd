@@ -56,6 +56,21 @@ Positron requires R 4.2 or newer.
 - The Comprehensive R Archive Network: https://cloud.r-project.org/
 :::
 
+## Install Git
+
+- **Windows:** Go to [git-scm.com/downloads/win](https://git-scm.com/downloads/win), download **Git for Windows**, and install it using the default options.
+- **macOS:** Open the **Terminal** app and run `git --version`. If macOS prompts you to install **Command Line Developer Tools**, click **Install**.
+
+::: {.key-point}
+Git tracks changes in your course folder so you and your coding agent can see diffs and undo edits safely.
+:::
+
+::: {.notes}
+- Installing Git before Positron ensures Positron's Terminal finds `git` immediately on Windows (otherwise close and reopen Positron after installing Git).
+- Claude Code on Windows also requires Git for Windows (Git Bash), and Codex works best inside a Git repository.
+- On macOS, students can also trigger the Command Line Developer Tools installer directly with `xcode-select --install`.
+:::
+
 ## Install Positron
 
 1. Go to [positron.posit.co/install](https://positron.posit.co/install).
@@ -93,14 +108,19 @@ You should see an R version of **4.2 or newer** and no error message.
 
 Download **c407.zip** from **Canvas**.
 
-Extract it to a folder that is easy to find.
+Extract it to a local folder that is easy to find (such as your home folder, not OneDrive, iCloud, or Dropbox).
 
 ::: {.warning}
 On Windows, right-click the ZIP file and choose **Extract All…**. Opening the ZIP file is not the same as extracting it.
 :::
 
+::: {.notes}
+- Cloud-synced folders (OneDrive, iCloud Drive, Dropbox) can cause sync conflicts with `.git/` folders and Quarto caches, and slow down reads of large `.rds` files.
+:::
+
 ## What is in the course folder
 
+::: {.small}
 | Folder or file | What it holds |
 |---|---|
 | `data/` | Course datasets. Read from here; never edit these files. |
@@ -108,8 +128,10 @@ On Windows, right-click the ZIP file and choose **Extract All…**. Opening the 
 | `temp/` | Disposable output, such as saved figures. |
 | `_quarto.yml` | Makes code run from the `c407` folder. Do not move it. |
 | `AGENTS.md` | Course rules for AI coding tools. |
-| `CLAUDE.md` | Makes Claude Code read `AGENTS.md`. |
+| `CLAUDE.md`, `GEMINI.md` | Make Claude Code and Gemini CLI read `AGENTS.md`. |
+| `.gitignore` | Keeps `data/`, `temp/`, and rendered outputs out of Git. |
 | `README.md` | A summary of this setup. |
+:::
 
 ## Check that the data were extracted
 
@@ -149,6 +171,34 @@ Always open the **c407 folder** itself, not a folder inside it.
 
 ::: {.notes}
 - Positron workspaces: https://positron.posit.co/migrate-rstudio-rproj.html
+:::
+
+## Start a local Git repository in c407
+
+Open Positron's **Terminal** (not the R Console) and run these commands once:
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git init -b main
+git add .
+git status
+```
+
+Confirm that `git status` lists only the starter files—**never** `data/`—then make your first commit:
+
+```bash
+git commit -m "Initial course folder"
+```
+
+::: {.key-point}
+This repository stays on your computer. You do not need a GitHub account.
+:::
+
+::: {.notes}
+- `git config --global` sets your name and email once per computer so future commits succeed.
+- `.gitignore` is already in `c407`, so `git add .` stages only `.gitignore`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `README.md`, and `_quarto.yml`, leaving `data/` and `temp/` untracked.
+- If `git` is not found in Positron's Terminal on Windows, close and reopen Positron after installing Git for Windows.
 :::
 
 ## Install the course packages once
@@ -212,7 +262,7 @@ Check the publisher before you install. Lookalike extensions exist.
 ::: {.notes}
 - Positron installs extensions from Open VSX, not the VS Code Marketplace. If an extension does not appear in search, check Positron's Extension Gallery Source setting or install the agent's command-line version in Positron's Terminal.
 - Each tool requires an account or plan that includes it.
-- Codex and Google Antigravity read `AGENTS.md` automatically; Claude Code reads it through `CLAUDE.md`. Deck 03 checks that the agent reads the course rules.
+- Codex and Google Antigravity read `AGENTS.md` automatically; Claude Code reads it through `CLAUDE.md` and Gemini CLI through `GEMINI.md`. Deck 03 checks that the agent reads the course rules.
 - Official setup references: https://developers.openai.com/codex/ide/, https://code.claude.com/docs/en/vs-code, and https://antigravity.google/docs/getting-started.
 :::
 
