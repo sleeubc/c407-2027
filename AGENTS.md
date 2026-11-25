@@ -6,6 +6,7 @@
 
 ## Testing AI prompts for slides
 
+- Whenever copying `distribution/c407` into `temp_c407s/` (or creating a fresh copy for testing), exclude `.git`, `.quarto`, `.cancensus_cache`, `AGENTS_files`, and `.DS_Store`, then initialize a fresh local Git repository matching Deck 01: `git init -b main && git add . && git commit -m "Initial course folder"` (so only starter files are committed and `data/` stays ignored).
 - Before drafting slides that show an agent's work, test the prompt for real. Run it twice, each time in a fresh copy of `distribution/c407`, with the latest Claude Code on Sonnet 5.5 at high effort: `claude -p "<prompt>" --model claude-sonnet-5-5 --effort high`. The flag overrides any effort level in the user settings.
 - Run each test with a clean environment, `env -i HOME="$HOME" USER="$USER" PATH="$PATH" LANG=en_US.UTF-8 TMPDIR="$TMPDIR" claude -p ...`, so settings from the session running the tests, such as `CLAUDE_EFFORT`, do not change how the test runs behave.
 - Before each run, add a minimal `scripts/<topic>.qmd` (YAML and an empty `setup` chunk) for the agent to write to, as a student would have open in Positron. Tell the agent it is the open file with `--append-system-prompt "The user has scripts/<topic>.qmd open in the editor."`, not in the prompt, so the prompt on the slide stays exactly as tested.
