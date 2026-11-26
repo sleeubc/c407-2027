@@ -521,22 +521,28 @@ Never use `setwd()` or full paths in course documents.
 
 ## Save a figure to use outside Quarto
 
-Your PDF already includes the chart. For PowerPoint or Google Slides, write it to a file with a relative path:
+For PowerPoint or Google Slides, add this chunk below your `plot` chunk:
 
-```{r}
+````markdown
+```{{r}}
 #| label: save
-#| eval: false
 ggsave("temp/avg_price.png", avg_price_plot, width = 8, height = 4.5)
 ```
+````
 
 ::: {.path-line}
 `c407` → `temp` → `avg_price.png`
 :::
 
-- Add the chunk below your `plot` chunk, run it, and find `avg_price.png` in the Explorer.
+- Run the chunk, and find `avg_price.png` in the Explorer.
 - Every render saves the PNG again, so it always matches your code.
 - `width` and `height` are in inches; 8 × 4.5 fits a 16:9 slide.
 
 ::: {.key-point}
 Save figures with `ggsave()`, never with a screenshot.
+:::
+
+::: {.notes}
+- The rendered PDF or web page already includes the chart. `ggsave()` is only for software outside Quarto.
+- The chunk goes in the document, not the Console: it needs `avg_price_plot` from the `plot` chunk, and it must run again at every render.
 :::
