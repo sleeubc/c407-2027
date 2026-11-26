@@ -349,6 +349,7 @@ library(tidyverse)
 | Chunk option | Code | Output |
 |---|---|---|
 | (default) | shown | shown |
+| `message: false` | shown | shown, without messages |
 | `echo: false` | hidden | shown |
 | `include: false` | hidden | hidden, but the chunk still runs |
 
@@ -371,7 +372,9 @@ Your document still starts with the tidyverse startup messages.
 2. Render again.
 
 ::: {.notes}
-Answer: `#| include: false` in the setup chunk. It hides the chunk's code and output, but the chunk still runs, so later chunks can use the tidyverse. `message: false` in the YAML does not hide these messages.
+- Two answers work in the setup chunk. `#| message: false` hides only the messages and keeps `library(tidyverse)` visible. `#| include: false` hides the chunk's code and output.
+- Either way the chunk still runs, so later chunks can use the tidyverse. Ask which one they would use for a setup chunk.
+- `message: false` under `execute:` in the YAML does not hide these messages: `message` is not one of Quarto's `execute` options, so Quarto ignores it. Set it in the chunk.
 :::
 
 ## Let R write the numbers in your text
