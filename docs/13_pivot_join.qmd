@@ -497,7 +497,7 @@ After every join, check both directions: rows that matched twice (`relationship 
 :::
 
 ::: {.notes}
-- Deck 07b uses `anti_join()` on real data: most of BC Assessment's neighbourhood names have no City local area of the same name.
+- Deck 07 showed the real case: most of BC Assessment's neighbourhood names have no City local area of the same name, so sales are matched to areas by location.
 :::
 
 # Application: repeat sales

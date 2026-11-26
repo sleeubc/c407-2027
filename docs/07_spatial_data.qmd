@@ -121,6 +121,49 @@ An **`sf`** object is a regular tibble with a sticky **`geometry`** column and a
 - Notice the Expo Line stops at the city boundary here because `tm_shape(local_areas_ref)` comes first and sets the map extent—and `rapid-transit-stations` only includes the 22 stations inside the City of Vancouver.
 :::
 
+## An sf object is a tibble with a geometry column
+
+::: small
+```{r}
+#| label: print-sf
+#| echo: true
+#| comment: ""
+library(sf)
+library(VancouvR)
+stations <- get_cov_data("rapid-transit-stations")
+head(stations, 3)
+```
+:::
+
+It prints as a tibble, with five header lines on top and a `geometry` column at the end. `geom` and `geo_point_2d` are the portal's text copies of the location; sf uses only `geometry`.
+
+::: notes
+- `class(stations)` starts with `"sf"` and still includes `"tbl_df"`, which is why dplyr verbs work on it. The `geometry` column is an `sfc` (simple feature column): one shape per row.
+- Each point, such as Yaletown's, is x, then y: longitude, then latitude. These are the same kind of numbers as `lon` and `lat` in `bca`.
+- `geo_point_2d` writes latitude first. That order is behind the swapped-coordinates trap later in the deck.
+:::
+
+## The header describes the geometry
+
+::: small
+| Header line | What it says |
+|---|---|
+| `… with 3 features and 4 fields` | 3 rows (features) and 4 columns besides `geometry` |
+| `Geometry type: POINT` | Each row is one point |
+| `Bounding box` | The smallest box around all the points |
+| `Geodetic CRS: WGS 84` | The coordinate reference system: what the numbers mean |
+:::
+
+`<POINT [°]>` under `geometry` says the same in short: points, in degrees (°).
+
+When an agent prints a spatial object, read the header first: the geometry type and the CRS decide which operations make sense.
+
+::: notes
+- `Dimension: XY` means two coordinates per point, with no height.
+- Each row is a "feature" in sf's language, and each other column is a "field".
+- A polygon layer, such as `local-area-boundary`, prints `Geometry type: POLYGON`: each row lists the corners of a boundary in order, ending at the corner it started from.
+:::
+
 ## Three ways vector data enters R
 
 ::: smaller
@@ -189,8 +232,8 @@ Degrees are fine for storing points and drawing maps. **Always transform to metr
 ```{r}
 #| label: crs-bbox-demo
 #| echo: true
-st_bbox(stations_ref) |> round(3)
-stations_ref |> st_transform(26910) |> st_bbox() |> round()
+st_bbox(stations) |> round(3)
+stations |> st_transform(26910) |> st_bbox() |> round()
 ```
 
 `st_bbox()` gives the bounding box around all 22 SkyTrain stations: in degrees (`4326`) on top, and in metres (`26910`) below—spanning **6.6 km** east–west and **8.5 km** north–south.
@@ -249,6 +292,13 @@ kerr_2025 <- bca_all |>
   st_as_sf(coords = c("lon", "lat"), crs = 4326) |>
   st_join(local_areas_ref)
 kerr_counts <- kerr_2025 |> st_drop_geometry() |> count(name, sort = TRUE)
+# How a join by name would do: BC Assessment names with no City local area.
+van_2025_all <- bca_all |>
+  filter(juris_label == "City of Vancouver", year(sale_date) == 2025)
+area_names <- st_drop_geometry(local_areas_ref)
+bca_names <- van_2025_all |> distinct(neigh_label)
+name_match <- bca_names |> semi_join(area_names, by = join_by(neigh_label == name))
+no_area <- van_2025_all |> anti_join(area_names, by = join_by(neigh_label == name))
 ```
 
 :::: columns
@@ -285,6 +335,7 @@ Two agencies rarely draw the same neighbourhood boundaries. Match points to area
 ::::
 
 ::: notes
+- A join by name does worse than the map suggests. Only `r nrow(name_match)` of BC Assessment's `r nrow(bca_names)` neighbourhood names in the City match a local area name, so `r count_label(nrow(no_area))` of `r count_label(nrow(van_2025_all))` sales in 2025 would get no area. An `anti_join()` by name lists the unmatched rows (deck 13).
 - Remember deck 06's exception: for VPD crime, joining by name was forced because 496 violent crimes had `X = Y = 0`. When points *do* have valid coordinates (as in `bca262.rds`), spatial joins avoid silent boundary mismatches like Kerrisdale.
 :::
 
