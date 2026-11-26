@@ -380,6 +380,15 @@ Answer: `#| include: false` in the setup chunk. It hides the chunk's code and ou
 #| label: inline-data
 #| include: false
 bca <- read_rds("data/bca262.rds")
+# Yearly averages for the speaker notes
+avg_price <- bca |>
+  group_by(sale_year = year(sale_date)) |>
+  summarise(avg_price = mean(price, na.rm = TRUE))
+avg_in <- function(yr) {
+  scales::label_dollar(accuracy = 0.01, scale = 1e-6, suffix = " million")(
+    avg_price$avg_price[avg_price$sale_year == yr]
+  )
+}
 ```
 
 Text can hold R code too. Add this line to your document's text and render:
@@ -393,7 +402,7 @@ Their median price is `r knitr::inline_expr('format(median(bca$price), big.mark 
 
 The report shows: The data have `r format(nrow(bca), big.mark = ",")` sales. Their median price is `r format(median(bca$price), big.mark = ",")` dollars.
 
-- A number you type stays the same after you or the agent change the data or a filter, and nothing warns you.
+- You typed "peaked in 2022" by hand. A typed number stays the same after you or the agent change the data or a filter, and nothing warns you.
 - Inline code runs again at every render. `AGENTS.md` tells your agent to write every number this way.
 
 ::: {.key-point}
@@ -401,6 +410,8 @@ Every number in your text should come from R.
 :::
 
 ::: {.notes}
+- The peak could move: the 2022 average is `r avg_in(2022)`, and the first months of 2026 are already at `r avg_in(2026)`. Ask what happens to "peaked in 2022" when the rest of 2026 arrives.
+- The inline code for the peak year is `avg_price$sale_year[which.max(avg_price$avg_price)]`. Show it only if someone asks; students do not type it.
 - `nrow(bca)` counts the rows, `bca$price` is the price column, and `format(..., big.mark = ",")` adds the commas. Deck 08 covers `$`.
 - For slides made in PowerPoint, copy every number again from the final render.
 :::
