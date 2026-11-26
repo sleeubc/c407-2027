@@ -64,6 +64,12 @@ Disclose your AI use on the backup slide described below. The exams remain AI-fr
 - **Both members are responsible for the whole submission**, including code written with AI assistance.
 - **Either member can be asked about any part** of the question, analysis, or interpretation. Choose how to divide and review the work so both members can explain it.
 
+You choose how to share files with your partner. GitHub is optional, and a free account is enough. If you use it:
+
+- **Make the repository private** and add your partner as a collaborator.
+- **Keep the course data out of the repository.** The BC Assessment and Census PUMF files are licensed for this course only. The `.gitignore` file in your `c407` folder already excludes `data/`, so leave that line in place and do not copy the files anywhere else in the repository. Each member downloads `data/` from Canvas.
+- **Share other data files another way.** Anything you add to `data/` stays on your computer, so send those files to your partner directly or have your code download them.
+
 ## The presentation
 
 - 10 minutes, followed by 5 minutes of questions.
