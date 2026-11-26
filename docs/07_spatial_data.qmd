@@ -146,16 +146,19 @@ To R, `lon` and `lat` in `bca262.rds` are ordinary numbers until `st_as_sf()` tu
 ## Why flattening the Earth distorts maps
 
 ::: {style="display: flex; justify-content: center;"}
-{{< video https://youtu.be/uYPxb0veHUE start="105" width="800" height="450" >}}
+{{< video https://youtu.be/uYPxb0veHUE start="105" width="720" height="405" >}}
 :::
 
-::: {.small style="text-align: center; margin-top: 0.4em;"}
+::: {.small style="text-align: center; margin-top: 0.35em; line-height: 1.35;"}
 [Watch on YouTube (starts at 1:45)](https://youtu.be/uYPxb0veHUE?t=105) · CBC News, *About That* — how the Mercator projection stretches Greenland.
+
+Read more: [The trouble with maps: Greenland’s allure for Trump is based on an illusion](https://www.ft.com/content/ab276ef0-1224-4c09-bc31-959a5cc50d39) (*Financial Times*, Jan 21, 2026).
 :::
 
 ::: notes
 - Play from 1:45 (`t=105`) to show how flattening a 3D globe onto a 2D Mercator map stretches high-latitude land areas, making Greenland look far larger than it is.
-- Bridge to the next slide: every flat map chooses a projection and coordinate system with trade-offs (angles vs. area vs. distance). That is why spatial data carries a CRS—and why we project to a local metre-based CRS (`EPSG:26910`) for Vancouver distances, buffers, and areas, or StatCan Lambert (`EPSG:3347`) for all-of-Canada maps.
+- The *Financial Times* piece (Alan Smith, Aditi Bhandari, and Steven Bernard, Jan 21, 2026) highlights the core projection trade-off: **conformal** projections like Mercator (1569, and modern Web Mercator street maps) preserve local angles and shapes for navigation, but greatly exaggerate area near the poles—making Greenland (~2.2 million km², smaller than Algeria) appear roughly as large as Africa (~14× larger). **Equal-area** projections preserve area while distorting shape.
+- Bridge to the next slide: every flat map chooses a projection suited to its purpose. That is why spatial data carries a CRS—and why we project to a local metre-based CRS (`EPSG:26910`) for Vancouver distances, buffers, and areas, or StatCan Lambert (`EPSG:3347`) for all-of-Canada maps.
 - Use the fallback YouTube link below the player if embedded playback is blocked in the classroom.
 :::
 

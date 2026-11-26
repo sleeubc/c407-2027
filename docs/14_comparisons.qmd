@@ -51,7 +51,7 @@ Before you believe a finding, ask: what else differs between the two groups?
 
 ::: {.notes}
 - This deck supports the research project requirement to test the strongest alternative explanation. AI writes the code for a comparison easily; it rarely asks whether the comparison is fair.
-- Students have not learned to read R yet. The code on these slides is the kind an agent writes: show it, but spend the time on the tables and charts. Decks 08–12 teach the code.
+- The code on these slides is the kind an agent writes. Students can read it after decks 09–13: `filter()`, `mutate()`, `summarise()`, and `pivot_wider()`. Spend the time on the tables and charts.
 :::
 
 ## Six common alternative explanations
@@ -85,7 +85,7 @@ traffic |> head(3)
 - One row per counter and day: `crossing`, `site` (the counter), `date`, and `volume`, the vehicles counted in both directions.
 - Counters run by the BC Ministry of Transportation and Infrastructure.
 
-Today, read the tables and charts. The code is what an agent would write; decks 08–12 teach you to read it.
+The code is what an agent would write, with the verbs from decks 10–13. Today, spend your time on the tables and charts.
 
 ::: {.notes}
 Source: TRADAS monthly hourly volume reports (MV03). Only days with all 24 hours, whose hourly counts add up to the report's daily total, are kept. Port Mann uses the Highway 1 counter east of 152 Street (P-16-22EW), because the bridge's own counter has no reports for December 2017 or after June 2018. It misses traffic that leaves at 152 Street. Alex Fraser is Highway 91; Massey is Highway 99, south of the tunnel. The Golden Ears Bridge toll also ended on 1 September 2017.
@@ -175,7 +175,7 @@ This assumes Port Mann would have changed like Massey without the toll change.
 :::
 
 ::: {.notes}
-Massey absorbs whatever changed for every crossing: the economy, fuel prices, the weather. This is the idea behind a difference-in-differences design: the change at the place affected minus the change at a comparison place. The assumption is often called parallel trends. It cannot be tested directly, but other years can make it more or less believable. Deck 07 returns to this design with house prices near the Canada Line.
+Massey absorbs whatever changed for every crossing: the economy, fuel prices, the weather. This is the idea behind a difference-in-differences design: the change at the place affected minus the change at a comparison place. The assumption is often called parallel trends. It cannot be tested directly, but other years can make it more or less believable. Deck 15 returns to this design with house prices near the Canada Line.
 :::
 
 ## A placebo year shows no jump

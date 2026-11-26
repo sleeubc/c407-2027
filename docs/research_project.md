@@ -2,7 +2,7 @@
 title: "COMM 407: Research project"
 ---
 
-<!-- TODO: Confirm the pairing, registration, meeting and submission dates. The pairing, registration and meeting dates moved earlier when the course was reordered to start with AI and research design (decks 04 to 07 end on January 26). Presentation dates follow the UBC 2026/27 calendar: Term 2 classes end Monday, April 12, 2027, so the last four Tuesday/Thursday classes are March 30 to April 8. -->
+<!-- TODO: Confirm the pairing, registration, meeting and submission dates. The course was reordered on 2026-11-25 to cover data sources first (decks 04 to 07, ending January 26), then research questions (deck 08, January 28). Pairing moved to the day after deck 08; question registration and the meetings stay before the midterm break. Presentation dates follow the UBC 2026/27 calendar: Term 2 classes end Monday, April 12, 2027, so the last four Tuesday/Thursday classes are March 30 to April 8. -->
 
 ## Task
 
@@ -18,7 +18,7 @@ You choose your tools and workflow. The requirements and evaluation criteria bel
 
 | Date | What happens |
 |---|---|
-| TODO: Friday, January 22, 2027, 11:59 PM | Register your pair. Students without a partner by then will be matched by the instructor. |
+| TODO: Friday, January 29, 2027, 11:59 PM | Register your pair. Students without a partner by then will be matched by the instructor. |
 | TODO: Friday, February 5, 2027, 11:59 PM | Register your pair's question and data source: one paragraph and one figure |
 | TODO: Week of February 8, 2027 | Meet the instructor about your question: 15 minutes per pair |
 | TODO: Thursday, March 25, 2027, 11:59 PM | Slides and code due, for everyone, whatever your presentation date |
@@ -26,7 +26,7 @@ You choose your tools and workflow. The requirements and evaluation criteria bel
 
 ## Your research question and contribution
 
-A strong question identifies something worth learning. Explain why its answer matters, why the answer is not obvious, and what comparison or evidence would help resolve it. A broad topic such as “housing affordability” needs a more specific question. Decks 04 to 07 cover research questions, types of data, fair comparisons, and causal designs.
+A strong question identifies something worth learning. Explain why its answer matters, why the answer is not obvious, and what comparison or evidence would help resolve it. A broad topic such as “housing affordability” needs a more specific question. Decks 04 to 07 cover the main data sources, deck 08 covers research questions, and decks 14 and 15 cover fair comparisons and causal designs.
 
 Build on earlier work and explain **what your project adds**. A meaningful extension might test a finding in a setting where there is reason to expect a different answer, distinguish competing explanations, check whether a pattern survives a measurement problem, or evaluate a forecast against a useful benchmark. A new place, period, or dataset should serve the question; the change alone does not establish a contribution.
 
@@ -140,7 +140,7 @@ At question registration, identify a data source you have checked for access and
 | [Census Profile via CensusMapper](https://censusmapper.ca) | Census variables from 1996 to 2021, down to dissemination areas | `cancensus` (census deck) |
 | [CMHC Housing Market Information Portal](https://www03.cmhc-schl.gc.ca/hmip-pimh/en) | Rents, vacancy rates, and housing starts and completions, for CMAs and smaller zones | `cmhc` package |
 | [City of Vancouver Open Data](https://opendata.vancouver.ca) | Building permits, zoning, property tax, business licences, and more | `VancouvR` |
-| [Vancouver Police Department crime data](https://geodash.vpd.ca/opendata/) | Reported crimes by type, date, and location | CSV download (deck 13) |
+| [Vancouver Police Department crime data](https://geodash.vpd.ca/opendata/) | Reported crimes by type, date, and location | CSV download (deck 06) |
 | [BC Data Catalogue](https://catalogue.data.gov.bc.ca) | Provincial government data on land, transportation, health, and more | Download |
 | [US Census Bureau ACS microdata](https://www.census.gov/programs-surveys/acs/microdata.html) | US person and household records, as in the ability sorting example | Download |
 

@@ -271,7 +271,7 @@ tm_shape(areas) +
 tmap has no `aes()`. A column name, such as `"skytrain"`, is mapped and gets a legend. Any other value, such as `"blue"`, is a setting. A misspelled column name stops with an error.
 
 ::: {.notes}
-- In ggplot, *where* you write it decides: inside or outside `aes()` (deck 11). In tmap, *what* you write decides. Deck 11's trap, `aes(colour = "blue")` turning a constant into a legend, cannot happen in tmap.
+- In ggplot, *where* you write it decides: inside or outside `aes()` (deck 12). In tmap, *what* you write decides. Deck 12's trap, `aes(colour = "blue")` turning a constant into a legend, cannot happen in tmap.
 - If the data had a column named `blue`, `fill = "blue"` would map that column: a column name wins over a colour.
 - The typo error reads: "Visual values used for the variable "fill" are incorrect. Variable should a data variable name or a single color."
 - On the last slide, `fill = "grey95"`, `col = "steelblue"`, `lwd = 2`, and `size = 0.4` are all settings.
@@ -440,7 +440,7 @@ name_match <- bca_names |> semi_join(local_areas, by = join_by(neigh_label == na
 no_area <- van_2025 |> anti_join(local_areas, by = join_by(neigh_label == name))
 ```
 
-Can we match sales to local areas by name, with a join from deck 12? Only `r nrow(name_match)` of BC Assessment's `r nrow(bca_names)` neighbourhood names match a City local area: `r scales::comma(nrow(no_area))` of `r scales::comma(nrow(van_2025))` sales get none. Even a match can mislead: BC Assessment's Kerrisdale is not the City's. Match by location instead: `st_join()` in deck 18.
+Can we match sales to local areas by name, with a join from deck 13? Only `r nrow(name_match)` of BC Assessment's `r nrow(bca_names)` neighbourhood names match a City local area: `r scales::comma(nrow(no_area))` of `r scales::comma(nrow(van_2025))` sales get none. Even a match can mislead: BC Assessment's Kerrisdale is not the City's. Match by location instead: `st_join()` in deck 18.
 
 ::: {.notes}
 - `anti_join()` accepts an sf object as `y`. It returns only the columns of `x`, so the result here is a plain tibble.

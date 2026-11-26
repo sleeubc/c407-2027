@@ -94,8 +94,8 @@ Start from the topic "housing affordability":
 **Question:** did recent movers in Vancouver pay more rent than long-term tenants in similar homes, and did that gap widen between 2016 and 2021?
 
 ::: {.notes}
-- The comparison is the fix that students skip most often. Without it there is a number but no finding: deck 06 starts from this point.
-- The Census PUMF has the pieces for this question: tenure (`Tenur`), shelter cost (`SHELCO`), mobility one and five years ago (`Mob1`, `Mob5`), and the CMA. Deck 05 covers what each course dataset can and cannot answer.
+- The comparison is the fix that students skip most often. Without it there is a number but no finding: deck 14 starts from this point.
+- The Census PUMF has the pieces for this question: tenure (`Tenur`), shelter cost (`SHELCO`), mobility one and five years ago (`Mob1`, `Mob5`), and the CMA. Decks 04–07 covered what each data source can and cannot answer.
 :::
 
 ## Questions come in several kinds
@@ -111,7 +111,7 @@ Start from the topic "housing affordability":
 :::
 
 ::: {.key-point}
-Every kind can make a strong project. A causal question needs a design, the subject of decks 06 and 07.
+Every kind can make a strong project. A causal question needs a design, the subject of decks 14 and 15.
 :::
 
 ::: {.notes}
@@ -233,7 +233,7 @@ TODO: This prompt is untested.
 ::: {.fragment}
 **C.** It fixes the unit, place, period, and comparison, and its answer is open.
 
-A has no comparison, and its answer is well known. B has an obvious answer, and deck 06 shows why "near against far" misleads.
+A has no comparison, and its answer is well known. B has an obvious answer, and deck 14 shows why "near against far" misleads.
 :::
 
 ::: {.notes}
@@ -258,7 +258,7 @@ A and B are fine places to start. The work is getting from A or B to something l
 ::: {.small}
 | When | What |
 |---|---|
-| Fri, Jan 22 | Your pair |
+| Fri, Jan 29 | Your pair |
 | Fri, Feb 5 | Your question: one paragraph and one figure made from your data |
 | Week of Feb 8 | A 15-minute meeting with the instructor about your question |
 :::

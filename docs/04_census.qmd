@@ -1750,6 +1750,94 @@ The individual file samples about **1 in 37 people**. The hierarchical file samp
 The two files use separate samples and their IDs cannot link records across files. At the seven-record cap a household could have additional members. The `r count_label(nrow(lone_partners))` partners without a partner's row on the `CF_ID` slide are such cases. The hierarchical file identifies fewer CMAs and uses broader categories for some variables. [Statistics Canada, hierarchical PUMF methodology](https://www.statcan.gc.ca/sites/default/files/media/14285-eng.pdf)
 :::
 
+# Putting the sources together {style="box-sizing: border-box;"}
+
+## Microdata and aggregated data
+
+:::: columns
+::: {.column width="48%"}
+**Microdata**
+
+One row per person, household, or sale.
+
+The individual and hierarchical PUMFs. `bca`, with one row per sale.
+:::
+
+::: {.column width="48%"}
+**Aggregated data**
+
+One row per place or date, already counted or averaged.
+
+The Census Profile. Most tables in the next deck.
+:::
+::::
+
+The Profile counts renters, and counts people aged 65 and over, in every tract. It cannot say how many renters are 65 and over. A PUMF can, but for no place smaller than a CMA.
+
+::: {.key-point}
+You can add microdata up to any group you choose. You cannot take an aggregate apart.
+:::
+
+::: notes
+- An aggregate is microdata that someone has summarised. Whoever publishes it chose the groups.
+- Statistics Canada also publishes some cross-tabulations, such as tenure by age of the primary household maintainer. They help only when their groups match the question.
+- `bca`, the sales file from decks 02 and 03, is microdata too. A home that sold three times has three rows: the unit is the sale, not the home.
+:::
+
+## Four ways data cover time
+
+::: small
+| Structure | Rows | Example |
+|---|---|---|
+| **Cross-section** | Many units at one date | People in the 2021 PUMF |
+| **Time series** | One unit at many dates | Vancouver CMA's rental vacancy rate, each October |
+| **Repeated cross-section** | Different units at each date | The 2016 and 2021 PUMFs. `bca`: the homes that sold each year |
+| **Panel** | The same units at each date | The same storefronts, surveyed every year |
+:::
+
+::: {.key-point}
+A question about change needs dates. A question about change for the same units needs a panel.
+:::
+
+::: notes
+- The vacancy rate is from CMHC's Rental Market Survey, in deck 05.
+- The storefront panel is from the example presentation "Is storefront recovery real?": vacancy among all surveyed storefronts and among the same storefronts differ.
+- The Census Profile for the same municipalities in 2016 and 2021 is a panel of places, as long as their boundaries did not change. "Comparing two censuses" lists what changes.
+:::
+
+## A repeated cross-section is not a panel
+
+```{r}
+#| label: sales-mix
+#| include: false
+bca <- readRDS("data/bca262.rds")
+strata_share <- bca |>
+  filter(juris_label == "City of Vancouver",
+         lubridate::year(sale_date) %in% c(2000, 2025)) |>
+  group_by(sale_year = lubridate::year(sale_date)) |>
+  summarise(sales = n(), strata_share = mean(act_use_cat == "Strata Res"))
+stopifnot(nrow(strata_share) == 2)
+```
+
+| Year | City of Vancouver sales in `bca` | Strata share of sales |
+|---|---|---|
+| 2000 | `r count_label(strata_share$sales[1])` | `r round(100 * strata_share$strata_share[1])`% |
+| 2025 | `r count_label(strata_share$sales[2])` | `r round(100 * strata_share$strata_share[2])`% |
+
+- The homes sold in 2025 are different homes from those sold in 2000, and a different mix.
+- A change in the median price mixes two things: prices changed, and the homes being sold changed.
+- The same holds for the PUMFs: the people sampled in 2021 are not the people sampled in 2016.
+
+::: {.key-point}
+Before you compare two dates, ask whether the units are the same.
+:::
+
+::: notes
+- The table counts sales by year and the share that were strata units.
+- `bca` has an identifier, `folioid`, that follows a home across sales from 2015. Deck 13 uses it to compare each home with its own earlier price.
+- For the PUMFs, a change in a CMA's median income mixes two things as well: residents' incomes changed, and people moved in and out.
+:::
+
 ## Comparing two censuses
 
 ```{r}
@@ -1774,6 +1862,38 @@ Ask the AI what it matched between the two years, and check each match.
 - Boundaries: matching tracts by `GeoUID` silently drops split tracts, which are often the fastest-growing areas. Two safer choices: compare municipalities, whose boundaries rarely change, or combine tracts into common areas (the `tongfen` package does this). Dissemination areas change more than tracts.
 - PUMF: the 2016 files use capitals for many columns. Category labels also change: the 2016 hierarchical file words the high school category "Secondary (high) school diploma or equivalency certificate", and "Ottawa – Gatineau" in 2016 is "Ottawa - Gatineau" in 2021. Stacked together, the two spellings become separate groups.
 - The practice slides in the Census Profile and hierarchical PUMF sections both include a 2016 comparison.
+:::
+
+## Surveys and administrative records
+
+:::: columns
+::: {.column width="48%"}
+**Surveys**
+
+Answers from a sample of people or buildings: the long-form census, CMHC's Rental Market Survey.
+
+- They ask what researchers want to know.
+- They are samples: weights, and noisy numbers for small groups.
+:::
+
+::: {.column width="48%"}
+**Administrative records**
+
+A by-product of running something: property sales, building permits, police reports, business licences.
+
+- They cover everyone in the system.
+- They hold only what the system needs.
+:::
+::::
+
+::: {.key-point}
+Ask what a source counts before you ask what it shows.
+:::
+
+::: notes
+- The PUMF is a survey: income, education, and immigration for each person, but 1 person in 37 and no location below the CMA. `bca` is a record: every sale, but nothing about the buyer.
+- CMHC withholds its least reliable survey estimates. Deck 05 maps the census tracts where a rent is published.
+- Decks 05 and 06 each end with a table of what their sources count and leave out.
 :::
 
 ## Which source would you open first?

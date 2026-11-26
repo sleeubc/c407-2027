@@ -86,7 +86,7 @@ A causal claim is only as good as its stand-in for what would have happened othe
 :::
 
 ::: {.notes}
-- Deck 06 said every finding is a comparison and listed what can make one unfair. This deck covers three designs that make a comparison fair enough to support the word "caused".
+- Deck 14 said every finding is a comparison and listed what can make one unfair. This deck covers three designs that make a comparison fair enough to support the word "caused".
 - The technical word for the unseen world is the counterfactual.
 :::
 
@@ -167,7 +167,7 @@ The comparison group stands in for what would have happened near the stations wi
 :::
 
 ::: {.notes}
-- This is the Port Mann calculation from deck 06 on house prices: before and after, for a group that was affected and a group that was not.
+- This is the Port Mann calculation from deck 14 on house prices: before and after, for a group that was affected and a group that was not.
 - The typical price is a geometric mean. The difference of the two changes is taken in logs, so it is close to, but not exactly, the gap between the two percentages.
 - The line opened on 17 August 2009. The "before" years end in 2004 because construction began in late 2005.
 :::
@@ -225,7 +225,7 @@ Name the event, the two groups, and the dates. Then ask these four questions bef
 :::
 
 ::: {.notes}
-- These are deck 06's alternative explanations applied to one design: timing, spillover, and composition.
+- These are deck 14's alternative explanations applied to one design: timing, spillover, and composition.
 - Spillover pushes the estimate toward zero here: if homes 1 km away also gained, the comparison group's change includes part of the effect.
 :::
 
@@ -241,7 +241,7 @@ What could break the comparison?
 :::
 
 ::: {.notes}
-A buyer who can switch between the two groups is the same problem as a driver who can switch bridges in deck 06.
+A buyer who can switch between the two groups is the same problem as a driver who can switch bridges in deck 14.
 :::
 
 # Regression discontinuity
@@ -406,7 +406,7 @@ run with my data, and the strongest objection. Do not write code yet.
 ```
 :::
 
-1. Run the prompt for your question from deck 04.
+1. Run the prompt for your question from deck 08.
 2. Is the key assumption believable? Write the objection in your own words.
 3. If no design fits, rewrite your question as a description, a measurement check, or a forecast.
 

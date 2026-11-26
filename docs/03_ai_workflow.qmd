@@ -216,9 +216,9 @@ A resale price gain ignores realtor commissions, Property Transfer Tax, renovati
 - Your manual check of one resold property and one data caveat you caught
 - One follow-up prompt you used, what it changed, and a note on AI assistance
 
-Bring **one question you would investigate next**. Lecture 04 will turn those questions into research designs.
+Bring **one question you would investigate next**. Lectures 04–07 show what data could answer it, and Lecture 08 will turn it into a research question.
 
 ::: {.notes}
 - Practice only, not graded. Students may bring an unfinished analysis if they can explain where they got stuck and what they tried.
-- The 2025 flipping-tax vs. interest-rate ambiguity is a natural bridge into Lecture 04 (research questions) and Lectures 06–07 (comparisons and causal designs).
+- The 2025 flipping-tax vs. interest-rate ambiguity is a natural bridge into Lecture 08 (research questions) and Lectures 14–15 (comparisons and causal designs).
 :::

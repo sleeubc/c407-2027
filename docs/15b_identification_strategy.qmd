@@ -25,7 +25,7 @@ format:
 
 ## Every causal paper names a problem and a solution
 
-- Deck 07 covered three designs. Today: how published papers on housing and cities use them.
+- Deck 15 covered three designs. Today: how published papers on housing and cities use them.
 - To **identify** an effect is to separate it from everything else that moves with it.
 
 | | |
@@ -38,7 +38,7 @@ A strategy answers one question: why was this place affected and that one not?
 :::
 
 ::: {.notes}
-- Deck 06 said every finding is a comparison. Deck 07 covered difference in differences, discontinuities, and instruments with the course data. This deck reads ten published papers for the same two things.
+- Deck 14 said every finding is a comparison. Deck 15 covered difference in differences, discontinuities, and instruments with the course data. This deck reads ten published papers for the same two things.
 - Students will be asked the same question about their own project: what is your comparison, and why is it fair?
 - The papers are listed with links on the last slide.
 :::
@@ -59,7 +59,7 @@ The challenge is the reason a sceptic gives for not believing the obvious compar
 
 ::: {.notes}
 - The technical names are selection, omitted variables (or confounding), and reverse causation. Papers group all three under the word endogeneity.
-- Deck 06's alternative explanations (timing, spillover, composition) are what can go wrong after you have a strategy. These three are why you need one.
+- Deck 14's alternative explanations (timing, spillover, composition) are what can go wrong after you have a strategy. These three are why you need one.
 - One case can have more than one reason. Rent-controlled buildings are older (a bundle), and tenants who want to stay choose them (someone chose).
 :::
 
@@ -83,7 +83,7 @@ The paper is Asquith, Mast and Reed (2023), in the second section.
 ## A strategy finds differences nobody chose for that reason
 
 ::: {.small}
-| Where the comparison comes from | Why one unit and not another | Design (deck 07) | Papers today |
+| Where the comparison comes from | Why one unit and not another | Design (deck 15) | Papers today |
 |---|---|---|---|
 | **A lottery** | Chance | Experiment | Moving to Opportunity |
 | **An event with a date** | It reached some places and not others | Difference in differences | A subway, new apartments, purchase limits, school catchments |
@@ -97,7 +97,7 @@ Good variation comes from a decision that had nothing to do with the outcome you
 
 ::: {.notes}
 - "Variation" is the papers' word for differences across units in who was affected.
-- An event does not need to hit places at random. Difference in differences allows the two groups to differ in levels, as long as they would have moved together (deck 07's parallel trends).
+- An event does not need to hit places at random. Difference in differences allows the two groups to differ in levels, as long as they would have moved together (deck 15's parallel trends).
 :::
 
 ## Four things to find in any paper
@@ -112,7 +112,7 @@ The abstract and the introduction usually state all four. You can find them with
 :::
 
 ::: {.notes}
-- Deck 04 separated topic, question, and thesis. The question and the finding (the thesis) come from there; the challenge, strategy, and assumption are new.
+- Deck 08 separated topic, question, and thesis. The question and the finding (the thesis) come from there; the challenge, strategy, and assumption are new.
 - An agent can summarize a paper in seconds. Ask it for these four things, then check its answer against the introduction: agents often repeat the finding and skip the assumption.
 :::
 
@@ -172,7 +172,7 @@ Chance decided who got the offer, so the two groups are alike in everything else
 :::
 
 ::: {.notes}
-- This is the real case behind deck 07's slide "The ideal is a lottery".
+- This is the real case behind deck 15's slide "The ideal is a lottery".
 - Earlier studies of the same experiment found no effect on the earnings of adults and older youth. The gain appears only when children are split by their age at the move: an average can hide an effect.
 - A follow-up experiment in Seattle and King County (Bergman et al., 2024) asked why so few families move: help with the housing search raised the share moving to high-opportunity areas from 15% to 53%.
 :::
@@ -190,12 +190,12 @@ Chance decided who got the offer, so the two groups are alike in everything else
 - **Finding.** Prices near the stations rose 8%, about $5.5 billion in new value. Property taxes recover about 30% of it, less than the subway cost.
 
 ::: {.key-point}
-This is deck 07's Canada Line comparison in a published paper. A comparison group must be near enough to be alike and far enough to be unaffected.
+This is deck 15's Canada Line comparison in a published paper. A comparison group must be near enough to be alike and far enough to be unaffected.
 :::
 
 ::: {.notes}
-- The affected group is the land between First and Third Avenues, from 59th to 100th Street. The paper says its choice of groups trades off a small effect on the comparison group against similarity in what drives values: spillover against comparability, as with the 800 m and 2 km rings in deck 07.
-- The "after" period starts four years before the opening, because by 2013 there was little doubt the line would be finished. That is deck 07's anticipation problem.
+- The affected group is the land between First and Third Avenues, from 59th to 100th Street. The paper says its choice of groups trades off a small effect on the comparison group against similarity in what drives values: spillover against comparability, as with the 800 m and 2 km rings in deck 15.
+- The "after" period starts four years before the opening, because by 2013 there was little doubt the line would be finished. That is deck 15's anticipation problem.
 - The second question is one students like: should owners near the stations pay for the subway?
 :::
 
@@ -237,7 +237,7 @@ An earlier study that compared cities reported an 18% fall in prices. Ask who th
 ::: {.notes}
 - The four cities are Chengdu, Guangzhou, Hefei, and Qingdao; the data are developers' sales of new units. Of the 30 Tier 1 and Tier 2 cities, 29 adopted restrictions, so a comparison across cities sets important cities against less important ones.
 - The earlier study is Cao et al. (2015), as cited in the paper: an 18% decline in prices and a 60% decline in sales over four quarters.
-- The authors say their own comparison is not perfect: districts were not chosen at random. A buyer can also switch districts, the spillover from deck 07's Empty Homes Tax quick check.
+- The authors say their own comparison is not perfect: districts were not chosen at random. A buyer can also switch districts, the spillover from deck 15's Empty Homes Tax quick check.
 - The result speaks to British Columbia's foreign buyer and speculation taxes.
 :::
 
@@ -257,7 +257,7 @@ A check on earlier trends can shrink your result. The authors reported it anyway
 
 ::: {.notes}
 - The new boundaries took effect in January 2001. The paper uses repeat sales, two sales of the same home, so fixed features of the home and the neighbourhood drop out.
-- This is deck 07's parallel-trends question in a published Vancouver paper, with sales data like the course's.
+- This is deck 15's parallel-trends question in a published Vancouver paper, with sales data like the course's.
 - Black (1999) asks the same question where the boundary stays put: houses on either side of an attendance boundary. Her estimate is about half of what an ordinary regression gives.
 :::
 
@@ -274,13 +274,13 @@ A check on earlier trends can shrink your result. The authors reported it anyway
 - **Finding.** Tenants became 20% less likely to move. Landlords cut rental supply by 15%, by selling to owner-occupants and redeveloping, which likely raised market rents.
 
 ::: {.key-point}
-The line is a construction year, fixed long before the 1994 vote, so no owner could pick a side. Ontario's 15 November 2018 exemption (deck 07) draws the same kind of line.
+The line is a construction year, fixed long before the 1994 vote, so no owner could pick a side. Ontario's 15 November 2018 exemption (deck 15) draws the same kind of line.
 :::
 
 ::: {.notes}
 - The comparison group is small multi-family buildings built from 1980 to 1990.
 - The paper follows both tenants and landlords. That is how it shows a policy helping the people it covers and still working against its own goal.
-- With Ontario's rule, a developer can time a building to finish after the date. Deck 07 called this sorting.
+- With Ontario's rule, a developer can time a building to finish after the date. Deck 15 called this sorting.
 :::
 
 ## Is school construction worth its cost?
@@ -335,7 +335,7 @@ The question started as a COMM 407 presentation. Its check is one you can copy: 
 - **Finding.** Driving rises one for one with interstate highway capacity. New roads fill up.
 
 ::: {.key-point}
-Ask deck 07's second condition of each map: does it have another route to today's traffic, other than through roads?
+Ask deck 15's second condition of each map: does it have another route to today's traffic, other than through roads?
 :::
 
 ::: {.notes}
@@ -403,13 +403,13 @@ For each paper, name where the comparison comes from: a lottery, an event with a
 :::
 
 ::: {.warning}
-Borrow the comparison, then ask deck 07's questions of it. What else changed on that date, or at that line?
+Borrow the comparison, then ask deck 15's questions of it. What else changed on that date, or at that line?
 :::
 
 ::: {.notes}
 - `bca` has each sale's date, price, and coordinates, which is what the first three rows need. The student adds the address and date of the arrival, or a boundary file.
 - TODO: Before suggesting a British Columbia price threshold, confirm which ones raise the whole tax bill at a single price (as the mansion tax does) and which only raise the rate on the amount above it.
-- Deck 06's Port Mann toll is an event with a date; deck 07's Empty Homes Tax quick check is a policy that covers some places.
+- Deck 14's Port Mann toll is an event with a date; deck 15's Empty Homes Tax quick check is a policy that covers some places.
 :::
 
 ## No natural experiment? Find a prediction only one story makes
@@ -426,8 +426,8 @@ Among health care workers it does: the premium is negative for dentists and opto
 :::
 
 ::: {.notes}
-- Lee (2010), "Ability sorting and consumer city", *Journal of Urban Economics*. This is deck 04's explanation question.
-- Deck 07 ended with "Many good projects make no causal claim". This is a third option between a causal design and a description.
+- Lee (2010), "Ability sorting and consumer city", *Journal of Urban Economics*. This is deck 08's explanation question.
+- Deck 15 ended with "Many good projects make no causal claim". This is a third option between a causal design and a description.
 :::
 
 ## State your strategy in four sentences
@@ -446,7 +446,7 @@ If you cannot finish the third sentence, you do not have a causal design yet.
 :::
 
 ::: {.notes}
-- The filled column is deck 07's Canada Line example.
+- The filled column is deck 15's Canada Line example.
 - A pair that cannot finish the third sentence should describe instead of claiming a cause. The practice on the next slide ends there.
 - These four sentences belong in the question paragraph and in the 15-minute meeting, where students bring the strongest objection to their question.
 :::
@@ -464,14 +464,14 @@ Do not write code yet.
 ```
 :::
 
-1. Write the four sentences for your question from deck 04.
+1. Write the four sentences for your question from deck 08.
 2. Run the prompt. Which reason is "someone chose", "a bundle", or "the outcome drives the cause"?
 3. Rewrite your fourth sentence to answer the strongest reason.
 4. If no comparison survives, restate your question as a description.
 
 ::: {.notes}
 - About 15 minutes. TODO: The prompt is untested.
-- Step 4 is a good outcome, as in deck 07's practice.
+- Step 4 is a good outcome, as in deck 15's practice.
 - For homework, each pair can pick one paper from the last slide and write its four sentences from the abstract and introduction.
 :::
 
