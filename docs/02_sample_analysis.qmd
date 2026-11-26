@@ -493,7 +493,7 @@ bca <- read_rds("data/bca262.rds")
 
 ## Paths start from c407, not from scripts
 
-Your `.qmd` file is in `scripts/`, yet the render found `data/bca262.rds`. `_quarto.yml` tells Quarto to run code from the `c407` folder:
+Your `.qmd` file is in `scripts/`. By default, Quarto renders a document from its own folder, where `data/bca262.rds` does not exist. `_quarto.yml` tells Quarto to run code from the `c407` folder instead:
 
 ```yaml
 project:
@@ -502,6 +502,11 @@ project:
 
 ::: {.key-point}
 In every document, paths start from `c407`, whether you run a chunk or render the whole file.
+:::
+
+::: {.notes}
+- Without this setting, running a chunk would still work, because the R session starts in `c407`, but rendering would fail, because it starts in `scripts/`. That is the "works when I run it but fails when I render" case from the rendering section.
+- A `.qmd` outside the course folder follows the default. Do not fix it with `../data/` or `setwd()`; add the same setting to that project's `_quarto.yml`.
 :::
 
 ## Relative paths keep working when the folder moves
