@@ -71,6 +71,50 @@ homes
 
 Type this into your `.qmd` and run it. There are six sales, and the price of sale 5 is missing.
 
+## DataCamp's code and this course's code
+
+::: {.small}
+| DataCamp writes | This course writes | What to know |
+|---|---|---|
+| `%>%` | `|>` | Both are the pipe |
+| `group_by(type) %>% summarize(...)` | `summarise(..., .by = type)` | `.by` groups for one step only |
+| `group_by(type) %>% mutate(...) %>% ungroup()` | `mutate(..., .by = type)` | `.by` needs no `ungroup()` |
+| `summarize()` | `summarise()` | Two spellings of one function |
+:::
+
+::: {.key-point}
+Agents write both styles, sometimes in one script. Read each pair as the same code.
+:::
+
+::: {.notes}
+- `|>` is part of R since version 4.1; `%>%` comes from the magrittr package, which the tidyverse loads. `.by` arrived in dplyr 1.1 in 2023, after the DataCamp courses were written.
+- Deck 12 adds one more pair: `by = c("a" = "b")` in DataCamp, `join_by(a == b)` here.
+- The DataCamp assignments page lists all the pairs.
+:::
+
+## Try both styles
+
+:::: {.columns .small}
+::: {.column width="49%"}
+```{r}
+#| label: style-datacamp
+homes %>%
+  group_by(type) %>%
+  summarize(sales = n())
+```
+:::
+
+::: {.column width="49%"}
+```{r}
+#| label: style-course
+homes |>
+  summarise(sales = n(), .by = type)
+```
+:::
+::::
+
+The same counts. Two differences: `group_by()` sorts the groups, so Condo comes first, while `.by` keeps the order in which the types appear. With two grouping columns, `group_by()` also leaves the result grouped (Trap 5).
+
 # Missing values
 
 ## Trap 1: a comparison with NA gives NA

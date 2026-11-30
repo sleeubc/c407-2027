@@ -254,7 +254,7 @@ stations |>
 :::
 ::::
 
-Oakridge has two stations, so its sale matched twice. Any average or count over the joined rows now counts it twice. `join_by()` names both key columns, the left table's first.
+Oakridge has two stations, so its sale matched twice. Any average or count over the joined rows now counts it twice. `join_by()` names both key columns, the left table's first. DataCamp writes the same key as `by = c("neigh" = "geo_local_area")`.
 
 ## Trap 5: R checks the keys only if you ask
 

@@ -45,6 +45,17 @@ Do the chapters in the order listed.
 - Grades are based on the number of completed chapters.
 - Each assignment has a one-day grace period.
 
-## The pipe
+## How the course's code differs from DataCamp's
 
-The course decks write the pipe as `|>`. If a DataCamp exercise writes `%>%`, read it the same way: both pass the result on the left into the function on the right.
+DataCamp's courses were written a few years ago, so some of their code looks different from the code in the course decks and from what an agent writes today. Each pair below does the same thing. You need to read both.
+
+| DataCamp may write | The course decks write | What to know |
+|---|---|---|
+| `sales %>% filter(...)` | `sales |> filter(...)` | Both are the pipe: the result on the left goes into the function on the right. |
+| `group_by(type) %>% summarize(avg = mean(price))` | `summarise(avg = mean(price), .by = type)` | `.by` groups for that one step only, so the result is not grouped. After `group_by()`, the result can stay grouped. |
+| `group_by(type) %>% mutate(share = price / sum(price)) %>% ungroup()` | `mutate(share = price / sum(price), .by = type)` | The same: `.by` needs no `ungroup()`. |
+| `summarize()`, `color` | `summarise()`, `colour` | Two spellings of the same function or argument. |
+| `left_join(stations, by = c("neigh" = "geo_local_area"))` | `left_join(stations, by = join_by(neigh == geo_local_area))` | Both name the key column in each table, the left table's first. |
+| `map(x, ~ mean(.x))` | `map(x, \(v) mean(v))` | Two ways to write a short function inside `map()`. |
+
+Deck 11 shows the first three with an example you can run.
