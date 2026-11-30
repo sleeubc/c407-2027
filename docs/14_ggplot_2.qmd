@@ -53,9 +53,9 @@ van17 <- bca |>
   mutate(price_m = price / 1e6)
 ```
 
-`avg_price` is from deck 14. `van17` holds City of Vancouver sales in 2017, with `price_m` in millions.
+`avg_price` is the average sale price by type and year. `van17` holds City of Vancouver sales in 2017, with `price_m` in millions.
 
-In deck 14, `ggplot()`, `aes()`, and `geom_*()` decided what is drawn. This deck covers the functions around them. A few of those change what a chart says, not only how it looks.
+In deck 13, `ggplot()`, `aes()`, and `geom_*()` decided what is drawn. This deck covers the functions around them. A few of those change what a chart says, not only how it looks.
 
 ## geom_line() joins the points within each group
 
@@ -83,7 +83,7 @@ ggplot(avg_price,
 :::
 ::::
 
-Left: with no groups, the line joins every point in year order. Right: `group` splits the line, as `group_by()` splits rows. In deck 14, `colour = act_use_cat` did the same: a text column in `colour` also sets the group.
+Left: with no groups, the line joins every point in year order. Right: `group` splits the line, as `group_by()` splits rows. In deck 13, `colour = act_use_cat` did the same: a text column in `colour` also sets the group.
 
 ::: {.notes}
 - A numeric column in `colour` does not set the group, so it does not split the line.

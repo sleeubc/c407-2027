@@ -1,0 +1,380 @@
+---
+title: "Traps in one table"
+subtitle: "COMM 407 · Missing values, filters, groups, and averages"
+author: "Sanghoon Lee"
+date: today
+date-format: "D MMMM YYYY"
+params:
+  answers: true
+format:
+  revealjs:
+    theme: [simple, c407_revealjs.scss]
+    slide-number: c/t
+    transition: fade
+    background-transition: fade
+    center: false
+    width: 1280
+    height: 720
+    margin: 0.08
+    navigation-mode: linear
+    controls: true
+    progress: true
+    history: false
+    hash: true
+    link-external-newwindow: true
+    code-line-numbers: false
+execute:
+  eval: true
+  echo: true
+  error: true
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(comment = NA)
+```
+
+## DataCamp taught the verbs. This class is about wrong answers.
+
+- An agent writes `filter()`, `group_by()`, and `summarise()` without mistakes in the syntax.
+- The mistakes that matter give no error. The code runs, and the number is wrong.
+- Today: eight traps in one table. Each starts with a small example you can type and run.
+
+::: {.key-point}
+For every slide: read the code, predict the result, then run it. If you were wrong, find out why before you move on.
+:::
+
+::: {.notes}
+- This deck replaces the decks on data structures and dplyr. Students learned the verbs in COMM 205 and reviewed them in DataCamp Assignments 1 and 2. Class time goes to what DataCamp's exercises do not show: code that runs on clean data but fails on real data.
+- The exams ask students to read code, predict what it returns, and find what is wrong. Every example here has that form.
+:::
+
+## A small table to practise on
+
+::: {.small}
+```{r}
+#| label: homes
+library(tidyverse)
+
+homes <- tibble(
+  id    = 1:6,
+  type  = c("House", "House", "Condo", "Condo", "Condo", "House"),
+  year  = c(2024, 2024, 2024, 2025, 2025, 2025),
+  price = c(1500000, 1700000, 800000, 600000, NA, 1900000)
+)
+homes
+```
+:::
+
+Type this into your `.qmd` and run it. There are six sales, and the price of sale 5 is missing.
+
+# Missing values
+
+## Trap 1: a comparison with NA gives NA
+
+How many homes sold for more than $1 million? Predict each result.
+
+::: {.small}
+```{r}
+#| label: na-compare
+homes$price > 1000000
+sum(homes$price > 1000000)
+sum(homes$price > 1000000, na.rm = TRUE)
+```
+:::
+
+R cannot tell whether a missing price is above $1 million, so the answer for that row is `NA`, and so is the sum.
+
+::: {.warning}
+`na.rm = TRUE` drops the missing values. Count them first: `sum(is.na(homes$price))`.
+:::
+
+## Trap 2: an average of the rows that have a value
+
+::: {.small}
+```{r}
+#| label: na-mean
+mean(homes$price)
+mean(homes$price, na.rm = TRUE)
+
+homes |>
+  summarise(avg_price = mean(price, na.rm = TRUE), sales = n(),
+            with_price = sum(!is.na(price)), .by = type)
+```
+:::
+
+The condo average comes from two of the three condos. `n()` counts rows, not the values that went into the average.
+
+::: {.notes}
+When an agent writes `na.rm = TRUE`, ask how many rows it dropped and whether they differ from the rest.
+:::
+
+## Trap 3: filter() silently drops missing values
+
+::: {.small}
+```{r}
+#| label: na-filter-toy
+nrow(homes)
+homes |> filter(price < 1000000 | price >= 1000000) |> nrow()
+```
+:::
+
+The two conditions cover every possible price, yet a row disappears: a missing price meets neither condition.
+
+The same thing in the BC Assessment sales:
+
+::: {.small}
+```{r}
+#| label: na-filter
+bca <- read_rds("data/bca265.rds")
+sum(is.na(bca$floorarea))
+nrow(bca) - nrow(bca |> filter(floorarea < 1000 | floorarea >= 1000))
+```
+:::
+
+## Trap 4: a typo returns zero rows, not an error
+
+::: {.small}
+```{r}
+#| label: typo
+homes |> filter(type == "condo") |> nrow()
+homes |> count(type)
+```
+:::
+
+`"condo"` is not `"Condo"`. R finds no match and returns an empty table. Every later step then runs on zero rows.
+
+::: {.warning}
+Check the exact values with `count()` before you filter, and count the rows after every filter.
+:::
+
+## Try it: the sales file
+
+Use `bca`. Predict first, then run.
+
+1. An agent wrote `bca |> filter(act_use_cat == "Strata") |> nrow()`. What does it return? Find the right value with `count()`.
+2. How many sales have a missing `floorarea`? What share of all sales is that?
+3. What does `mean(bca$floorarea)` return? Fix it, and say how many sales the average leaves out.
+
+## Answer
+
+::: {.small}
+```{r include=params$answers}
+#| label: try-1
+bca |> filter(act_use_cat == "Strata") |> nrow()
+bca |> count(act_use_cat)
+bca |> summarise(missing = sum(is.na(floorarea)), share = mean(is.na(floorarea)),
+                 avg = mean(floorarea, na.rm = TRUE))
+```
+:::
+
+The value is `"Strata Res"`. `mean(bca$floorarea)` returns `NA`; with `na.rm = TRUE`, the average leaves out the sales counted under `missing`.
+
+# Groups and order
+
+## Trap 5: summarise() removes one level of grouping
+
+:::: {.columns .small}
+::: {.column width="50%"}
+```{r}
+#| label: groups
+yearly <- homes |>
+  group_by(type, year) |>
+  summarise(avg = mean(price, na.rm = TRUE))
+yearly
+```
+:::
+
+::: {.column width="48%"}
+```{r}
+#| label: groups-share
+yearly |>
+  mutate(share = avg / sum(avg))
+```
+:::
+::::
+
+::: {.key-point}
+`yearly` is still grouped by `type`, so the shares sum to 1 within each type. Add `.groups = "drop"` to `summarise()`, or call `ungroup()`.
+:::
+
+## Trap 6: lag() depends on the order of the rows
+
+:::: {.columns .small}
+::: {.column width="49%"}
+```{r}
+#| label: lag-right
+yearly |>
+  ungroup() |>
+  arrange(type, year) |>
+  mutate(growth = avg / lag(avg) - 1,
+         .by = type)
+```
+:::
+
+::: {.column width="49%"}
+```{r}
+#| label: lag-wrong
+yearly |>
+  ungroup() |>
+  arrange(desc(year)) |>
+  mutate(growth = avg / lag(avg) - 1,
+         .by = type)
+```
+:::
+::::
+
+::: {.warning}
+`lag()` takes the row above, whatever it is. On the right, the rows are sorted newest first, so the sign flips. Before `lag()`, `first()`, or `nth()`, check the sort order and look for missing years.
+:::
+
+::: {.notes}
+Without `.by = type`, the first house row would be compared with the last condo row.
+:::
+
+## Trap 7: the last year may be incomplete
+
+::: {.small}
+```{r}
+#| label: partial-year
+bca |>
+  mutate(sale_year = year(sale_date)) |>
+  filter(sale_year >= 2023) |>
+  summarise(sales = n(), last_sale = max(sale_date), .by = sale_year) |>
+  arrange(sale_year) |>
+  mutate(change = sales / lag(sales) - 1)
+```
+:::
+
+The file ends on `r paste(mday(max(bca$sale_date)), format(max(bca$sale_date), "%B %Y"))`. The fall in 2026 is a short year, not a collapse in sales.
+
+::: {.warning}
+Check the first and last date of every year you compare. Drop incomplete years, or compare the same months in each year.
+:::
+
+## Trap 8: an average can fall while every type rises
+
+::: {.small}
+```{r}
+#| label: mix-toy
+mix <- tibble(
+  year  = c(2024, 2024, 2024, 2025, 2025, 2025, 2025),
+  type  = c("House", "House", "Condo", "House", "Condo", "Condo", "Condo"),
+  price = c(2000000, 2000000, 800000, 2100000, 850000, 850000, 850000)
+)
+```
+:::
+
+:::: {.columns .small}
+::: {.column width="40%"}
+```{r}
+#| label: mix-toy-all
+mix |>
+  summarise(avg = mean(price),
+            .by = year)
+```
+:::
+
+::: {.column width="58%"}
+```{r}
+#| label: mix-toy-type
+mix |>
+  summarise(avg = mean(price),
+            .by = c(type, year))
+```
+:::
+::::
+
+Both types rose, yet the average fell: in 2025, three of the four sales were condos.
+
+## The same trap in real sales
+
+::: {.small}
+```{r}
+#| label: mix-shift
+bca |>
+  filter(year(sale_date) %in% 2016:2017) |>
+  group_by(sale_year = year(sale_date)) |>
+  summarise(all = mean(price),
+            sf = mean(price[act_use_cat == "S/F Res"]),
+            strata = mean(price[act_use_cat == "Strata Res"]),
+            sf_share = mean(act_use_cat == "S/F Res"))
+```
+:::
+
+```{r}
+#| label: mix-shift-numbers
+#| include: false
+mix_real <- bca |>
+  filter(year(sale_date) %in% 2016:2017) |>
+  group_by(sale_year = year(sale_date)) |>
+  summarise(sf_share = mean(act_use_cat == "S/F Res"))
+```
+
+::: {.key-point}
+Both types rose in 2017, yet the average fell: single-family homes dropped from `r round(100 * mix_real$sf_share[1])`% to `r round(100 * mix_real$sf_share[2])`% of sales. An average describes the mix of homes sold. Compare within types, or use a regression (deck 10).
+:::
+
+# Practice
+
+## Practice: find what is wrong
+
+An agent was asked: "How did the average floor area of homes sold change from 2025 to 2026, by type?"
+
+::: {.small}
+```{r}
+#| label: practice-code
+#| eval: false
+bca |>
+  group_by(act_use_cat, sale_year = year(sale_date)) |>
+  summarise(avg_area = mean(floorarea)) |>
+  arrange(desc(sale_year)) |>
+  mutate(change = avg_area / lag(avg_area) - 1) |>
+  filter(sale_year == 2026)
+```
+:::
+
+1. Without running it, name three traps from today in this code.
+2. Run it. What does it return?
+3. Fix it, and state what the answer still leaves out.
+
+## Answer
+
+::: {.small}
+```{r include=params$answers}
+#| label: practice-answer
+bca |>
+  mutate(sale_year = year(sale_date)) |>
+  filter(month(sale_date) <= 5, sale_year %in% 2025:2026) |>   # same months
+  summarise(avg_area = mean(floorarea, na.rm = TRUE), missing = sum(is.na(floorarea)),
+            .by = c(act_use_cat, sale_year)) |>
+  arrange(act_use_cat, sale_year) |>
+  mutate(change = avg_area / lag(avg_area) - 1, .by = act_use_cat)
+```
+:::
+
+- **Missing values:** `mean(floorarea)` returns `NA` for any group with a missing floor area.
+- **Order:** sorted newest first, `lag()` compares 2026 with nothing and 2025 with 2026.
+- **A short year:** 2026 ends in June, so compare January to May in both years.
+
+::: {.notes}
+Still left out: the sales with no floor area, and the mix of homes within each type. The original code is also still grouped by `act_use_cat` after `summarise()`, which is what makes its `lag()` work within each type.
+:::
+
+## A checklist for one table
+
+| Before you trust a number | Check |
+|---|---|
+| Missing values | `sum(is.na(x))` before any `na.rm = TRUE` |
+| A filter | `count()` the values first; count rows after |
+| A grouped summary | Is the result still grouped? |
+| `lag()`, `first()`, `nth()` | The sort order, and gaps in the years |
+| A comparison of years | The first and last date of each year |
+| An average over time | Did the mix of units change? |
+
+::: {.key-point}
+Ask your agent to report these checks with its answer. Then read them.
+:::

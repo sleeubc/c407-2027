@@ -92,7 +92,7 @@ ggplot(condo, aes(price)) +
 A few sales near `r scales::label_dollar(scale = 1e-6, suffix = " million", accuracy = 1)(max(condo$price))` stretch the axis. What are they, and are all sales market sales?
 
 ::: {.notes}
-`scale_x_log10()` puts the axis on a log scale, so that $500,000 to $1 million takes as much room as $1 million to $2 million. Deck 16 covers scales.
+`scale_x_log10()` puts the axis on a log scale, so that $500,000 to $1 million takes as much room as $1 million to $2 million. Deck 14 covers scales.
 :::
 
 ## Check the extremes
@@ -191,7 +191,7 @@ feols(log(price) ~ log(floorarea) + bedrooms + total_bath + age + type,
 The sign flips: now the coefficient compares condos with townhouses.
 
 ::: {.notes}
-`fct_relevel()` turns `type` into a factor, a column of categories with a fixed order of levels, and puts "Townhouse" first. Deck 16 covers factors and their level order.
+`fct_relevel()` turns `type` into a factor, a column of categories with a fixed order of levels, and puts "Townhouse" first. Deck 14 covers factors and their level order.
 :::
 
 ## Fixed effects compare like with like

@@ -97,7 +97,7 @@ tm_shape(ct) +
 tmap has no `aes()`. A column name, such as `"transit_pct"`, is mapped and gets a legend. Any other value, such as `"blue"`, is a setting. A misspelled column name stops with an error.
 
 ::: {.notes}
-- In ggplot, *where* you write it decides: inside or outside `aes()` (deck 14). In tmap, *what* you write decides. Deck 14's trap, `aes(colour = "blue")` turning a constant into a legend, cannot happen in tmap.
+- In ggplot, *where* you write it decides: inside or outside `aes()` (deck 13). In tmap, *what* you write decides. Deck 13's trap, `aes(colour = "blue")` turning a constant into a legend, cannot happen in tmap.
 - If the data had a column named `blue`, `fill = "blue"` would map that column: a column name wins over a colour.
 :::
 
