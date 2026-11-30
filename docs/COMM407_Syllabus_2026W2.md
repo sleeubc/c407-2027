@@ -18,7 +18,7 @@ format:
     keep-typ: false
 ---
 
-<!-- TODO: Updated from the 2025W2 syllabus on 2026-11-29. Still to confirm: sections, class times and room; grade weights; DataCamp chapters and due dates; the GenAI rule for DataCamp; the midterm room; the cost of a coding agent's plan; how long presentation recordings are kept; and the research project dates that research_project.md also marks TODO. The Sauder and UBC policy sections are copied unchanged from the 2025W2 template; check them against the 2026W2 template. -->
+<!-- TODO: Updated from the 2025W2 syllabus on 2026-11-29. Still to confirm: sections, class times and room; grade weights; the GenAI rule for DataCamp; the midterm room; the cost of a coding agent's plan; how long presentation recordings are kept; and the research project dates that research_project.md also marks TODO. The Sauder and UBC policy sections are copied unchanged from the 2025W2 template; check them against the 2026W2 template. -->
 
 ## Course information
 
@@ -95,7 +95,7 @@ TODO: Confirm the weights. The research project here takes the 30% that the indi
 ### Details of assessments
 
 - **Participation (10%):** Based on attendance, adherence to deadlines, and quality of contributions. Engagement on Piazza is encouraged. Misuse of iClicker (e.g., polling outside class) will be considered an academic misconduct.
-- **DataCamp assignments (10%):** Due TODO. Grades will be given based on the number of completed chapters.
+- **DataCamp assignments (10%):** Four assignments, with twelve chapters in total, due Sun Jan 17, Jan 31, Feb 14, and Mar 14. Grades will be given based on the number of completed chapters. See the [DataCamp assignments page](DataCamp.html) for the chapters.
 - **Research project (30%):** In pairs, develop an original research question about real estate, urban economics, or urban public policy, and answer it with your own analysis in R. Register your pair by Fri Jan 29 and your question, with one figure, by Fri Feb 5; each pair then meets the instructor for 15 minutes in the week of Feb 8. Slides (PDF) and code (a Quarto `.qmd` that renders) are due Thu Mar 25, 11:59 pm. Presentations are on Mar 30, Apr 1, Apr 6, and Apr 8: 10 minutes plus 5 minutes of questions, including at least one question about your code. Story and evidence are graded for the pair; defence and delivery for each member. Presentations are video-recorded for grading only. GenAI permitted with attribution. See the [research project page](research_project.html) for the requirements and criteria. TODO: confirm the registration, meeting and submission dates.
 - **Midterm exam (20%):** Tue Mar 2, 7 pm, TODO: room. No class that day. Lockdown browser required. GenAI prohibited.
 - **Final exam (30%):** Scheduled during the formal exam period, Apr 16–27 (date TBA). Lockdown browser required. GenAI prohibited.
