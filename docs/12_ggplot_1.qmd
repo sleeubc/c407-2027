@@ -57,16 +57,16 @@ ggplot() +
 ```{r}
 #| label: kerr17
 library(tidyverse)
-bca <- read_rds("data/bca262.rds")
+bca <- read_rds("data/bca265.rds")
 
 kerr17 <- bca |>
-  filter(neigh_label == "Kerrisdale", year(sale_date) == 2017) |>
+  filter(neigh_id == 200005, year(sale_date) == 2017) |>
   mutate(price_m = price / 1e6)
 kerr17 |> select(floorarea, price_m, act_use_cat, bedrooms) |> head(4)
 ```
 :::
 
-`kerr17` holds the `r nrow(kerr17)` sales in one Vancouver neighbourhood in one year: few enough to see every point. `price_m` is the price in millions of dollars.
+`kerr17` holds the `r nrow(kerr17)` sales in Kerrisdale (BC Assessment neighbourhood ID 200005) in 2017. `price_m` is the price in millions of dollars.
 
 ## geom_point() shows a relationship {.nostretch}
 

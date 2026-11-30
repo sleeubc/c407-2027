@@ -208,7 +208,7 @@ The first year of each type has no previous row, so `lag()` returns `NA`.
 
 ```{r}
 #| label: avg-price
-bca <- read_rds("data/bca262.rds")
+bca <- read_rds("data/bca265.rds")
 
 avg_price <- bca |>
   mutate(sale_year = year(sale_date)) |>
@@ -281,7 +281,7 @@ bca |>
 ```
 
 ::: {.warning}
-The file ends on `r paste(mday(max(bca$sale_date)), format(max(bca$sale_date), "%B %Y"))`. On a chart by year, 2026 looks like a collapse in sales, and its average covers only winter sales. Drop incomplete years, or compare the same months in each year.
+The file ends on `r paste(mday(max(bca$sale_date)), format(max(bca$sale_date), "%B %Y"))`. On a chart by year, 2026 looks like a collapse in sales, and its average covers only part of the year. Drop incomplete years, or compare the same months in each year.
 :::
 
 ## An average can fall while every type rises

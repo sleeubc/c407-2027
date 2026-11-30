@@ -245,7 +245,7 @@ Read a pipeline one step at a time, top to bottom.
 
 ```{r}
 #| label: na-filter
-bca <- read_rds("data/bca262.rds")
+bca <- read_rds("data/bca265.rds")
 sum(is.na(bca$floorarea))
 
 nrow(bca)

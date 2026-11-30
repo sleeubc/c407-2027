@@ -132,7 +132,11 @@ library(tidyverse)
 
 ```{{r}}
 #| label: data
-bca <- read_rds("data/bca262.rds")
+metro <- c(200, 216, 220, 221, 224, 225, 236, 301, 305, 306,
+           311, 312, 316, 319, 320, 321, 326, 328, 403, 501,
+           504, 537, 631, 736, 739, 743, 744, 745)
+bca <- read_rds("data/bca265.rds") |>
+  filter(juris_id %in% metro, year(sale_date) >= 2000)
 avg_price <- bca |>
   group_by(sale_year = year(sale_date)) |>
   summarise(avg_price = mean(price, na.rm = TRUE))
@@ -150,7 +154,7 @@ avg_price_plot <- ggplot(avg_price,
   geom_point() +
   scale_y_continuous(labels = scales::label_dollar()) +
   labs(x = NULL, y = "Average sale price",
-       caption = "2026: January to early March only")
+       caption = "2026: January to 17 June only")
 avg_price_plot
 ```
 ````
@@ -200,7 +204,7 @@ Inspect objects in **Session → Variables** or the **Console**, not inside your
 :::
 
 ::: {.notes}
-- Have students check `avg_price` in **Session → Variables** or the Console (`avg_price |> tail(4)`) to see that 2026 is partial (data end 11 March 2026).
+- Have students check `avg_price` in **Session → Variables** or the Console (`avg_price |> tail(4)`) to see that 2026 is partial (data end 17 June 2026).
 - Sorting or filtering in the Data Explorer is only for looking — it does not modify `bca`.
 - `View()` does nothing when a document renders, so keep it in the Console.
 - These objects live only in your current R session: restarting R clears them, and rendering starts fresh (next section).
@@ -267,7 +271,11 @@ library(tidyverse)
 
 ```{{r}}
 #| label: data
-bca <- read_rds("data/bca262.rds")
+metro <- c(200, 216, 220, 221, 224, 225, 236, 301, 305, 306,
+           311, 312, 316, 319, 320, 321, 326, 328, 403, 501,
+           504, 537, 631, 736, 739, 743, 744, 745)
+bca <- read_rds("data/bca265.rds") |>
+  filter(juris_id %in% metro, year(sale_date) >= 2000)
 avg_price <- bca |>
   group_by(sale_year = year(sale_date)) |>
   summarise(avg_price = mean(price, na.rm = TRUE))
@@ -296,7 +304,7 @@ avg_price_plot <- ggplot(avg_price,
   geom_point() +
   scale_y_continuous(labels = scales::label_dollar()) +
   labs(x = NULL, y = "Average sale price",
-       caption = "2026: January to early March only")
+       caption = "2026: January to 17 June only")
 avg_price_plot
 ```
 ````
@@ -382,7 +390,11 @@ Your document still starts with the tidyverse startup messages.
 ```{r}
 #| label: inline-data
 #| include: false
-bca <- read_rds("data/bca262.rds")
+metro <- c(200, 216, 220, 221, 224, 225, 236, 301, 305, 306,
+           311, 312, 316, 319, 320, 321, 326, 328, 403, 501,
+           504, 537, 631, 736, 739, 743, 744, 745)
+bca <- read_rds("data/bca265.rds") |>
+  filter(juris_id %in% metro, year(sale_date) >= 2000)
 # Yearly averages for the speaker notes
 avg_price <- bca |>
   group_by(sale_year = year(sale_date)) |>
@@ -413,7 +425,7 @@ Every number in your text should come from R.
 :::
 
 ::: {.notes}
-- The peak could move: the 2022 average is `r avg_in(2022)`, and the first months of 2026 are already at `r avg_in(2026)`. Ask what happens to "peaked in 2022" when the rest of 2026 arrives.
+- The peak could move. The 2022 average is `r avg_in(2022)`, and the January–June 2026 average is `r avg_in(2026)`. Ask what happens to "peaked in 2022" when the rest of 2026 arrives.
 - The inline code for the peak year is `avg_price$sale_year[which.max(avg_price$avg_price)]`. Show it only if someone asks; students do not type it.
 - `nrow(bca)` counts the rows, `bca$price` is the price column, and `format(..., big.mark = ",")` adds the commas. Deck 09 covers `$`.
 - For slides made in PowerPoint, copy every number again from the final render.
@@ -449,7 +461,7 @@ A PDF is static: use static maps (`tmap_mode("plot")`) and simple, narrow tables
 
 ## The working directory is R's starting point
 
-Your `data` chunk reads `"data/bca262.rds"`. R looks for it from the **working directory**, the folder R uses when it reads or writes a file:
+Your `data` chunk reads `"data/bca265.rds"`. R looks for it from the **working directory**, the folder R uses when it reads or writes a file:
 
 ```{r}
 #| label: getwd
@@ -468,7 +480,7 @@ Run this in the **Console**:
 
 ```{r}
 #| label: path-fail
-bca <- read_rds("bca262.rds")
+bca <- read_rds("bca265.rds")
 ```
 
 It fails because the file is inside the **data** folder, not directly in `c407`.
@@ -484,16 +496,16 @@ Your `data` chunk names the folder too:
 ```{r}
 #| label: path-ok
 #| eval: false
-bca <- read_rds("data/bca262.rds")
+bca <- read_rds("data/bca265.rds")
 ```
 
 ::: {.path-line}
-`c407` → `data` → `bca262.rds`
+`c407` → `data` → `bca265.rds`
 :::
 
 ## Paths start from c407, not from scripts
 
-Your `.qmd` file is in `scripts/`. By default, Quarto renders a document from its own folder, where `data/bca262.rds` does not exist. `_quarto.yml` tells Quarto to run code from the `c407` folder instead:
+Your `.qmd` file is in `scripts/`. By default, Quarto renders a document from its own folder, where `data/bca265.rds` does not exist. `_quarto.yml` tells Quarto to run code from the `c407` folder instead:
 
 ```yaml
 project:
@@ -511,8 +523,8 @@ In every document, paths start from `c407`, whether you run a chunk or render th
 
 ## Relative paths keep working when the folder moves
 
-- Use `/` between folders: `data/bca262.rds`.
-- Relative paths are shorter than full paths such as `/Users/you/Downloads/c407/data/bca262.rds`.
+- Use `/` between folders: `data/bca265.rds`.
+- Relative paths are shorter than full paths such as `/Users/you/Downloads/c407/data/bca265.rds`.
 - They keep working when the whole `c407` folder moves to another place or computer.
 
 ::: {.key-point}

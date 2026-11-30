@@ -1810,7 +1810,7 @@ A question about change needs dates. A question about change for the same units 
 ```{r}
 #| label: sales-mix
 #| include: false
-bca <- readRDS("data/bca262.rds")
+bca <- readRDS("data/bca265.rds")
 strata_share <- bca |>
   filter(juris_label == "City of Vancouver",
          lubridate::year(sale_date) %in% c(2000, 2025)) |>
@@ -1834,7 +1834,7 @@ Before you compare two dates, ask whether the units are the same.
 
 ::: notes
 - The table counts sales by year and the share that were strata units.
-- `bca` has an identifier, `folioid`, that follows a home across sales from 2015. Deck 13 uses it to compare each home with its own earlier price.
+- `bca` has a property identifier, `folioid`, that can link sales of the same home. Its coverage varies by year. Deck 13 checks the IDs before using them to compare each home with its own earlier price.
 - For the PUMFs, a change in a CMA's median income mixes two things as well: residents' incomes changed, and people moved in and out.
 :::
 

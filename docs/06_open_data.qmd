@@ -716,7 +716,7 @@ With statistical agencies, the main traps are denominators, weights, and periods
 |:---|:---|
 | Characteristics of people and households, by small area or microdata | **Census** (deck 04) |
 | Annual population growth, prices, housing starts, rents, vacancies | **StatCan & CMHC** (deck 05) |
-| Individual home sales, prices, floor area, and sale dates in Metro Van | **BC Assessment** (`data/bca262.rds`) |
+| Individual home sales, prices, floor area, and sale dates in Metro Van | **BC Assessment** (`data/bca265.rds`) |
 | Zoning, permits, non-market housing, parks, crime, transit, or amenities | **Municipal & civic open data** (deck 06) |
 | Elevation, tree canopy, urban heat, or nighttime lights anywhere on Earth | **Open satellite rasters** (decks 06 & 07) |
 :::
@@ -726,6 +726,6 @@ Today we surveyed what open data exists and joined VPD crimes by **neighbourhood
 :::
 
 ::: notes
-- Deck 07 brings back `bca262.rds`, CoV layers (`rapid-transit-stations`, `designated-floodplain`, `local-area-boundary`), Burnaby parks (`Park_Inventory.geojson`), VPD's UTM coordinates (`X, Y`), and adds raster data (elevation and tree cover).
+- Deck 07 brings back `bca265.rds`, CoV layers (`rapid-transit-stations`, `designated-floodplain`, `local-area-boundary`), Burnaby parks (`Park_Inventory.geojson`), VPD's UTM coordinates (`X, Y`), and adds raster data (elevation and tree cover).
 - Remind students to check the "Where to find data" table on the research project page as they narrow their project question.
 :::

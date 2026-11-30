@@ -154,7 +154,7 @@ Times link to the uploaded 2× recording; leave the player at 1×. Blue text rep
 
 **How common is home flipping in Metro Vancouver, and how often do flippers lose money?**
 
-- Use `data/bca262.rds` (BC Assessment residential sales, 2000–March 2026; one row per sale).
+- Use `data/bca265.rds` (Lower Mainland residential sales, January 1990 to June 2026). Use the jurisdiction IDs in `data/bca265_notes.md` to limit the analysis to Metro Vancouver.
 - BC's home flipping tax (effective January 2025) targets properties resold within **2 years (730 days)**.
 - Build `scripts/home_flipping.qmd` with a chart (or map), a check table, and a short interpretation.
 
@@ -164,7 +164,7 @@ Start with a short request—just like the video—and let the conversation shar
 
 ::: {.notes}
 - Ungraded practice using the local file already in `c407/data/`; no API setup needed.
-- Verified patterns in `bca262.rds` (resales held 31–730 days, price ≥ $100k, complete years): ~5,600–5,900 quick resales/year in 2021–2022 (+22% to +27% median gross gain; 3–4% sold at a loss), falling to ~1,840 in 2025 (+2.5% median gross gain; 37% sold at a loss—39% for strata, 24% for single-family).
+- The course check pairs consecutive Metro Vancouver sales by `juris_id` and `roll_num`. It keeps holds of 31–730 days where both sales are dwellings and both prices are at least $100,000. This yields about 5,600–6,300 quick resales per year in 2021–2022 (22–27% median gross gain and about 4% sold at a loss) and about 1,850 in 2025 (2.4% median gross gain and about 38% sold at a loss).
 - Do not spoil the numbers before students run the analysis.
 :::
 
@@ -173,7 +173,7 @@ Start with a short request—just like the video—and let the conversation shar
 An opening prompt:
 
 ```text
-I want to study home flipping in Metro Vancouver using data/bca262.rds.
+I want to study home flipping in Metro Vancouver using data/bca265.rds.
 Create scripts/home_flipping.qmd. Before plotting, inspect the data and
 ask me about any choices that could change the answer.
 ```
@@ -185,9 +185,36 @@ Decisions worth watching for (or raising yourself):
 - **Choosing the measure:** count of flips, share of all sales, median gross gain, or share selling at a loss?
 
 ::: {.notes}
-- Key data trap in `bca262.rds`: `folioid` is 100% populated from 2015 onward (so 2-year lookbacks using `folioid` are only complete from 2017–2025), whereas `juris_id` + `roll_num` covers all years 2000–2026.
-- Other real edge cases in 2016–2025 pairs ≤730 days: 443 transfers within 30 days (80 same-day), 891 rebuilds where `year_built` increased between sales, and partial 2026 (sales end 11 March 2026).
-- Encourage students to read `data/bca262_notes.md` or ask the agent to check it.
+- Within the Metro Vancouver sample, `folioid` is populated for every sale from 2019 onward, giving a full two-year lookback from 2021. The `juris_id` and `roll_num` pair covers earlier years, with a few missing roll numbers in 2019–2020.
+- Have students inspect same-day transfers and cases where `year_built` increases between sales. The final year ends on 17 June 2026.
+- Encourage students to read `data/bca265_notes.md` or ask the agent to check it.
+:::
+
+## Choose what counts as a flip
+
+**Agent**
+
+> **1. How quick is a flip?**
+>
+> **3. How should repeat sales be matched?**
+
+**Reply**
+
+> Use the Metro Vancouver jurisdiction IDs in the notes. Match consecutive sales by jurisdiction and roll number, dropping missing keys. Count 31–730 day resales with both prices at least $100,000, by resale year from 2000 through 2025. Keep dwellings, including newer homes, and check how excluding new construction and rebuilds changes the results. Show the count, median gross gain and share sold at a loss, with a chart and a check table.
+
+The agent applied the holding-period rule after matching sales.
+
+```r
+# filters apply to pairs after matching, so removing a sale never joins two
+# sales that were not consecutive
+flip_window <- resales_roll |>
+  filter(between(sale_year, 2000, 2025), between(days_held, 31, 730))
+```
+
+::: {.notes}
+- Tested on 2026-11-29 with Claude Code 2.1.332 on Sonnet 5.5 at high effort in two fresh student folders with `scripts/home_flipping.qmd` open. The prompt on the preceding slide is exactly as tested. The questions and the excerpt from `filter-flips` are verbatim from run 1.
+- Both runs initially recommended 365 days. Run 1 recommended grouping by resale year, while run 2 recommended grouping by purchase year. Both received the reply shown here.
+- Run 2 kept the highest price when a property had multiple records on the same day. The runs counted 146,186 and 146,200 quick resales, respectively. Both got a median gross gain of $67,000 and an 8.9% loss share.
 :::
 
 ## Push further, then verify one property

@@ -58,23 +58,24 @@ library(fixest)        # estimate regressions
 library(modelsummary)  # build regression tables
 ```
 
-## Sample: Vancouver strata sales, 2016–2025
+## Sample: Vancouver condos and townhouses, 2016–2025
 
 ```{r}
 #| label: sample
 library(tidyverse)
-bca <- read_rds("data/bca262.rds")
+bca <- read_rds("data/bca265.rds")
 
 condo <- bca |>
-  filter(juris_label == "City of Vancouver", act_use_cat == "Strata Res") |>
+  filter(juris_label == "City of Vancouver", act_use %in% c(30, 39)) |>
   mutate(sale_year = year(sale_date),
          age = sale_year - year_built,
-         type = if_else(act_use_name == "Row Housing (Single Unit Ownership)",
-                        "Townhouse", "Condo")) |>
+         type = if_else(act_use == 39, "Townhouse", "Condo")) |>
   filter(between(sale_year, 2016, 2025))
 
 nrow(condo)
 ```
+
+BC Assessment codes 30 and 39 identify condos and strata row houses.
 
 ## Look at the outcome before you model it
 
@@ -120,11 +121,11 @@ bulk_rows <- semi_join(condo, bulk, by = c("sale_date", "price"))
 ```
 
 ::: {.warning}
-`r bulk$n` units sold on one day at an identical `r scales::label_dollar()(bulk$price)`: one building sold as a block, with the price split evenly. Decide how to handle rows like these before you model, and say what you did.
+`r bulk$n` units sold on one day at an identical `r scales::label_dollar()(bulk$price)`. This pattern can flag a bulk sale with the price split across the units. Check the underlying records before fitting a model.
 :::
 
 ::: {.notes}
-- The `r bulk$n` units are all at `r bulk_rows$str_no[1]` `r str_to_title(bulk_rows$str_name[1])` St. `r sum(is.na(bulk_rows$floorarea))` of them have no floor area, so the regressions below drop them anyway.
+- The group covers `r n_distinct(bulk_rows$str_no, bulk_rows$str_name)` street address. `r sum(is.na(bulk_rows$floorarea))` units have no floor area, so the regressions drop those observations.
 - Prices are right-skewed, which is why we model log(price).
 :::
 
@@ -198,11 +199,11 @@ The sign flips: now the coefficient compares condos with townhouses.
 ```{r}
 #| label: m3
 m3 <- feols(log(price) ~ log(floorarea) + bedrooms + total_bath + age + type |
-              neigh_label + sale_year, data = condo)
+              neigh_id + sale_year, data = condo)
 coeftable(m3) |> round(4)
 ```
 
-`| neigh_label + sale_year` compares sales in the same neighbourhood and the same year. It is the same as adding a dummy for every neighbourhood and every year.
+`| neigh_id + sale_year` adds a dummy for every neighbourhood and every year. The ID groups records even when the capitalization of a neighbourhood name changes.
 
 ## Compare models side by side
 
@@ -251,7 +252,7 @@ A coefficient depends on what else is in the model.
 
 ```{r}
 #| label: cluster
-summary(m3, vcov = ~neigh_label) |> coeftable() |> round(4)
+summary(m3, vcov = ~neigh_id) |> coeftable() |> round(4)
 ```
 
 ::: {.notes}
@@ -286,7 +287,7 @@ sfd <- bca |>
   filter(between(sale_year, 2016, 2025))
 
 m_sfd <- feols(log(price) ~ log(floorarea) + log(lotsize) + age |
-                 neigh_label + sale_year, data = sfd, vcov = ~neigh_label)
+                 neigh_id + sale_year, data = sfd, vcov = ~neigh_id)
 ```
 
 ## Answer: results

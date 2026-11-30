@@ -42,7 +42,7 @@ knitr::opts_chunk$set(comment = NA, fig.width = 9, fig.height = 3.8)
 ```{r}
 #| label: data
 library(tidyverse)
-bca <- read_rds("data/bca262.rds")
+bca <- read_rds("data/bca265.rds")
 
 avg_price <- bca |>
   group_by(act_use_cat, sale_year = year(sale_date)) |>
@@ -483,12 +483,16 @@ The panels share one y-axis, so heights compare across panels. Use facets when l
 #| label: richmond-numbers
 #| include: false
 drop_12 <- \(n) round(100 * (1 - n[2] / n[1]))
-all_sales <- bca |> filter(year(sale_date) %in% 2011:2012) |> count(year(sale_date))
+metro <- c(200, 216, 220, 221, 224, 225, 236, 301, 305, 306, 311, 312, 316, 319,
+           320, 321, 326, 328, 403, 501, 504, 537, 631, 736, 739, 743, 744, 745)
+all_sales <- bca |>
+  filter(juris_id %in% metro, year(sale_date) %in% 2011:2012) |>
+  count(year(sale_date))
 richmond <- city_sales |> filter(juris_label == "City of Richmond", year %in% 2011:2012)
 ```
 
 ::: {.notes}
-- Richmond's 2012 dip is partly real and partly a gap in `bca262.rds`, whose 2012 records for Richmond and Delta are incomplete. Richmond's sales fell `r drop_12(richmond$n)`% from 2011, against `r drop_12(all_sales$n)`% across Metro Vancouver. Ask students what else could explain a sudden drop.
+- Richmond's 2012 dip is partly real and partly a gap in `bca265.rds`, whose 2012 records for Richmond and Delta are incomplete. Richmond's sales fell `r drop_12(richmond$n)`% from 2011, against `r drop_12(all_sales$n)`% across Metro Vancouver. Ask students what else could explain a sudden drop.
 :::
 
 ## Free scales hide differences in level
@@ -675,7 +679,7 @@ For the City of Vancouver, plot the median sale price in each year from 2000 to 
 #| label: trend-practice
 #| fig-height: 3
 van_trend <- bca |>
-  filter(juris_label == "City of Vancouver", year(sale_date) <= 2025) |>
+  filter(juris_label == "City of Vancouver", between(year(sale_date), 2000, 2025)) |>
   group_by(year = year(sale_date), act_use_cat) |>
   summarise(median_price = median(price, na.rm = TRUE), .groups = "drop")
 

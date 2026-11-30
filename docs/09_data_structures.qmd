@@ -44,7 +44,7 @@ source("docs/c407_preview.R")  # preview_print() for the data tables
 ```{r}
 #| label: bca
 library(tidyverse)
-bca <- read_rds("data/bca262.rds")
+bca <- read_rds("data/bca265.rds")
 
 bca |>
   select(sale_date, aa_label, floorarea, price) |>
@@ -62,7 +62,7 @@ Each column is a **vector**. Every column has the same number of values.
 bca |> head(5)
 ```
 
-BC Assessment sales in Metro Vancouver, 2000 to March 2026. Scroll the table to see all `r ncol(bca)` columns.
+BC Assessment residential sales in the Lower Mainland, January 1990 to June 2026. Scroll the table to see all `r ncol(bca)` columns.
 
 ::: {.notes}
 - The previous slide picked 4 of these columns. The Console prints only the columns that fit and lists the rest by name; `View(bca)`, later in this deck, shows them all.

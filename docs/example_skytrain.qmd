@@ -64,9 +64,9 @@ stopifnot(nrow(stations) == 4)
 
 # Single-family sales in the City of Vancouver. Prices of $100,000 or less are
 # not market sales. 2026 is a partial year.
-sales_sf <- read_rds("data/bca262.rds") |>
+sales_sf <- read_rds("data/bca265.rds") |>
   filter(juris_label == "City of Vancouver", act_use_cat == "S/F Res",
-         !is.na(lon), price > 100000, year(sale_date) <= 2025) |>
+         !is.na(lon), price > 100000, between(year(sale_date), 2000, 2025)) |>
   st_as_sf(coords = c("lon", "lat"), crs = 4326) |>
   st_transform(26910)
 
@@ -82,12 +82,11 @@ sales <- sales_sf |>
 #| label: models
 #| include: false
 # Event study: the near-station gap in each year relative to 2004, the last
-# year before construction. Sales without lot size or floor area drop out;
-# floor area is often blank in 2005-2012.
+# year before construction. Sales without lot size or floor area drop out.
 event_study <- function(data) {
   m <- feols(log(price) ~ i(year, near, ref = 2004) + log(lotsize) +
-               log(floorarea) + age | year + neigh_label,
-             data = data, cluster = ~neigh_label)
+               log(floorarea) + age | year + neigh_id,
+             data = data, cluster = ~neigh_id)
   broom::tidy(m, conf.int = TRUE) |>
     filter(str_starts(term, "year::")) |>
     mutate(year = as.integer(str_extract(term, "\\d{4}"))) |>
@@ -96,7 +95,7 @@ event_study <- function(data) {
 }
 es_base <- event_study(sales)
 es_no_luxury <- event_study(
-  filter(sales, !neigh_label %in% c("Shaughnessy", "South Granville"))
+  filter(sales, !neigh_id %in% c(200008, 200010)) # Shaughnessy and South Granville
 )
 es_500 <- event_study(
   filter(sales, dist < 1600) |> mutate(near = dist < 500)
@@ -345,7 +344,7 @@ About 1 minute. A robustness check: a narrower 500 m zone gives the same timing,
 - **Timing, not proof.** The premium coincides with rezoning, but other changes near the stations in 2016–2018 cannot be ruled out.
 - **Single-family homes only.** Condo prices near the stations may have responded differently.
 - **Who buys after rezoning.** Near-station buyers after 2016 may be developers assembling land, so prices reflect redevelopment value.
-- **Wide intervals.** Standard errors are clustered by only `r n_distinct(sales$neigh_label)` neighbourhoods.
+- **Wide intervals.** Standard errors are clustered by only `r n_distinct(sales$neigh_id, na.rm = TRUE)` neighbourhoods.
 
 ::: {.notes}
 About 1 minute. Naming the limits yourself is more convincing than waiting for the audience to raise them.
@@ -366,18 +365,18 @@ About 30 seconds. End on the policy point, then stop and take questions.
 - Gibbons, S., and S. Machin (2005). "Valuing rail access using transport innovations." *Journal of Urban Economics* 57(1): 148–169.
 - McMillen, D. P., and J. McDonald (2004). "Reaction of house prices to a new rapid transit line: Chicago's Midway Line, 1983–1999." *Real Estate Economics* 32(3): 463–486.
 - City of Vancouver (2018). *Cambie Corridor Plan*, approved by Council on 1 May 2018.
-- Data: BC Assessment sales (course file `bca262.rds`); City of Vancouver Open Data.
+- Data: BC Assessment sales (course file `bca265.rds`); City of Vancouver Open Data.
 
 ## Backup: Decision log
 
 1. **Four stations only.** The downtown stations replaced existing transit, so they cannot show a new-station effect.
 2. **800 m for "near".** A 10-minute walk. A 500 m zone gives the same pattern.
 3. **2004 as the reference year.** Construction began in late 2005; earlier years test whether the two areas moved together.
-4. **Found: blank floor areas in 2005–2012.** Floor area is missing for `r round(100 * mean(is.na(sales$floorarea[between(sales$year, 2005, 2012)])))`% of these sales, against `r round(100 * mean(is.na(sales$floorarea[!between(sales$year, 2005, 2012)])))`% in other years. The regression silently dropped them. Without size controls the timing is the same.
+4. **Check floor area coverage.** Floor area is missing for `r scales::percent(mean(is.na(sales$floorarea[between(sales$year, 2005, 2012)])), accuracy = 0.1)` of sales in 2005–2012 and `r scales::percent(mean(is.na(sales$floorarea[!between(sales$year, 2005, 2012)])), accuracy = 0.1)` in other years. The regression drops these sales.
 5. **Canada Line, not Millennium Line.** The Millennium Line opened in 2002, leaving less than three years of sales before opening.
 
 ## Backup: AI use
 
 - **Tool:** Claude, an AI assistant.
 - **Used for:** drafting the R code for distances, the event study, and the charts.
-- **Checked:** the four stations on the map; missing values by year (which revealed the blank 2005–2012 floor areas); the event study's pre-2005 years; the Cambie Corridor Plan dates against City of Vancouver documents.
+- **Checked:** the four stations on the map, missing values by year, the event study's pre-2005 years, and the Cambie Corridor Plan dates against City of Vancouver documents.

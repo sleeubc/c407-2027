@@ -201,7 +201,7 @@ TODO: These two prompts are untested. Run them in a fresh copy of the student fo
 
 ::: {.small}
 ```text
-Before any analysis: can data/bca262.rds answer this question?
+Before any analysis: can data/bca265.rds answer this question?
 <your question>
 Report the columns I would use, the years covered, the number of rows
 for my place and period, and what is missing. Do not write analysis code.
@@ -211,7 +211,7 @@ for my place and period, and what is missing. Do not write analysis code.
 A question fails the third test when the data lack:
 
 - the **unit** (a question about renters, with data on sales);
-- the **period** (an event in 1995, with data from 2000); or
+- the **period** (an event in 1985, with data starting in 1990); or
 - the **comparison** (homes near the new station, but nothing to compare them with).
 
 ::: {.key-point}

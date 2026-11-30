@@ -55,9 +55,9 @@ stations <- get_cov_data("rapid-transit-stations") |>
 stopifnot(nrow(stations) == 4)
 
 # Prices of $100,000 or less are not market sales. 2026 is a partial year.
-sales_sf <- read_rds("data/bca262.rds") |>
+sales_sf <- read_rds("data/bca265.rds") |>
   filter(juris_label == "City of Vancouver", act_use_cat == "S/F Res",
-         !is.na(lon), price > 100000, year(sale_date) <= 2025) |>
+         !is.na(lon), price > 100000, between(year(sale_date), 2000, 2025)) |>
   st_as_sf(coords = c("lon", "lat"), crs = 4326) |>
   st_transform(26910)
 
@@ -243,7 +243,7 @@ ggplot(gap, aes(year, relative)) +
   geom_line(colour = "#2a78d6", linewidth = 1) +
   geom_point(colour = "#2a78d6", size = 2.5) +
   scale_y_continuous(labels = \(x) paste0(round(100 * x), "%")) +
-  labs(x = NULL, y = "Near-station gap, against 2000–2004") +
+  labs(x = NULL, y = "Near-station gap vs 2000–2004") +
   theme_minimal(base_size = 16)
 ```
 
@@ -251,7 +251,7 @@ ggplot(gap, aes(year, relative)) +
 - No data can show that directly. Look at the years before: did the gap hold steady? Then look at when it moved.
 
 ::: {.notes}
-- Each point is the price gap between the two groups in one year, minus its 2000–2004 average. Before the line opens it stays within about 6 points of zero and has no upward trend, which makes the assumption believable. The dip from 2004 to 2007 covers the construction years.
+- Each point is the price gap between the two groups in one year, minus its 2000–2004 average. Before construction, the gap stays within about `r ceiling(100 * max(abs(gap$relative[gap$year <= 2004])))` points of zero. It dips in several construction years.
 - The gap does not jump when the line opens. It jumps in 2017 and 2018, as the City moved to rezone single-family lots along Cambie Street (Council approved phase 3 of the Cambie Corridor Plan in May 2018).
 - The example presentation draws the same chart from a regression that holds lot size, floor area, age, and neighbourhood fixed. A chart like this is called an event study.
 :::
