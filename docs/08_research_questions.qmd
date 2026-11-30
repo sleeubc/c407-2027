@@ -111,7 +111,7 @@ Start from the topic "housing affordability":
 :::
 
 ::: {.key-point}
-Every kind can make a strong project. A causal question needs a design, the subject of deck 09.
+Every kind can make a strong project. A causal question needs a design, the subject of decks 09 and 10.
 :::
 
 ::: {.notes}

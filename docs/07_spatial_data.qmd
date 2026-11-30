@@ -1,6 +1,6 @@
 ---
 title: "Spatial data and geoprocessing"
-subtitle: "sf, coordinate systems, vector operations, and rasters"
+subtitle: "sf, coordinate systems, geocoding, vector operations, and rasters"
 author: "Sanghoon Lee"
 date: today
 date-format: "D MMMM YYYY"
@@ -263,6 +263,55 @@ In VPD's 2026 file, **`r vpd_zero_n` rows** have `X = 0, Y = 0` (`Offence Agains
 - Putting new points over a basemap or `local_areas` catches both traps in two seconds.
 :::
 
+# Geocoding {style="box-sizing: border-box;"}
+
+## Geocoding turns addresses into coordinates
+
+```{r}
+#| label: geocode
+#| classes: data-preview
+#| render: !expr preview_print
+library(tidygeocoder)
+
+places <- tibble(address = c("2053 Main Mall, Vancouver, BC",
+                             "999 Canada Place, Vancouver, BC",
+                             "800 Robson St, Vancouver, BC")) |>
+  geocode(address, method = "arcgis", full_results = TRUE)
+
+places |> select(address, lat, long, arcgis_address, score)
+```
+
+An address list becomes point data: `geocode()` adds `lat` and `long` columns. Geocoded coordinates are in degrees, EPSG:4326.
+
+## Turn coordinates into points on a map
+
+```{r}
+#| label: points
+#| fig-height: 4.6
+places_sf <- st_as_sf(places, coords = c("long", "lat"), crs = 4326)
+
+## A perfect score can be the wrong place
+
+```{r}
+#| label: geocode-trap
+#| classes: data-preview
+#| render: !expr preview_print
+tibble(address = c("1000 Main St", "1000 Main St, Vancouver, BC")) |>
+  geocode(address, method = "arcgis", full_results = TRUE) |>
+  select(address, lat, long, city = attributes.City, score)
+```
+
+::: {.warning}
+Without a city, "1000 Main St" matched Dallas, Texas, with a score of 100. Always include the city and province, then map the points.
+:::
+
+## Google is more precise but needs a key
+
+- `method = "google"` reads `GOOGLEGEOCODE_API_KEY` from `.Renviron`.
+- You need a Google Cloud account with billing turned on.
+- Restrict the key to the Geocoding API and set a budget alert.
+- Comparing two methods is a good check: look into any address where they disagree.
+
 # Vector geoprocessing {style="box-sizing: border-box;"}
 
 ## Four core vector operations in `sf`
@@ -335,7 +384,7 @@ Two agencies rarely draw the same neighbourhood boundaries. Match points to area
 ::::
 
 ::: notes
-- A join by name does worse than the map suggests. Only `r nrow(name_match)` of BC Assessment's `r nrow(bca_names)` neighbourhood names in the City match a local area name, so `r count_label(nrow(no_area))` of `r count_label(nrow(van_2025_all))` sales in 2025 would get no area. An `anti_join()` by name lists the unmatched rows (deck 12).
+- A join by name does worse than the map suggests. Only `r nrow(name_match)` of BC Assessment's `r nrow(bca_names)` neighbourhood names in the City match a local area name, so `r count_label(nrow(no_area))` of `r count_label(nrow(van_2025_all))` sales in 2025 would get no area. An `anti_join()` by name lists the unmatched rows (deck 13).
 - Remember deck 06's exception: for VPD crime, joining by name was forced because 496 violent crimes had `X = Y = 0`. When points have valid coordinates, spatial joins avoid silent boundary mismatches like Kerrisdale.
 :::
 

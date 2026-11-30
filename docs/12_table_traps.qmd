@@ -41,7 +41,7 @@ knitr::opts_chunk$set(comment = NA)
 
 - An agent writes `filter()`, `group_by()`, and `summarise()` without mistakes in the syntax.
 - The mistakes that matter give no error. The code runs, and the number is wrong.
-- Today: eight traps in one table. Each starts with a small example you can type and run.
+- Today: nine traps in one table. Each starts with a small example you can type and run.
 
 ::: {.key-point}
 For every slide: read the code, predict the result, then run it. If you were wrong, find out why before you move on.
@@ -88,7 +88,7 @@ Agents write both styles, sometimes in one script. Read each pair as the same co
 
 ::: {.notes}
 - `|>` is part of R since version 4.1; `%>%` comes from the magrittr package, which the tidyverse loads. `.by` arrived in dplyr 1.1 in 2023, after the DataCamp courses were written.
-- Deck 12 adds one more pair: `by = c("a" = "b")` in DataCamp, `join_by(a == b)` here.
+- Deck 13 adds one more pair: `by = c("a" = "b")` in DataCamp, `join_by(a == b)` here.
 - The DataCamp assignments page lists all the pairs.
 :::
 
@@ -359,7 +359,31 @@ mix_real <- bca |>
 ```
 
 ::: {.key-point}
-Both types rose in 2017, yet the average fell: single-family homes dropped from `r round(100 * mix_real$sf_share[1])`% to `r round(100 * mix_real$sf_share[2])`% of sales. An average describes the mix of homes sold. Compare within types, or use a regression (deck 10).
+Both types rose in 2017, yet the average fell: single-family homes dropped from `r round(100 * mix_real$sf_share[1])`% to `r round(100 * mix_real$sf_share[2])`% of sales. An average describes the mix of homes sold. Compare within types, or use a regression (deck 11).
+:::
+
+# Categories
+
+## Trap 9: a factor is not a number
+
+::: {.small}
+```{r}
+#| label: factor-toy
+built <- factor(c("2021", "1995", "2021", "2008"))
+built
+mean(as.numeric(built))
+mean(as.numeric(as.character(built)))
+```
+:::
+
+A factor stores categories as numbered levels. `as.numeric()` returns each value's level number (1995 is 1, 2008 is 2, 2021 is 3), not the year.
+
+::: {.warning}
+Check a column's type with `class()` before any arithmetic. Census files store most columns as factors.
+:::
+
+::: {.notes}
+In the Census PUMF, an age group or an income bracket is a factor, so `as.numeric()` gives the bracket's position. The census deck shows the PUMF's columns.
 :::
 
 # Practice
@@ -418,6 +442,7 @@ Still left out: the sales with no floor area, and the mix of homes within each t
 | `lag()`, `first()`, `nth()` | The sort order, and gaps in the years |
 | A comparison of years | The first and last date of each year |
 | An average over time | Did the mix of units change? |
+| Arithmetic on a column | `class()`: is it a factor? |
 
 ::: {.key-point}
 Ask your agent to report these checks with its answer. Then read them.

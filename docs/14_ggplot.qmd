@@ -1,6 +1,6 @@
 ---
-title: "ggplot2 I"
-subtitle: "COMM 407 · Mappings, layers, and geoms"
+title: "ggplot2"
+subtitle: "COMM 407 · Mappings, layers, geoms, and lines that change what a chart says"
 author: "Sanghoon Lee"
 date: today
 date-format: "D MMMM YYYY"
@@ -346,6 +346,205 @@ When a geom computes, ask what it computed. `geom_bar()` counts rows, not people
 - `after_stat(count)`, or the older `..count..`, refers to a column the geom computed.
 - `geom_bar(aes(x, y))` fails with "`stat_count()` must only have an x or y aesthetic": `geom_bar()` computes y itself.
 :::
+
+# Lines that change what a chart says
+
+## Most chart code is styling, and styling mistakes show
+
+
+::: {.small}
+| Family | Controls | Example |
+|---|---|---|
+| `scale_*()` | How values become axes and colours: limits, breaks, number formats, log scales | `scale_y_log10()` |
+| `coord_*()` | The plotting area: zoom, flip | `coord_flip()` |
+| `facet_*()` | One panel per group | `facet_wrap(~ act_use_cat)` |
+| `labs()` | Text: title, axis names, legend title, caption | `labs(y = "Price")` |
+| `theme_*()`, `theme()` | The look that is not data: background, fonts, legend position | `theme_minimal()` |
+| `guides()` | Legends | `guides(colour = "none")` |
+:::
+
+::: {.key-point}
+You can see these mistakes, so ask your agent to fix them. The next four slides are the exceptions: lines that change what a chart says while it still looks fine.
+:::
+
+::: {.notes}
+Use these names when you ask AI to restyle a chart. Inside a geom, `alpha`, `linewidth`, and `position = "dodge"` set that layer's look; to sort bars by value, ask for `fct_reorder()`.
+:::
+
+## Axis limits can remove data
+
+```{r}
+#| label: van17
+#| include: false
+van17 <- bca |>
+  filter(juris_label == "City of Vancouver", year(sale_date) == 2017) |>
+  mutate(price_m = price / 1e6)
+```
+
+:::: {.columns}
+::: {.column width="49%"}
+::: {.small}
+```{r}
+#| label: limits
+#| fig-width: 5
+#| fig-height: 2.8
+ggplot(van17, aes(floorarea, price_m)) +
+  geom_point(alpha = 0.1) +
+  geom_smooth(method = "lm") +
+  scale_x_continuous(limits = c(0, 2000)) +
+  coord_cartesian(ylim = c(0, 5))
+```
+:::
+:::
+
+::: {.column width="49%"}
+::: {.small}
+```{r}
+#| label: coord
+#| fig-width: 5
+#| fig-height: 2.8
+ggplot(van17, aes(floorarea, price_m)) +
+  geom_point(alpha = 0.1) +
+  geom_smooth(method = "lm") +
+  coord_cartesian(xlim = c(0, 2000),
+                  ylim = c(0, 5))
+```
+:::
+:::
+::::
+
+Left: `limits` dropped `r format(sum(van17$floorarea > 2000, na.rm = TRUE), big.mark = ",")` homes over 2,000 sq ft **before** fitting. Right: `coord_cartesian()` only zooms. `van17` holds the City of Vancouver's 2017 sales.
+
+## Bars start at zero
+
+::: {.small}
+```{r}
+#| label: sf-bars
+van_sf <- bca |>
+  filter(juris_label == "City of Vancouver", act_use_cat == "S/F Res",
+         between(year(sale_date), 2021, 2025)) |>
+  group_by(year = year(sale_date)) |>
+  summarise(median_price = median(price, na.rm = TRUE))
+sf_bars <- ggplot(van_sf, aes(year, median_price)) + geom_col()
+```
+:::
+
+```{r}
+#| label: sf-bars-numbers
+#| include: false
+p22 <- van_sf$median_price[van_sf$year == 2022]
+p25 <- van_sf$median_price[van_sf$year == 2025]
+# coord_cartesian() pads the limits by 5% of the range on each side
+y_bottom <- 2e6 - 0.05 * (2.3e6 - 2e6)
+```
+
+:::: {.columns}
+::: {.column width="49%"}
+::: {.small}
+```{r}
+#| label: sf-bars-full
+#| fig-width: 5
+#| fig-height: 1.8
+sf_bars +
+  coord_cartesian(ylim = c(0, 2.3e6))
+```
+:::
+:::
+
+::: {.column width="49%"}
+::: {.small}
+```{r}
+#| label: sf-bars-zoom
+#| fig-width: 5
+#| fig-height: 1.8
+sf_bars +
+  coord_cartesian(ylim = c(2e6, 2.3e6))
+```
+:::
+:::
+::::
+
+A bar's length shows its value. On the right, the 2022 bar is `r round((p22 - y_bottom) / (p25 - y_bottom), 1)` times as long as the 2025 bar, but the median fell only `r round(100 * (1 - p25 / p22))`%. To zoom in, use points or a line.
+
+::: {.notes}
+- `scale_y_continuous(limits = c(2e6, 2.3e6))` would remove every bar instead: each bar starts at 0, outside the limits.
+- AI tools often zoom bar charts "to show the differences". Ask for points or a line instead.
+:::
+
+## Free scales hide differences in level
+
+```{r}
+#| label: city-sales
+#| include: false
+cities <- c("City of Vancouver", "City of Surrey",
+            "City of Burnaby", "City of Richmond")
+city_sales <- bca |>
+  filter(juris_label %in% cities, year(sale_date) <= 2025) |>
+  count(juris_label, year = year(sale_date))
+```
+
+```{r}
+#| label: facet-free
+#| fig-height: 2.6
+ggplot(city_sales, aes(year, n)) +
+  geom_line() +
+  facet_wrap(~ juris_label, nrow = 1, scales = "free_y")
+```
+
+```{r}
+#| label: facet-numbers
+#| include: false
+sales25 <- city_sales |> filter(year == 2025)
+n25 <- \(city) sales25$n[sales25$juris_label == city]
+```
+
+`city_sales` counts sales by city and year. `scales = "free_y"` gives each panel its own y-axis. Shapes are easier to compare; levels are not. Burnaby's line now fills its panel like Surrey's, yet Surrey had `r round(n25("City of Surrey") / n25("City of Burnaby"), 1)` times as many sales in 2025. Read the axis labels before you compare panels.
+
+## position = "fill" turns counts into shares
+
+::: {.small}
+```{r}
+#| label: stack-data
+van_sales <- bca |>
+  filter(juris_label == "City of Vancouver",
+         between(year(sale_date), 2015, 2025)) |>
+  count(year = year(sale_date), act_use_cat)
+sales_plot <- ggplot(van_sales, aes(year, n, fill = act_use_cat))
+```
+:::
+
+```{r}
+#| label: fill
+#| fig-height: 2
+sales_plot +
+  geom_col(position = "fill")
+```
+
+Each bar now sums to 1: shares, not counts. The axis still says `n`, and nothing warns you. Label it yourself:
+
+```{r}
+#| label: fill-labels
+#| eval: false
+  scale_y_continuous(labels = scales::label_percent()) +
+  labs(y = "Share of sales")
+```
+
+## Look for these lines first
+
+::: {.small}
+| Line | What it changes | What to do |
+|---|---|---|
+| `scale_x_continuous(limits = ...)` | Drops rows before geoms compute | Zoom with `coord_cartesian()` |
+| `scale_x_log10()`, `scale_y_log10()` | Geoms compute on the logs | Say "log scale" on the axis |
+| `coord_cartesian(ylim = ...)` on bars | Bar lengths stop matching values | Start bars at zero |
+| `facet_wrap(scales = "free_y")` | Each panel gets its own y-axis | Read the axis labels |
+| `position = "fill"` | Counts become shares | Label the axis as a share |
+:::
+
+::: {.key-point}
+When you review AI-written chart code, look for these lines first. Each changes what a chart says, and the chart still looks fine.
+:::
+
 
 ## Look up what a geom draws
 

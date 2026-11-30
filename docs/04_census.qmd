@@ -692,7 +692,7 @@ tm_shape(vancouver_tracts) +
 ::: notes
 - The first half of run 1's chunk `vancouver-tract-map`, verbatim, without its `fig-width` and `fig-height` options.
 - Lines 3–5 fill each tract by its share.
-- Line 6, `tm_scale_intervals()`, sorts the shares into classes. The agent chose the breaks itself and said so in its reply: "You didn't specify classes, so this is my choice and it affects how the map reads." Deck 16 covers classification.
+- Line 6, `tm_scale_intervals()`, sorts the shares into classes. The agent chose the breaks itself and said so in its reply: "You didn't specify classes, so this is my choice and it affects how the map reads." Deck 15 covers classification.
 - Lines 10–11 draw the six tracts without data in light grey, labelled "No data".
 - Lines 14–15 draw thin white tract outlines. Line 13 titles the legend.
 :::
@@ -1834,7 +1834,7 @@ Before you compare two dates, ask whether the units are the same.
 
 ::: notes
 - The table counts sales by year and the share that were strata units.
-- `bca` has a property identifier, `folioid`, that can link sales of the same home. Its coverage varies by year. Deck 12 checks the IDs before using them to compare each home with its own earlier price.
+- `bca` has a property identifier, `folioid`, that can link sales of the same home. Its coverage varies by year. Deck 13 checks the IDs before using them to compare each home with its own earlier price.
 - For the PUMFs, a change in a CMA's median income mixes two things as well: residents' incomes changed, and people moved in and out.
 :::
 

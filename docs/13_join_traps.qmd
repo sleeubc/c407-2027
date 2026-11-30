@@ -48,7 +48,7 @@ Count the rows before and after every join and every pivot, and explain any chan
 :::
 
 ::: {.notes}
-This deck replaces the deck on reshaping and joining tables. Students reviewed the verbs in DataCamp Assignment 2. As in deck 11, each example asks them to predict before they run.
+This deck replaces the deck on reshaping and joining tables. Students reviewed the verbs in DataCamp Assignment 2. As in deck 12, each example asks them to predict before they run.
 :::
 
 # Pivots
@@ -364,7 +364,7 @@ sales_2025 <- van |>
   select(folioid, price_2025 = price)
 ```
 
-- In deck 11, an average fell while every type rose, because the mix of homes sold changed. Comparing each home with its own earlier price avoids the mix.
+- In deck 12, an average fell while every type rose, because the mix of homes sold changed. Comparing each home with its own earlier price avoids the mix.
 - `folioid` identifies a property. Drop sales with missing IDs before matching.
 
 ::: {.notes}

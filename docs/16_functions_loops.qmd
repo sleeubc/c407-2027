@@ -1,5 +1,5 @@
 ---
-title: "Lists, functions, and loops"
+title: "Functions and loops"
 subtitle: "COMM 407 · Reading the code AI writes"
 author: "Sanghoon Lee"
 date: today
@@ -37,11 +37,11 @@ execute:
 knitr::opts_chunk$set(comment = NA)
 ```
 
-## AI code uses three things we have not covered
+## AI code uses two things we have not covered
 
-- **Lists** hold results of different types and sizes.
 - **Functions** package steps so they can be repeated.
 - **Loops** repeat a step for each year, city, file, or street.
+- Both often return a **list**, so one slide covers lists first.
 
 AI writes these easily. You need to read them:
 
@@ -64,67 +64,25 @@ pumf <- read_rds("data/2021_census_pumf_ind.rds")  # census deck
 
 ## A list holds items of any type and length
 
+::: {.small}
 ```{r}
 #| label: list
-listing <- list(address = "2561 Western Ave",
-                price = 274900,
+listing <- list(address = "2561 Western Ave", price = 274900,
                 past_prices = c(180000, 215000))
 str(listing)
+listing[["price"]]   # takes one item out; listing$price does the same
 ```
-
-- A vector holds values of one type (DataCamp Assignment 1).
-- A list can hold anything: numbers, text, tibbles, even other lists.
-
-## [ ] keeps the list; [[ ]] takes the item out
-
-```{r}
-#| label: brackets
-listing["price"]      # a list with one item
-listing[["price"]]    # the number itself
-listing["price"] * 2  # you cannot multiply a list
-```
-
-`listing$price` is a shortcut for `listing[["price"]]`.
-
-::: {.key-point}
-Think of a train. `[ ]` gives you a shorter train; `[[ ]]` gives you what is inside one car.
 :::
 
-## A tibble is a list of columns
-
-```{r}
-#| label: tibble-list
-tb <- tibble(price = c(5e5, 7.5e5, 1.2e6),
-             city = c("Burnaby", "Surrey", "Vancouver"))
-is.list(tb)
-length(tb)
-tb[["city"]]
-```
-
-::: {.warning}
-`length()` of a tibble counts columns, not rows. Use `nrow()` to count rows.
-:::
-
-## Many R results are lists
-
-```{r}
-#| label: model-list
-library(fixest)
-
-condo <- bca |>
-  filter(juris_label == "City of Vancouver", act_use_cat == "Strata Res",
-         between(year(sale_date), 2016, 2025))
-fit <- feols(log(price) ~ log(floorarea), data = condo)
-is.list(fit)
-coef(fit)[["log(floorarea)"]]
-```
-
-- The first model from deck 10 is a list of `r length(names(fit))` items. `names()` and `str()` show what is inside; helpers such as `coef()` pull out common items.
-- API responses and `map()` output (later today) are lists too.
+- A vector holds values of one type. A list can hold anything: numbers, text, tibbles, other lists.
+- You will meet lists in three places: `map()` returns one, a regression model is one, and a tibble is a list of columns.
 
 ::: {.notes}
-The example presentations use `coef(m)[["westTRUE"]]` and `summary(fit)$coefficients[2, 4]`, which students can now read.
+- This slide replaces four. `[ ]` on a list keeps a list and `[[ ]]` takes the item out; the DataCamp purrr chapter practises both.
+- A model from deck 11 is a list: `names(fit)` shows what is inside, and helpers such as `coef(fit)` pull out common items. The example presentations use `coef(m)[["westTRUE"]]`.
 :::
+
+# Functions
 
 ## A function turns inputs into an output
 
@@ -184,6 +142,41 @@ n_above(bca)
 `cutoff` is not an argument, so R looks for it outside the function. The same call gives a different answer after `cutoff` changes. In Quarto, the result depends on which chunks ran first.
 :::
 
+## Try it: three function traps
+
+Type `pct_change()` from two slides back, then predict each result before you run it.
+
+```{r}
+#| label: try-functions
+#| eval: false
+pct_change(100, 110)               # 1
+pct_change(old = 100, new = 110)   # 2
+
+to_real <- function(price) 100 * price / cpi
+cpi <- 160
+to_real(800000)                    # 3
+cpi <- 100
+to_real(800000)                    # 4
+```
+
+Then rewrite `to_real()` so that its answer cannot change behind your back.
+
+## Answer
+
+::: {.small}
+```{r include=params$answers}
+#| label: try-functions-answer
+pct_change(100, 110)               # by position: new = 100, old = 110
+pct_change(old = 100, new = 110)   # by name: up 10%
+
+to_real <- function(price, cpi) 100 * price / cpi
+to_real(800000, cpi = 160)
+```
+:::
+
+- **1 and 2:** the same two numbers give −9.1% or +10%, depending on which is `new`. Name the arguments.
+- **3 and 4:** 500,000, then 800,000. The function reads `cpi` from outside, so the same call gives two answers. As an argument, `cpi` is visible in every call.
+
 ## return() can end a function early
 
 ```{r}
@@ -203,9 +196,9 @@ price_label(NA)
 
 ```{r}
 #| label: if-vector
-prices <- c(800000, 1500000)
-price_label(prices)
-if_else(prices >= 1000000, "$1M or more", "under $1M")
+two_prices <- c(800000, 1500000)
+price_label(two_prices)
+if_else(two_prices >= 1000000, "$1M or more", "under $1M")
 ```
 
 ::: {.key-point}
@@ -227,9 +220,11 @@ A function written in place has no name. You have seen this before:
 ```{r}
 #| label: lambda-seen
 #| eval: false
-pumf |> map_chr(\(col) class(col)[1])           # deck 14
+pumf |> map_chr(\(col) class(col)[1])           # census deck
 scale_y_continuous(labels = \(x) paste0(x, "%"))  # a chart axis
 ```
+
+# Loops and map()
 
 ## A for loop repeats code for each item
 
@@ -319,7 +314,7 @@ median_in_year <- \(yr) median(bca$price[year(bca$sale_date) == yr],
 map_dbl(2023:2025, median_in_year)
 ```
 
-A tibble is a list of columns, so `map()` over a tibble visits each column. Now you can read this line from deck 14:
+A tibble is a list of columns, so `map()` over a tibble visits each column. Now you can read this line:
 
 ```{r}
 #| label: map-chr
@@ -346,13 +341,55 @@ map(set_names(cities), avg_2025) |> list_rbind(names_to = "city")
 ```
 :::
 
-`set_names()` names each result after its city, and `names_to` makes the names a column.
-
 ::: {.warning}
 Three cities in, two rows out. The UEL had `r sum(bca$juris_label == "University Endowment Lands" & year(bca$sale_date) == 2025)` sales in 2025, so `avg_2025()` returned `NULL`, and `list_rbind()` dropped it without a warning.
 :::
 
+## Try it: a loop that loses its results
+
+Predict what `label` holds, then run it.
+
+```{r}
+#| label: try-loop
+#| eval: false
+cities <- c("Burnaby", "Surrey", "Vancouver")
+for (city in cities) {
+  label <- paste("City of", city)
+}
+label
+```
+
+Why is there only one value? Rewrite it with `map_chr()` so that all three come back.
+
+::: {.fragment}
+```{r include=params$answers}
+#| label: try-loop-answer
+cities <- c("Burnaby", "Surrey", "Vancouver")
+map_chr(cities, \(city) paste("City of", city))
+```
+
+Each pass overwrote `label`. `map_chr()` returns one value per item.
+:::
+
+# across()
+
 ## across() repeats a function over columns
+
+::: {.small}
+```{r}
+#| label: across-toy
+prices <- tibble(city = c("Burnaby", "Surrey"),
+                 price_2024 = c(900000, 800000),
+                 price_2025 = c(950000, 780000))
+
+prices |> mutate(across(c(price_2024, price_2025), \(x) x / 1000))
+prices |> summarise(across(where(is.numeric), mean))
+```
+:::
+
+Read `across(columns, function)` as "for each of these columns, apply this function". The columns can be named, or picked by a rule such as `where(is.numeric)`.
+
+## A rule can pick columns you did not mean
 
 ```{r}
 #| label: across-all
@@ -365,7 +402,7 @@ num_means |> select(PPSORT, WEIGHT, TotInc, Value)
 `where(is.numeric)` picked `r ncol(num_means)` columns, including `PPSORT` (a record ID) and the `88888888` codes in `TotInc` and `Value`. Check which columns a selector picks.
 :::
 
-## Read across() as "for each of these columns"
+## Reading a longer across()
 
 ```{r}
 #| label: across-clean

@@ -1,6 +1,6 @@
 ---
 title: "Maps with tmap"
-subtitle: "COMM 407 · Static maps, interactive maps, and geocoding"
+subtitle: "COMM 407 · Static maps, interactive maps, and honest classes"
 author: "Sanghoon Lee"
 date: today
 date-format: "D MMMM YYYY"
@@ -50,7 +50,7 @@ library(tmap)
 ```
 
 ::: {.warning}
-We use tmap version 4. AI tools often write the older version 3 syntax. A translation table comes after the geocoding slides.
+We use tmap version 4. AI tools often write the older version 3 syntax. A translation table comes near the end of this deck.
 :::
 
 ## Census tracts with geometry
@@ -97,19 +97,9 @@ tm_shape(ct) +
 tmap has no `aes()`. A column name, such as `"transit_pct"`, is mapped and gets a legend. Any other value, such as `"blue"`, is a setting. A misspelled column name stops with an error.
 
 ::: {.notes}
-- In ggplot, *where* you write it decides: inside or outside `aes()` (deck 13). In tmap, *what* you write decides. Deck 13's trap, `aes(colour = "blue")` turning a constant into a legend, cannot happen in tmap.
+- In ggplot, *where* you write it decides: inside or outside `aes()` (deck 14). In tmap, *what* you write decides. Deck 14's trap, `aes(colour = "blue")` turning a constant into a legend, cannot happen in tmap.
 - If the data had a column named `blue`, `fill = "blue"` would map that column: a column name wins over a colour.
 :::
-
-## Add a legend title and lighter borders
-
-```{r}
-#| label: legend
-tm_shape(ct) +
-  tm_polygons(fill = "transit_pct",
-              fill.legend = tm_legend(title = "Public transit share (%)"),
-              col = "white", lwd = 0.2)
-```
 
 ## Layers stack, as in ggplot
 
@@ -122,20 +112,6 @@ parks <- st_read("data/Park_Inventory.geojson", quiet = TRUE)
 tm_shape(burnaby) + tm_polygons(fill = "transit_pct") +
   tm_shape(parks) + tm_polygons(fill = "darkgreen", col = NULL)
 ```
-
-## A basemap adds context
-
-```{r}
-#| label: basemap
-#| fig-height: 4.3
-tm_basemap("Esri.WorldGrayCanvas") +
-  tm_shape(burnaby) +
-  tm_polygons(fill = "transit_pct", fill_alpha = 0.7)
-```
-
-::: {.small}
-Basemaps download map tiles, so you need internet access. `"Esri.WorldGrayCanvas"` and `"OpenStreetMap"` need no API key; CartoDB tiles now do.
-:::
 
 ## View mode makes the map interactive
 
@@ -157,71 +133,128 @@ tmap_mode("plot")
 - This is a quick way to check a join or a calculation: does this tract have the value you expected?
 - Switch back with `tmap_mode("plot")` before you render to PDF. Interactive maps cannot go in a PDF.
 
-## Save a map as a PNG
+# Classifying map colours
+
+## A continuous scale makes areas hard to compare
 
 ```{r}
-#| label: save
-#| eval: false
-m <- tm_shape(ct) +
-  tm_polygons(fill = "transit_pct",
-              fill.legend = tm_legend(title = "Public transit share (%)"))
-
-tmap_save(m, "temp/transit_share.png", width = 8, height = 6, dpi = 300)
+#| label: continuous
+tm_shape(ct) +
+  tm_polygons(fill = "transit_pct", col = NULL,
+              fill.scale = tm_scale_continuous(values = "brewer.blues"),
+              fill.legend = tm_legend(title = "Transit share (%)"))
 ```
 
-Save the map in an object first, then pass it to `tmap_save()`.
-
-## Geocoding turns addresses into coordinates
+## Classes group similar values
 
 ```{r}
-#| label: geocode
-#| classes: data-preview
-#| render: !expr preview_print
-library(tidygeocoder)
-
-places <- tibble(address = c("2053 Main Mall, Vancouver, BC",
-                             "999 Canada Place, Vancouver, BC",
-                             "800 Robson St, Vancouver, BC")) |>
-  geocode(address, method = "arcgis", full_results = TRUE)
-
-places |> select(address, lat, long, arcgis_address, score)
+#| label: intervals
+#| fig-height: 4.4
+tm_shape(ct) +
+  tm_polygons(
+    fill = "transit_pct", col = NULL,
+    fill.scale = tm_scale_intervals(style = "jenks", n = 5,
+                                    values = "brewer.blues"),
+    fill.legend = tm_legend(title = "Transit share (%)"))
 ```
 
-## Turn coordinates into points on a map
+## The break method changes the story
 
 ```{r}
-#| label: points
-#| fig-height: 4.6
-places_sf <- st_as_sf(places, coords = c("long", "lat"), crs = 4326)
-
-# Show 1.5 km around the points, so they are not on the edge of the map
-area <- st_bbox(st_buffer(places_sf, 1500))
-
-tm_basemap("OpenStreetMap") +
-  tm_shape(places_sf, bbox = area) + tm_dots(fill = "red", size = 1)
+#| label: compare
+#| echo: false
+#| fig-width: 12
+#| fig-height: 4.8
+map_style <- function(style) {
+  tm_shape(ct) +
+    tm_polygons(fill = "transit_pct", col = NULL,
+                fill.scale = tm_scale_intervals(style = style, n = 5, values = "brewer.blues",
+                                                label.format = tm_label_format(suffix = "%", digits = 0)),
+                fill.legend = tm_legend(title = style))
+}
+tmap_arrange(map_style("equal"), map_style("quantile"), map_style("jenks"), ncol = 3)
 ```
 
-## A perfect score can be the wrong place
+## Three common break methods
+
+| `style =` | How it sets breaks | Watch out for |
+|---|---|---|
+| `"equal"` | Classes of equal width | With skewed data, most areas land in the lowest classes. |
+| `"quantile"` | The same number of areas in each class | Small differences can look large. |
+| `"jenks"` | Natural gaps in the data | Breaks are hard to compare across maps. |
+
+## Look at the distribution before choosing
 
 ```{r}
-#| label: geocode-trap
-#| classes: data-preview
-#| render: !expr preview_print
-tibble(address = c("1000 Main St", "1000 Main St, Vancouver, BC")) |>
-  geocode(address, method = "arcgis", full_results = TRUE) |>
-  select(address, lat, long, city = attributes.City, score)
+#| label: hist
+#| fig-height: 3.8
+ggplot(ct, aes(transit_pct)) +
+  geom_histogram(bins = 40) +
+  labs(x = "Public transit share (%)", y = "Census tracts")
 ```
 
-::: {.warning}
-Without a city, "1000 Main St" matched Dallas, Texas, with a score of 100. Always include the city and province, then map the points.
+## Match the palette to the data
+
+- **Sequential** for low-to-high values: `"brewer.blues"`, `"brewer.yl_or_br"`.
+- **Diverging** for values above and below a midpoint: `"brewer.rd_bu"`.
+- **Categorical** for groups with no order: `"brewer.set2"`.
+
+Browse palettes at <https://colorbrewer2.org>.
+
+## How far is each tract from the CMA average?
+
+```{r}
+#| label: cma-avg
+cma_avg <- 100 * sum(ct$transit, na.rm = TRUE) / sum(ct$total, na.rm = TRUE)
+cma_avg
+
+ct <- ct |> mutate(diff = transit_pct - cma_avg)
+```
+
+`cma_avg` divides all transit commuters by all commuters, so tracts with more commuters count more. It is not the same as `mean(ct$transit_pct)`.
+
+## A diverging palette shows above and below average
+
+```{r}
+#| label: diverging
+#| fig-height: 3.7
+tm_shape(ct) +
+  tm_polygons(
+    fill = "diff", col = NULL,
+    fill.scale = tm_scale_intervals(breaks = c(-15, -10, -5, 0, 5, 10, 35),
+                                    values = "brewer.rd_bu", midpoint = 0),
+    fill.legend = tm_legend(title = "Points above CMA average"))
+```
+
+## Large areas dominate the eye
+
+- The biggest tracts in the last map are rural, with few commuters.
+- Readers see area, not population.
+
+::: {.key-point}
+Before you draw conclusions, check how many people live in the areas that catch your eye.
 :::
 
-## Google is more precise but needs a key
+## Format legend labels
 
-- `method = "google"` reads `GOOGLEGEOCODE_API_KEY` from `.Renviron`.
-- You need a Google Cloud account with billing turned on.
-- Restrict the key to the Geocoding API and set a budget alert.
-- Comparing two methods is a good check: look into any address where they disagree.
+::: {.small}
+```{r}
+#| label: labels
+#| fig-height: 3.5
+tm_shape(ct) +
+  tm_polygons(
+    fill = "transit_pct", col = NULL,
+    fill.scale = tm_scale_intervals(
+      style = "jenks", n = 5, values = "brewer.blues",
+      label.format = tm_label_format(suffix = "%", digits = 0),
+      value.na = "grey80", label.na = "No data"),
+    fill.legend = tm_legend(title = "Public transit share"))
+```
+:::
+
+::: {.notes}
+Avoid `tm_label_format(fun = ...)` for interval scales: in tmap 4.4.1 it printed a message and then hung during testing. Use `suffix`, `prefix`, and `digits` instead.
+:::
 
 ## AI tools often write tmap v3 code
 
@@ -240,18 +273,12 @@ Without a city, "1000 Main St" matched Dallas, Texas, with a score of 100. Alway
 Version 3 code often still runs in version 4, with deprecation messages, but some options behave differently.
 :::
 
-## Practice
+## Practice: create this map
 
-1. Map the share of renter households by census tract in the Vancouver CMA (2021). Use `v_CA21_4237` (total households) and `v_CA21_4239` (renters).
-2. Add a basemap and a legend title.
-3. Switch to view mode and find the tract with the highest renter share.
-
-## Answer
-
-```{r include=params$answers}
-#| label: practice-answer
+```{r}
+#| label: practice-target
 #| results: hide
-#| fig-show: hide
+#| echo: false
 renter <- get_census(
   dataset = "CA21", regions = list(CMA = "59933"), level = "CT",
   vectors = c(households = "v_CA21_4237", renters = "v_CA21_4239"),
@@ -259,30 +286,44 @@ renter <- get_census(
 ) |>
   mutate(renter_pct = 100 * renters / households)
 
-renter_map <- tm_basemap("Esri.WorldGrayCanvas") +
-  tm_shape(renter) +
-  tm_polygons(fill = "renter_pct", fill_alpha = 0.7,
-              fill.legend = tm_legend(title = "Renter households (%)"))
-renter_map
+tm_shape(renter) +
+  tm_polygons(fill = "renter_pct", col = NULL,
+              fill.scale = tm_scale_intervals(style = "quantile", n = 4, values = "brewer.yl_or_br",
+                                              label.format = tm_label_format(suffix = "%", digits = 0)),
+              fill.legend = tm_legend(title = "Renter households\n(quartiles)"))
 ```
 
-## Answer: the map
+## Answer
 
 ```{r include=params$answers}
-#| label: practice-answer-map
-#| echo: false
-renter_map
+#| label: practice-answer
+#| eval: false
+renter <- get_census(
+  dataset = "CA21", regions = list(CMA = "59933"), level = "CT",
+  vectors = c(households = "v_CA21_4237", renters = "v_CA21_4239"),
+  geo_format = "sf"
+) |>
+  mutate(renter_pct = 100 * renters / households)
+
+tm_shape(renter) +
+  tm_polygons(
+    fill = "renter_pct", col = NULL,
+    fill.scale = tm_scale_intervals(
+      style = "quantile", n = 4, values = "brewer.yl_or_br",
+      label.format = tm_label_format(suffix = "%", digits = 0)),
+    fill.legend = tm_legend(title = "Renter households\n(quartiles)"))
 ```
 
 ## What to know from this deck
 
 :::: {.columns}
 ::: {.column width="32%"}
-**Know**<br>*Write it without help*
+**Know**<br>*Explain it without help*
 
 ::: {.small}
 - `tm_shape()` + `tm_polygons(fill = )`, with more layers on top
 - In `fill =`, a column name is mapped; any other value is a setting
+- The break method and the number of classes change what a map says
 :::
 :::
 
@@ -291,9 +332,9 @@ renter_map
 
 ::: {.small}
 - `get_census(geo_format = "sf")`
-- `tm_basemap()`, `tmap_mode("view")`, `tmap_save()`
-- `geocode(method = "arcgis", full_results = TRUE)`
-- `st_as_sf(coords = c("long", "lat"), crs = 4326)`
+- `tmap_mode("view")`
+- `fill.scale = tm_scale_intervals(style = , n = , values = )`
+- A sequential and a diverging palette
 :::
 :::
 
@@ -302,12 +343,12 @@ renter_map
 
 ::: {.small}
 - `fill.legend = tm_legend()`
-- Basemap providers
+- `tm_label_format()`
 - tmap v3 and v4 names
 :::
 :::
 ::::
 
 ::: {.key-point}
-Map every geocoded point before you use it: a perfect score can be the wrong place.
+Look at the distribution before you choose breaks, and say which method you used.
 :::

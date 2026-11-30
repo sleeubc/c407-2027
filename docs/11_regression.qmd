@@ -1,6 +1,6 @@
 ---
-title: "Hedonic price regression"
-subtitle: "COMM 407 · fixest and modelsummary"
+title: "Regression"
+subtitle: "COMM 407 · Hedonic prices, fixed effects, and a design as a regression"
 author: "Sanghoon Lee"
 date: today
 date-format: "D MMMM YYYY"
@@ -92,7 +92,7 @@ ggplot(condo, aes(price)) +
 A few sales near `r scales::label_dollar(scale = 1e-6, suffix = " million", accuracy = 1)(max(condo$price))` stretch the axis. What are they, and are all sales market sales?
 
 ::: {.notes}
-`scale_x_log10()` puts the axis on a log scale, so that $500,000 to $1 million takes as much room as $1 million to $2 million. Deck 14 covers scales.
+`scale_x_log10()` puts the axis on a log scale, so that $500,000 to $1 million takes as much room as $1 million to $2 million. Deck 14 lists the scale functions.
 :::
 
 ## Check the extremes
@@ -191,7 +191,7 @@ feols(log(price) ~ log(floorarea) + bedrooms + total_bath + age + type,
 The sign flips: now the coefficient compares condos with townhouses.
 
 ::: {.notes}
-`fct_relevel()` turns `type` into a factor, a column of categories with a fixed order of levels, and puts "Townhouse" first. Deck 14 covers factors and their level order.
+`fct_relevel()` turns `type` into a factor, a column of categories with a fixed order of levels, and puts "Townhouse" first.
 :::
 
 ## Fixed effects compare like with like
@@ -262,10 +262,166 @@ Compare with the previous slide: with clustered standard errors, only floor area
 ## Coefficients are associations, not causal effects
 
 - Older buildings sell for less, but they also differ in layout, amenities, and maintenance.
-- To claim that *X* changes prices, you need a research design, such as a policy change that affects some homes and not others.
+- To claim that *X* changes prices, you need a research design from decks 09 and 10, such as a policy change that affects some homes and not others.
 
 ::: {.warning}
-This is why the group project avoids simple "distance to X vs. price" correlations.
+This is why "distance to X against price" is a weak design for a project. The next slides run one of the designs as a regression.
+:::
+
+# A design as a regression
+
+## The Canada Line comparison, as four averages
+
+```{r}
+#| label: canada-line-packages
+#| include: false
+library(sf)
+library(VancouvR)
+```
+
+```{r}
+#| label: canada-line-data
+#| include: false
+# The same sample as the example presentation "Did the Canada Line raise house
+# prices?": single-family sales in the City of Vancouver within 2 km of the
+# four Canada Line stations on residential streets. "Near" is within 800 m.
+new_stations <- c("King Edward", "Oakridge - 41st Avenue",
+                  "Langara - 49th Avenue", "Marine Drive")
+stations <- get_cov_data("rapid-transit-stations") |>
+  st_as_sf() |>
+  filter(station %in% new_stations) |>
+  st_transform(26910)
+stopifnot(nrow(stations) == 4)
+
+# Prices of $100,000 or less are not market sales. 2026 is a partial year.
+sales_sf <- read_rds("data/bca265.rds") |>
+  filter(juris_label == "City of Vancouver", act_use_cat == "S/F Res",
+         !is.na(lon), price > 100000, between(year(sale_date), 2000, 2025)) |>
+  st_as_sf(coords = c("lon", "lat"), crs = 4326) |>
+  st_transform(26910)
+
+nearest <- stations[st_nearest_feature(sales_sf, stations), ]
+sales <- sales_sf |>
+  mutate(dist = as.numeric(st_distance(sales_sf, nearest, by_element = TRUE))) |>
+  st_drop_geometry() |>
+  filter(dist < 2000) |>
+  mutate(year = year(sale_date),
+         group = if_else(dist < 800, "Within 800 m", "800 m to 2 km"))
+
+line_opens <- decimal_date(ymd("2009-08-17"))
+rezoning <- decimal_date(ymd("2018-05-01"))
+group_colours <- c("Within 800 m" = "#2a78d6", "800 m to 2 km" = "grey45")
+```
+
+::: {.small}
+```{r}
+#| label: did-means
+cl <- sales |>
+  filter(year <= 2004 | between(year, 2010, 2014)) |>
+  mutate(near = dist < 800, post = year >= 2010)
+
+means <- cl |>
+  summarise(mean_log = mean(log(price)), sales = n(), .by = c(near, post)) |>
+  arrange(near, post)
+means
+```
+:::
+
+```{r}
+#| label: did-by-hand
+#| include: false
+ml <- means$mean_log
+did_hand <- (ml[4] - ml[3]) - (ml[2] - ml[1])
+```
+
+`sales`: single-family sales within 2 km of four Canada Line stations (deck 09). `near` is within 800 m; `post` is 2010–2014, against 2000–2004. The change near minus the change far is `r round(did_hand, 4)` in logs.
+
+::: {.notes}
+The hidden chunk builds `sales` exactly as deck 09 does: City of Vancouver single-family sales, with each sale's distance to the nearest of King Edward, Oakridge–41st Avenue, Langara–49th Avenue, and Marine Drive stations.
+:::
+
+## The same comparison as a regression
+
+```{r}
+#| label: did-reg
+did <- feols(log(price) ~ near * post, data = cl)
+coeftable(did)[, 1:2] |> round(4)
+```
+
+::: {.small}
+- `near * post` stands for `near + post + near:post`.
+- `nearTRUE`: how much more homes near the stations cost **before** the line.
+- `postTRUE`: how much prices changed **far** from the stations.
+- `nearTRUE:postTRUE`: the extra change near the stations, the `r round(did_hand, 4)` from the four averages.
+:::
+
+::: {.key-point}
+A difference in differences is a regression with an interaction.
+:::
+
+## What the regression adds
+
+:::: {.columns .small}
+::: {.column width="52%"}
+```{r}
+#| label: did-controls
+#| results: hide
+did2 <- feols(
+  log(price) ~ near * post + log(floorarea) +
+    log(lotsize) + I(year - year_built),
+  data = cl)
+
+modelsummary(
+  list("Four averages" = did,
+       "With characteristics" = did2),
+  coef_map = c(
+    "nearTRUE" = "Near",
+    "postTRUE" = "After",
+    "nearTRUE:postTRUE" = "Near × After"),
+  gof_map = "nobs")
+```
+:::
+
+::: {.column width="46%"}
+```{r}
+#| label: did-controls-table
+#| echo: false
+modelsummary(
+  list("Four averages" = did, "With characteristics" = did2),
+  coef_map = c("nearTRUE" = "Near", "postTRUE" = "After",
+               "nearTRUE:postTRUE" = "Near × After"),
+  gof_map = "nobs")
+```
+:::
+::::
+
+- **A standard error**, in parentheses: the four averages gave no measure of precision.
+- **Characteristics held fixed:** different homes sell in each period. The second column compares homes of the same size, lot, and age.
+
+## What the regression does not add
+
+- The interaction is the effect of the line **only if** prices near and far would have moved together without it.
+- That assumption is the same in the table of four averages and in the regression. More control variables do not test it.
+- Deck 09 checked it with the gap by year: the gap did not move when the line opened in 2009. It jumped in 2017 and 2018, with the rezoning along Cambie Street.
+
+::: {.key-point}
+A regression estimates a comparison. The design decides whether the comparison means anything.
+:::
+
+## Reading a regression table in a paper
+
+::: {.small}
+| Look for | Where | In the table two slides back |
+|---|---|---|
+| The outcome | The table's title or note | `log(price)` |
+| The one coefficient that answers the question | Usually the first row | Near × After |
+| Its precision | The standard error, in parentheses below | Stars mark small p-values |
+| What is held fixed | Rows of controls, or "fixed effects: yes" | Size, lot, and age |
+| The sample | The number of observations | It falls when a control is missing |
+:::
+
+::: {.key-point}
+Most rows of a regression table are controls. Find the row the paper's question is about and read that one.
 :::
 
 ## Practice
