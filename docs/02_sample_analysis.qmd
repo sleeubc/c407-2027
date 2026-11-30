@@ -171,7 +171,7 @@ avg_price_plot
 You do not need to understand the code yet. Type it, and run it with the keys in the table.
 
 ::: {.notes}
-- Say: `group_by()`, `summarise()`, and `ggplot()` come in decks 10–12. Today, type and run the code, and read the results.
+- Say: `group_by()`, `summarise()`, and `ggplot()` come in decks 12–14. Today, type and run the code, and read the results.
 - Run a statement: `library(tidyverse)`. `Enter` makes a new line; `Ctrl/Command + Enter` sends the statement to the Console. A chunk can also run with **Run Cell** above it.
 - The `data` chunk prints nothing: `<-` stores each result as an object, `bca` and `avg_price` (the next slide shows how to inspect them).
 :::
@@ -427,7 +427,7 @@ Every number in your text should come from R.
 ::: {.notes}
 - The peak could move. The 2022 average is `r avg_in(2022)`, and the January–June 2026 average is `r avg_in(2026)`. Ask what happens to "peaked in 2022" when the rest of 2026 arrives.
 - The inline code for the peak year is `avg_price$sale_year[which.max(avg_price$avg_price)]`. Show it only if someone asks; students do not type it.
-- `nrow(bca)` counts the rows, `bca$price` is the price column, and `format(..., big.mark = ",")` adds the commas. Deck 09 covers `$`.
+- `nrow(bca)` counts the rows, `bca$price` is the price column, and `format(..., big.mark = ",")` adds the commas. Deck 11 covers `$`.
 - For slides made in PowerPoint, copy every number again from the final render.
 :::
 

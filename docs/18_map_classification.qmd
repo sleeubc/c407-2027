@@ -37,7 +37,7 @@ execute:
 knitr::opts_chunk$set(comment = NA, fig.width = 9, fig.height = 5)
 ```
 
-## Transit shares by census tract, as in deck 18
+## Transit shares by census tract, as in deck 17
 
 ```{r}
 #| label: data

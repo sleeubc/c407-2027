@@ -58,7 +58,7 @@ Today's goal is reading, not writing: explain every line of a function or loop t
 #| label: packages
 library(tidyverse)
 
-bca <- read_rds("data/bca265.rds")                 # deck 09
+bca <- read_rds("data/bca265.rds")                 # deck 11
 pumf <- read_rds("data/2021_census_pumf_ind.rds")  # census deck
 ```
 
@@ -72,7 +72,7 @@ listing <- list(address = "2561 Western Ave",
 str(listing)
 ```
 
-- A vector holds values of one type (deck 09).
+- A vector holds values of one type (deck 11).
 - A list can hold anything: numbers, text, tibbles, even other lists.
 
 ## [ ] keeps the list; [[ ]] takes the item out
@@ -119,7 +119,7 @@ is.list(fit)
 coef(fit)[["log(floorarea)"]]
 ```
 
-- The first model from deck 16 is a list of `r length(names(fit))` items. `names()` and `str()` show what is inside; helpers such as `coef()` pull out common items.
+- The first model from deck 10 is a list of `r length(names(fit))` items. `names()` and `str()` show what is inside; helpers such as `coef()` pull out common items.
 - API responses and `map()` output (later today) are lists too.
 
 ::: {.notes}
@@ -227,7 +227,7 @@ A function written in place has no name. You have seen this before:
 ```{r}
 #| label: lambda-seen
 #| eval: false
-pumf |> map_chr(\(col) class(col)[1])           # deck 17
+pumf |> map_chr(\(col) class(col)[1])           # deck 16
 scale_y_continuous(labels = \(x) paste0(x, "%"))  # a chart axis
 ```
 
@@ -319,7 +319,7 @@ median_in_year <- \(yr) median(bca$price[year(bca$sale_date) == yr],
 map_dbl(2023:2025, median_in_year)
 ```
 
-A tibble is a list of columns, so `map()` over a tibble visits each column. Now you can read this line from deck 17:
+A tibble is a list of columns, so `map()` over a tibble visits each column. Now you can read this line from deck 16:
 
 ```{r}
 #| label: map-chr

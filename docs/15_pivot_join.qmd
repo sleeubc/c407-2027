@@ -95,7 +95,7 @@ yearly |>
 ::::
 
 ::: {.notes}
-- Students who remember deck 11 may write `group_by(sale_year) |> summarise(ratio = avg_price[act_use_cat == "S/F Res"] / avg_price[act_use_cat == "Strata Res"])`. It works. The next slide is shorter and keeps both prices beside the ratio.
+- Students who remember deck 13 may write `group_by(sale_year) |> summarise(ratio = avg_price[act_use_cat == "S/F Res"] / avg_price[act_use_cat == "Strata Res"])`. It works. The next slide is shorter and keeps both prices beside the ratio.
 :::
 
 ## Answer: make the table wide, then divide
@@ -517,7 +517,7 @@ sales_2025 <- van |>
   select(folioid, price_2025 = price)
 ```
 
-- In deck 11, an average fell while every type rose, because the mix of homes sold changed. Comparing each home with its own earlier price avoids the mix.
+- In deck 13, an average fell while every type rose, because the mix of homes sold changed. Comparing each home with its own earlier price avoids the mix.
 - `folioid` identifies a property. Drop sales with missing IDs before matching.
 - `select(price_2015 = price)` keeps `price` under a new name. If both tables kept `price`, the join would return `price.x` and `price.y`.
 

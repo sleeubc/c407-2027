@@ -1,6 +1,6 @@
 ---
-title: "Causal designs"
-subtitle: "COMM 407 · Difference in differences, discontinuities, and instruments"
+title: "Identification and causal designs"
+subtitle: "COMM 407 · Difference in differences, discontinuities, instruments, and checks for any finding"
 author: "Sanghoon Lee"
 date: today
 date-format: "D MMMM YYYY"
@@ -86,7 +86,7 @@ A causal claim is only as good as its stand-in for what would have happened othe
 :::
 
 ::: {.notes}
-- Deck 14 said every finding is a comparison and listed what can make one unfair. This deck covers three designs that make a comparison fair enough to support the word "caused".
+- Every finding is a comparison: after with before, or near with far. This deck covers three designs that make a comparison fair enough to support the word "caused". Its last section covers checks that any finding needs, causal or not.
 - The technical word for the unseen world is the counterfactual.
 :::
 
@@ -137,7 +137,7 @@ The challenge is the reason a sceptic gives for not believing the obvious compar
 ::: {.notes}
 - The Canada Line is the first reason: the stations were put on a street that was already expensive.
 - The technical names are selection, omitted variables (or confounding), and reverse causation. Papers group all three under the word endogeneity.
-- Deck 14's alternative explanations (timing, spillover, composition) are what can go wrong after you have a strategy. These three are why you need one.
+- These three are why you need a strategy. What can still go wrong once you have one (another event, spillover, composition) comes with each design.
 - One case can have more than one reason. Rent-controlled buildings are older (a bundle), and tenants who want to stay choose them (someone chose).
 :::
 
@@ -214,7 +214,6 @@ The comparison group stands in for what would have happened near the stations wi
 :::
 
 ::: {.notes}
-- This is the Port Mann calculation from deck 14 on house prices: before and after, for a group that was affected and a group that was not.
 - The typical price is a geometric mean. The difference of the two changes is taken in logs, so it is close to, but not exactly, the gap between the two percentages.
 - The line opened on 17 August 2009. The "before" years end in 2004 because construction began in late 2005.
 :::
@@ -272,7 +271,6 @@ Name the event, the two groups, and the dates. Then ask these four questions bef
 :::
 
 ::: {.notes}
-- These are deck 14's alternative explanations applied to one design: timing, spillover, and composition.
 - Spillover pushes the estimate toward zero here: if homes 1 km away also gained, the comparison group's change includes part of the effect.
 - A published version of this comparison: Gupta, Van Nieuwerburgh and Kontokosta (2022) compare the blocks nearest New York's Second Avenue subway stations, which opened on 1 January 2017, with neighbouring blocks of the Upper East Side. Prices near the stations rose 8%. Their "after" period starts four years before the opening, because by 2013 there was little doubt the line would be finished: anticipation.
 :::
@@ -310,7 +308,7 @@ What could break the comparison?
 :::
 
 ::: {.notes}
-A buyer who can switch between the two groups is the same problem as a driver who can switch bridges in deck 14.
+Spillover arises whenever people can switch between the two groups. A toll removed from one bridge draws drivers from the next bridge, so that bridge is a poor comparison.
 :::
 
 # Regression discontinuity
@@ -457,7 +455,7 @@ Every design trades one question you cannot answer, "what would have happened?",
 :::
 
 ::: {.notes}
-A regression with control variables (deck 16) is a fourth approach: it compares units that are alike in what was measured. Its assumption is that nothing unmeasured differs, which is rarely believable on its own.
+A regression with control variables (deck 10) is a fourth approach: it compares units that are alike in what was measured. Its assumption is that nothing unmeasured differs, which is rarely believable on its own.
 :::
 
 ## Quick check: name the design
@@ -490,7 +488,7 @@ Borrow the comparison, then ask this deck's questions of it. What else changed o
 ::: {.notes}
 - `bca` has each sale's date, price, and coordinates, which is what the first three rows need. The student adds the address and date of the arrival, or a boundary file.
 - TODO: Before suggesting a British Columbia price threshold, confirm which ones raise the whole tax bill at a single price (as the mansion tax does) and which only raise the rate on the amount above it.
-- Deck 14's Port Mann toll is an event with a date; this deck's Empty Homes Tax quick check is a policy that covers some places.
+- This deck's Empty Homes Tax quick check is a policy that covers some places.
 :::
 
 ## State your strategy in four sentences
@@ -512,7 +510,7 @@ If you cannot finish the third sentence, you do not have a causal design yet.
 - The filled column is the Canada Line example from the start of this deck.
 - The same four things are what to look for in a paper. The abstract and the introduction usually state them, so students can find them without reading an equation.
 - A pair that cannot finish the third sentence should describe instead of claiming a cause. The next slide says how.
-- These four sentences belong in the talk, beside the alternative-explanation slide from deck 14.
+- These four sentences belong in the talk, beside the alternative-explanation slide at the end of this deck.
 :::
 
 ## Many good projects make no causal claim
@@ -571,6 +569,101 @@ Do not write code yet.
 - For homework, each pair can pick one paper from the last slide and write its four sentences from the abstract and introduction.
 :::
 
+# Checks for any finding
+
+## A rate can fall because its base grew
+
+```{r}
+#| label: denominator
+downtown <- tribble(
+  ~period,   ~incidents, ~residents,
+  "2003–05", 11100,      37200,
+  "2023–25", 10100,      74100
+)
+downtown |> mutate(rate_per_1000 = 1000 * incidents / residents)
+```
+
+- Property crimes fell 9%; residents doubled; the rate fell 54%.
+- Most of the fall in Downtown's rate comes from the denominator.
+
+::: {.notes}
+- This section applies to every project, including the ones that make no causal claim. In each case the agent's code runs and the number still misleads.
+- Rounded annual averages from an analysis of Vancouver Police Department open data and census populations. Residents are also the wrong base for Downtown, where workers and visitors far outnumber residents. Always report the count alongside the rate.
+:::
+
+## Quick check: who is in the sample?
+
+Vacancy among all surveyed storefronts fell from 12.1% in 2021 to 9.5% in 2026.
+
+Among storefronts surveyed in every year, it was 8.1% in 2026. Why might the two differ?
+
+::: {.fragment}
+The survey grew from 8,205 to 9,610 units. Units added after 2020 were more often vacant.
+
+Follow the same units over time to separate real change from a change in what is counted.
+:::
+
+::: {.notes}
+From the City of Vancouver storefronts inventory, 2020–2026. A set of units observed in every year is called a balanced panel.
+:::
+
+## Quick check: a missing December
+
+A student compares average daily traffic on a bridge from September to February, this year against last year. This year's counts have no data for December.
+
+Is this year's average too high or too low?
+
+::: {.fragment}
+Too high. December is one of the lowest months for traffic, so leaving it out raises the average and overstates the growth.
+
+Count the days and months in each period first, and compare only months that both periods have.
+:::
+
+::: {.notes}
+- The same happens with a partial final year of sales, and with any average over periods that cover different seasons.
+- This happened with the Port Mann Bridge counter of the BC Ministry of Transportation and Infrastructure: its report for December 2017 is missing.
+:::
+
+## Small counts swing rates
+
+- Shaughnessy's location quotient for automotive storefronts is 4.6: almost five times the city share.
+- It rests on three businesses out of 37.
+- One closure would cut it by a third.
+
+::: {.key-point}
+Report the count beside every rate, share, or ratio. Treat results from a handful of cases as anecdotes.
+:::
+
+## Robustness: does the finding survive?
+
+Change one choice at a time and see whether the finding holds.
+
+- **Another period:** a placebo year where nothing changed.
+- **Another comparison:** a different comparison group.
+- **Another definition:** a different distance band, or weekdays only.
+- **Another sample:** drop the largest case or the incomplete months.
+
+::: {.key-point}
+A finding that holds under several reasonable choices is more convincing than one precise estimate.
+:::
+
+## Your alternative-explanation slide
+
+State it in three parts:
+
+1. **The alternative:** "Rezoning along Cambie Street raised prices near the stations, not the line."
+2. **What we would see if it were true:** "The gap between near and far would move when the rezoning came, not when the line opened in 2009."
+3. **What we see:** "The gap does not jump in 2009. It jumps in 2017 and 2018."
+
+::: {.key-point}
+Pick the alternative a sceptical listener would raise first, and test it with data. Report the result even when the alternative wins.
+:::
+
+::: {.notes}
+- The research project requires a test of the strongest alternative explanation. AI writes the code for a comparison easily; it rarely asks whether the comparison is fair.
+- The example is the gap chart from the parallel trends slide. Here the alternative fits the data better than the original claim, and saying so is the finding.
+:::
+
 ## What to know from this deck
 
 :::: {.columns}
@@ -605,6 +698,7 @@ Do not write code yet.
 - Bandwidths
 - Two-stage least squares
 - Clustered standard errors
+- Balanced panels
 :::
 :::
 ::::

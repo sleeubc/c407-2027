@@ -247,5 +247,5 @@ Bring **one question you would investigate next**. Lectures 04–07 show what da
 
 ::: {.notes}
 - Practice only, not graded. Students may bring an unfinished analysis if they can explain where they got stuck and what they tried.
-- The 2025 flipping-tax vs. interest-rate ambiguity is a natural bridge into Lecture 08 (research questions) and Lectures 14–15 (comparisons and causal designs).
+- The 2025 flipping-tax vs. interest-rate ambiguity is a natural bridge into Lecture 08 (research questions) and Lecture 09 (comparisons and causal designs).
 :::
