@@ -52,9 +52,9 @@ style: |
 
 ---
 
-## A strong thesis is arguable, specific, and no bigger than its evidence
+## A strong thesis is non-obvious, specific, and no bigger than its evidence
 
-- **Arguable.** A knowledgeable person could disagree. If everyone agrees, it is a summary.
+- **Not already settled.** Before seeing your evidence, a knowledgeable person could expect the opposite. If everyone already agrees, it is background, not a finding.
 - **Specific.** It names the mechanism, relationship, or condition, without vague words such as "affects" or "many reasons".
 - **Answers how or why.** It explains, often with "because", "by", "through", or "when".
 - **Proportional to the evidence.** It claims no more than the data can defend, and no less than is worth saying.
@@ -77,6 +77,10 @@ style: |
 
 - **Counterargument test.** Write the opposite claim. If it sounds absurd, the thesis is too obvious. If it is a serious position, you have an argument.
 - **Roadmap check.** Each clause should point to evidence you plan to present.
+
+---
+
+# What makes a good research paper
 
 ---
 
