@@ -48,7 +48,7 @@ style: |
 
 1. **So what?** If you found the answer tomorrow, who would care, and why?
 2. **Evidence.** What data, texts, or cases would you need, and can you get them?
-3. **Debate.** Could two informed people look at the evidence and reach different interpretations?
+3. **Debate.** Could informed people disagree on the answer before seeing your results?
 
 ---
 
