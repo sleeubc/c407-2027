@@ -32,10 +32,11 @@ execute:
 ## The question is the hard part
 
 - In deck 03, an agent turned one sentence into a chart in a few minutes.
-- It can do that for any sentence you give it. Which sentence is worth a term of work?
+- It can do the same for a standard study. "Repeat this paper for Vancouver" is one sentence too.
+- Which sentence is worth a term of work?
 
 ::: {.key-point}
-Code is now cheap. A question worth answering, and an answer you can defend, are what your project is graded on.
+Code is now cheap. A good empirical project needs two things an agent does not supply: an interesting question and a credible strategy for answering it.
 :::
 
 ::: {.notes}
@@ -43,158 +44,230 @@ Code is now cheap. A question worth answering, and an answer you can defend, are
 - The research project page lists the criteria. The first one is an interesting, original question and contribution.
 :::
 
-## Topic, question, thesis
-
-| | What it is | Example |
-|---|---|---|
-| **Topic** | An area you are curious about | Storefront vacancy in Vancouver |
-| **Question** | Something specific you want to learn | Does vacancy still fall when we compare the same storefronts over time? |
-| **Thesis** | Your one-sentence answer, once the evidence supports it | Vacancy fell among the same surveyed storefronts, so changing survey coverage does not explain the decline |
-
-You register a question, not a thesis. Let the evidence decide the answer.
-
-::: {.notes}
-The example is from "Is storefront recovery real?", one of the example presentations on the research project page.
-:::
-
-## Three tests for a question
-
-1. **Does the answer matter?** Name someone who would decide or believe something different: a buyer, a landlord, a developer, a city council.
-2. **Is the answer open?** Two reasonable people would guess differently, or the common guess might be wrong.
-3. **Can data answer it?** You can name the unit, the place, the period, and the comparison.
-
-::: {.key-point}
-A question that fails the first two tests is dull. A question that fails the third is a wish.
-:::
-
-## Quick check: topic or question?
-
-1. Housing affordability in Metro Vancouver
-2. Did the Canada Line raise house prices near its stations?
-3. The impact of short-term rentals
-4. Are top-earning healthcare workers paid more in big cities than in small ones?
-
-::: {.fragment}
-2 and 4 are questions: each names an outcome and a comparison, and its answer could be yes or no.
-
-1 and 3 are topics. Nothing in them can turn out to be true or false.
-:::
-
-## Fix four things to turn a topic into a question
-
-Start from the topic "housing affordability":
-
-| Fix | Ask | One choice |
-|---|---|---|
-| **Unit** | Who or what is one observation? | Renter households |
-| **Place** | Where? | Vancouver CMA |
-| **Period** | When? | 2016 and 2021 |
-| **Comparison** | Compared with whom, where, or when? | Recent movers against long-term tenants |
-
-**Question:** did recent movers in Vancouver pay more rent than long-term tenants in similar homes, and did that gap widen between 2016 and 2021?
-
-::: {.notes}
-- The comparison is the fix that students skip most often. Without it there is a number but no finding: deck 09 starts from this point.
-- The Census PUMF has the pieces for this question: tenure (`Tenur`), shelter cost (`SHELCO`), mobility one and five years ago (`Mob1`, `Mob5`), and the CMA. Decks 04–07 covered what each data source can and cannot answer.
-:::
-
-## Questions come in several kinds
+## Topic, question, challenge, strategy
 
 ::: {.small}
-| Kind | It asks | Example presentation |
+| | What it is | Example |
 |---|---|---|
-| **Description** | What happened, where, and to whom? | [Where did theft rise?](example_vancouver_crime.html) |
-| **Measurement** | Is the pattern real, or produced by how it was measured? | [Is storefront recovery real?](example_storefronts.html) |
-| **Forecast** | What will happen, and does a model beat a simple benchmark? | [What will the pipeline deliver?](example_condo_completions.html) |
-| **Cause** | Did one thing change another? | [Did the Canada Line raise house prices?](example_skytrain.html) |
-| **Explanation** | Which of two explanations fits the evidence? | [Big cities do not pay top healthcare workers more](example_ability_sorting.html) |
+| **Topic** | An area you are curious about | Neighbourhood prestige in Vancouver |
+| **Question** | What you want to learn | How much are buyers willing to pay to have a W in their address? |
+| **Challenge** | Why the obvious comparison misleads | West Side homes also have better amenities, so West against East mixes the two |
+| **Strategy** | A comparison that gets around the challenge | Homes just west of Ontario Street against homes just east: same amenities, different address |
+
+The question came from four students in this class: Andre Linaksita, Vivian Pan, Harrison Dann, and Emily Tan.
 :::
 
 ::: {.key-point}
-Every kind can make a strong project. A causal question needs a design, the subject of decks 09 and 10.
+An interesting question and a credible strategy make a good empirical project.
 :::
 
 ::: {.notes}
-- A focused descriptive finding is a contribution. Students often think only a causal claim counts and then overclaim.
-- "The Value of W" is both a causal and an explanation question: how much do buyers pay for a West Side address, and is it prestige or amenities?
+- The example is [The Value of W](example_west_side.html), one of the example presentations on the research project page. The question started in this class, and this deck returns to it several times.
+- The challenge is a confounder, also called an identification challenge: something that differs between the groups besides the thing you care about. Decks 10 to 12 do not use the word "confounder"; deck 10 shows the same problem as "near against far is a poor stand-in". A strategy makes sense only as an answer to a named challenge, so ask students for the challenge first.
+- The students' question grew into a research paper: Larsen, Lee and Lee (2026) credit them with the original idea. Their contribution was the question and the strategy. The code came later, and an agent could have written it.
+- Ask the class for other places where a rule or a line changes one thing and little else: a school catchment, a municipal boundary, a date when a tax began. Decks 10 and 11 give such comparisons names and show how to estimate them.
+- Keep the question and the strategy apart. The question does not mention Ontario Street: it is about what an address is worth. Ontario Street is how the students answered it. Deck 10 names this the identification strategy, and deck 12 has each pair state theirs.
+- The answer comes later, and the evidence decides it. For those who ask: the example presentation estimates that homes just west of Ontario Street sell for about 17% more, from the course data. The published paper, Larsen, Lee and Lee (2026), estimates 20.5% for single-family homes.
+- The one-sentence answer is the thesis. It belongs to the presentation, and the research project page covers it.
+:::
+
+## Four tests for a question
+
+1. **Does the answer matter?** Name someone who would decide or believe something different: a buyer, a landlord, a developer, a city council.
+2. **Is the answer unknown?** You cannot tell what the data will show, and no study has settled it. A new place or year counts only if you have a reason to expect a different answer.
+3. **Can data answer it?** You can name the unit, the place, the period, and the comparison.
+4. **Is the strategy credible, and yours?** The comparison isolates what you want to learn, and an agent could not produce the whole project from one sentence.
+
+::: {.key-point}
+A question that fails the first two tests is dull. One that fails the third is a wish. One that fails the fourth is an afternoon's work, not a term's.
+:::
+
+::: {.notes}
+- Apply the tests to the Value of W. It matters: buyers and sellers price addresses. It is unknown: expensive neighbourhoods have both prestige and amenities, so prices alone cannot say what an address is worth. Data can answer it: sales with locations, close to one street. The strategy is the street: Ontario Street changes the address and little else.
+- Test 2 is easy to pass on paper by changing the place or the year: nobody has asked this question about Burnaby in 2026. The same question against a different background is interesting only if you can say, before looking, why the answer might differ here. Then either result teaches something about how housing markets or cities work in general: a different answer supports the reason, and the same answer shows that the reason matters less than expected. Without a reason, a different answer is a curiosity and the same answer is a repeat.
+- Test 3 names four things to fix. The comparison is the one that students skip most often. Without it there is a number but no finding: deck 10 starts from this point.
+- Test 4 is new this year. "Repeat this paper with Vancouver data" passes tests 1 and 3, passes test 2 only on paper, and fails test 4.
 :::
 
 ## An interesting answer changes what someone believes
 
 Before any analysis, write down two guesses: yours, and the one most people would make.
 
-- **Most people:** a new rapid transit line raises nearby house prices when it opens.
-- **The example found:** no premium when the Canada Line opened in 2009. A premium appeared in 2016–2019, as the City moved to rezone lots near the stations.
-
-A result of "no effect" is a finding when most people expected an effect.
+- **Most people:** big cities pay more, so they pay everyone more.
+- **The example found:** big US cities pay most healthcare workers more, but not the best-paid ones.
 
 ::: {.warning}
 If your guess and everyone else's guess agree, and the data agree too, ask what a listener learns.
 :::
 
-## Say what is known and what you add
-
-Read two or three studies or reports on your question first. Then state what your project adds:
-
-- **A setting where the answer may differ.** A US finding from 2000, tested with 2024 data.
-- **A test between explanations.** Two explanations that predict different things.
-- **A measurement check.** Does the pattern survive a change in coverage or definition?
-- **A forecast against a benchmark.** Does the model beat "same as last year"?
-
-::: {.warning}
-A new city or a newer year is not a contribution by itself. Say why the answer might differ there.
-:::
-
 ::: {.notes}
-- An agent can find candidate sources. It can also invent references or misdescribe real ones. Open every source you cite and confirm that it says what you claim.
-- The four bullets match the examples: ability sorting, ability sorting again, storefronts, condo completions.
+- The example is [Big cities do not pay top healthcare workers more](example_ability_sorting.html).
+- A result of "no effect" is also a finding when most people expected an effect.
 :::
 
-## Case: a question that started in this class
+## Questions come in several kinds
 
-Four students in an earlier year (Andre Linaksita, Vivian Pan, Harrison Dann, and Emily Tan) asked how much buyers pay for a prestigious address.
-
-- **The puzzle:** expensive neighbourhoods have both prestige and good amenities. How can the two be separated?
-- **The idea:** on Ontario Street, addresses change from East to West, but homes on the two sides share the same parks, shops, and transit.
-- **The comparison:** single-family homes just west of Ontario Street against homes just east of it.
-
-Their question grew into a research paper. See the example presentation, [The Value of W](example_west_side.html).
+::: {.small}
+| Kind | It asks | A published example |
+|---|---|---|
+| **Description** | What happened, where, and to whom? | [Millennials in the housing market](https://www150.statcan.gc.ca/n1/pub/46-28-0001/2026001/article/00001-eng.htm) (Statistics Canada, 2026) |
+| **Measurement** | Is the pattern real, or a product of how it was measured? | [Empty Suites](https://doodles.mountainmath.ca/posts/2018-01-25-empty-suites/index.html) (Mountain Doodles, 2018) |
+| **Forecast** | What will happen? Does a model beat a simple benchmark? | [Will rising rents push up inflation?](https://www.frbsf.org/research-and-insights/publications/economic-letter/2022/02/will-rising-rents-push-up-future-inflation/) (San Francisco Fed, 2022) |
+| **Cause** | Did one thing change another? | [The Value of W](example_west_side.html) (Larsen, Lee and Lee, 2026) |
+| **Explanation** | Why does the pattern exist? Test what only a new explanation predicts | [Ability sorting and consumer city](https://doi.org/10.1016/j.jue.2010.03.002) (Lee, 2010) |
+:::
 
 ::: {.key-point}
-The contribution was the question and the comparison. The code came later.
+Every kind can make a strong project. A description or a forecast must be new and go deep. Estimating a cause, or proposing a new explanation and testing its unique implications, is harder, and the marking recognises that.
 :::
 
 ::: {.notes}
-- Apply the three tests with the class. It matters: buyers and sellers price addresses. It is open: many people doubt that an address alone is worth anything. Data can answer it: sales with locations, close to one street.
-- Larsen, Lee and Lee (2026) credit the four students with the original idea.
+- An ambitious causal or explanation project that is honest about its limits is marked above a safe description. Overclaiming loses marks; ambition does not.
+- The examples are published work, chosen for the question each asks. Description: do millennials own fewer homes than earlier generations did at the same age? The next slide uses it. Measurement: are Metro Vancouver's "empty homes" in the census empty, or are many of them secondary suites? Forecast: asking rents for new leases move before the rents in the price index, so do they predict rent inflation up to two years ahead? Cause: how much do buyers pay to have a W in their address? Explanation: why do big cities pay more?
+- The Value of W link opens the course's example presentation of the paper. Its question came from four students in this class. It is both a causal and an explanation question: how much do buyers pay for a West Side address, and is it prestige or amenities?
+- The other example presentations on the research project page (theft, storefronts, condo completions, the Canada Line) show the format of a presentation. They were built quickly and are not offered here as models of a contribution.
+- Decks 09 to 11 cover regression and the designs for causal questions. Deck 12 covers choosing a strategy.
 :::
 
-## Ask your agent for objections
+## A description must be new and go deep
+
+- **New:** it documents a fact that nobody has shown. A chart that an agent makes from one sentence is not new.
+- **Deep:** it rules out measurement problems, shows where the pattern holds and where it does not, and offers a reason that the data can check.
+
+**Example:** do millennials own fewer homes than their parents did at the same age? (Statistics Canada, 2026)
+
+- **A measurement problem:** the usual rate is the share of household maintainers who own, so it leaves out adults who live with their parents. That group doubled, from 8.2% of 25-to-39-year-olds in 1991 to 16.3% in 2021.
+- **A new fact:** counting only those who live in an owned home and not with their parents, 49.9% owned in 2021, down from 55.9% in 1991.
+- **Where it holds:** in all eight large metropolitan areas studied, not only in Toronto and Vancouver.
+
+The article names possible reasons, affordability and later family formation, and says that separating them is beyond its scope.
+
+::: {.notes}
+- Mirdamadi and Gordon (2026), [Millennials in the Canadian housing market: An intergenerational comparison](https://www150.statcan.gc.ca/n1/pub/46-28-0001/2026001/article/00001-eng.htm), Housing Statistics in Canada. It compares 25-to-39-year-olds in the 1991, 2006 and 2021 censuses and leaves out non-permanent residents.
+- The measure: census tenure belongs to the household, so rates by age are usually given for primary household maintainers. The share of 25-to-39-year-olds who are maintainers fell from 48.9% in 1991 to 45.9% in 2021, so the usual rate describes a shrinking group. The article counts a person as an owner if they "live in an owned dwelling and they are not living in a census family with their parents". The adjusted rate was 56.2% in 2006.
+- Where it holds: the adjusted rate fell by 13.2% in Toronto and 13.3% in Vancouver, against 10.7% for Canada. These are relative declines, not percentage points. The article notes sizable decreases in Halifax and Winnipeg too. Living with parents rose most in Toronto (11.3% to 26.1%) and Vancouver (8.3% to 19.3%).
+- What it does not claim: it sets out affordability, later family formation and demographic change as perspectives. Footnote 5 says that later family formation may itself be related to affordability, and that separating the two "is beyond the scope of this article". A description can stop there.
+- A question for the class, which the next slides pick up. The article reports that married couples with children owned at nearly the same rate in 2021 (77.7%) as in 1991 (78.2%), while the share who are married with children fell from 46.6% to 26.6%. Is that evidence against affordability? Not by itself: who marries and has children may depend on prices.
+- The research project page links more examples of descriptive work.
+:::
+
+## A new explanation is tested by its unique implications
+
+1. Propose a new explanation for a known pattern.
+2. Ask what else must be true if it is right.
+3. Find an implication that the existing explanation does not share: a unique implication. Test that one.
+
+::: {.small}
+| | Existing: productivity | New: consumer city |
+|---|---|---|
+| Why big cities pay more | Workers are more productive there | Housing costs more, so workers must be compensated |
+| Pay of top earners in big cities | **Higher**, like everyone's | **Not higher**: they accept less to live there |
+:::
+
+::: {.key-point}
+Both explanations predict higher average pay in big cities. Only the new one predicts that top earners are not paid more there.
+:::
+
+::: {.notes}
+- The table is from the ability sorting example, which follows Lee (2010), "Ability sorting and consumer city", Journal of Urban Economics. The known pattern is that big cities pay more. The existing explanation is that workers are more productive there, which implies higher pay in big cities for every kind of worker. The new explanation is that big-city variety is a luxury, so high earners accept lower pay to live there. Its unique implication is that the big-city premium falls with skill and can be negative at the top. In the 2000 census, dentists and optometrists were paid less in large cities, while nurses were paid more.
+- A second example is Lee and Lin (2018), "Natural amenities, neighbourhood dynamics, and persistence in the spatial distribution of income", Review of Economic Studies. The new explanation is that lasting natural features such as coasts and hills anchor neighbourhoods to high incomes. An implication to test is that cities with more natural variation keep a more stable map of rich and poor neighbourhoods. Between 1970 and 1980 the average neighbourhood moved 9 percentile points in the income ranking in Los Angeles and 21 in flat Dallas.
+- A unique implication matters because an implication shared with the existing explanation cannot tell the two apart. In Lee (2010), both explanations predict that high-skill workers concentrate in big cities, so that finding alone would not settle anything.
+- The Value of W makes the same move. If the premium at Ontario Street were about amenities and not the address, similar gaps should appear at other streets. The example presentation checks other streets and finds smaller gaps.
+- Proposing a new explanation and testing its unique implications is how research changes what we understand, and it is something an agent rarely does unprompted.
+:::
+
+## Start from what is known
+
+Read two or three studies or reports on your question before you settle on it.
+
+- They show what has been settled, so you can aim at what has not.
+- They show the strategies others used, and the challenges those strategies left open.
+
+**One way to begin a project:** read an existing study and critique it.
+
+- What are its problems?
+- Can you do it better?
+
+::: {.warning}
+Repeating a published study for another city or a newer year is a good way to learn the data and the method, but it is a first step, not a project. An agent can do it from one sentence. Go on to ask why the answer differs here, or what the study could not test.
+:::
+
+::: {.notes}
+- A critique gives a project its question. Look for what the study assumed, what it measured poorly, which explanation it did not rule out, and what it said was beyond its scope.
+- An agent can find candidate sources. It can also invent references or misdescribe real ones. Open every source you cite and confirm that it says what you claim.
+- The ability sorting example repeats a 2000 finding with 2024 data, and then tests an alternative explanation and shows where the theory does not apply.
+:::
+
+## Quick check: which question would you register?
+
+**A.** Do homes near SkyTrain cost more?
+
+**B.** A US study found that a new light rail line raised nearby home prices. Is the same true for SkyTrain?
+
+**C.** After the Evergreen Extension opened in December 2016, did strata prices near its Coquitlam stations rise faster than strata prices elsewhere in Coquitlam?
+
+::: {.fragment}
+**C** is the best start: it fixes the unit, place, period, and comparison.
+
+A has an obvious answer, and deck 10 shows why "near against far" misleads. B repeats a study in a new place and gives no reason to expect a different answer.
+
+Does C pass all four tests? Ask an agent to argue against it.
+:::
+
+::: {.notes}
+A and B are fine places to start. The work is getting from A or B to something like C, and then past it. The next slides put C to an agent.
+:::
+
+## Ask a new session to argue against your question
 
 ::: {.small}
 ```text
-I am interested in <your topic>. Suggest five research questions I could
-answer with the data in this folder or with public Canadian data.
-For each one, say who would care about the answer, what most people
-would expect it to be, and what comparison I would make.
+A classmate proposed this research question for a term project:
+
+"After the Evergreen Extension opened in December 2016, did strata prices
+near its Coquitlam stations rise faster than strata prices elsewhere in
+Coquitlam?"
+
+Argue against it. Why might the answer be obvious, unimportant, already
+known, or impossible to get from the data?
 ```
 :::
 
-Then pick one and ask:
-
-::: {.small}
-```text
-Argue against this question. Why might the answer be obvious,
-unimportant, or impossible to get from the data?
-```
-:::
+- **Open a new session.** A session that helped you write the question has already agreed with it.
+- **Say that it is someone else's question.** The agent then has no reason to spare you.
 
 ::: {.warning}
 Agents are agreeable. Ask one whether your question is interesting and it will say yes. Ask for objections.
 :::
 
 ::: {.notes}
-TODO: These two prompts are untested. Run them in a fresh copy of the student folder with Codex and Claude Code, and add a slide with one real exchange.
+- The prompt is exactly as tested: Claude Code 2.1.330 with Sonnet 5.5 at high effort, 30 November 2026, twice, each time in a fresh copy of the student folder. The next slide quotes one run.
+- In class, a student approves the agent's requests to run R and to search the web. In the tests these were allowed in advance.
+- The agent is a critic and a librarian here. The question and the idea stay the student's. Asking an agent to suggest questions is allowed. It tends to return standard designs, which fail the fourth test.
+:::
+
+## What the agent argued
+
+::: {.small}
+> **1. December 2016 is the wrong "before and after."** The line's funding was approved in October 2011, and construction followed from 2012–13. Buyers could price in the stations years before opening.
+>
+> **2. The station areas changed in other ways.** Coquitlam adopted the Burquitlam-Lougheed Neighbourhood Plan in June 2017, six months after opening. A price gap could reflect rezoning and redevelopment potential as much as train access.
+>
+> **5. The general answer is largely known.** Chernoff and Craig (2022) studied Vancouver's earlier SkyTrain expansions, and their working paper found price effects in newly served areas and also in neighbourhoods already on the network.
+>
+> **A version that survives:** "How did resale prices of existing strata homes near the stations move, relative to similar homes farther away, from before 2011 through after opening?"
+:::
+
+::: {.key-point}
+The agent found the weak points and a study to read. It did not supply a strategy for separating the train from the rezoning. That part is yours.
+:::
+
+::: {.notes}
+- These are four of the agent's eight points, quoted exactly. The others: new towers mean the homes sold near stations are not the same homes as before (50% of near-station sales in 2017–21 were new, against 33% elsewhere); "elsewhere in Coquitlam" also gained access to the line; a yes or no for one suburb says little about why; and, in the data's favour, there are plenty of sales.
+- The agent also ran R to count sales within 800 m of the stations, and searched the web. It left two scripts in `temp/` and did not change the open `.qmd`.
+- The other run made the same first two objections and found the same study. It typed station coordinates from memory instead of looking them up, noted that Coquitlam Central has very few sales, and ended by offering three ways to rescue the question and asking which the classmate would take.
+- TODO: Before class, confirm the October 2011 funding date and the June 2017 plan date, and open Chernoff and Craig (2022, International Economic Review). An agent's facts need the same checking as its references.
+- Objection 2 is the problem with the Canada Line example: rezoning followed the line, so a station's effect and the rezoning's effect arrive together. Deck 10 returns to it.
 :::
 
 ## Check feasibility before you commit
@@ -202,7 +275,11 @@ TODO: These two prompts are untested. Run them in a fresh copy of the student fo
 ::: {.small}
 ```text
 Before any analysis: can data/bca265.rds answer this question?
-<your question>
+
+"After the Evergreen Extension opened in December 2016, did strata prices
+near its Coquitlam stations rise faster than strata prices elsewhere in
+Coquitlam?"
+
 Report the columns I would use, the years covered, the number of rows
 for my place and period, and what is missing. Do not write analysis code.
 ```
@@ -214,42 +291,47 @@ A question fails the third test when the data lack:
 - the **period** (an event in 1985, with data starting in 1990); or
 - the **comparison** (homes near the new station, but nothing to compare them with).
 
+::: {.notes}
+The prompt is exactly as tested, under the same conditions as the objections prompt: twice, each in a fresh copy of the student folder, on 30 November 2026.
+:::
+
+## What the feasibility check found
+
+::: {.small}
+> **Yes, the file can answer this, but you need to add station locations.**
+
+| Step | Rows before → after |
+|---|---|
+| All sales → City of Coquitlam | 2,179,959 → 115,187 |
+| → strata | 115,187 → 64,933 |
+| → 2010–2025 | 64,933 → 37,075 |
+| → has coordinates | 37,075 → 36,894 |
+
+> **Mix of new units:** units built in the sale year or the year before were 49% of nearby sales both before and after. Elsewhere they rose from 26% to 46%. Comparing raw median prices would therefore mislead.
+:::
+
 ::: {.key-point}
 One chart from the real data is the best feasibility test. You submit one with your question.
 :::
 
 ::: {.notes}
-TODO: This prompt is untested.
-:::
-
-## Quick check: which question would you register?
-
-**A.** How have Vancouver home prices changed since 2000?
-
-**B.** Do homes near SkyTrain cost more?
-
-**C.** After the Evergreen Extension opened in December 2016, did strata prices near its Coquitlam stations rise faster than strata prices elsewhere in Coquitlam?
-
-::: {.fragment}
-**C.** It fixes the unit, place, period, and comparison, and its answer is open.
-
-A has no comparison, and its answer is well known. B has an obvious answer, and deck 09 shows why "near against far" misleads.
-:::
-
-::: {.notes}
-A and B are fine places to start. The work is getting from A or B to something like C. C still needs a check that Coquitlam has enough strata sales near the stations before 2016: a feasibility question for the agent.
+- The quotations and the table are the agent's, from one run. The prompt gave no period, so the agent chose 2010–2025 "for illustration only" and said so.
+- The agent took the station locations from OpenStreetMap, counted sales within 400, 800 and 1,200 m, and found that Coquitlam Central has too few sales to study alone (56 before and 67 after, within 800 m).
+- It wrote no analysis code and did not change the open `.qmd`. Its check scripts are in `temp/`.
+- Both runs ended by asking the student to choose a period, a definition of "near", and a price measure, with a recommendation for each. Those choices belong to the analysis, so the deck stops here.
+- The other run also answered yes, with the same counts for Coquitlam (115,187) and for strata (64,933). It used 2011–2021 as its example period, flagged nine possible duplicate sales, and noted that row houses are a much larger share of sales away from the stations.
 :::
 
 ## Practice: from your topic to a question
 
 1. Write down a topic you care about in real estate, cities, or urban policy.
-2. Fix the unit, place, period, and comparison. Write the question in one sentence.
+2. Fix the unit, place, period, and comparison. Write the question in one sentence, and your strategy in another.
 3. Write your guess at the answer, and the guess most people would make.
-4. Ask your agent for objections, and then for a feasibility check.
-5. Swap with a neighbour and apply the three tests to each other's question.
+4. Open a new session. Ask the agent for objections, and then for a feasibility check.
+5. Swap with a neighbour and apply the four tests to each other's question.
 
 ::: {.notes}
-- About 20 minutes. Walk around during steps 4 and 5. The most common problems are a missing comparison and a question whose answer everyone knows.
+- About 20 minutes. Walk around during steps 4 and 5. The most common problems are a missing comparison, a question whose answer everyone knows, and a published study with the city changed.
 - Students do not need a partner for the project yet, but this is a good moment to find one: people with nearby topics tend to sit down together.
 :::
 
@@ -263,7 +345,7 @@ A and B are fine places to start. The work is getting from A or B to something l
 | Week of Feb 8 | A 15-minute meeting with the instructor about your question |
 :::
 
-The paragraph states your question, why it is interesting, what you intend to add, your data source and comparison, and the unit, place, and period.
+The paragraph states your question, why it is interesting, what you intend to add, your data source and strategy, and the unit, place, and period.
 
 ::: {.key-point}
 You are proposing a question, not an answer. Expect to refine it as you learn what the data can support.

@@ -1,9 +1,11 @@
 ---
-title: "Causal designs"
-subtitle: "COMM 407 · Discontinuities, instruments, and a strategy for your project"
+title: "Discontinuities and instruments"
+subtitle: "COMM 407 · Cut-offs, instruments, and the regressions that run them"
 author: "Sanghoon Lee"
 date: today
 date-format: "D MMMM YYYY"
+params:
+  answers: true
 format:
   revealjs:
     theme: [simple, c407_revealjs.scss]
@@ -37,13 +39,86 @@ suppressPackageStartupMessages({
   library(tidyverse)
   library(sf)
   library(VancouvR)
+  library(cancensus)
+  library(fixest)
 })
+```
+
+```{r}
+#| label: west-side-data
+#| include: false
+# City of Vancouver street segments, labelled by hundred block. Some labels
+# cover a range of blocks, such as "4600-4800 ONTARIO ST".
+streets <- get_cov_data("public-streets") |> st_transform(26910)
+
+street_line <- function(name) {
+  streets |>
+    filter(str_detect(hblock, paste0("^[0-9-]+ ", name, "$"))) |>
+    st_union()
+}
+
+# Distance to a north-south street, negative on its west side
+signed_distance <- function(points, line) {
+  link <- st_nearest_points(points, line)
+  on_line <- st_coordinates(st_cast(link, "POINT")[c(FALSE, TRUE)])
+  dist <- as.numeric(st_length(link))
+  if_else(st_coordinates(points)[, 1] < on_line[, 1], -dist, dist)
+}
+
+ontario <- street_line("ONTARIO ST")
+ontario_box <- st_bbox(ontario)
+
+# 2021 Census tracts for comparisons within small geographic areas
+tracts <- get_census("CA21", regions = list(CSD = "5915022"), level = "CT",
+                     geo_format = "sf", quiet = TRUE) |>
+  select(tract = GeoUID) |>
+  st_transform(26910)
+
+# Single-family sales, 2001-2025, level with Ontario Street (north to south).
+# Require usable coordinates and positive sizes. Exclude lots under 1,000
+# sq ft, which are implausibly small for this single-family comparison.
+sales_sf <- read_rds("data/bca265.rds") |>
+  filter(juris_label == "City of Vancouver", act_use_cat == "S/F Res",
+         !is.na(lon), !is.na(lat), price > 100000,
+         between(year(sale_date), 2001, 2025),
+         lotsize >= 1000, floorarea > 0) |>
+  st_as_sf(coords = c("lon", "lat"), crs = 4326) |>
+  st_transform(26910) |>
+  mutate(x = st_coordinates(geometry)[, 1], y = st_coordinates(geometry)[, 2]) |>
+  filter(between(y, ontario_box["ymin"], ontario_box["ymax"])) |>
+  mutate(dist = signed_distance(geometry, ontario))
+
+n_sales <- nrow(sales_sf)
+sales_sf <- sales_sf |>
+  st_join(tracts) |>
+  # Address formats change in the course file, so the side comes from the
+  # map. East-west streets are the numbered avenues and King Edward,
+  # written "41ST AVE W" in early years and "41ST" later.
+  mutate(west = dist < 0,
+         ew_street = str_detect(str_name,
+                                "^(\\d+(ST|ND|RD|TH)|KING EDWARD)( AVE)?( [EW])?$"),
+         year = year(sale_date), quarter = paste(year, quarter(sale_date)),
+         age = year - year_built)
+stopifnot(nrow(sales_sf) == n_sales)  # a sale on a boundary would appear twice
+
+# Make the estimation sample explicit before counting sales or drawing maps.
+sales_sf <- filter(sales_sf, !is.na(tract), !is.na(age), age >= 0)
+sales <- st_drop_geometry(sales_sf)
+```
+
+```{r}
+#| label: west-number
+#| include: false
+west_fit <- feols(log(price) ~ west + log(lotsize) + log(floorarea) + age |
+                    quarter + tract,
+                  data = filter(sales, abs(dist) < 150, ew_street), cluster = ~tract)
+west_pct <- round(100 * (exp(coef(west_fit)[["westTRUE"]]) - 1))
 ```
 
 ## Three designs, one question
 
-- Deck 09: a causal claim needs a stand-in for what would have happened otherwise. A difference in differences uses a comparison group's change.
-- Today: two more designs, a **discontinuity** and an **instrument**, then how to choose and state a strategy for your own question.
+- Deck 10: a difference in differences uses a comparison group's change as the stand-in for what would have happened otherwise.
+- Today: two more designs, a **discontinuity** and an **instrument**, each with the regression that runs it.
 
 ::: {.key-point}
 Every design answers the same question: why should we believe the two groups differ only in the cause?
@@ -94,13 +169,40 @@ ggplot(rd, aes(distance, outcome, colour = side)) +
 | East and West addresses in Vancouver | Ontario Street | Homes just west and just east |
 :::
 
-**The Value of W:** single-family homes just west of Ontario Street sell for about 19% more than homes just east of it, after accounting for size, age, and sale date. See the [example presentation](example_west_side.html).
+**The Value of W:** single-family homes just west of Ontario Street sell for about `r west_pct`% more than homes just east of it, after accounting for size, age, and sale date. See the [example presentation](example_west_side.html).
 
 ::: {.notes}
-- The 19% is the example presentation's estimate from the course data, for sales within 150 m of Ontario Street. TODO: Update it if the example's estimate changes.
+- The `r west_pct`% is computed here as the example presentation computes it, from the course data, for sales within 150 m of Ontario Street.
 - The published version, Larsen, Lee and Lee (2026), estimates 20.5% for single-family homes and 11.0% for strata properties. Ontario Street is a quiet residential street that is not a municipal boundary.
 - School catchments: Black (1999) compares houses on either side of an attendance boundary, and her estimate is about half of what an ordinary regression gives. In Vancouver, Ries and Somerville (2010) use the School Board's September 2000 redraw of catchments, which changed the assigned school for about 20% of residences. Until that redraw, catchments followed Ontario Street from 29th to 53rd Avenue, so the Value of W paper uses sales from 2001 onward.
 - British Columbia's additional property transfer tax on foreign buyers began on 2 August 2016 in Metro Vancouver and was extended to other regions in 2018.
+:::
+
+## A discontinuity as a regression
+
+::: {.small}
+```{r}
+#| label: rd-reg
+near_ontario <- sales |> filter(abs(dist) < 150, ew_street)
+
+rd_fit <- feols(log(price) ~ west + log(lotsize) + log(floorarea) + age |
+                  quarter + tract, data = near_ontario, cluster = ~tract)
+coeftable(rd_fit)[, 1:2] |> round(4)
+```
+
+- `abs(dist) < 150` keeps sales within 150 m of Ontario Street: the **band**. A narrower band compares more similar homes and has fewer of them.
+- `westTRUE` is the jump at the street: about `r west_pct`% for homes just west of it.
+- The other terms compare homes of the same size and age, in the same census tract and quarter.
+:::
+
+::: {.key-point}
+A discontinuity is a regression on the cases near the cut-off, with one term for the side.
+:::
+
+::: {.notes}
+- `sales` here is the West Side example's sample: single-family sales in the City of Vancouver, 2001–2025, with `dist`, the distance to Ontario Street in metres, negative on the west side. A hidden chunk builds it as the example presentation does.
+- `ew_street` keeps homes on east–west streets, whose addresses carry "E" or "W".
+- Published discontinuity studies also let the outcome slope with distance on each side. The band is called a bandwidth.
 :::
 
 ## What does rent control do?
@@ -138,6 +240,57 @@ Check that nothing else jumps at the cut-off: lot size, age, or the number of sa
 The West Side example does the second check: it repeats the comparison across other north–south streets, where addresses do not change, and finds smaller gaps.
 :::
 
+## Try it: is the spike at the cut-off?
+
+British Columbia's foreign buyer tax began on **2 August 2016**. A student counts sales by day in `bca` and finds a spike on 27 to 29 July: "buyers rushed to close before the tax."
+
+1. **Predict:** if the spike is a rush to beat the tax, what should the last days of June 2016 look like?
+2. **Prompt:** ask your agent for the share of each month's sales in 2016 that fall in the month's last five days.
+3. **Audit:** how did your agent define "the last five days"? Check one month by hand.
+4. **Explain:** is the July spike evidence of a rush?
+
+## Answer
+
+:::: {.columns .small}
+::: {.column width="56%"}
+```{r include=params$answers}
+#| label: try-cutoff
+#| eval: false
+bca |>
+  filter(year(sale_date) == 2016) |>
+  mutate(
+    month = month(sale_date),
+    next_month = ceiling_date(sale_date, "month"),
+    last5 = sale_date > next_month - days(6)) |>
+  summarise(share_last5 = mean(last5),
+            .by = month) |>
+  arrange(month)
+```
+
+- July's share is not unusual: sales bunch at the end of **every** month.
+- The spike is the calendar. A cut-off at any month-end would show it.
+:::
+
+::: {.column width="42%"}
+```{r include=params$answers}
+#| label: try-cutoff-out
+#| echo: false
+bca <- read_rds("data/bca265.rds")
+bca |>
+  filter(year(sale_date) == 2016) |>
+  mutate(month = month(sale_date),
+         last5 = sale_date > ceiling_date(sale_date, "month") - days(6)) |>
+  summarise(share_last5 = round(mean(last5), 2), .by = month) |>
+  arrange(month) |>
+  print(n = 12)
+```
+:::
+::::
+
+::: {.key-point}
+Before you read a jump at a cut-off, try cut-offs where no rule changes.
+:::
+
 # Instruments
 
 ## An instrument moves the cause, and nothing else
@@ -163,6 +316,28 @@ Two conditions:
 - A second example: Duranton and Turner (2011) ask whether new roads reduce congestion. Cities build roads where traffic is heavy, so the paper uses three old maps that predict where US highways are today: routes of exploration from 1835 to 1850, the railways of 1898, and a 1947 plan for the interstate network. Driving rises one for one with highway capacity: new roads fill up. Ask students for a second route. Railways went to the big cities of 1898, which are often big cities with traffic now; the paper answers by holding historical population and geography fixed.
 :::
 
+## An instrument in a regression
+
+```{r}
+#| label: iv-formula
+#| eval: false
+feols(log(price) ~ income + population | region |
+        new_homes ~ buildable_land,
+      data = cities)
+```
+
+- fixest puts the instrument after a second `|`: read `new_homes ~ buildable_land` as "use only the part of building that buildable land explains".
+- The method is called two-stage least squares. The **first stage** is the regression of the cause on the instrument, and it checks condition 1.
+- Nothing in the output checks condition 2.
+
+::: {.warning}
+This code is for reading only. It is not run: `cities` is not a course dataset, and none of the example presentations uses an instrument.
+:::
+
+::: {.notes}
+Papers report the first stage as an F statistic. A small one means the instrument barely moves the cause, and the estimate is unreliable.
+:::
+
 ## Instruments are easy to propose and hard to defend
 
 - Mountains and water limit building. They are also views and beaches that people pay for: a second route to prices.
@@ -176,7 +351,20 @@ An agent will suggest an instrument for almost any question and write the code i
 In this course: recognize an instrument when you read one, and ask about its second condition. Use one in your project only if you can defend that condition in a sentence a sceptic would accept.
 :::
 
-# A design for your project
+## Try it: referee an instrument
+
+A study uses the share of land near a city that is water or too steep to build on as an instrument for how much the city builds. No code is needed.
+
+1. **Predict:** write one way this land could affect house prices other than through building.
+2. **Prompt:** ask your agent to act as a sceptical referee and give the three strongest objections to this instrument.
+3. **Audit:** sort the objections. Which are about condition 1, which data can check, and which about condition 2?
+4. **Explain:** which objection is strongest, and what evidence would weaken it?
+
+::: {.fragment}
+Typical objections to condition 2: water and mountains are views and beaches that buyers pay for; coastal cities have different industries and incomes; scarce land attracts different residents. Each is a second route to prices.
+:::
+
+# Choosing among the three
 
 ## Three designs side by side
 
@@ -193,7 +381,7 @@ Every design trades one question you cannot answer, "what would have happened?",
 :::
 
 ::: {.notes}
-A regression with control variables (deck 11) is a fourth approach: it compares units that are alike in what was measured. Its assumption is that nothing unmeasured differs, which is rarely believable on its own.
+A regression with control variables (deck 09) is a fourth approach: it compares units that are alike in what was measured. Its assumption is that nothing unmeasured differs, which is rarely believable on its own.
 :::
 
 ## Quick check: name the design
@@ -208,105 +396,6 @@ A regression with control variables (deck 11) is a fourth approach: it compares 
 3. An instrument: land moves construction.
 :::
 
-## Strategies you can borrow
-
-::: {.small}
-| Strategy | Papers (last slide) | A version with the course data |
-|---|---|---|
-| **Rings around an arrival**, before and after | Linden and Rockoff; Pope and Pope | Sales near a new station, store, or tower, and slightly farther away |
-| **Two sides of a line** | Black; the Value of W | Sales on either side of a school catchment or a municipal boundary |
-| **A threshold in a rule** | Kopczuk and Munroe | A histogram of sale prices around a price where a tax changes |
-| **A policy that covers some places** | Somerville, Wang and Yang | Prices inside and outside the area a tax covers, before and after |
-:::
-
-::: {.warning}
-Borrow the comparison, then ask this deck's questions of it. What else changed on that date, or at that line?
-:::
-
-::: {.notes}
-- `bca` has each sale's date, price, and coordinates, which is what the first three rows need. The student adds the address and date of the arrival, or a boundary file.
-- TODO: Before suggesting a British Columbia price threshold, confirm which ones raise the whole tax bill at a single price (as the mansion tax does) and which only raise the rate on the amount above it.
-- Deck 09's Empty Homes Tax quick check is a policy that covers some places.
-:::
-
-## State your strategy in four sentences
-
-::: {.small}
-| | Template | Example: the Canada Line |
-|---|------|--------|
-| **Question** | Did X change Y? | Did the Canada Line raise house prices near its stations? |
-| **Challenge** | The obvious comparison is …. It fails because …. | Near against far fails: homes near the stations cost more before the line existed. |
-| **Strategy** | We compare … with …. One was affected because …. | Price changes within 800 m of a station against 800 m to 2 km, before and after the line. |
-| **Assumption** | This is fair if …. We check it by …. | Fair if the two groups would have moved together. We check the gap in the years before. |
-:::
-
-::: {.key-point}
-If you cannot finish the third sentence, you do not have a causal design yet.
-:::
-
-::: {.notes}
-- The filled column is the Canada Line example from deck 09.
-- The same four things are what to look for in a paper. The abstract and the introduction usually state them, so students can find them without reading an equation.
-- A pair that cannot finish the third sentence should describe instead of claiming a cause. The next slide says how.
-- These four sentences belong in the talk, beside the alternative-explanation slide from deck 09.
-:::
-
-## Many good projects make no causal claim
-
-- A description, a measurement check, or a forecast needs none of these designs.
-- What matters is that your words match your design.
-
-| Your design | You can say |
-|---|---|
-| A comparison of two groups | "is associated with", "is higher among" |
-| One of the three designs, with its checks | "raised", "caused", with the assumption stated |
-
-::: {.warning}
-"Prices near the station rose 30%" is a description. "The station raised prices by 30%" is a causal claim, and listeners will ask for the design.
-:::
-
-## No natural experiment? Find a prediction only one story makes
-
-Why are wages higher in large cities?
-
-- **Productivity:** cities make workers more productive.
-- **Sorting:** high-skill workers choose large cities for what they offer and accept lower pay to live there.
-
-Both predict higher average wages in large cities, so the average cannot tell them apart. Only sorting predicts that the big-city premium falls with skill and turns negative at the top.
-
-::: {.key-point}
-Among health care workers it does: the premium is negative for dentists and optometrists. See the [example presentation](example_ability_sorting.html).
-:::
-
-::: {.notes}
-- Lee (2010), "Ability sorting and consumer city", *Journal of Urban Economics*. This is deck 08's explanation question.
-- This is a third option between a causal design and a description.
-:::
-
-## Practice: a referee for your strategy
-
-::: {.small}
-```text
-My question: <your question>
-My comparison: <who against whom, and when>
-Act as a sceptical referee. Why might the group that was affected differ
-from my comparison group for reasons tied to the outcome? Give the three
-strongest reasons, and for each one a check I could run with my data.
-Do not write code yet.
-```
-:::
-
-1. Write the four sentences for your registered question.
-2. Run the prompt. Which reason is "someone chose", "a bundle", or "the outcome drives the cause"?
-3. Rewrite your fourth sentence to answer the strongest reason.
-4. If no comparison survives, restate your question as a description, a measurement check, or a forecast.
-
-::: {.notes}
-- About 15 minutes. TODO: The prompt is untested.
-- Step 4 is a good outcome, not a failure. A careful description is a stronger project than a causal claim with a weak design.
-- For homework, each pair can pick one paper from the last slide and write its four sentences from the abstract and introduction.
-:::
-
 ## What to know from this deck
 
 :::: {.columns}
@@ -315,74 +404,34 @@ Do not write code yet.
 
 ::: {.small}
 - A cut-off and what it compares
-- The four sentences: question, challenge, strategy, assumption
-- Which words a design lets you use: "is associated with" or "caused"
+- Which term in a discontinuity regression is the jump
+- An instrument's two conditions, and which one data can check
 :::
 :::
 
-::: {.column width="32%"}
+::: {.column width="34%"}
 **Recognize**<br>*Say what it shows*
 
 ::: {.small}
+- A band around a cut-off
 - A placebo cut-off
 - Sorting around a cut-off
-- An instrument and its two conditions
+- `y ~ controls | fe | cause ~ instrument`
 - Which of the three designs a study uses
 :::
 :::
 
-::: {.column width="30%"}
+::: {.column width="28%"}
 **Look up**<br>*When you meet it*
 
 ::: {.small}
 - Bandwidths
 - Two-stage least squares
+- First-stage F statistics
 :::
 :::
 ::::
 
 ::: {.key-point}
 For any causal claim, name the comparison, the assumption behind it, and the check that tests it.
-:::
-
-## The papers
-
-:::: {.columns}
-::: {.column width="49%"}
-::: {.tiny}
-**Case studies**
-
-- Chetty, Hendren and Katz (2016). [The effects of exposure to better neighborhoods on children](https://doi.org/10.1257/aer.20150572). *AER*.
-- Gupta, Van Nieuwerburgh and Kontokosta (2022). [Take the Q train](https://doi.org/10.1016/j.jue.2021.103422). *JUE*.
-- Asquith, Mast and Reed (2023). [Local effects of large new apartment buildings in low-income areas](https://doi.org/10.1162/rest_a_01055). *REStat*.
-- Somerville, Wang and Yang (2020). [Using purchase restrictions to cool housing markets](https://doi.org/10.1016/j.jue.2019.103189). *JUE*.
-- Ries and Somerville (2010). [School quality and residential property values](https://doi.org/10.1162/REST_a_00038). *REStat*.
-- Diamond, McQuade and Qian (2019). [The effects of rent control expansion on tenants, landlords, and inequality](https://doi.org/10.1257/aer.20181289). *AER*.
-- Cellini, Ferreira and Rothstein (2010). [The value of school facility investments](https://doi.org/10.1162/qjec.2010.125.1.215). *QJE*.
-- Larsen, Lee and Lee (2026). The Value of W. Working paper. [Example presentation](example_west_side.html).
-:::
-:::
-
-::: {.column width="49%"}
-::: {.tiny}
-- Duranton and Turner (2011). [The fundamental law of road congestion](https://doi.org/10.1257/aer.101.6.2616). *AER*.
-- Badarinza and Ramadorai (2018). [Home away from home? Foreign demand and London house prices](https://doi.org/10.1016/j.jfineco.2018.07.010). *JFE*.
-
-**More strategies to borrow**
-
-- Pope and Pope (2015). [When Walmart comes to town](https://doi.org/10.1016/j.jue.2014.10.004). *JUE*.
-- Linden and Rockoff (2008). [Estimates of the impact of crime risk on property values from Megan's Laws](https://doi.org/10.1257/aer.98.3.1103). *AER*.
-- Kopczuk and Munroe (2015). [Mansion tax](https://doi.org/10.1257/pol.20130361). *AEJ: Economic Policy*.
-- Anderson (2014). [Subways, strikes, and slowdowns](https://doi.org/10.1257/aer.104.9.2763). *AER*.
-- Hanson and Hawley (2011). [Do landlords discriminate in the rental housing market?](https://doi.org/10.1016/j.jue.2011.02.003) *JUE*.
-- Black (1999). [Do better schools matter?](https://academic.oup.com/qje/article/114/2/577/1844232) *QJE*.
-- Lee (2010). Ability sorting and consumer city. *JUE*. [Example presentation](example_ability_sorting.html).
-:::
-:::
-::::
-
-::: {.notes}
-- Most links need the UBC Library login from off campus.
-- The slides present Asquith, Mast and Reed, and Diamond, McQuade and Qian. The notes describe Chetty, Hendren and Katz; Gupta, Van Nieuwerburgh and Kontokosta; Ries and Somerville; Black; and Duranton and Turner. The rest are for the homework and for pairs looking for a strategy to borrow.
-- The instrument example, not in the list: Saiz (2010), "The Geographic Determinants of Housing Supply", *Quarterly Journal of Economics*.
 :::

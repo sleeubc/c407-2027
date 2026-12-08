@@ -171,7 +171,7 @@ avg_price_plot
 You do not need to understand the code yet. Type it, and run it with the keys in the table.
 
 ::: {.notes}
-- Say: `group_by()`, `summarise()`, and `ggplot()` come back in the DataCamp assignments and in decks 12 and 14. Today, type and run the code, and read the results.
+- Say: `group_by()`, `summarise()`, and `ggplot()` come back in the DataCamp assignments and in decks 13 and 15. Today, type and run the code, and read the results.
 - Run a statement: `library(tidyverse)`. `Enter` makes a new line; `Ctrl/Command + Enter` sends the statement to the Console. A chunk can also run with **Run Cell** above it.
 - The `data` chunk prints nothing: `<-` stores each result as an object, `bca` and `avg_price` (the next slide shows how to inspect them).
 :::

@@ -58,4 +58,4 @@ DataCamp's courses were written a few years ago, so some of their code looks dif
 | `left_join(stations, by = c("neigh" = "geo_local_area"))` | `left_join(stations, by = join_by(neigh == geo_local_area))` | Both name the key column in each table, the left table's first. |
 | `map(x, ~ mean(.x))` | `map(x, \(v) mean(v))` | Two ways to write a short function inside `map()`. |
 
-Deck 12 shows the first three with an example you can run.
+Deck 13 shows the first three with an example you can run.

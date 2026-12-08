@@ -8,7 +8,7 @@ title: "COMM 407: Research project"
 
 Develop an **interesting, original research question** about real estate, urban economics, or urban public policy, and answer it with your own analysis in R. The scope is broad: housing, transportation, crime, segregation, education, public health, and more. Present a clear answer supported by **a few key results**.
 
-The question and what we learn from your answer are central to the project. A focused descriptive finding, measurement check, or forecast can make a strong contribution. Choose a method that fits your question and the available data.
+An interesting question and a credible strategy for answering it make a good empirical project. Every kind of question can make a strong project. A descriptive or forecasting project must document something new and analyse it in depth. Estimating a cause, or proposing a new explanation and testing its unique implications, is harder, and the marking recognises that. Choose a method that fits your question and the available data.
 
 You work in pairs. If the class has an odd number of students, the instructor will allow one student to work alone or one group of three. Use any publicly available data, plus any dataset used in class, such as BC Assessment or the Census PUMF.
 
@@ -26,9 +26,9 @@ You choose your tools and workflow. The requirements and evaluation criteria bel
 
 ## Your research question and contribution
 
-A strong question identifies something worth learning. Explain why its answer matters, why the answer is not obvious, and what comparison or evidence would help resolve it. A broad topic such as “housing affordability” needs a more specific question. Decks 04 to 07 cover the main data sources, deck 08 covers research questions, and decks 09 and 10 cover fair comparisons and causal designs.
+A strong question identifies something worth learning. Explain why its answer matters, why the answer is not obvious, and what comparison or evidence would help resolve it. A broad topic such as “housing affordability” needs a more specific question. Decks 04 to 07 cover the main data sources, deck 08 covers research questions, decks 09 to 11 cover regression and causal designs, and deck 12 covers choosing a strategy.
 
-Build on earlier work and explain **what your project adds**. A meaningful extension might test a finding in a setting where there is reason to expect a different answer, distinguish competing explanations, check whether a pattern survives a measurement problem, or evaluate a forecast against a useful benchmark. A new place, period, or dataset should serve the question; the change alone does not establish a contribution.
+Build on earlier work and explain **what your project adds**. A meaningful extension might test a finding in a setting where there is reason to expect a different answer, distinguish competing explanations, check whether a pattern survives a measurement problem, or evaluate a forecast against a useful benchmark. A new place, period, or dataset should serve the question; the change alone does not establish a contribution. Repeating a published study for another city or a newer year is a useful first step, and an AI agent can do it from one sentence. Go on to ask why the answer differs in your setting, or what the study could not test.
 
 **All analyses you present as your findings must be original work conducted on the data for your project.** Generate every analytical figure, table, and map with your submitted R code, along with every numerical result you report as your own finding. You may use existing data, established methods, example code, and AI assistance. Credit the ideas, methods, and sources you build on, and make your own contribution clear. Reproducing a paper or course example alone is insufficient. Cite published findings used as background and distinguish them from your own results.
 
@@ -40,9 +40,10 @@ In the week after registration, each pair meets the instructor for 15 minutes to
 
 Your thesis statement is the one-sentence answer to your research question. Let the evidence determine that answer.
 
-- **Topic:** “Storefront vacancy in Vancouver.”
-- **Question:** “Does vacancy still fall when we compare the same storefronts over time?”
-- **Possible thesis, if supported:** “Vacancy fell among the same surveyed storefronts, so changing survey coverage does not explain the decline.”
+- **Topic:** “Neighbourhood prestige in Vancouver.”
+- **Question:** “How much are buyers willing to pay to have a W in their address?”
+- **Strategy:** “Compare homes just west of Ontario Street with similar homes just east of it.”
+- **Possible thesis, if supported:** “Buyers pay about 17% more for a home with a West address.”
 
 Put your answer on the first slide after the title and state it in your first 30 seconds. Every later slide should support it, test it, or explain its limits.
 
@@ -100,7 +101,7 @@ In addition to the question-registration paragraph and figure, submit:
 
 | Criterion | Where you show it | What strong work demonstrates |
 |--------------------|----------------|--------------------------------------------|
-| **Interesting, original question and contribution** | Question paragraph, slides, and sources | A specific question whose answer matters. You explain what is already known and what your own analysis adds. The contribution goes beyond repeating an example or relabelling a topic. |
+| **Interesting, original question and contribution** | Question paragraph, slides, and sources | A specific question whose answer matters. You explain what is already known and what your own analysis adds. The contribution goes beyond repeating an example, relabelling a topic, or repeating a published study for another place or year. A descriptive or forecasting project documents something new and analyses it in depth. |
 | **Clear answer and focus** | Main slides | A thesis supported by a few key results. Each result has a clear role, and the audience can follow how the evidence answers the question. |
 | **Credible analysis** | Code and results | The data, measures, sample, and method fit the question. Calculations are correct, and relevant checks address problems such as missing values, weights, duplicate rows, units, denominators, or geographic definitions. |
 | **A meaningful challenge to the conclusion** | Slides, code, and research decisions | You identify an important reason your answer might be misleading and use evidence to assess it. The check addresses a real concern rather than adding another result for its own sake. |
@@ -109,6 +110,8 @@ In addition to the question-registration paragraph and figure, submit:
 | **Reproducibility and attribution** | Quarto code and backup slides | The document runs and generates the presented results. Data and borrowed ideas or methods are traceable. Research decisions, member contributions, and AI assistance are described accurately. |
 
 An interesting question supported by careful, simple analysis can make a stronger project than a complex model with an unclear purpose. A small, null, or inconclusive result can support a strong project when the analysis is credible and the conclusion reflects the uncertainty. The number of results, complexity of the method, and statistical significance do not earn credit on their own.
+
+A project that estimates a cause, or proposes a new explanation and tests its unique implications, takes on a harder problem, and the marking recognises that. Such a project earns this credit when it is honest about its limits. Claiming more than the evidence supports loses marks; ambition does not.
 
 ### Defence and delivery: individual assessment
 
@@ -120,7 +123,7 @@ An interesting question supported by careful, simple analysis can make a stronge
 ## Common pitfalls
 
 - **A broad topic without a research question.** Specify what you want to learn and why the answer matters.
-- **A cosmetic contribution.** A different title, chart style, or year does not by itself create a meaningful research contribution.
+- **A cosmetic contribution.** A different title, chart style, or year does not by itself create a meaningful research contribution. The same holds for a published study repeated with the city changed.
 - **Choosing the answer in advance.** Revise your thesis when the evidence challenges it. Keep checks that materially qualify your conclusion.
 - **Too many results.** A catalogue of charts or regressions can obscure the answer. Use the main talk for the evidence that matters most.
 - **AI answered a different question.** AI may substitute an available variable for the one you intended, such as weeks worked for hours worked. Check that your measures address your question.
@@ -174,6 +177,17 @@ The examples illustrate different kinds of questions and contributions: a descri
 - [What will the pipeline deliver?](example_condo_completions.html) Tests whether construction data improve completion forecasts over a simple benchmark, then considers newer evidence. Shows how to evaluate prediction without claiming causation.
 
 The last three examples include [fixed data snapshots and rendering instructions](example_data/README.md). Their code renders without access to another project folder. Reproducing an example is useful practice. A submitted project that builds on one must develop its own question and meaningful contribution, carry out its own analysis, and credit the example.
+
+## Examples of descriptive work
+
+A descriptive project needs a new fact and an in-depth analysis. These four pieces show what that looks like. Read them for how they define what they count, check the measurement, and weigh explanations.
+
+- [Millennials in the Canadian housing market: An intergenerational comparison](https://www150.statcan.gc.ca/n1/pub/46-28-0001/2026001/article/00001-eng.htm) (Statistics Canada, 2026). Asks why millennials own fewer homes than earlier generations did at the same age, sets out three explanations, and uses three censuses to show that affordability cannot be the whole story.
+- [Households with multiple maintainers and the impact on homeownership rates](https://www150.statcan.gc.ca/n1/pub/46-28-0001/2024001/article/00004-eng.htm) (Statistics Canada, 2024). A measurement check: the homeownership rate for ages 20 to 24 is 19.0% or 30.7%, depending on whose age represents the household.
+- [Empty Suites](https://doodles.mountainmath.ca/posts/2018-01-25-empty-suites/index.html) (Mountain Doodles, 2018). Checks a popular claim about empty homes in Metro Vancouver and finds that many of the census's unoccupied dwellings are secondary suites.
+- [Housing Returns in Big and Small Cities](https://libertystreeteconomics.newyorkfed.org/2022/02/housing-returns-in-big-and-small-cities/) (Liberty Street Economics, 2022). One question, two charts, and an answer that goes against the common guess: housing returns are lower in the largest cities.
+
+Several of these rely on data you cannot get. Use them as models of method. Updating one of them with a newer year is not a project.
 
 ## Resources
 

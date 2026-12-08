@@ -814,7 +814,7 @@ rental_share <- starts_by_market |>
 Line 4 keeps two of the six categories: `Rental` and the total, `All`. Line 7 puts them side by side, one row per year. Line 8 divides.
 
 ::: notes
-- Run 2's chunk `rental-share`, verbatim. Students meet `pivot_wider()` in DataCamp Assignment 2 and deck 13; here, read it as "one column per category".
+- Run 2's chunk `rental-share`, verbatim. Students meet `pivot_wider()` in DataCamp Assignment 2 and deck 14; here, read it as "one column per category".
 - The denominator is `All`, the total at the top of the table, as with the census shares in deck 04. It includes `Homeowner`, `Condo`, `Co-op`, and `Unknown`.
 - `DateString` is the year as text, such as "2025". `as.integer()` makes it a number for the x-axis.
 :::

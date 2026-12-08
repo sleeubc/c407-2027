@@ -79,7 +79,7 @@ listing[["price"]]   # takes one item out; listing$price does the same
 
 ::: {.notes}
 - This slide replaces four. `[ ]` on a list keeps a list and `[[ ]]` takes the item out; the DataCamp purrr chapter practises both.
-- A model from deck 11 is a list: `names(fit)` shows what is inside, and helpers such as `coef(fit)` pull out common items. The example presentations use `coef(m)[["westTRUE"]]`.
+- A model from deck 09 is a list: `names(fit)` shows what is inside, and helpers such as `coef(fit)` pull out common items. The example presentations use `coef(m)[["westTRUE"]]`.
 :::
 
 # Functions

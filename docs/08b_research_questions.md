@@ -26,19 +26,19 @@ style: |
 ## A strong research question is focused, open, answerable, and worth answering
 
 - **Focused.** It names the population, period, place, or variables.
-- **Analytical, not factual.** It asks how, why, or to what extent. If a quick search or a yes or no answers it, it is too simple.
+- **Not a lookup.** If a quick search answers it, it is too simple. Even a yes-or-no question should push toward how much, for whom, or why.
 - **Evidence-based.** Data or sources can answer it, not opinion or values alone.
 - **Feasible.** It fits your time, your data access, and the length allowed.
 - **Consequential.** It addresses a gap, a tension, or a practical problem, so the answer matters.
 
 ---
 
-## A weak question is too broad, yes-or-no, a value judgment, or a lookup
+## A weak question is too broad, only yes-or-no, a value judgment, or a lookup
 
 | Issue | Weak question | Strong question |
 |---|---|---|
 | **Too broad** | How does social media affect mental health? | How does daily short-form video use correlate with sleep quality among university students? |
-| **Yes or no** | Does remote work reduce productivity? | How do hybrid work schedules affect team collaboration and output in software engineering firms? |
+| **Only yes or no** | Does remote work reduce productivity? | How much, and under what conditions, do hybrid schedules change output in software engineering firms? |
 | **A value judgment** | Should cities ban short-term rentals? | To what extent do municipal short-term rental restrictions affect long-term apartment rents? |
 | **A fact lookup** | When was the first subway built? | How did the opening of the London Underground reshape residential commuting patterns in the 1860s? |
 
@@ -56,17 +56,17 @@ style: |
 
 - **Not already settled.** Before seeing your evidence, a knowledgeable person could expect the opposite. If everyone already agrees, it is background, not a finding.
 - **Specific.** It names the mechanism, relationship, or condition, without vague words such as "affects" or "many reasons".
-- **Answers how or why.** It explains, often with "because", "by", "through", or "when".
+- **States how much, when, or why.** It names the size, condition, or mechanism, often with "by", "when", or "because".
 - **Proportional to the evidence.** It claims no more than the data can defend, and no less than is worth saying.
 - **Passes "So what?"** It says why the claim matters.
 
 ---
 
-## A weak thesis states a fact, stays vague, overclaims, or only announces
+## A weak thesis states a known fact, stays vague, overclaims, or only announces
 
 | Weakness | Weak thesis | Stronger revision |
 |---|---|---|
-| **A fact or summary** | Many universities now allow students to use AI tools for writing. | Permitting generative AI in introductory writing courses improves structural revision among non-native speakers, provided instructors require annotated prompt logs. |
+| **A known fact or summary** | Many universities now allow students to use AI tools for writing. | Permitting generative AI in introductory writing courses improves structural revision among non-native speakers, provided instructors require annotated prompt logs. |
 | **Too vague** | Remote work has both pros and cons for software engineers. | Remote work increases coding output for mid-level engineers by reducing context switching, though it slows cross-team coordination without structured async documentation. |
 | **Overclaiming** | Social media destroys teenagers' mental health. | Heavy evening use of algorithmically curated short-form video correlates with higher anxiety symptoms in adolescents primarily through sleep displacement rather than social comparison. |
 | **An announcement** | This paper will examine the causes of burnout in distributed teams. | Burnout in distributed engineering teams stems less from total hours worked than from boundaryless async messaging norms that eliminate uninterrupted recovery windows. |
@@ -75,7 +75,7 @@ style: |
 
 ## Two sanity checks for a thesis
 
-- **Counterargument test.** Write the opposite claim. If it sounds absurd, the thesis is too obvious. If it is a serious position, you have an argument.
+- **Counterargument test.** Write the opposite claim. If it sounds absurd, the thesis is too obvious. If it is a serious position, you have a claim worth testing.
 - **Roadmap check.** Each clause should point to evidence you plan to present.
 
 ---
@@ -86,11 +86,18 @@ style: |
 
 ## A good research paper improves understanding of something that matters
 
-- It shows something new, in one of three ways:
-  1. **A new fact.** Document something that nobody had shown.
-  2. **A causal effect.** Measure how much one thing changes another.
-  3. **A new theory.** Propose an explanation and test it with data.
-- The answer changes what someone believes, how sure they are, or what they decide.
+- **Improves understanding.** It shows something new.
+- **Something that matters.** The answer changes what someone believes, how sure they are, or what they decide.
+
+---
+
+## There are three types of research paper
+
+Each shows something new in a different way.
+
+1. **A new fact.** Document something that nobody had shown.
+2. **A causal effect.** Measure how much one thing changes another.
+3. **A new theory.** Propose an explanation and test it with data.
 
 ---
 

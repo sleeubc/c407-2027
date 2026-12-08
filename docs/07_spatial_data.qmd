@@ -384,7 +384,7 @@ Two agencies rarely draw the same neighbourhood boundaries. Match points to area
 ::::
 
 ::: notes
-- A join by name does worse than the map suggests. Only `r nrow(name_match)` of BC Assessment's `r nrow(bca_names)` neighbourhood names in the City match a local area name, so `r count_label(nrow(no_area))` of `r count_label(nrow(van_2025_all))` sales in 2025 would get no area. An `anti_join()` by name lists the unmatched rows (deck 13).
+- A join by name does worse than the map suggests. Only `r nrow(name_match)` of BC Assessment's `r nrow(bca_names)` neighbourhood names in the City match a local area name, so `r count_label(nrow(no_area))` of `r count_label(nrow(van_2025_all))` sales in 2025 would get no area. An `anti_join()` by name lists the unmatched rows (deck 14).
 - Remember deck 06's exception: for VPD crime, joining by name was forced because 496 violent crimes had `X = Y = 0`. When points have valid coordinates, spatial joins avoid silent boundary mismatches like Kerrisdale.
 :::
 

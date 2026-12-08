@@ -1,9 +1,11 @@
 ---
-title: "Identification and difference in differences"
-subtitle: "COMM 407 · Fair comparisons, parallel trends, and checks for any finding"
+title: "Difference in differences"
+subtitle: "COMM 407 · A comparison group, parallel trends, and the regression that runs it"
 author: "Sanghoon Lee"
 date: today
 date-format: "D MMMM YYYY"
+params:
+  answers: true
 format:
   revealjs:
     theme: [simple, c407_revealjs.scss]
@@ -37,6 +39,8 @@ suppressPackageStartupMessages({
   library(tidyverse)
   library(sf)
   library(VancouvR)
+  library(fixest)
+  library(modelsummary)
 })
 ```
 
@@ -86,7 +90,7 @@ A causal claim is only as good as its stand-in for what would have happened othe
 :::
 
 ::: {.notes}
-- Every finding is a comparison: after with before, or near with far. This deck and the next cover three designs that make a comparison fair enough to support the word "caused". This one covers difference in differences, then checks that any finding needs, causal or not.
+- Deck 09 ended with what control variables cannot fix. This deck and the next cover three designs that make a comparison fair enough to support the word "caused". Each comes with the regression that runs it.
 - The technical word for the unseen world is the counterfactual.
 :::
 
@@ -118,29 +122,6 @@ Homes near the stations cost more, and already did in 2000, before the line exis
 - "Homes near the stations cost more" is true and says nothing about the line. The stations were put on a street that was already expensive.
 :::
 
-## The obvious comparison fails for three reasons
-
-Papers call the reason the **identification challenge**. To identify an effect is to separate it from everything else that moves with it.
-
-::: {.small}
-| Reason | What goes wrong | Example |
-|---|---|---|
-| **Someone chose** | The people or places affected were picked, or picked themselves, for reasons tied to the outcome | Planners choose station sites. Families choose their neighbourhoods. |
-| **It comes in a bundle** | The cause arrives together with other things that matter | Good schools are in good neighbourhoods. |
-| **The outcome drives the cause** | The arrow also runs the other way | Cities build roads where traffic is already heavy. |
-:::
-
-::: {.key-point}
-The challenge is the reason a sceptic gives for not believing the obvious comparison. State it before the sceptic does.
-:::
-
-::: {.notes}
-- The Canada Line is the first reason: the stations were put on a street that was already expensive.
-- The technical names are selection, omitted variables (or confounding), and reverse causation. Papers group all three under the word endogeneity.
-- These three are why you need a strategy. What can still go wrong once you have one (another event, spillover, composition) comes with each design.
-- One case can have more than one reason. Rent-controlled buildings are older (a bundle), and tenants who want to stay choose them (someone chose).
-:::
-
 ## The ideal is a lottery
 
 - If a lottery decided which streets got a station, streets with and without one would be alike in everything else, on average.
@@ -161,7 +142,7 @@ Each design looks for a situation where something other than the outcome decided
 The comparison a study uses instead of the obvious one is its **identification strategy**.
 
 ::: {.small}
-| Where the comparison comes from | Why one unit and not another | Design | In decks 09 and 10 |
+| Where the comparison comes from | Why one unit and not another | Design | In decks 10 and 11 |
 |---|---|---|---|
 | **A lottery** | Chance | Experiment | Housing vouchers |
 | **An event with a date** | It reached some places and not others | Difference in differences | The Canada Line; new apartment buildings |
@@ -179,7 +160,7 @@ A strategy answers one question: why was this place affected and that one not?
 - The rest of the deck takes the last three rows in turn.
 :::
 
-# Difference in differences
+# The design
 
 ## Compare changes, not levels
 
@@ -218,6 +199,100 @@ The comparison group stands in for what would have happened near the stations wi
 - The line opened on 17 August 2009. The "before" years end in 2004 because construction began in late 2005.
 :::
 
+## The same comparison as a regression
+
+::: {.small}
+```{r}
+#| label: did-reg
+cl <- sales |>
+  filter(year <= 2004 | between(year, 2010, 2014)) |>
+  mutate(near = dist < 800, post = year >= 2010)
+
+did <- feols(log(price) ~ near * post, data = cl)
+coeftable(did)[, 1:2] |> round(4)
+```
+
+- A difference in differences is a regression with an interaction: `near * post` stands for `near + post + near:post`.
+- `nearTRUE`: how much more homes near the stations cost **before** the line.
+- `postTRUE`: how much prices changed **far** from the stations.
+- `nearTRUE:postTRUE`: the extra change near the stations. It is the last slide's difference in differences, in logs.
+:::
+
+::: {.notes}
+`sales` holds the single-family sales within 2 km of the four stations, with `dist`, each sale's distance to the nearest station, and `year`. A hidden chunk builds it; the "Try it" two slides on gives its recipe.
+:::
+
+## What the regression adds
+
+:::: {.columns .small}
+::: {.column width="52%"}
+```{r}
+#| label: did-controls
+#| results: hide
+did2 <- feols(
+  log(price) ~ near * post + log(floorarea) +
+    log(lotsize) + I(year - year_built),
+  data = cl)
+
+modelsummary(
+  list("Four averages" = did,
+       "With characteristics" = did2),
+  coef_map = c(
+    "nearTRUE" = "Near",
+    "postTRUE" = "After",
+    "nearTRUE:postTRUE" = "Near × After"),
+  gof_map = "nobs")
+```
+:::
+
+::: {.column width="46%"}
+```{r}
+#| label: did-controls-table
+#| echo: false
+modelsummary(
+  list("Four averages" = did, "With characteristics" = did2),
+  coef_map = c("nearTRUE" = "Near", "postTRUE" = "After",
+               "nearTRUE:postTRUE" = "Near × After"),
+  gof_map = "nobs")
+```
+:::
+::::
+
+- **A standard error**, in parentheses: the four averages gave no measure of precision.
+- **Characteristics held fixed:** different homes sell in each period. The second column compares homes of the same size, lot, and age.
+
+## Try it: change the "after" years
+
+**Sample:** single-family sales in the City of Vancouver, 2000–2025, with a price over $100,000, within 2 km of King Edward, Oakridge–41st Avenue, Langara–49th Avenue, or Marine Drive station. **Near** is within 800 m. Station points: the City's `rapid-transit-stations` open data.
+**Model:** `feols(log(price) ~ near * post)`, with 2000–2004 as "before".
+
+1. **Predict:** with 2010–2014 as "after", the estimate is about `r pct(coef(did)[["nearTRUE:postTRUE"]])`%. With 2016–2019 as "after", will it be higher, lower, or the same?
+2. **Prompt:** ask your agent to build the sample and estimate the model with each "after" period.
+3. **Audit:** how many sales are in each model, and how many are near a station?
+4. **Explain:** what happened between the two periods that could account for the change?
+
+## Answer
+
+::: {.small}
+```{r include=params$answers}
+#| label: try-after
+cl_late <- sales |>
+  filter(year <= 2004 | between(year, 2016, 2019)) |>
+  mutate(near = dist < 800, post = year >= 2016)
+did_late <- feols(log(price) ~ near * post, data = cl_late)
+coeftable(did_late)[, 1:2] |> round(4)
+```
+:::
+
+- **Higher:** about +`r pct(coef(did_late)[["nearTRUE:postTRUE"]])`%, against `r pct(coef(did)[["nearTRUE:postTRUE"]])`% for 2010–2014. The model uses `r format(nobs(did_late), big.mark = ",")` sales, `r format(sum(cl_late$near), big.mark = ",")` of them near a station.
+- The line opened in 2009 in both cases. The City's plan to rezone lots along Cambie Street was approved in 2018, so the later estimate measures the line **and** the rezoning.
+
+::: {.notes}
+The choice of "after" years is part of the design. State it, and say what else happened in those years.
+:::
+
+# The assumption
+
 ## The assumption: parallel trends
 
 ```{r}
@@ -255,6 +330,72 @@ ggplot(gap, aes(year, relative)) +
 - The example presentation draws the same chart from a regression that holds lot size, floor area, age, and neighbourhood fixed. A chart like this is called an event study.
 :::
 
+## The gap by year, as a regression
+
+:::: {.columns .small}
+::: {.column width="46%"}
+```{r}
+#| label: event-study
+#| fig-show: hide
+es <- feols(
+  log(price) ~ i(year, near, ref = 2004) |
+    year + near,
+  data = sales |> mutate(near = dist < 800))
+
+iplot(es)
+```
+
+- `i(year, near, ref = 2004)` estimates the near-station gap in each year, compared with 2004.
+- Each point is one coefficient; the bars are 95% intervals.
+:::
+
+::: {.column width="52%"}
+```{r}
+#| label: event-study-plot
+#| echo: false
+#| fig-width: 6
+#| fig-height: 4.4
+iplot(es, main = "", xlab = "", ylab = "Near-station gap vs 2004")
+```
+:::
+::::
+
+::: {.key-point}
+Before 2004 the points should sit near zero. Afterwards, look at **when** they move, not only whether they do.
+:::
+
+::: {.notes}
+- This is the last slide's chart with intervals. Papers call it an event study.
+- The example presentation adds lot size, floor area, age, and neighbourhood fixed effects to the same formula.
+:::
+
+## Try it: a placebo opening
+
+**Sample:** the same sales near the four stations.
+
+Pretend the line opened in 2002. Use 2000–2001 as "before" and 2003–2004 as "after".
+
+1. **Predict:** nothing opened in 2002. What should the estimate be if the two groups were moving together?
+2. **Prompt:** ask your agent to estimate `feols(log(price) ~ near * post)` for these years.
+3. **Audit:** is the standard error larger or smaller than in the main model? Why?
+4. **Explain:** what does this result say about the assumption, and what does it not say?
+
+## Answer
+
+::: {.small}
+```{r include=params$answers}
+#| label: try-placebo
+cl_placebo <- sales |>
+  filter(year %in% c(2000, 2001, 2003, 2004)) |>
+  mutate(near = dist < 800, post = year >= 2003)
+did_placebo <- feols(log(price) ~ near * post, data = cl_placebo)
+coeftable(did_placebo)[, 1:2] |> round(4)
+```
+:::
+
+- **About zero:** `r round(coef(did_placebo)[["nearTRUE:postTRUE"]], 3)`, with a standard error of `r round(se(did_placebo)[["nearTRUE:postTRUE"]], 3)`. It is larger than in the main model because four years have fewer sales than ten.
+- Near and far moved together before the line, which makes the assumption more believable. It does not prove they would have kept moving together after 2009.
+
 ## What can break a difference in differences
 
 ::: {.small}
@@ -274,6 +415,18 @@ Name the event, the two groups, and the dates. Then ask these four questions bef
 - Spillover pushes the estimate toward zero here: if homes 1 km away also gained, the comparison group's change includes part of the effect.
 - A published version of this comparison: Gupta, Van Nieuwerburgh and Kontokosta (2022) compare the blocks nearest New York's Second Avenue subway stations, which opened on 1 January 2017, with neighbouring blocks of the Upper East Side. Prices near the stations rose 8%. Their "after" period starts four years before the opening, because by 2013 there was little doubt the line would be finished: anticipation.
 :::
+
+## What the regression does not add
+
+- The interaction is the effect of the line **only if** prices near and far would have moved together without it.
+- That assumption is the same in the table of four averages and in the regression. More control variables do not test it.
+- The gap by year is the check: it did not move when the line opened in 2009. It jumped in 2017 and 2018, with the rezoning along Cambie Street.
+
+::: {.key-point}
+A regression estimates a comparison. The design decides whether the comparison means anything.
+:::
+
+# Other cases
 
 ## Do new apartment buildings raise nearby rents?
 
@@ -311,121 +464,17 @@ What could break the comparison?
 Spillover arises whenever people can switch between the two groups. A toll removed from one bridge draws drivers from the next bridge, so that bridge is a poor comparison.
 :::
 
-# Checks for any finding
-
-## Many findings make no causal claim
-
-- A description, a measurement check, or a forecast needs no causal design. Many good projects are one of these.
-- Every finding still rests on a comparison, and a number can mislead without any claim about causes.
-- The next slides show four ways, each from Vancouver data, then how to present the check in your talk.
-
-::: {.key-point}
-In each case the code runs and the number is right as arithmetic. What it seems to say is wrong.
-:::
-
-## A rate can fall because its base grew
-
-```{r}
-#| label: denominator
-downtown <- tribble(
-  ~period,   ~incidents, ~residents,
-  "2003–05", 11100,      37200,
-  "2023–25", 10100,      74100
-)
-downtown |> mutate(rate_per_1000 = 1000 * incidents / residents)
-```
-
-- Property crimes fell 9%; residents doubled; the rate fell 54%.
-- Most of the fall in Downtown's rate comes from the denominator.
-
-::: {.notes}
-- This section applies to every project, including the ones that make no causal claim. In each case the agent's code runs and the number still misleads.
-- Rounded annual averages from an analysis of Vancouver Police Department open data and census populations. Residents are also the wrong base for Downtown, where workers and visitors far outnumber residents. Always report the count alongside the rate.
-:::
-
-## Quick check: who is in the sample?
-
-Vacancy among all surveyed storefronts fell from 12.1% in 2021 to 9.5% in 2026.
-
-Among storefronts surveyed in every year, it was 8.1% in 2026. Why might the two differ?
-
-::: {.fragment}
-The survey grew from 8,205 to 9,610 units. Units added after 2020 were more often vacant.
-
-Follow the same units over time to separate real change from a change in what is counted.
-:::
-
-::: {.notes}
-From the City of Vancouver storefronts inventory, 2020–2026. A set of units observed in every year is called a balanced panel.
-:::
-
-## Quick check: a missing December
-
-A student compares average daily traffic on a bridge from September to February, this year against last year. This year's counts have no data for December.
-
-Is this year's average too high or too low?
-
-::: {.fragment}
-Too high. December is one of the lowest months for traffic, so leaving it out raises the average and overstates the growth.
-
-Count the days and months in each period first, and compare only months that both periods have.
-:::
-
-::: {.notes}
-- The same happens with a partial final year of sales, and with any average over periods that cover different seasons.
-- This happened with the Port Mann Bridge counter of the BC Ministry of Transportation and Infrastructure: its report for December 2017 is missing.
-:::
-
-## Small counts swing rates
-
-- Shaughnessy's location quotient for automotive storefronts is 4.6: almost five times the city share.
-- It rests on three businesses out of 37.
-- One closure would cut it by a third.
-
-::: {.key-point}
-Report the count beside every rate, share, or ratio. Treat results from a handful of cases as anecdotes.
-:::
-
-## Robustness: does the finding survive?
-
-Change one choice at a time and see whether the finding holds.
-
-- **Another period:** a placebo year where nothing changed.
-- **Another comparison:** a different comparison group.
-- **Another definition:** a different distance band, or weekdays only.
-- **Another sample:** drop the largest case or the incomplete months.
-
-::: {.key-point}
-A finding that holds under several reasonable choices is more convincing than one precise estimate.
-:::
-
-## Your alternative-explanation slide
-
-State it in three parts:
-
-1. **The alternative:** "Rezoning along Cambie Street raised prices near the stations, not the line."
-2. **What we would see if it were true:** "The gap between near and far would move when the rezoning came, not when the line opened in 2009."
-3. **What we see:** "The gap does not jump in 2009. It jumps in 2017 and 2018."
-
-::: {.key-point}
-Pick the alternative a sceptical listener would raise first, and test it with data. Report the result even when the alternative wins.
-:::
-
-::: {.notes}
-- The research project requires a test of the strongest alternative explanation. AI writes the code for a comparison easily; it rarely asks whether the comparison is fair.
-- The example is the gap chart from the parallel trends slide. Here the alternative fits the data better than the original claim, and saying so is the finding.
-:::
-
 ## What to know from this deck
 
 :::: {.columns}
-::: {.column width="34%"}
+::: {.column width="36%"}
 **Know**<br>*Explain it without help*
 
 ::: {.small}
 - What would have happened otherwise
-- Three reasons the obvious comparison fails
-- Difference in differences: the two groups, the two periods, the calculation, and parallel trends
+- Difference in differences: the two groups, the two periods, and the calculation
+- Which row of `near * post` is the estimate
+- Parallel trends, and how to check it
 :::
 :::
 
@@ -436,22 +485,20 @@ Pick the alternative a sceptical listener would raise first, and test it with da
 - A chart of the gap by year
 - A placebo year
 - Spillover, anticipation, composition
-- A rate whose base changed
-- Identification challenge and strategy
+- `i(year, near, ref = 2004)`
 :::
 :::
 
-::: {.column width="30%"}
+::: {.column width="28%"}
 **Look up**<br>*When you meet it*
 
 ::: {.small}
 - Event-study regressions
-- Balanced panels
 - Clustered standard errors
 :::
 :::
 ::::
 
 ::: {.key-point}
-For any finding, name the comparison and the strongest alternative explanation, and test it with data.
+A regression estimates a comparison. The design decides whether the comparison means anything.
 :::
