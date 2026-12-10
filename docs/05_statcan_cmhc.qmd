@@ -1,6 +1,6 @@
 ---
 title: "StatCan and CMHC data"
-subtitle: "Population estimates, housing starts, and rents"
+subtitle: "New house prices, housing starts, and rents"
 author: "Sanghoon Lee"
 date: today
 date-format: "D MMMM YYYY"
@@ -52,25 +52,40 @@ dollars <- scales::label_dollar(accuracy = 1)
 #| label: source-data
 #| include: false
 # Display only: the agent's code later in the deck downloads its own copies.
+# New Housing Price Index, for numbers quoted before the agent's code runs.
+nhpi_ref <- cansim::get_cansim("18-10-0205") |>
+  filter(grepl(",", GEO), Date >= as.Date("2000-01-01"))
+nhpi_n_places <- n_distinct(nhpi_ref$GEO)
+nhpi_n_rows <- nrow(nhpi_ref)
+nhpi_latest_month <- max(nhpi_ref$Date)
+nhpi_total_ref <- nhpi_ref |>
+  filter(`New housing price indexes` == "Total (house and land)", !is.na(VALUE)) |>
+  arrange(Date)
+nhpi_four_growth <- nhpi_total_ref |>
+  mutate(city = sub(",.*", "", GEO)) |>
+  filter(city %in% c("Vancouver", "Calgary", "Toronto", "Montréal")) |>
+  summarise(first_index = first(VALUE), last_index = last(VALUE), .by = city) |>
+  mutate(growth = last_index / first_index - 1) |>
+  arrange(desc(growth))
+stopifnot(nrow(nhpi_four_growth) == 4, nhpi_four_growth$city[1] == "Calgary")
+four_growth <- function(name) nhpi_four_growth$growth[nhpi_four_growth$city == name]
+four_latest <- function(name) nhpi_four_growth$last_index[nhpi_four_growth$city == name]
+growth_label <- scales::label_percent(accuracy = 1, style_positive = "plus")
+# CMAs whose index starts after January 2000
+nhpi_late <- nhpi_total_ref |>
+  summarise(first_month = min(Date), .by = GEO) |>
+  filter(first_month > as.Date("2000-01-01")) |>
+  mutate(city = sub(", [^,]+$", "", GEO))
+stopifnot(nrow(nhpi_late) == 6, all(nhpi_late$first_month == as.Date("2016-12-01")))
+rm(nhpi_ref)
+
+# Population estimates and components of growth, for the practice at the end of the deck.
 # Partial downloads via the table template fetch only the needed series (~1 second).
-template_149 <- cansim::get_cansim_table_template("17-10-0149")
-n_template_series <- nrow(template_149)
-source_series <- template_149 |>
-  filter(
-    Gender == "Total - gender",
-    `Age group` == "All ages",
-    Geography == "Vancouver (CMA), British Columbia" |
-      (Geography == "Calgary (CMA), Alberta" &
-         `Components of population growth` == "Net interprovincial migration")
-  )
-rm(template_149)
-components_source <- cansim::get_cansim_data_for_table_coord_periods(source_series, factors = FALSE) |>
+van_series <- cansim::get_cansim_table_template("17-10-0149") |>
+  filter(Geography == "Vancouver (CMA), British Columbia",
+         Gender == "Total - gender", `Age group` == "All ages")
+van_components <- cansim::get_cansim_data_for_table_coord_periods(van_series, factors = FALSE) |>
   mutate(period = paste0(year(Date), "/", year(Date) + 1))
-van_components <- components_source |>
-  filter(GEO == "Vancouver (CMA), British Columbia")
-calgary <- components_source |>
-  filter(GEO == "Calgary (CMA), Alberta")
-rm(components_source)
 component_value <- function(component, period_label) {
   with(van_components,
        VALUE[`Components of population growth` == component & period == period_label])
@@ -107,7 +122,7 @@ Both are free and need no API key. In R, `cansim` reads StatCan's tables and `cm
 
 ::: notes
 - Statistics Canada's [Data page](https://www150.statcan.gc.ca/n1/en/type/data) listed 6,527 current tables on 2026-11-21; its Census filter gave 990 entries. Until 2018 the tables were called CANSIM tables, and the R package keeps the old name. Older reports cite CANSIM numbers: `cansim::cansim_old_to_new("051-0001")` returns the new number, 17-10-0005.
-- Most tables come from other surveys, such as the Labour Force Survey, and from administrative records, such as tax and immigration files. The population estimates in this deck start from the census and add births, deaths, and migration from those records, so they give a count for every CMA every year.
+- Most tables come from other surveys, such as the Labour Force Survey, and from administrative records, such as tax and immigration files. The population estimates in the last practice start from the census and add births, deaths, and migration from those records, so they give a count for every CMA every year.
 - CMHC is the Canada Mortgage and Housing Corporation. It runs its own surveys and publishes them on the [Housing Market Information Portal](https://www03.cmhc-schl.gc.ca/hmip-pimh/en).
 - StatCan's copies: on the Data page, the survey filter "Canada Mortgage and Housing Corporation" listed 38 entries on 2026-11-21: starts, completions, vacancy rates, average rents, unsold new homes, and the 5-year mortgage rate. None goes below urban centres, and none covers condo rentals or seniors' housing. Table 34-10-0156-01, near the end of the deck, is one of them.
 - Both publish tables of numbers, not records of people: each number is already a count, an average, or a rate for one place and period. That is the main difference from the PUMF in deck 04.
@@ -145,357 +160,271 @@ Each result gives the **table number**, **geography**, and **frequency**. The ta
 
 ---
 
-New residents need homes. Each year, Statistics Canada splits every CMA's population growth into its sources.
+Every month, Statistics Canada asks builders what they charge for new houses. It publishes the answers as the **New Housing Price Index** (NHPI) for 27 urban areas.
 
-**Where do the Vancouver CMA's new residents come from?**
+**Where have new house prices risen the most since 2000?**
 
 ::: notes
-- Ask students what they expect before showing anything: births, other countries, or other parts of Canada? Did growth change after 2022?
-- Answer: almost all growth comes from abroad. In 2023/2024, immigrants added `r count_label(component_value("Immigrants", "2023/2024"))` and non-permanent residents `r count_label(component_value("Net non-permanent residents", "2023/2024"))`, while births exceeded deaths by only `r count_label(component_value("Births", "2023/2024") - component_value("Deaths", "2023/2024"))`. Every year the CMA loses residents to the rest of BC (`r count_label(component_value("Net intraprovincial migration", "2023/2024"))` in 2023/2024). In 2024/2025 the number of non-permanent residents fell by `r count_label(-component_value("Net non-permanent residents", "2024/2025"))`, and the CMA grew by only `r count_label(growth_to(2025))`.
+- Ask students what they expect before showing anything: Vancouver, Toronto, Calgary or Montréal?
+- Answer, for these four, from January 2000 to `r format(nhpi_latest_month, "%B %Y")`: Calgary `r growth_label(four_growth("Calgary"))`, Montréal `r growth_label(four_growth("Montréal"))`, Toronto `r growth_label(four_growth("Toronto"))`, Vancouver `r growth_label(four_growth("Vancouver"))`. Vancouver is the most expensive of the four and rose the least. An index measures change, not the price level.
+- This section has two prompts: first download the data and look at it, then plot it.
 :::
 
 ## We asked an agent
 
 ::: small
 ```text
-Use the cansim package to download Statistics Canada's components of
-population growth for the Vancouver CMA. Plot each component by year
-since 2001, one line per component.
+Use the cansim package to download Statistics Canada's New Housing Price
+Index by CMA since 2000.
 ```
 :::
 
-It found table 17-10-0149, downloaded Vancouver's 11 series in `temp/` to inspect them, then stopped before editing our file: "I haven't built the plot yet. I've downloaded and checked the data, and three choices below would change what the plot shows."
+It did not stop to ask. It found table 18-10-0205, downloaded it, and kept the monthly index for `r nhpi_n_places` places from January 2000: `r count_label(nhpi_n_rows)` rows.
+
+It also said what to check before using the data:
 
 ::: small
-- **Components:** "A (recommended): The 8 that add to population change", "B: All 11", or "C: The same as A without Residual deviation."
-- **Signs:** "A (recommended): Plot them as negative contributions to growth" or "B: Plot them as stored (positive)."
-- **X-axis label:** "I'll label each period by its starting year and say 'July 1 to June 30' in the caption, so 2001 means 2001/02. Tell me if you'd rather show '2001/02'."
+- "2026 is a partial year."
+- Six CMAs "have no data before" December 2016.
+- "Before you analyse land prices, decide whether to use this part at all."
 :::
-
-We replied: *1A, 2A. Use the end year on the x-axis (so 2001/02 becomes 2002).*
 
 ::: notes
-- Tested on 2026-11-21 with Claude Code 2.1.330 on Sonnet 5.5 at high effort in two fresh copies of the student `c407` folder, each with a minimal `scripts/population_growth.qmd` open. The prompt is exactly as shown. The exchange and the code on the next slides are from run 1.
-- Run 1 rejected the inactive table 17-10-0136 (2016 boundaries) and stopped to ask, as the student `AGENTS.md` requires before a choice that changes the result. It also checked the eight components against the July 1 population estimates in table 17-10-0148: "The gap is 0 in all 24 years."
-- Labelling each period by its end year matches the July 1 population estimate the period ends on, and lines up better with the CMHC data later in the deck.
-- Run 2 did not ask. It used the same template and partial-download pattern (fetching all 11 series first, then keeping the same 8), labelled periods by start year (`2001` to `2024`), and kept deaths and net emigration above zero, as published: "Flipping their signs would make the chart read as 'contribution to growth', and I can do that if you prefer."
+- Tested on 2026-12-09 with Claude Code 2.1.337 on Sonnet 5.5 at high effort, in two fresh copies of the student `c407` folder, each with a minimal `scripts/nhpi.qmd` open. R, Quarto, file edits and web search were approved in advance, as a student would approve them in Positron. The prompt is exactly as shown. The quotations and the code on the next slides are from run 2.
+- Neither run asked a question. Both chose table 18-10-0205-01, downloaded the whole table with `get_cansim()`, and kept the same `r count_label(nhpi_n_rows)` rows: 27 places, three indexes, and 322 months to October 2026.
+- Run 1 picked the places differently: it read the geographic level from characters 5–9 of `DGUID`. It named the columns `geo`, `index_type` and `nhpi`.
+- The prompt asks only for a download, so both runs stopped there, as the student `AGENTS.md` asks: "Complete that step without starting subsequent work."
 :::
 
-## The agent's code: download only the series you need
+## The agent's code: download, then filter
 
-::: small
+::: {style="font-size: 0.72em;"}
 ```{r}
-#| label: agent-population-download
+#| label: agent-nhpi-data
 #| echo: true
 #| output: false
-#| code-line-numbers: "|1-5|9-15|17"
-components_to_keep <- c(
-  "Births", "Deaths", "Immigrants", "Net emigration",
-  "Net non-permanent residents", "Net interprovincial migration",
-  "Net intraprovincial migration", "Residual deviation"
-)
+#| code-line-numbers: "|7|13|14-20"
+library(tidyverse)
+library(cansim)
 
-# The template lists every series in the table; filtering it first means we
-# download only the Vancouver series we need instead of the whole table
-vancouver_template <- get_cansim_table_template("17-10-0149") |>
-  filter(
-    Geography == "Vancouver (CMA), British Columbia",
-    Gender == "Total - gender",
-    `Age group` == "All ages",
-    `Components of population growth` %in% components_to_keep
+# Full table is small (40 geographies x 3 components = 120 series), so we download
+# it whole: the coordinate-based download drops the STATUS column holding the
+# "E" (use with caution) quality flags.
+nhpi_raw <- get_cansim("18-10-0205")
+
+# CMA names contain a comma ("Vancouver, British Columbia"); Canada, regions,
+# and provinces do not. This keeps 27 CMA series, including the combined
+# Saint John-Fredericton-Moncton index and both parts of Ottawa-Gatineau.
+nhpi_cma <- nhpi_raw |>
+  filter(str_detect(GEO, ","), Date >= as.Date("2000-01-01")) |>
+  select(
+    date = Date,
+    cma = GEO,
+    component = `New housing price indexes`,
+    index = VALUE,
+    status = STATUS
   )
-
-components_raw <- get_cansim_data_for_table_coord_periods(vancouver_template)
 ```
 :::
 
-Table 17-10-0149 has `r count_label(n_template_series)` series (every CMA, gender, and age group). Filtering the template first downloads just the `r nrow(vancouver_template)` series we need (`r nrow(components_raw)` rows) in about a second.
+Line 7 downloads the table. Line 13 is "by CMA" and "since 2000". Lines 14–20 keep five columns and rename them.
 
 ::: notes
-- Run 1's chunk `download-components`, verbatim. Its `setup` chunk loads `tidyverse` and `cansim` and sets `options(cansim.suppress_repair_warnings = TRUE)`.
-- Why not `get_cansim("17-10-0149")`? Calling `get_cansim()` downloads the entire table — about 16 million rows — which takes a minute or two and repeats on every Quarto render unless you configure a persistent cache with `set_cansim_cache_path()`.
-- The student `AGENTS.md` instructs the agent to inspect a table's dimensions with `get_cansim_table_template()` first and use `get_cansim_data_for_table_coord_periods()` when it only needs a subset of a large table. Run 2 used the same two functions, filtering the template to all 11 Vancouver components (264 rows) and dropping the 3 emigration sub-components afterward.
-- Lines 1–5 are our reply "1A": the eight non-overlapping components. Lines 11–13 pick one category of each other dimension: one place, both genders together, all ages.
+- Run 2's setup chunk and its chunk `download-nhpi`, verbatim.
+- Line 7: `get_cansim()` downloads a whole table. This one has `r count_label(nrow(nhpi_raw))` rows and takes about a second. The student `AGENTS.md` asks for a partial download only for a large table.
+- Line 13: the prompt did not say how to recognize a CMA. The agent looked at the place names and used the comma. That is a guess about the data, so the next slide checks which places it kept.
+- Lines 14–20: `get_cansim()` returns `r ncol(nhpi_raw)` columns. `VALUE` holds the number, `GEO` the place, and `Date` the first day of the month.
 :::
 
-## What `cansim` returns
+## Check the data it downloaded
 
-```{r}
-#| label: statcan-raw
-#| include: false
-vancouver_latest <- components_raw |>
-  filter(Date == max(Date))
-```
+Run the agent's code. Before you plot anything, check `nhpi_cma`:
 
-Each row is one number: one place, one period, and one category of each dimension. Here are the `r nrow(vancouver_latest)` rows of `components_raw` for 2024/2025. Scroll across to `VALUE`.
-
-```{r}
-#| label: statcan-raw-table
-raw_preview(vancouver_latest, "Table 17-10-0149-01, Vancouver CMA, 2024/2025")
-```
-
-`REF_DATE` and `REF_DATE_2` give the start and end years of each July–June period.
+1. `View(nhpi_cma)`: what is one row? How many rows should there be?
+2. `count(nhpi_cma, cma)`: which places did it keep? Are they all CMAs?
+3. `count(nhpi_cma, component, status)`: which indexes are in the `component` column? What do `..` and `E` mean?
+4. Open [table 18-10-0205-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810020501) on Statistics Canada's site. Does the agent's latest index for Vancouver match?
 
 ::: notes
-- These are rows of `components_raw`, the table the agent's code just downloaded. Residual deviation has `VALUE = NA` after 2020/2021.
-- The table itself has 11 components (emigrants, returning emigrants, and net temporary emigration sit alongside net emigration), plus every gender, age group, and CMA/CA in the same columns. Filtering the template dropped the extra categories before downloading.
-- Every StatCan partial download returns `REF_DATE`, `Date`, `GEO`, the table's dimension columns, `VALUE`, `val_norm`, `UOM`, and `VECTOR`. For July–June tables like this one, `get_cansim_data_for_table_coord_periods()` puts the start year in `REF_DATE` / `Date` and the end year in `REF_DATE_2` (blank on `NA` rows); full-table `get_cansim()` returns `"2024/2025"` in `REF_DATE`.
+- Give students a few minutes. The next two slides are the answers.
+- Question 4: in the download, Vancouver's total index for `r format(nhpi_latest_month, "%B %Y")` is `r four_latest("Vancouver")`. On the table's page, choose Vancouver under Geography.
 :::
 
-## What the components count
+## The data it downloaded
 
 ```{r}
-#| label: component-check
-#| include: false
-added <- with(van_components, sum(VALUE[period == "2024/2025"], na.rm = TRUE))
+#| label: agent-nhpi-preview
+raw_preview(nhpi_cma, "nhpi_cma: New Housing Price Index, 27 places, monthly since January 2000", n = 60)
 ```
-
-The table's footnotes define each row. An agent can read them with `get_cansim_table_notes()`.
-
-::: smaller
-| Component | In Vancouver CMA, from July 1 to June 30 |
-|:-------------------------------|:-----------------------------------------------------|
-| Births, Deaths | Babies born; people who died |
-| Immigrants | New permanent residents arriving from abroad |
-| Net emigration | Emigrants minus returning emigrants: **positive means people left** |
-| Net non-permanent residents | Change in the number of people on work or study permits and asylum claimants |
-| Net interprovincial migration | Moves in from other provinces minus moves out to them |
-| Net intraprovincial migration | Moves in from the rest of BC minus moves out to it |
-| Residual deviation | A correction spread over the years between two censuses |
-:::
-
-Births − deaths + immigrants − net emigration + the three net migration terms + the residual = the change in population.
-
-::: notes
-- A non-permanent resident has a usual residence in Canada and a work or study permit, or has claimed refugee status. Family members living with them count too.
-- Emigrants, returning emigrants, and net temporary emigration are also rows of the table: they are the parts of net emigration. Adding every row of the table counts emigration twice and adds deaths instead of subtracting them. For 2024/2025 that gives `r count_label(added)`; the population grew by `r count_label(growth_to(2025))`.
-- Residual deviation needs the next census count, so it is missing after 2020/2021. Net temporary emigration is no longer calculated after June 2016.
-- The footnotes also say that the 2024/2025 estimates are preliminary.
-:::
-
-## The agent's code: signs, years, and missing values
-
-::: small
-```{r}
-#| label: agent-population-prepare
-#| echo: true
-#| output: false
-#| code-line-numbers: "|4|8|12"
-population_components <- components_raw |>
-  transmute(
-    # Date is the start of the July-June period, so +1 gives the end year
-    year = year(Date) + 1,
-    component = as.character(`Components of population growth`),
-    # The table stores deaths and net emigration as positive numbers, but both
-    # reduce the population; negate them so every line is a contribution to growth
-    persons = if_else(component %in% c("Deaths", "Net emigration"), -VALUE, VALUE)
-  ) |>
-  # Residual deviation is NA from 2021/22 onward (not yet published); drop it
-  # explicitly so those years end the line rather than plotting as zero
-  filter(!is.na(persons))
-```
-:::
-
-Line 4 turns the start date into the end year. Line 8 flips the sign on deaths and net emigration. Line 12 drops the four `NA` rows of residual deviation after 2021.
-
-::: notes
-- Run 1's chunk `prepare-components`, verbatim.
-- `transmute()` creates the three columns we need and drops the rest.
-- Line 4: `Date` is `2001-01-01` for `2001/2002`, so `year(Date) + 1` gives `2002`.
-- Line 8: `if_else()` flips the sign only on the two components that remove people.
-- Line 12: dropping `NA` explicitly keeps `ggplot()` from warning about removed rows and ends the residual deviation line at 2021.
-:::
-
----
-
-```{r}
-#| label: agent-population-chart
-#| fig-width: 9
-#| fig-height: 5.0
-#| out-width: "100%"
-# Run 1's chunk `plot-components`, verbatim.
-ggplot(population_components, aes(x = year, y = persons, colour = component)) +
-  geom_hline(yintercept = 0, colour = "grey60") +
-  geom_line(linewidth = 0.8) +
-  scale_colour_brewer(palette = "Dark2") +
-  scale_x_continuous(breaks = seq(2002, 2025, by = 4)) +
-  scale_y_continuous(labels = scales::label_comma()) +
-  labs(
-    x = "End year of the July 1 to June 30 period (2002 = 2001/02)",
-    y = "Persons (contribution to population growth)",
-    colour = NULL,
-    caption = "Source: Statistics Canada, Table 17-10-0149 (2021 boundaries). Most 2025 values are preliminary."
-  ) +
-  theme_minimal() +
-  theme(legend.position = "bottom")
-```
-
-::: notes
-- Run 1's chart, rendered in this deck from its chunks `prepare-components` and `plot-components`, verbatim.
-- Net non-permanent residents rose to `r count_label(component_value("Net non-permanent residents", "2023/2024"))` in the year ending June 2024, then turned negative (`r count_label(component_value("Net non-permanent residents", "2024/2025"))`). Immigrants are the largest steady source. Intraprovincial migration is below zero every year.
-- Before the next slide, ask: run 1 told us these eight lines add up exactly to the change in population in every year — even after net temporary emigration stopped in 2016 and residual deviation went missing after 2021. Do they?
-:::
-
-## Check the agent's claim: do the eight lines add up?
-
-```{r}
-#| label: growth-signs
-#| include: false
-component_sums <- population_components |>
-  summarise(total = sum(persons, na.rm = TRUE), .by = year) |>
-  left_join(van_population, by = "year", relationship = "one-to-one")
-stopifnot(nrow(component_sums) == 24, all(component_sums$total == component_sums$change))
-latest <- population_components |>
-  filter(year == max(year), !is.na(persons))
-latest_year <- max(latest$year)
-signed_label <- scales::label_number(big.mark = ",", style_positive = "plus")
-```
-
-Run 1 told us: "The 8 top-level components add up exactly to the yearly change in the population estimate from table 17-10-0148. The gap is 0 in all 24 years."
-
-::: smaller
-```{r}
-#| label: growth-signs-table
-component_sums |>
-  filter(year %in% c(2016, 2017, 2021, 2025)) |>
-  transmute(`Year ending June 30` = as.character(year),
-            `Sum of the eight lines` = signed_label(total),
-            `Change in population (17-10-0148-01)` = signed_label(change)) |>
-  knitr::kable(format = "html", align = c("l", "r", "r"))
-```
-:::
 
 ::: fragment
-They add up **exactly**, even after 2016 (when short-term emigrants moved into emigrants and returning emigrants, footnote 24) and after 2021 (when residual deviation is `NA` until the next census).
+Each row is one index value: one month, one place, one component. `r n_distinct(nhpi_cma$cma)` places × `r n_distinct(nhpi_cma$component)` components × `r n_distinct(nhpi_cma$date)` months = `r count_label(nrow(nhpi_cma))` rows.
 :::
 
 ::: notes
-- Checking a sum against a second table is the quickest test that you picked the right components and the right signs.
-- Footnote 25 gives the formula: net emigration is emigrants minus returning emigrants, plus net temporary emigration up to 2015/2016. After June 2016, short-term emigrants are counted inside emigrants and returning emigrants, so "the net temporary emigration component is no longer calculated" (footnote 24).
-- The change in population is the difference between two July 1 estimates in table 17-10-0148-01. For the latest year: `r count_label(van_population$population[van_population$year == latest_year - 1])` on July 1, 2024, and `r count_label(van_population$population[van_population$year == latest_year])` on July 1, 2025. In that year, births added `r count_label(component_value("Births", "2024/2025"))`, immigrants `r count_label(component_value("Immigrants", "2024/2025"))`, and non-permanent residents `r count_label(component_value("Net non-permanent residents", "2024/2025"))`.
-- Residual deviation is not published after 2020/2021, and the sum still matches: until the next census, StatCan builds each postcensal estimate by adding the seven components to the last one.
-- Notice also what Run 1 honestly flagged it had *not* verified: "I did not compare any value against a published StatCan figure outside the tables themselves."
+- The first 60 rows of `nhpi_cma`: January 2000 for the first 20 places. Scroll down to Sherbrooke and Trois-Rivières, whose index is `NA`.
+- Not every place is a CMA. Charlottetown is a census agglomeration, Saint John, Fredericton and Moncton share one index, and Ottawa-Gatineau has two. The comma rule kept them all. The agent's comment names two of these cases. Run 1 named all three and asked "if you want strict CMAs only."
+- The dates run to `r format(nhpi_latest_month, "%B %Y")`, so the last year is incomplete.
 :::
 
-## Follow-up: add the total
+## Three indexes, two flags
 
-In the same chat, we asked:
+::: smaller
+```{r}
+#| label: agent-nhpi-status
+#| echo: true
+#| classes: data-preview
+#| render: !expr preview_print
+count(nhpi_cma, component, status)
+```
+:::
+
+::: small
+- **Three indexes share one column.** Total is the price of the house with its land. A chart needs one of the three.
+- **`..` means not available.** Six CMAs start in December 2016, so their earlier index is `NA`.
+- **`E` means use with caution.** Every land-only value that is not missing has it.
+:::
+
+::: notes
+- The six late starters: `r knitr::combine_words(nhpi_late$city)`. Statistics Canada added them when it redesigned the index in December 2016 (footnotes 2, 6 and 9 of the table).
+- The footnotes are the documentation. Both runs read them with `get_cansim_table_notes()`; footnote 13 defines `E`.
+- Footnote 10: before December 2016 the Toronto index is the combined Toronto and Oshawa index. Both runs reported it.
+- A count by category is the quickest way to see that one column holds several series. Averaging `index` over all rows would mix the three.
+:::
+
+## Follow-up: a line chart
+
+Having seen the three components, we asked in the same chat:
 
 ::: small
 ```text
-Add the total change in population to the chart.
+Plot the total (house and land) index for Vancouver, Calgary, Toronto and
+Montréal.
 ```
 :::
 
-Instead of summing the eight lines, it pulled a second table — 17-10-0148-01, the July 1 population estimates — using the same template filter (1 series, 25 rows):
-
 ::: small
 ```{r}
-#| label: agent-total-download
+#| label: agent-nhpi-four
 #| echo: true
 #| output: false
-population_template <- get_cansim_table_template("17-10-0148") |>
+#| code-line-numbers: "|3|4-9|12"
+nhpi_four <- nhpi_cma |>
   filter(
-    Geography == "Vancouver (CMA), British Columbia",
-    Gender == "Total - gender",
-    `Age group` == "All ages"
-  )
-
-population_raw <- get_cansim_data_for_table_coord_periods(population_template)
-```
-:::
-
-::: notes
-- Tested on 2026-11-21 with Claude Code 2.1.330 on Sonnet 5.5 at high effort, in the same two sessions, after the chart. The prompt is exactly as shown. The code is run 1's chunk `download-population`, verbatim.
-- Why pull a second table instead of adding the eight components? Run 1 explained in its reply: "The new line is the difference of two published estimates, not the sum of the plotted components, so the match above is a check on the data and not something the code guarantees."
-- Run 2 made the exact same choice, also using `get_cansim_table_template("17-10-0148")` and `get_cansim_data_for_table_coord_periods()` (25 rows): "The components table has no total row, so I took the total from the published July 1 population estimates in table 17-10-0148-01."
-:::
-
-## The agent's code: the total change
-
-::: small
-```{r}
-#| label: agent-total-change
-#| echo: true
-#| output: false
-#| code-line-numbers: "|2|8|11|13"
-total_change <- population_raw |>
-  arrange(Date) |>
-  transmute(
-    # Estimates are for July 1, so this year's estimate minus last year's is the
-    # change over the period that ends in this year, matching the end-year label above
-    year = year(Date),
-    component = "Total change in population",
-    persons = VALUE - lag(VALUE)
+    component == "Total (house and land)",
+    cma %in% c(
+      "Vancouver, British Columbia",
+      "Calgary, Alberta",
+      "Toronto, Ontario",
+      "Montréal, Quebec"
+    )
   ) |>
-  # The first July 1 estimate has no earlier estimate to subtract
-  filter(!is.na(persons))
-
-components_with_total <- bind_rows(population_components, total_change)
+  # Short city names for labels
+  mutate(city = str_remove(cma, ",.*"))
 ```
 :::
 
-Line 2 sorts by date before taking `lag()`. Line 8 subtracts the previous July 1 estimate. Line 11 drops 2001 (which has no earlier year). Line 13 stacks the total onto the eight components.
+Line 3 is "the total (house and land) index". Lines 4–9 are the four CMAs, spelled as in the data.
 
 ::: notes
-- Run 1's chunk `prepare-total-change`, verbatim.
-- `arrange(Date)` before `lag()` is essential: without sorting, `lag()` subtracts whatever row happened to come above it.
-- Because Run 1 labelled each period by its end year (`2002` = `2001/2002`), `VALUE - lag(VALUE)` gives the change ending in `year(Date)`. Run 2 used start years (`2001` = `2001/2002`), so it wrote `lead(population) - population` instead and dropped 2025.
-- Run 1's reply highlighted why it pulled a second table: "The new line is the difference of two published estimates, not the sum of the plotted components, so the match above is a check on the data and not something the code guarantees."
+- Tested on 2026-12-09 by resuming the same two sessions (Claude Code 2.1.337, Sonnet 5.5, high effort, the same approvals). The prompt is exactly as shown. The code is run 2's chunk `select-four-cmas`, verbatim.
+- The prompt names the component because the last slide showed three of them. Without it the agent would have had to choose one or ask.
+- The filter keeps `r count_label(nrow(nhpi_four))` of the `r count_label(nrow(nhpi_cma))` rows: 4 cities × 322 months. Both runs reported this count, and that these four series have no missing months and no `E` flags.
+- Line 12: `str_remove()` deletes the comma and the province, so the chart can label a line "Vancouver".
+- Neither run asked a question. Run 1 wrote the same filter, with the four CMA names stored in a vector first.
 :::
 
 ---
 
 ```{r}
-#| label: agent-total-chart
-#| fig-width: 9
-#| fig-height: 5.0
-#| out-width: "100%"
-# Run 1's chunk `plot-components` after the follow-up, verbatim.
-# Name the colours so each component keeps its colour; the total is black and thicker
-component_colours <- c(
-  setNames(scales::brewer_pal(palette = "Dark2")(8), sort(components_to_keep)),
-  "Total change in population" = "black"
+#| label: agent-nhpi-chart
+#| fig-width: 8
+#| fig-height: 5
+#| out-width: "92%"
+# Run 2's chunk `plot-nhpi-four`, verbatim.
+# Fixed colour per city (blue, orange, aqua, yellow)
+city_colours <- c(
+  Vancouver = "#257de0",
+  Calgary = "#f47230",
+  Toronto = "#00b894",
+  Montréal = "#f2a600"
 )
 
-ggplot(components_with_total, aes(x = year, y = persons, colour = component)) +
-  geom_hline(yintercept = 0, colour = "grey60") +
-  geom_line(data = population_components, linewidth = 0.8) +
-  geom_line(data = total_change, linewidth = 1.5) +
-  scale_colour_manual(values = component_colours) +
-  scale_x_continuous(breaks = seq(2002, 2025, by = 4)) +
-  scale_y_continuous(labels = scales::label_comma()) +
+# The index equals 100 in December 2016 for every city; this is also when
+# Toronto stops including Oshawa (see table notes)
+base_month <- as.Date("2016-12-01")
+
+last_points <- nhpi_four |>
+  filter(date == max(date))
+
+ggplot(nhpi_four, aes(x = date, y = index, colour = city)) +
+  geom_vline(xintercept = base_month, linetype = "dashed", colour = "grey60") +
+  geom_hline(yintercept = 100, colour = "grey80") +
+  geom_line(linewidth = 0.7) +
+  geom_text(
+    data = last_points,
+    aes(label = city),
+    hjust = 0,
+    nudge_x = 120,
+    size = 3.5,
+    colour = "grey20",
+    show.legend = FALSE
+  ) +
+  scale_colour_manual(values = city_colours) +
+  scale_x_date(
+    date_breaks = "4 years",
+    date_labels = "%Y",
+    expand = expansion(mult = c(0.01, 0.12))
+  ) +
   labs(
-    x = "End year of the July 1 to June 30 period (2002 = 2001/02)",
-    y = "Persons (contribution to population growth)",
+    x = NULL,
+    y = "New Housing Price Index (Dec 2016 = 100)",
     colour = NULL,
-    caption = "Source: Statistics Canada, Tables 17-10-0149 and 17-10-0148 (2021 boundaries). Most 2025 values are preliminary."
+    caption = paste(
+      "Dashed line: December 2016 base month.",
+      "Toronto before Dec 2016 is the combined Toronto-Oshawa index.\n",
+      "Source: Statistics Canada, table 18-10-0205-01."
+    )
   ) +
   theme_minimal() +
-  theme(legend.position = "bottom")
+  theme(
+    legend.position = "top",
+    panel.grid.minor = element_blank()
+  )
 ```
 
 ::: notes
-- Run 1's chart after the follow-up, rendered in this deck from its chunks `prepare-total-change` and `plot-components`, verbatim. The other eight lines keep the same colours.
-- The black line is the total change. It peaked at `r count_label(max(total_change$persons))` in the year ending `r total_change$year[which.max(total_change$persons)]` and fell to `r count_label(total_change$persons[total_change$year == max(total_change$year)])` in the year ending `r max(total_change$year)`. Most of the fall is net non-permanent residents.
-- Notice how Run 1 kept the component colours identical when adding a ninth series by naming the vector (`setNames(...)`) and assigning `"black"` to the total.
+- Run 2's chart, rendered in this deck from its chunk `plot-nhpi-four`, verbatim. Deck 15 covers ggplot2, so the chart code is not on a slide.
+- Unasked: one line per city, a colour for each, city names at the end of the lines, the dashed line at December 2016, and the caption.
+- Run 1 drew almost the same chart, with the same four colours and a dashed line at 100. Its only note on Toronto and Oshawa was in the text below the chart.
+- Before the next slide, ask: which city's new houses cost the most? Which rose the most since 2000? Can the chart answer both?
 :::
 
-## Check: which year?
+## Check: what does the chart compare?
 
-Each period runs from July 1 to June 30. Run 1 asked how to label it, and we chose the end year. Run 2 did not ask:
+The agent wrote: "Every line equals 100 in December 2016, so a higher line means more growth since 2016, not a more expensive city."
 
-- **Run 1** plots 2024/2025 at **2025** (`year(Date) + 1`): "with the end year on the x-axis (2002 = 2001/02)."
-- **Run 2** plots 2024/2025 at **2024** (`year(Date)`): "each 'year' is the start of a July 1 to June 30 period, so 2001 means 2001/2002 and 2024 means 2024/2025."
+::: smaller
+```{r}
+#| label: nhpi-growth-table
+nhpi_four_growth |>
+  transmute(City = city,
+            `January 2000` = format(first_index, nsmall = 1),
+            `Latest month` = format(last_index, nsmall = 1),
+            `Change since January 2000` = growth_label(growth)) |>
+  knitr::kable(format = "html", align = c("l", "r", "r", "r"))
+```
+:::
 
 ::: fragment
-Both said what they did. But next to CMHC's calendar-year completions or its October vacancy rates, a one-year shift changes the story. Ask which dates every number covers.
+Run 1 wrote under the same chart: "Montréal rose the most." Its own number for Montréal was right, `r growth_label(four_growth("Montréal"))`, but Calgary rose `r growth_label(four_growth("Calgary"))`. Check an agent's sentences as well as its code.
 :::
 
 ::: notes
-- Because `get_cansim_data_for_table_coord_periods()` puts `2024-01-01` in `Date` for `2024/2025`, `year(Date)` gives the start year (`2024`) while `year(Date) + 1` gives the end year (`2025`).
-- That same choice changed how each run computed the total from table 17-10-0148: Run 1 used `VALUE - lag(VALUE)` (aligning with the ending July 1), while Run 2 used `lead(population) - population` (aligning with the starting July 1).
-- The practice at the end of the deck combines these estimates with CMHC data, so the dates matter there.
+- The quotation is from run 2's reply to the plot prompt. Both runs plotted the index as published and offered to rebase it to January 2000 = 100, which makes growth since 2000 easier to compare by eye.
+- The table divides each city's latest index by its January 2000 index. The latest month is `r format(nhpi_latest_month, "%B %Y")`.
+- The NHPI cannot say where new houses cost the most. It follows the price of comparable new houses in each place and sets each place to 100 in December 2016.
+- Run 1's sentence is from the text it wrote under its chart in `scripts/nhpi.qmd`. Its reply repeated it: "**Montréal** grew 181% from January 2000 to October 2026, the most of the four." It never computed Calgary's growth. Run 2 computed all four and listed Calgary first.
 :::
 
 ## Practice - Browse Statistics Canada
@@ -504,18 +433,11 @@ Both said what they did. But next to CMHC's calendar-year completions or its Oct
 2. Ask AI to download it with `cansim` for one place and show you the rows for one period. Which categories are totals of others?
 3. Ask AI for the table's footnotes. Which periods are preliminary? Compare one value with the table's page.
 
-```{r}
-#| label: statcan-practice
-#| include: false
-# `calgary` comes from the source-data chunk at the top.
-calgary_in <- function(period_label) calgary$VALUE[calgary$period == period_label]
-```
-
 ::: notes
 - Question 1: point students to the subjects first: Population and demography, Housing, Construction, Prices. A housing project usually needs a population or price table for the same CMA and period.
-- Question 2: totals sit in the same column as their parts, as with "Total - gender", "All ages", and net emigration.
+- Question 2: totals sit in the same column as their parts, as with "Total (house and land)" in the NHPI, or "Total - gender" and "All ages" in the population tables.
 - Question 3: the footnotes are the documentation; an agent reads them with `get_cansim_table_notes()`. The agent's value must match the table's page on the StatCan site for the same place, period, and categories. If it does not, ask which filters it used.
-- Extension: where do Calgary's new residents come from? Unlike Vancouver, Calgary gains from other provinces: `r count_label(calgary_in("2022/2023"))` in 2022/2023 and `r count_label(calgary_in("2023/2024"))` in 2023/2024, net.
+- Extension: ask the agent to rebase the four NHPI lines to January 2000 = 100. Both runs offered this. The lines then start together, and the gaps show growth since 2000.
 :::
 
 # CMHC {style="box-sizing: border-box;"}
@@ -885,7 +807,7 @@ Here the top grew: rental starts rose from about `r count_label(round(starts_in(
 
 ::: notes
 - The agent dropped the counts: its table keeps only `Rental` and `All`. One more line, or one more question to the agent, shows them.
-- Neither run said why the share rose. Neither should from this chart alone: a chart of starts cannot separate rental incentives from rising rents, low interest rates, or the population growth in the StatCan section.
+- Neither run said why the share rose. Neither should from this chart alone: a chart of starts cannot separate rental incentives from rising rents, low interest rates, or population growth.
 - Toronto shows the other case. Its rental share also reached about 35% in 2025, but mainly because condo starts collapsed (practice).
 :::
 
@@ -1057,8 +979,7 @@ What changed between 2024 and 2025? Ask AI what period each number covers.
 | Data | Counts | Watch for |
 |:---|:---|:---|
 | Population estimates | People on July 1, on 2021 boundaries for every year | Estimates, revised each year. The latest year is preliminary |
-| Components of growth | Flows from July 1 to June 30 | Totals and their parts are rows of the same column |
-| Consumer Price Index | Prices of a fixed basket of goods, 2002 = 100 | An index: compare growth, not levels |
+| New Housing Price Index | Builders' prices for comparable new houses, December 2016 = 100 | An index: compare growth, not levels. Three indexes share one column |
 | CMHC starts in StatCan table 34-10-0156-01 | Units started, seasonally adjusted at **annual rates** | Each month is a yearly pace: do not add months |
 | CMHC Rental Market Survey | Purpose-built rentals in buildings of 3+ units, each October | Leaves out condos, houses, and suites rented by their owners |
 :::
