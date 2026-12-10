@@ -362,31 +362,19 @@ share_2016 <- function(name) province_2016$share[province_2016$province == name]
 ::: small
 ```text
 Use the cancensus package to download 2021 Census data and calculate the
-public transit share by province. Show the result in a horizontal bar chart,
-with provinces sorted in descending order and the shares shown as numbers
-next to the bars.
+public transit share of commuters by province.
 ```
 :::
 
-It found the two vectors, then stopped before drawing:
-
-> The definition of "transit share" changes the numbers, and your course rules say to stop and ask before picking one.
-
-::: small
-- **Denominator:** "Commuters only" or "All employed people, including those working at home."
-- **Regions:** "All 13 provinces and territories" or "The 10 provinces only."
-:::
-
-We replied: *Option 1 with the ten provinces.*
+It did not stop to ask. It downloaded counts for the 13 provinces and territories, dropped the three territories because the prompt says "by province", and divided transit commuters by all commuters.
 
 **Its answer:** British Columbia `r share_label(province_value("British Columbia", "of_commuters"))`, Quebec `r share_label(province_value("Quebec", "of_commuters"))`, Ontario `r share_label(province_value("Ontario", "of_commuters"))`, down to Prince Edward Island `r share_label(province_value("Prince Edward Island", "of_commuters"))`.
 
 ::: notes
-- Tested on 2026-11-21 with Claude Code 2.1.330 on Sonnet 5.5 in two fresh copies of the student `c407` folder, each with a minimal `scripts/transit_share.qmd` open. The CensusMapper key was set in `.Renviron`. The prompt is exactly as shown. The exchange and the code on the next slides are from run 1.
-- Both runs looked up the vectors with `cancensus` and chose `v_CA21_7644` ÷ `v_CA21_7632`. Run 1 asked about the denominator and the territories before drawing, as the student `AGENTS.md` requires before a choice that changes the result, and recommended option 1 with the ten provinces. Its full options explain each one: commuters are "the standard published 'share of commuters who take transit'"; the all-employed version "needs a second table with place-of-work status, which I haven't looked up or checked."
-- A student who saw "The same characteristics at every level" knows a share divides by the total at the top of its table, so the reply picks option 1.
-- Run 2 did not ask. It used the same vectors and the ten provinces, but described the denominator wrongly. The slide after the chart checks its claim.
-- Both runs got the same ten shares, which match ours.
+- Tested on 2026-12-07 with Claude Code 2.1.337 on Sonnet 5.5 at high effort, in two fresh copies of the student `c407` folder, each with a minimal `scripts/transit_share.qmd` open. The CensusMapper key was set in `.Renviron`. R, Quarto, file edits and web search were approved in advance, as a student would approve them in Positron. The prompt is exactly as shown. The code on the next slides is from run 2.
+- Neither run asked a question. Both used `v_CA21_7644` ÷ `v_CA21_7632`, dropped the territories by their codes, and got the same ten shares, which match ours. An earlier version of this prompt (2026-11-21) said "public transit share" without "of commuters", and one of its two runs stopped to ask which total to divide by.
+- Both runs reported their own checks, as the student `AGENTS.md` asks: 13 rows downloaded, 13 → 10 after dropping the territories, and a national share of 7.7%, the figure Statistics Canada published in The Daily on 30 November 2022. Both also said that people who work at home are not in the denominator, and that May 2021 was during the pandemic.
+- Run 1 differed only in style: it named the download `commute_2021`, added `geo_format = NA` and `quiet = TRUE`, and kept four columns with `select()`.
 :::
 
 ## The agent's code: download the counts
@@ -396,27 +384,116 @@ We replied: *Option 1 with the ten provinces.*
 #| label: agent-transit-data
 #| echo: true
 #| output: false
-#| code-line-numbers: "|7-10"
+#| code-line-numbers: "|7|8-9|10-13"
 library(tidyverse)
 library(cancensus)
 
-# cancensus reads the API key from the CM_API_KEY environment variable.
-# level = "PR" returns provinces and territories; C = "01" is all of Canada.
-commuting_raw <- get_census(
+# Commuters = employed people aged 15+ with a usual place of work or no fixed
+# workplace address (25% sample). People who work at home are not included.
+commute_census <- get_census(
   dataset = "CA21",
   regions = list(C = "01"),
   level = "PR",
-  vectors = c(commuters = "v_CA21_7632", transit = "v_CA21_7644"),
-  quiet = TRUE
+  vectors = c(
+    commuters = "v_CA21_7632",
+    transit_commuters = "v_CA21_7644"
+  )
 )
 ```
 :::
 
+"2021 Census data" is line 7. "By province" is lines 8–9: all of Canada, split into provinces and territories. The agent looked up the two vector codes itself (lines 10–13).
+
 ::: notes
-- Run 1's code, verbatim: its setup chunk at this point and its chunk `download-commuting`. Later the agent added `library(sf)` and `library(tmap)` to the setup chunk for the map.
-- Lines 7–10 are the four arguments: `dataset`, `regions`, `level` and `vectors`. The prompt said "2021" and "by province"; the agent looked up the two vector codes itself. Their labels match the Profile rows "Public transit" and "Total - Main mode of commuting …".
+- Run 2's setup chunk and its chunk `import-commute`, verbatim.
 - `regions = list(C = "01")` is all of Canada, and `level = "PR"` splits it into its 13 provinces and territories.
-- The names in `vectors` (`commuters =`) become the column names. `quiet = TRUE` hides the download messages.
+- The names in `vectors` (`commuters =`) become the column names. The prompt did not name the codes; the agent found them in `cancensus`'s list of 2021 vectors.
+- The comment in lines 4–5 is a claim about the data. The next slide asks students to check it.
+:::
+
+## Check the data it downloaded
+
+Run the agent's code. Before you trust its shares, check `commute_census`:
+
+1. `View(commute_census)`: how many rows, and which places?
+2. `label_vectors(commute_census)`: what does each vector code stand for?
+3. Open [British Columbia's commuting tables](https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/prof/details/page.cfm?LANG=E&GENDERlist=1&STATISTIClist=1&DGUIDlist=2021A000259&HEADERlist=48,50&SearchText=British%20Columbia) in the Census Profile. Do the agent's two numbers for British Columbia match?
+4. The agent's comment says people who work at home are not included. Is it right?
+
+::: notes
+- The agent's own checks (row counts and one national total) show that the download is complete. They do not show what the two columns measure. These four questions do: which places, which characteristics, the same numbers as the source, and who is counted.
+- `label_vectors()` comes with `cancensus`. It lists the Census Profile label of each vector in a download. The column names `commuters` and `transit_commuters` are only the agent's names.
+- Give students a few minutes. The next three slides are the answers.
+:::
+
+## The data it downloaded
+
+::: smaller
+```{r}
+#| label: agent-transit-download
+#| echo: true
+#| classes: data-preview
+#| render: !expr preview_print
+commute_census
+```
+:::
+
+::: fragment
+13 rows: ten provinces and three territories. `get_census()` adds the first eight columns to every download. The last two are the vectors, under the names the agent gave them.
+:::
+
+::: notes
+- The first eight columns: the place code (`GeoUID`), its level (`Type`), its name, its area, and its population, dwellings and households, which are 100% data. `C_UID` is the code of the country.
+- The agent's filter drops the last three rows, the territories (codes 60, 61 and 62).
+- Every count ends in 0 or 5: Statistics Canada rounds them. Run 2 checked this itself.
+:::
+
+## What the two codes stand for
+
+::: smaller
+```{r}
+#| label: agent-transit-labels
+#| echo: true
+#| classes: data-preview
+#| render: !expr preview_print
+label_vectors(commute_census)
+```
+:::
+
+The labels are rows of the Census Profile. The total counts only employed people **with a usual place of work or no fixed workplace address**.
+
+::: notes
+- "Total - Main mode of commuting …" is the Total row of the commuting table, and "Public transit" is one of its categories. A share divides a category by the Total row of its table, for the same place, so the agent divided by the right total.
+- The label of the total names who is counted. It leaves out people who worked at home and people who worked outside Canada.
+:::
+
+## Compare with the Census Profile
+
+:::: columns
+::: {.column width="62%"}
+![](images/04_census_profile_commuting_bc.png){fig-alt="The Census Profile for British Columbia showing two tables: Place of work status, with 2,433,600 employed people of whom 549,845 worked at home, and Main mode of commuting, with a total of 1,873,690 commuters of whom 174,045 used public transit."}
+:::
+
+::: {.column width="36%"}
+::: small
+[British Columbia's commuting tables](https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/prof/details/page.cfm?LANG=E&GENDERlist=1&STATISTIClist=1&DGUIDlist=2021A000259&HEADERlist=48,50&SearchText=British%20Columbia)
+
+The numbers match the agent's row for British Columbia: `r count_label(province_value("British Columbia", "commuters"))` commuters, `r count_label(province_value("British Columbia", "transit"))` by transit.
+
+The `r count_label(province_value("British Columbia", "at_home"))` people who **worked at home** are in the table above, not in the commuting total. The agent's comment is right.
+:::
+
+::: {.fragment .small}
+Divided by all employed people, British Columbia's share would be `r share_label(province_value("British Columbia", "of_employed"))`, not `r share_label(province_value("British Columbia", "of_commuters"))`.
+:::
+:::
+::::
+
+::: notes
+- Screenshot taken on 2026-12-07 from the Census Profile for British Columbia, with only Place of work status and Main mode of commuting selected (Add or remove data → Commuting). Footnotes 198 and 200 define the two totals.
+- "All employed" is the top of the place-of-work table, `v_CA21_7602`; "worked at home" is `v_CA21_7605`. The commuting total is usual place of work plus no fixed workplace address.
+- Census day was in May 2021, during the pandemic. In Ontario `r share_label(province_value("Ontario", "at_home_share"))` of employed people worked at home, more than in any other province. That is part of why British Columbia leads in 2021 but not in 2016 (practice).
+- For a developer pricing land near stations, the commuter share is the relevant one: how people who travel to work get there. But in 2021 it describes a smaller, unusual group of workers.
 :::
 
 ## The agent's code: keep the ten provinces
@@ -426,317 +503,334 @@ commuting_raw <- get_census(
 #| label: agent-transit-share
 #| echo: true
 #| output: false
-#| code-line-numbers: "|3,6|9"
-# Keep the ten provinces only. The territories have very small counts
-# (e.g. a few hundred transit commuters), so their shares are noisy.
-province_codes <- c("10", "11", "12", "13", "24", "35", "46", "47", "48", "59")
-
-transit_share <- commuting_raw |>
-  filter(GeoUID %in% province_codes) |>
-  mutate(
-    province = str_remove(`Region Name`, " \\(.*\\)"), # drop "(B.C.)" etc.
-    transit_share = transit / commuters * 100
+#| code-line-numbers: "|3|9"
+transit_by_province <- commute_census |>
+  # Drop Yukon (60), Northwest Territories (61), and Nunavut (62)
+  filter(!GeoUID %in% c("60", "61", "62")) |>
+  transmute(
+    # Remove the abbreviation in brackets, e.g. " (Que.)"
+    province = str_remove(`Region Name`, " \\(.*\\)"),
+    commuters,
+    transit_commuters,
+    transit_share = transit_commuters / commuters
   ) |>
-  select(province, commuters, transit, transit_share) |>
   arrange(desc(transit_share))
 ```
 :::
 
-Lines 3 and 6 are our reply: keep the rows whose code is one of the ten provinces. Line 9 is the share, as a percent: the transit count divided by the total at the top of the table, for the same province.
+Line 3 is "by province": it drops the three territories by their codes. Line 9 is the share: transit commuters divided by the Total row of their table, for the same province.
 
 ::: notes
-- Run 1's chunk `transit-share`, verbatim.
-- A wrong code in line 3 would silently drop a province, so count the rows: ten. Run 2 dropped the territories by name instead: `filter(!province %in% territories)`.
-- The comment gives a different reason from ours. The territories are not provinces, and their counts are small.
-- `str_remove()` deletes the abbreviation in brackets, so "British Columbia (B.C.)" becomes "British Columbia".
-- The data frame and its share column are both called `transit_share`. R keeps them apart, but a different name for one of them would be easier to read.
+- Run 2's chunk `transit-share-province`, verbatim. Run 1 used the same codes.
+- A wrong code in line 3 would silently keep a territory or drop a province, so count the rows: ten.
+- `transmute()` keeps only the columns it names. `str_remove()` deletes the abbreviation in brackets, so "British Columbia (B.C.)" becomes "British Columbia".
+- The share is a proportion (0.093), not a percent. The agent's table formatted it with `scales::percent()`.
 :::
 
-## The agent's chart code
-
-::: small
-```{r}
-#| label: agent-transit-plot
-#| echo: true
-#| eval: false
-#| code-line-numbers: "|3-5|6-12"
-transit_share |>
-  # fct_reorder() sorts the bars by share; the largest share is drawn on top.
-  mutate(province = fct_reorder(province, transit_share)) |>
-  ggplot(aes(x = transit_share, y = province)) +
-  geom_col(fill = "#2a78d6", width = 0.6) +
-  geom_text(
-    # sprintf("%.1f") always shows one decimal, so 9.0 is not printed as "9".
-    aes(label = sprintf("%.1f%%", transit_share)),
-    hjust = -0.15,
-    colour = "#0b0b0b",
-    size = 3.6
-  ) +
-  # Extra room on the right so the labels at the bar tips are not clipped.
-  scale_x_continuous(expand = expansion(mult = c(0, 0.12))) +
-```
-:::
-
-::: notes
-- The first half of run 1's chunk `transit-share-chart`, verbatim, without its `fig-height` and `fig-width` options. Map each phrase of the prompt to the code:
-  - "a horizontal bar chart" → `geom_col()` with the provinces on the y-axis (lines 4–5).
-  - "sorted in descending order" → `fct_reorder(province, transit_share)` (line 3): the largest share sits at the top.
-  - "the shares shown as numbers next to the bars" → `geom_text()` with the shares as labels, nudged right by `hjust = -0.15` (lines 6–12).
-- `sprintf("%.1f%%", ...)` writes each number with one decimal and a % sign. The comment says why: the agent's first render printed "9%" for Quebec.
-:::
-
-## The agent's chart code: titles and styling
+## The agent's table
 
 ::: tiny
 ```{r}
-#| label: agent-transit-style
+#| label: agent-transit-table
 #| echo: true
-#| eval: false
-#| code-line-numbers: "|3,6"
-  labs(
-    title = "Public transit share of commuters, 2021",
-    subtitle = "Employed people aged 15+ with a usual place of work or no fixed workplace address",
-    x = NULL,
-    y = NULL,
-    caption = "Source: Statistics Canada, 2021 Census (via cancensus). Excludes people who worked at home."
-  ) +
-  theme_minimal(base_size = 12) +
-  theme(
-    panel.grid.major.y = element_blank(),
-    panel.grid.minor = element_blank(),
-    panel.grid.major.x = element_blank(),
-    axis.text.x = element_blank(),
-    axis.text.y = element_text(colour = "#0b0b0b"),
-    plot.title.position = "plot",
-    plot.caption.position = "plot",
-    plot.subtitle = element_text(colour = "#52514e"),
-    plot.caption = element_text(colour = "#898781")
+transit_by_province |>
+  mutate(transit_share = scales::percent(transit_share, accuracy = 0.1)) |>
+  knitr::kable(
+    col.names = c("Province", "Commuters", "Transit commuters", "Transit share"),
+    format.args = list(big.mark = ","),
+    align = "lrrr"
   )
 ```
 :::
 
 ::: notes
-- The rest of run 1's chunk `transit-share-chart`, verbatim.
-- Lines 3 and 6 say who is counted: the subtitle names the denominator, and the caption says people who worked at home are left out. The agent wrote this without being asked.
-- Unasked: the title, the grey text, and a `theme()` that removes the grid lines and the x-axis numbers. The numbers on the bars replace the axis.
+- Run 2's chunk `tbl-transit-share-province`, verbatim, without its `tbl-cap` option. The prompt asked only to calculate the shares; the agent chose to show them as a table.
+- Ten rows, sorted from the highest share to the lowest, as `arrange(desc(transit_share))` on the previous slide left them.
+- `mutate()` turns the proportion into a percent with one decimal, for display only. `transit_by_province` itself keeps the proportion, which the bar chart on the next slide uses.
+- `knitr::kable()` prints a data frame as a formatted table: `col.names` renames the columns, `big.mark` adds the commas, and `align` right-aligns the three number columns.
+- Run 1 printed the same ten rows with `kable()` too.
 :::
 
----
-
-```{r}
-#| label: agent-transit-chart
-#| ref.label: [agent-transit-plot, agent-transit-style]
-#| fig-width: 8.5
-#| fig-height: 4.6
-#| out-width: "100%"
-```
-
-::: notes
-- The chart from the code on the previous slide, rendered in this deck.
-- The three provinces with the largest transit systems lead. The next slide asks what "commuters" leaves out.
-:::
-
-## Check the agent's claim: who counts as a commuter?
-
-Run 2 did not ask. It used the same total and wrote: "That total includes people who work at home. Dividing only by people who commute out of the home would give higher shares."
-
-The main-mode table counts only people with a usual place of work or no fixed workplace address. People who **worked at home** are not in it.
-
-::: smaller
-```{r}
-#| label: commuter-denominator
-province_commutes |>
-  slice_head(n = 3) |>
-  transmute(Province = province, `Worked at home (share of employed)` = share_label(at_home_share),
-            `Transit ÷ commuters` = share_label(of_commuters),
-            `Transit ÷ all employed` = share_label(of_employed)) |>
-  preview_table()
-```
-:::
-
-::: fragment
-The claim is backwards: the total leaves out people who worked at home, so its shares are the higher ones. Census day was in May 2021, during the pandemic. Read the Total row to see who a table counts.
-:::
-
-::: notes
-- Run 2 wrote the claim in its reply, under "Check these choices", and offered the other version: "tell me if you want the other version." Its `.qmd` repeats the mistake right after the vector's label: "divided by the employed labour force aged 15+ with a usual place of work or no fixed workplace address (`v_CA21_7632`). People who work at home are in the denominator."
-- Run 1 read the same label and got it right: "The denominator leaves out people who worked at home."
-- On the Profile page, the commuting table's Total row reads "Total - Main mode of commuting for the employed labour force aged 15 years and over with a usual place of work or no fixed workplace address - 25% sample data". The Total row names who is counted.
-- "All employed" is the top of the place-of-work table, `v_CA21_7602`; "worked at home" is `v_CA21_7605` in that table.
-- For a developer pricing land near stations, the commuter share is the relevant one: how people who travel to work get there. But in 2021 it describes a smaller, unusual group of workers.
-- In Ontario `r share_label(province_value("Ontario", "at_home_share"))` of employed people worked at home, more than in any other province. That is part of why British Columbia leads in 2021 but not in 2016 (practice).
-:::
-
-## Follow-up: map Vancouver's census tracts
+## Follow-up: a bar chart
 
 In the same chat, we asked:
 
 ::: small
 ```text
-Map 2021 public transit share by census tract in Vancouver CMA with thin
-municipal boundaries, using cancensus and tmap.
+Make a bar chart of the transit share by province.
 ```
 :::
 
 ::: small
 ```{r}
-#| label: agent-vancouver-tracts
-#| echo: true
-#| output: false
-#| code-line-numbers: "|6-7|9"
-# geo_format = "sf" returns the boundaries together with the data.
-vancouver_vectors <- c(commuters = "v_CA21_7632", transit = "v_CA21_7644")
-
-vancouver_tracts_raw <- get_census(
-  dataset = "CA21",
-  regions = list(CMA = "59933"),
-  level = "CT",
-  vectors = vancouver_vectors,
-  geo_format = "sf",
-  quiet = TRUE
-)
-```
-:::
-
-::: notes
-- Tested on 2026-11-21 in the same two sessions, after the bar chart. The prompt is exactly as shown. The code on this slide and the next four is run 1's, verbatim. This slide is the start of its chunk `download-vancouver-tracts`.
-- Compared with the province code, two arguments change: `regions = list(CMA = "59933")` and `level = "CT"` (lines 6–7). `geo_format = "sf"` adds the tract boundaries for the map (line 9).
-- Neither run asked a question. Both downloaded the same 535 tracts and drew fixed breaks at 5-point steps.
-:::
-
-## The agent's code: municipal boundaries
-
-::: small
-```{r}
-#| label: agent-vancouver-boundaries
-#| echo: true
-#| output: false
-#| code-line-numbers: "|5"
-# Municipalities are census subdivisions (CSD); only their outlines are needed.
-vancouver_municipalities <- get_census(
-  dataset = "CA21",
-  regions = list(CMA = "59933"),
-  level = "CSD",
-  geo_format = "sf",
-  quiet = TRUE
-)
-```
-:::
-
-The second call downloads the municipalities, census subdivisions, for the same CMA. It has no `vectors`: the map needs only their outlines.
-
-::: notes
-- The end of run 1's chunk `download-vancouver-tracts`, verbatim.
-- Line 5 is the only change from the tract call, apart from the missing `vectors`.
-:::
-
-## The agent's code: project both layers
-
-::: small
-```{r}
-#| label: agent-vancouver-project
-#| echo: true
-#| output: false
-#| code-line-numbers: "|1-4|11|12,15"
-library(sf)
-library(tmap)
-
-tmap_mode("plot") # static maps
-
-# Tracts with suppressed counts have NA commuters and transit. Dividing keeps
-# them NA, and tmap draws them in grey as "No data" instead of as zero.
-# Boundaries are projected to BC Albers (EPSG:3005) so shapes are not stretched
-# at this latitude. The unprojected tracts stay in vancouver_tracts_raw.
-vancouver_tracts <- vancouver_tracts_raw |>
-  mutate(transit_share = transit / commuters * 100) |>
-  st_transform(3005)
-
-vancouver_municipalities <- vancouver_municipalities |>
-  st_transform(3005)
-```
-:::
-
-::: notes
-- Lines 1–4 are the three lines the agent added to its setup chunk for the map. The rest is its chunk `vancouver-tract-share`, verbatim.
-- Line 11 is the same share as in the province chart, as a percent.
-- Lines 12 and 15 reproject both layers with `st_transform()` from `sf`. EPSG:3005 is BC's standard map projection. Without it, the map would still draw, slightly stretched.
-:::
-
-## The agent's map code: fill the tracts
-
-::: small
-```{r}
-#| label: agent-vancouver-map-fill
+#| label: agent-transit-chart
 #| echo: true
 #| eval: false
-#| code-line-numbers: "|3-5|6|10-11|14-15"
-# Fixed breaks (not quantiles) so a colour means the same share everywhere and
-# the legend reads in round numbers. Tracts are left-closed: [0, 5), [5, 10), ...
-tm_shape(vancouver_tracts) +
-  tm_polygons(
-    fill = "transit_share",
-    fill.scale = tm_scale_intervals(
-      breaks = c(0, 5, 10, 15, 20, 25, 50),
-      values = "brewer.blues",
-      labels = c("0 to <5", "5 to <10", "10 to <15", "15 to <20", "20 to <25", "25 or more"),
-      value.na = "grey85",
-      label.na = "No data"
-    ),
-    fill.legend = tm_legend(title = "Public transit\nshare (%)"),
-    col = "white",
-    lwd = 0.1
+#| code-line-numbers: "|1|3|4"
+transit_by_province |>
+  # Order bars from highest to lowest share
+  ggplot(aes(x = transit_share, y = fct_reorder(province, transit_share))) +
+  geom_col(fill = "#257de0", width = 0.7) +
+  scale_x_continuous(
+    labels = scales::label_percent(),
+    expand = expansion(mult = c(0, 0.05))
   ) +
+  labs(x = "Share of commuters using public transit", y = NULL) +
+  theme_minimal() +
+  theme(
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank()
+  )
 ```
 :::
 
 ::: notes
-- The first half of run 1's chunk `vancouver-tract-map`, verbatim, without its `fig-width` and `fig-height` options.
-- Lines 3–5 fill each tract by its share.
-- Line 6, `tm_scale_intervals()`, sorts the shares into classes. The agent chose the breaks itself and said so in its reply: "You didn't specify classes, so this is my choice and it affects how the map reads." Deck 16 covers classification.
-- Lines 10–11 draw the six tracts without data in light grey, labelled "No data".
-- Lines 14–15 draw thin white tract outlines. Line 13 titles the legend.
-:::
-
-## The agent's map code: boundaries and titles
-
-::: tiny
-```{r}
-#| label: agent-vancouver-map-borders
-#| echo: true
-#| eval: false
-#| code-line-numbers: "|1-2"
-  tm_shape(vancouver_municipalities) +
-  tm_borders(col = "grey20", lwd = 0.5) +
-  tm_title("Public transit share of commuters by census tract, 2021") +
-  tm_credits(
-    "Vancouver CMA. Thin dark lines: municipal boundaries. Source: Statistics Canada, 2021 Census (via cancensus).",
-    position = tm_pos_out("center", "bottom")
-  ) +
-  tm_layout(frame = FALSE)
-```
-:::
-
-Lines 1–2 are "thin municipal boundaries" from the prompt: a second layer, drawn over the tracts with `lwd = 0.5`.
-
-::: notes
-- The rest of run 1's chunk `vancouver-tract-map`, verbatim.
-- Each `tm_shape()` starts a layer. Layers are drawn in order, so the municipal borders sit on top of the tract fill.
-- Unasked: the title, the source note under the map (`tm_credits()`), and no frame.
+- Tested on 2026-12-09 by resuming the same two sessions (Claude Code 2.1.337, Sonnet 5.5, high effort, the same approvals). The prompt is exactly as shown. The code is run 2's chunk `fig-transit-share-province`, verbatim, without its `fig-cap`, `fig-width` and `fig-height` options.
+- Line 1: the chart starts from the table the agent had already made. "The transit share" needed no explanation in the same chat. Line 3 puts the share on the x-axis and orders the provinces by it. Line 4, `geom_col()`, is "bar chart".
+- Unasked: horizontal bars, percent labels on the axis, one colour, and no horizontal grid lines. The agent explained two of them: "the bars start at 0%, so their lengths can be compared directly" and "all bars use one colour because colour carries no information here."
+- Neither run asked a question. Run 1 wrote almost the same chart, with the same colour, axis and theme. Its table still had the abbreviations, so it removed them inside the chart code.
+- Deck 10 covers ggplot2.
 :::
 
 ---
 
 ```{r}
-#| label: agent-vancouver-map-render
-#| ref.label: [agent-vancouver-map-fill, agent-vancouver-map-borders]
+#| label: agent-transit-chart-render
+#| ref.label: agent-transit-chart
+#| fig-width: 7
+#| fig-height: 4
+#| out-width: "88%"
+```
+
+::: notes
+- The chart from the code on the previous slide, rendered in this deck.
+- The agent's reading: the provinces fall into tiers. British Columbia, Quebec and Ontario are close together at about 9%. Manitoba and Alberta follow at about 5.7%, and the rest are at about 4% or below.
+- Provinces are large. The next prompt asks for the same counts for much smaller places.
+:::
+
+## Follow-up: census tracts in Vancouver CMA
+
+Still in the same chat:
+
+::: small
+```text
+Download the same characteristics for census tracts in Vancouver CMA.
+```
+:::
+
+::: small
+```{r}
+#| label: agent-tract-data
+#| echo: true
+#| output: false
+#| code-line-numbers: "|5-6|7-10"
+# Same two variables as the provincial table, for the 2021 census tracts in the
+# Vancouver CMA (CMA code 59933)
+commute_vancouver_ct <- get_census(
+  dataset = "CA21",
+  regions = list(CMA = "59933"),
+  level = "CT",
+  vectors = c(
+    commuters = "v_CA21_7632",
+    transit_commuters = "v_CA21_7644"
+  )
+)
+```
+:::
+
+Two arguments change (lines 5–6): the region is now Vancouver CMA, and the level is census tracts. "The same characteristics" are the same two codes (lines 7–10).
+
+::: notes
+- Tested on 2026-12-09 in the same two sessions, after the bar chart. The prompt is exactly as shown. The code is run 2's chunk `import-commute-vancouver-ct`, verbatim, as it stood after this prompt.
+- The agent found the CMA's code, 59933, itself. `cancensus` lists the codes in `list_census_regions("CA21")`.
+- Neither run asked a question, and both downloaded the same 535 tracts. Run 2 did only the download and said so: "there are no shares, chart or map for the tracts yet." Run 1 added `geo_format = "sf"` unasked, to have the boundaries ready for a map, and kept five columns under new names.
+- Both runs added the tract counts up and compared them with the CMA's own totals: 978,505 commuters against 978,560, a gap they put down to rounding and to withheld tracts.
+:::
+
+## Check the data it downloaded
+
+Run the agent's code, then open the table with `View(commute_vancouver_ct)`:
+
+1. How many rows are there, and what is one row?
+2. Which column identifies a tract? Does any column tell you where the tract is?
+3. Sort by `commuters`. What do the smallest tracts look like?
+4. Tract `9330050.03` has one of the highest transit shares. Where in the region is it?
+
+::: notes
+- Give students a few minutes. The next slide is the answer.
+- In `View()`, click a column header to sort.
+- Question 4 cannot be answered from the table. That is the point of the next prompt.
+:::
+
+## The tracts it downloaded
+
+::: smaller
+```{r}
+#| label: agent-tract-download
+#| echo: true
+#| classes: data-preview
+#| render: !expr preview_print
+head(commute_vancouver_ct, 8)
+```
+:::
+
+::: fragment
+The first 8 of `r nrow(commute_vancouver_ct)` rows, one per census tract. `GeoUID` identifies a tract, but it is only a number, and `Region Name` repeats it. `r sum(is.na(commute_vancouver_ct$commuters))` tracts have no counts. To see where a tract is, we need a map.
+:::
+
+::: notes
+- The first columns are the same as in the province download. `CSD_UID` is the code of the tract's municipality and `CMA_UID` is 59933 in every row, but neither says where inside the municipality the tract is.
+- Tract `9330050.03` is in Mount Pleasant, around Main Street and Broadway. Nothing in its row says so.
+- Sorted by `commuters`, the table starts with tracts of 15 to 75 commuters, and the tracts without counts are `NA`. Run 2 reported both: "6 tracts have no commuting counts" and "8 more tracts have fewer than 100 commuters (15 to 75). Their shares would be very noisy, and 7 of them have zero transit commuters."
+:::
+
+## Follow-up: map the tracts
+
+::: small
+```text
+Show the transit share of these tracts on a map. Use a UTM projection.
+```
+:::
+
+This time the agent stopped. "Before I draw the map, two choices affect what it shows":
+
+::: small
+1. **Tracts with very few commuters.** Eight tracts have 15 to 75 commuters, and seven of them show a 0% share. Show every tract that has data, or grey out tracts with fewer than 100 commuters?
+2. **Colour classes.** Quintiles, fixed round breaks, or a continuous colour scale?
+:::
+
+::: fragment
+We replied:
+
+::: small
+```text
+Show every tract that has data, and grey out only the six missing ones. Use
+fixed round breaks.
+```
+:::
+:::
+
+::: notes
+- Tested on 2026-12-09 in the same two sessions, after the tract download. The prompt and the reply are exactly as shown, and both runs got the same reply. The quotation is from run 2; the two numbered questions are a summary of its options.
+- Both runs stopped with the same two questions. The student `AGENTS.md` tells the agent to stop when a choice could change the results. Both recommended greying out tracts with fewer than 100 commuters. Run 2 recommended quintiles and run 1 fixed breaks.
+- Our reply keeps every published number on the map. A grey tract then means one thing only: Statistics Canada published no count. The cost is that seven tiny tracts are drawn at 0% from very few people, and the agent said so under its map.
+- Fixed round breaks keep the legend readable, and a colour means the same share on any map that uses them. Deck 16 covers classification.
+- Both runs chose UTM zone 10N (EPSG:26910) themselves and said so before drawing.
+:::
+
+## The agent's code: add the boundaries
+
+::: small
+```{r}
+#| label: agent-tract-boundaries
+#| echo: true
+#| output: false
+#| code-line-numbers: "|11-12"
+# Same two variables as the provincial table, for the 2021 census tracts in the
+# Vancouver CMA (CMA code 59933)
+commute_vancouver_ct <- get_census(
+  dataset = "CA21",
+  regions = list(CMA = "59933"),
+  level = "CT",
+  vectors = c(
+    commuters = "v_CA21_7632",
+    transit_commuters = "v_CA21_7644"
+  ),
+  # Download tract boundaries too, as an sf object, for mapping
+  geo_format = "sf"
+)
+```
+:::
+
+The agent went back to its download and added one argument. `geo_format = "sf"` returns the same `r nrow(commute_vancouver_ct)` rows with one more column, `geometry`: the boundary of each tract.
+
+::: notes
+- Run 2's chunk `import-commute-vancouver-ct` after the map prompt, verbatim. The agent edited its earlier chunk instead of downloading twice, and listed the edit in its reply under "Changes to existing chunks". It also added `library(sf)` and `library(tmap)` to its setup chunk.
+- An `sf` object is a table with a geometry column. Deck 15 covers spatial data.
+- Run 1 already had the boundaries from the previous prompt.
+:::
+
+## The agent's code: project, then divide
+
+::: small
+```{r}
+#| label: agent-tract-share
+#| echo: true
+#| output: false
+#| code-line-numbers: "|1-2|5-6|9|12-14"
+library(sf)
+library(tmap)
+
+transit_vancouver_ct <- commute_vancouver_ct |>
+  # UTM zone 10N (NAD83), the standard UTM zone for Vancouver
+  st_transform(crs = 26910) |>
+  # Every tract is kept, including those with very few commuters. The 6 tracts
+  # with suppressed counts get an NA share and are shown as "No data".
+  mutate(transit_share = transit_commuters / commuters) |>
+  select(GeoUID, CSD_UID, commuters, transit_commuters, transit_share)
+
+# Fixed map classes: 0-5%, 5-10%, 10-20%, 20-30%, and 30% or more.
+# The top break (50%) is above the highest tract share.
+share_breaks <- c(0, 0.05, 0.10, 0.20, 0.30, 0.50)
+```
+:::
+
+::: notes
+- Lines 1–2 are the two lines the agent added to its setup chunk. The rest is run 2's chunk `transit-share-vancouver-ct`, verbatim.
+- Lines 5–6 are "use a UTM projection". `st_transform()` from `sf` redraws the boundaries in UTM zone 10N, whose central line, 123°W, runs through Vancouver, so north points straight up. In BC Albers, the province-wide projection, the region is drawn slightly tilted.
+- Line 9 is the same share as for the provinces. A tract without counts gets `NA`, not 0.
+- Lines 12–14 are "fixed round breaks" from our reply. The agent chose the five classes.
+- Run 1 used the same projection and breaks at 5, 10, 15, 20 and 30%.
+:::
+
+## The agent's code: the map
+
+::: small
+```{r}
+#| label: agent-tract-map
+#| echo: true
+#| eval: false
+#| code-line-numbers: "|1-3|4-5|7-9|11-12"
+tm_shape(transit_vancouver_ct) +
+  tm_polygons(
+    fill = "transit_share",
+    fill.scale = tm_scale_intervals(
+      breaks = share_breaks,
+      labels = c("0–5%", "5–10%", "10–20%", "20–30%", "30% or more"),
+      values = "brewer.blues",
+      value.na = "grey80",
+      label.na = "No data"
+    ),
+    fill.legend = tm_legend(title = "Transit share\nof commuters"),
+    col = "white",
+    lwd = 0.2
+  ) +
+  tm_layout(frame = FALSE)
+```
+:::
+
+::: notes
+- Run 2's chunk `fig-map-transit-share-vancouver-ct`, verbatim, without its `fig-cap`, `fig-width` and `fig-height` options.
+- Lines 1–3 fill each tract by its share. Lines 4–5 sort the shares into the classes set on the previous slide.
+- Lines 7–9: a darker blue is a higher share, and the six tracts without counts are grey, labelled "No data". This is "grey out only the six missing ones" from our reply.
+- Lines 11–12 draw thin white tract outlines.
+- Deck 10 covers `tmap`.
+:::
+
+---
+
+```{r}
+#| label: agent-tract-map-render
+#| ref.label: agent-tract-map
 #| fig-width: 8.5
-#| fig-height: 5.2
+#| fig-height: 5.6
 #| out-width: "100%"
 ```
 
 ::: notes
-- The map from the code on the previous two slides, rendered in this deck.
-- The darkest tracts run from downtown Vancouver along the SkyTrain lines to Burnaby, New Westminster and Surrey. Outer municipalities are lighter.
+- The map from the code on the previous slide, rendered in this deck.
+- The darkest tracts run from downtown Vancouver along the SkyTrain lines to Burnaby, New Westminster and north Surrey. Run 2 counted the tracts at 20% or more: 137, of which 77 are in the City of Vancouver, 20 in Burnaby, 11 in New Westminster and 18 in Surrey. It added: "These places line up with SkyTrain, but the map doesn't test whether SkyTrain is the reason."
+- The agent's own caution: "the large rural tracts on the edge take up most of the map but have few commuters. Low shares therefore look more common than they are among people."
 - Before the next slide, point to the grey "No data" tracts and ask: why would a tract have no data?
 :::
 
@@ -745,7 +839,12 @@ Lines 1–2 are "thin municipal boundaries" from the prompt: a second layer, dra
 ```{r}
 #| label: missing-tracts
 #| include: false
-# The agent's tracts already carry the Census Profile population.
+# The agent did not download municipal boundaries, so we do.
+vancouver_municipalities <- cancensus::get_census(
+  "CA21", regions = list(CMA = "59933"), level = "CSD", geo_format = "sf", quiet = TRUE
+) |>
+  st_transform(26910)
+vancouver_tracts <- st_transform(commute_vancouver_ct, 26910)
 missing_tracts <- vancouver_tracts |>
   filter(is.na(commuters)) |>
   st_point_on_surface() |>
@@ -758,7 +857,7 @@ smallest_with_data <- vancouver_tracts |>
   slice_min(Population, n = 1, with_ties = FALSE)
 ```
 
-Run 1 wrote: "Six tracts have suppressed counts (NA)". It did not say which tracts, or why. We joined them to the municipal boundaries the agent had downloaded:
+The agent wrote: "6 tracts have no commuting counts. Five have populations of 0 to 26." It did not say where they are. We joined them to the municipal boundaries:
 
 ::: smaller
 ```{r}
@@ -777,16 +876,16 @@ All six are almost empty: `r sum(missing_tracts$Population <= 26, na.rm = TRUE)`
 ::: notes
 - Five of the six tracts are First Nations reserves (IRI in the census subdivision name). The sixth is in the City of Coquitlam.
 - The smallest tract with data has `r count_label(smallest_with_data$Population)` residents.
-- Run 2 described the same six tracts: "Six tracts have no commuter count, so their share is `NA` and they appear grey as 'No data'. I did not set them to 0." Neither run said where they are.
+- The quotation is from run 2's reply to the download prompt. Of the sixth tract it wrote: "also missing its population, possibly because it wasn't fully enumerated; I haven't confirmed that." Run 1 wrote: "Each has 26 or fewer residents, or no population reported." Neither run said where the tracts are.
 - Both runs kept the tracts as `NA` rather than 0. A 0 would draw them as the lowest class and claim that no one there takes transit.
-- Ask students how they would check a claim like this: here, by joining the missing tracts to the municipal boundaries the agent had already downloaded.
+- Ask students how they would check a claim like this: here, by joining the missing tracts to municipal boundaries, which we downloaded with `level = "CSD"`.
 :::
 
 ## Practice - Browse the Census Profile
 
 1. Open the Census Profile for **Canada**. Find three characteristics for your project question. Copy each label exactly, and note the **Total** row above it: who is counted, and 100% data or 25% sample?
 2. **Add a geography**: your census tract. Which values are rounded, and which are blank?
-3. Ask AI to map one of your characteristics by census tract in Vancouver CMA. Ask which vector it used, and compare its label with the one you copied.
+3. Ask AI to map one of your characteristics by census tract in Vancouver CMA. Run `label_vectors()` on the data it downloaded, and compare each label with the one you copied.
 
 ```{r}
 #| label: transit-practice
@@ -803,7 +902,7 @@ tract_at_home <- cancensus::get_census(
 - Question 1: point students to the themes first. A housing project usually needs Housing, Type of dwelling, Families and households, and Income. If the Total row says 25% sample data, the characteristic comes from the long form.
 - Question 2: the comparison of Canada and one tract shows the same rows with smaller, rounded numbers. A blank cell is withheld, not zero.
 - Question 3: the agent's label must match the copied label, and its denominator must be the Total row above it. Example: worked at home is `v_CA21_7605`; its total is `v_CA21_7602`, the top of the place-of-work table, not the commuting total. Across Vancouver CMA tracts the share ranges from `r share_label(min(tract_at_home$share, na.rm = TRUE))` to `r share_label(max(tract_at_home$share, na.rm = TRUE))` (median `r share_label(median(tract_at_home$share, na.rm = TRUE))`). Dividing by the commuting total gives shares above 100% in `r sum(tract_at_home$wrong_share > 1, na.rm = TRUE)` tracts, because people who worked at home are not in that table.
-- Extension: repeat the province chart for 2016. The codes differ (`v_CA16_5792`, `v_CA16_5801`). Ontario led in 2016 at `r share_label(share_2016("Ontario"))`; in 2021 British Columbia leads.
+- Extension: repeat the province shares for 2016. The codes differ (`v_CA16_5792`, `v_CA16_5801`). Ontario led in 2016 at `r share_label(share_2016("Ontario"))`; in 2021 British Columbia leads.
 :::
 
 # Individual PUMF {style="box-sizing: border-box;"}
