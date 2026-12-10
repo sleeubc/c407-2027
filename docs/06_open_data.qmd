@@ -49,7 +49,7 @@ share_label <- scales::label_percent(accuracy = 0.1)
 #| include: false
 cov_datasets <- list_cov_datasets()
 n_cov_datasets <- nrow(cov_datasets)
-zoning_districts <- get_cov_data("zoning-districts-and-labels")
+# Display only, for numbers quoted before the agent's code downloads its own copies.
 local_areas <- get_cov_data("local-area-boundary")
 non_market <- get_cov_data("non-market-housing")
 burnaby_parks <- st_read("data/Park_Inventory.geojson", quiet = TRUE)
@@ -128,18 +128,70 @@ No API key is needed. Give the identifier to `VancouvR::get_cov_data()`, or to y
 - Reminder: City of Vancouver had 662,248 residents in the 2021 Census, about one-quarter of the Vancouver CMA (2.64 million). Do not call City of Vancouver numbers "Metro Vancouver".
 :::
 
+## We asked an agent
+
+::: small
+```text
+Use the VancouvR package to download Vancouver's local area boundaries and
+non-market housing inventory from the City of Vancouver Open Data Portal.
+```
+:::
+
+It did not stop to ask. It found the two technical identifiers, `local-area-boundary` and `non-market-housing`, and downloaded `r nrow(local_areas)` local areas and `r nrow(non_market)` housing projects.
+
+It also said what to check before using the data:
+
+::: small
+- "592 completed, 23 approved, 16 under construction and 1 proposed."
+- "17 projects have an empty point. I kept them, but they can't be placed in a local area."
+- "The data is downloaded each time the document renders and isn't saved to `data/`."
+:::
+
+::: notes
+- Tested on 2026-12-09 with Claude Code 2.1.337 on Sonnet 5.5 at high effort, in two fresh copies of the student `c407` folder, each with a minimal `scripts/non_market_housing.qmd` open. R, Quarto, file edits and web search were approved in advance, as a student would approve them in Positron. The prompt is exactly as shown. The quotations and the code on the next slides are from run 1.
+- Neither run asked a question. Both found the same two identifiers, downloaded the same 22 polygons and 632 projects, and reported the four statuses and the 17 projects without coordinates.
+- Both runs read the portal's field descriptions with `get_cov_metadata()` because the dataset has no codebook. Run 1 noticed that `clientele_families` is described as "units that have two or more bedrooms", not units for families.
+- Run 2 kept only `name` from the boundary file with `select(name)`, and offered to "save a dated copy instead if you want fixed results."
+- The prompt asks only for a download, so both runs stopped there, as the student `AGENTS.md` asks: "Complete that step without starting subsequent work."
+:::
+
+## The agent's code: one call per dataset
+
+::: {style="font-size: 0.8em;"}
+```{r}
+#| label: agent-cov-download
+#| echo: true
+#| output: false
+#| code-line-numbers: "|1-3|6,10|7,11"
+library(tidyverse)
+library(sf)
+library(VancouvR)
+
+# geojson format returns an sf object; drop the duplicate geometry stored as text
+local_areas <- get_cov_data("local-area-boundary", format = "geojson") |>
+  select(name, geometry)
+
+# geojson keeps every project; those without coordinates get an empty point
+non_market_housing <- get_cov_data("non-market-housing", format = "geojson") |>
+  select(-geom)
+```
+:::
+
+Lines 6 and 10: each `get_cov_data()` call takes one technical identifier from the portal. Lines 7 and 11 drop `geom`, a text copy of each shape. The `geometry` column is the one `sf` and `tmap` use.
+
+::: notes
+- Run 1's setup chunk and its chunks `import-local-areas` and `import-non-market-housing`, verbatim.
+- "local area boundaries" became `"local-area-boundary"` and "non-market housing inventory" became `"non-market-housing"`. The agent looked the identifiers up; the prompt did not give them.
+- Unasked: `format = "geojson"` and the two `select()` lines. On 2026-12-09 `get_cov_data("non-market-housing")` without `format` returned the same 632 rows and the same columns, also as an `sf` table.
+- The comment on line 9: the portal's description says projects without coordinates are left out of the spatial formats. The agent checked, and they are in the download with empty points.
+- From here on, `local_areas` has two columns, `name` and `geometry`. The VPD section later in this deck joins to it by `name`.
+:::
+
 ## What `get_cov_data()` returns
 
-Each call returns a table—and when the dataset is spatial, a `geometry` column at the right. Click `POLYGON` or `POINT` in the last column to inspect the coordinates.
+Each call returns a table with a `geometry` column at the right. Click `POLYGON` or `POINT` in the last column to see the coordinates.
 
 ::: panel-tabset
-### Zoning districts
-
-```{r}
-#| label: zoning-raw-preview
-raw_preview(zoning_districts, "City of Vancouver zoning-districts-and-labels", n = 20)
-```
-
 ### Local areas
 
 ```{r}
@@ -151,98 +203,165 @@ raw_preview(local_areas, "City of Vancouver local-area-boundary", n = 22)
 
 ```{r}
 #| label: non-market-raw-preview
-raw_preview(non_market, "City of Vancouver non-market-housing", n = 20)
+raw_preview(non_market_housing, "City of Vancouver non-market-housing", n = 20)
 ```
+:::
+
+::: fragment
+One row of `local_areas` is one local area. One row of `non_market_housing` is one housing project.
 :::
 
 ::: notes
-- `zoning-districts-and-labels` (`r count_label(nrow(zoning_districts))` rows): `zoning_classification`, `zoning_category`, `zoning_district`, `cd_1_number`, plus `geometry`.
 - `local-area-boundary` (`r nrow(local_areas)` rows): Vancouver's 22 local areas, with `name` and `geometry`.
-- `non-market-housing` (`r count_label(nrow(non_market))` rows): project name, address, occupancy year, operator, clientele (families, seniors, other), accessible/adaptable/standard unit counts by bedroom size, and point `geometry`.
+- `non-market-housing` (`r count_label(nrow(non_market_housing))` rows): project name, address, status, occupancy year, operator, units by clientele (families, seniors, other), accessible, adaptable and standard unit counts by bedroom size, and point `geometry`.
+- Scroll right in the second tab to show how many columns one project has. The clientele columns add up to a project's units; the design columns have many `NA`s.
 :::
 
-## Showcase: mapping CoV layers straight from `VancouvR`
+## Four statuses, and projects without a location
 
-:::: columns
-::: {.column width="51%"}
-**Zoning & local areas**
+::: smaller
+```{r}
+#| label: nmh-status-location
+#| echo: true
+#| classes: data-preview
+#| render: !expr preview_print
+non_market_housing |>
+  mutate(has_location = !st_is_empty(geometry)) |>
+  st_drop_geometry() |>
+  count(project_status, has_location)
+```
+:::
 
 ```{r}
-#| label: cov-zoning-showcase
-#| fig-width: 6.0
-#| fig-height: 3.1
-#| out-width: "100%"
-#| fig-alt: "Raw City of Vancouver zoning-districts-and-labels plotted with local-area-boundary outlines on top: Residential Inclusive fills most of the west and south sides, Comprehensive Development dots downtown and corridors, and a large R1-1 rectangle extends north over Stanley Park and Burrard Inlet."
-tm_shape(zoning_districts) +
-  tm_fill(
-    fill = "zoning_classification",
-    fill.scale = tm_scale_categorical(values = "brewer.set2"),
-    fill.legend = tm_legend(title = "", frame = FALSE)
-  ) +
-  tm_shape(local_areas) +
-  tm_borders(col = "black", lwd = 1.1) +
-  tm_layout(legend.outside = TRUE, frame = FALSE)
+#| label: nmh-status-numbers
+#| include: false
+n_not_completed <- sum(non_market_housing$project_status != "Completed")
+n_no_location <- sum(st_is_empty(non_market_housing))
 ```
-
-::: tiny
-`zoning-districts-and-labels` + `local-area-boundary`
-:::
-:::
-
-::: {.column width="47%"}
-**Non-market housing (`r count_label(nrow(non_market))` projects)**
-
-```{r}
-#| label: cov-nmh-showcase
-#| fig-width: 5.5
-#| fig-height: 3.1
-#| out-width: "100%"
-#| fig-alt: "Point map of 641 non-market housing projects over Vancouver's 22 local areas, coloured by project status: dense clustering in Downtown, Strathcona, Grandview-Woodland, and Mount Pleasant, and sparse points on the west side."
-tm_shape(local_areas) +
-  tm_polygons(fill = "grey95", col = "grey60", lwd = 0.8) +
-  tm_shape(non_market) +
-  tm_dots(
-    fill = "project_status",
-    fill.scale = tm_scale_categorical(values = c("#0b6b8a", "#c9283e", "#fbbc13", "#6f7b83")),
-    fill.legend = tm_legend(title = "Status", position = tm_pos_in("right", "top"), frame = FALSE),
-    size = 0.25
-  ) +
-  tm_layout(frame = FALSE)
-```
-
-::: tiny
-`non-market-housing` over `local-area-boundary`
-:::
-:::
-::::
 
 ::: small
-Mapping raw layers straight out of `VancouvR` immediately exposes quirks—like the big **`R1-1` rectangle sticking out above Downtown** (Stanley Park + Burrard Inlet) on the left.
+- **Not every project exists yet.** `r n_not_completed` of the `r nrow(non_market_housing)` projects are approved, proposed, or under construction.
+- **Not every project can be mapped.** `r n_no_location` have an empty point. A map leaves them out without saying so.
 :::
 
 ::: notes
-- Plotting raw open data immediately reveals things a table alone hides!
-- On the left: that big tan rectangle sticking out north of the 22 local area outlines is one `R1-1` polygon wrapping **both Stanley Park (~4 km²) and Burrard Inlet water (~4.6 km²)**! Deck 07 shows how to inspect layers over a basemap and clip polygons cleanly.
-- On the right: `non-market-housing` is a point dataset showing social and co-op housing sites—heavily concentrated in Downtown, Strathcona, Grandview-Woodland, Mount Pleasant, and False Creek, and sparse on the west side.
+- This count is ours, not the agent's. It checks the two things the agent's reply told us to look at.
+- `st_is_empty()` is `TRUE` for a row whose geometry has no coordinates. `st_drop_geometry()` turns the `sf` table into a plain table so that `count()` returns a plain table.
+- A count by category is the quickest check on a new table, as with the three NHPI components in deck 05.
+:::
+
+## Follow-up: a map
+
+Having seen the statuses and the empty points, we asked in the same chat:
+
+::: small
+```text
+Map the non-market housing projects over the local area boundaries.
+```
+:::
+
+It did not stop to ask. It added `library(tmap)` to the setup chunk, and then a column the prompt did not mention:
+
+::: small
+```{r}
+#| label: agent-nmh-units
+#| echo: true
+#| output: false
+library(tmap)
+
+# The portal defines the unit total as the sum of the three clientele groups;
+# the design columns are incomplete, so they are not used here
+non_market_housing <- non_market_housing |>
+  mutate(total_units = clientele_families + clientele_seniors + clientele_other)
+```
+:::
+
+The agent decided to size each point by the number of units in the project.
+
+::: notes
+- Tested on 2026-12-09 by resuming the same two sessions (Claude Code 2.1.337, Sonnet 5.5, high effort, the same approvals). The prompt is exactly as shown. The code is run 1's chunk `add-total-units`, verbatim. Run 1 added `library(tmap)` to its setup chunk; it is shown here as the first line.
+- Neither run asked a question. Both added the same `total_units` column, sized the points by it, coloured them by status, and left the 17 projects without coordinates off the map.
+- Run 2 made a separate mapping table, `nmh_map`, with the empty points filtered out and the statuses ordered from completed to proposed. It also checked that every mapped point falls inside a local area.
+:::
+
+## The agent's code: two layers
+
+::: {style="font-size: 0.72em;"}
+```{r}
+#| label: agent-nmh-map
+#| echo: true
+#| output-location: slide
+#| code-line-numbers: "|2-4|5-6|7,9"
+#| fig-width: 10
+#| fig-height: 4.8
+#| out-width: "94%"
+#| fig-alt: "Map of Vancouver's 22 local areas in light grey with a circle for each non-market housing project, sized by its number of units and coloured by status. Circles are densest where Downtown meets Strathcona and in the West End, common across the east side, and rare in Shaughnessy, Dunbar-Southlands, Kerrisdale and Arbutus Ridge."
+# Projects without coordinates cannot be mapped, so they are left out here only
+tm_shape(local_areas) +
+  tm_polygons(fill = "grey95", col = "grey60") +
+  tm_text("name", size = 0.5, col = "grey40") +
+  tm_shape(filter(non_market_housing, !st_is_empty(geometry))) +
+  tm_symbols(
+    size = "total_units",
+    size.legend = tm_legend(title = "Units", fill = "grey50"),
+    fill = "project_status",
+    fill.scale = tm_scale_categorical(values = "brewer.set1"),
+    fill.legend = tm_legend(title = "Status"),
+    fill_alpha = 0.6,
+    col = "white",
+    lwd = 0.3
+  ) +
+  tm_layout(frame = FALSE, legend.position = tm_pos_out("right", "center"))
+```
+:::
+
+::: small
+Lines 2–4 are "the local area boundaries". Lines 5–6 are "the projects", drawn "over" them because they come second. Line 5 also drops the projects with no location. Lines 7 and 9 are the agent's choices: size by units, colour by status.
+:::
+
+::: notes
+- Run 1's chunk `map-projects`, verbatim. The map is on the next slide.
+- A tmap map is a stack of layers. Each `tm_shape()` names a table, and the lines after it say how to draw that table: `tm_polygons()` for areas, `tm_symbols()` for points. Deck 16 covers tmap.
+- Line 5: the filter is inside `tm_shape()`, so `non_market_housing` itself still has all `r nrow(non_market_housing)` rows.
+- Run 2 drew the same two layers, with its own four colours, the area names on top of the points, and a source line.
+- Before the next slide, ask: where do you expect the circles to be?
+:::
+
+## Check: what did the agent decide?
+
+The prompt said only "map the projects". The agent made three choices.
+
+::: small
+1. **Which projects:** all four statuses. It warned: "the circles mix existing units with planned ones." `r n_not_completed` of the projects are not built yet.
+2. **Which are missing:** the `r n_no_location` projects without a location. The code comment says so; the map does not.
+3. **How big:** circles sized by units. Run 2 warned: "sizing by units makes Downtown and Strathcona look more concentrated than one point per project would."
+:::
+
+::: fragment
+On where the projects cluster, the agent wrote: "This comes from looking at the map, not from counts."
+:::
+
+::: {.key-point}
+A one-line prompt leaves choices open. Read what the agent says it chose, then decide yourself.
+:::
+
+::: notes
+- The quotations in points 1 and the fragment are from run 1's reply to the map prompt. The quotation in point 3 is from run 2's reply.
+- Run 1 also wrote: "Two projects have a unit total of 0, so they show up as tiny points. I haven't looked into why."
+- Both runs read the map the same way: dense where Downtown meets Strathcona and in the West End, spread across the east side, and almost none in Shaughnessy, Dunbar-Southlands and Kerrisdale. Both said that counting projects and units by local area would test it.
+- Ask: for a question about where non-market housing is today, which of the three choices would you change? Keeping only completed projects is the obvious one.
 :::
 
 ## Three things to check on CoV open data
 
 ```{r}
-#| label: r1-check
+#| label: nmh-unit-numbers
 #| include: false
-r1_districts <- zoning_districts |>
-  st_drop_geometry() |>
-  filter(zoning_classification == "Residential Inclusive") |>
-  distinct(zoning_district) |>
-  pull(zoning_district)
-n_rs <- sum(str_starts(zoning_districts$zoning_district, "RS"))
-n_cd <- sum(zoning_districts$zoning_classification == "Comprehensive Development")
-n_r1 <- sum(zoning_districts$zoning_classification == "Residential Inclusive")
+nmh_units <- non_market_housing$total_units
 ```
 
-1. **Snapshot, not history:** Every `Residential Inclusive` polygon today is coded **`r str_c(r1_districts, collapse = ", ")`**, and **`r n_rs`** single-family `RS` polygons remain after Vancouver's 2023 multiplex rezoning. A live portal table cannot answer a before-and-after question.
-2. **Rows are not area or volume:** `Comprehensive Development` has **`r count_label(n_cd)` polygons** (57% of rows) because sites are rezoned one by one, while `Residential Inclusive` has only **`r n_r1` polygons** across most of the city.
+1. **Snapshot, not history:** the portal holds the inventory as it is now, not as it was in an earlier year. The agent's code downloads it again at every render, so the numbers can change.
+2. **Rows are not homes:** one row is one project, with anything from **`r min(nmh_units)`** to **`r max(nmh_units)`** units. The `r nrow(non_market_housing)` projects hold **`r count_label(sum(nmh_units))`** units, and half of the projects have `r median(nmh_units)` or fewer.
 3. **City limits ≠ Metro Vancouver:** CoV open data stops at Boundary Road and the Fraser River—roughly one-quarter of the Vancouver CMA—and `local-area-boundary` excludes Stanley Park.
 
 ::: {.key-point}
@@ -250,13 +369,15 @@ Before building a project on a live portal, check what years it holds, what its 
 :::
 
 ::: notes
-- The same snapshot rule applies to `non-market-housing`, `rapid-transit-stations`, and current `business-licences`.
+- The same snapshot rule applies to `zoning-districts-and-labels`, `rapid-transit-stations`, and current `business-licences`.
 - Even when a portal has dates, older years are often split into separate archive datasets (`property-tax-report` vs. archived tax years) or start recently (`issued-building-permits` starts in 2017).
+- `occupancy_year` says when a completed project opened, so completions by year can be counted. It cannot show a project that has left the inventory.
+- A project's units are the sum of its three clientele columns, as the portal defines the total.
 :::
 
 ## Practice - Browse City of Vancouver Open Data
 
-1. Open [opendata.vancouver.ca](https://opendata.vancouver.ca/) and find one dataset besides zoning or local areas—for example, `issued-building-permits`, `storefronts-inventory`, `non-market-housing`, or `property-tax-report`.
+1. Open [opendata.vancouver.ca](https://opendata.vancouver.ca/) and find one dataset besides local areas or non-market housing—for example, `issued-building-permits`, `storefronts-inventory`, `zoning-districts-and-labels`, or `property-tax-report`.
 2. Note its **technical identifier**, **records count**, and **modification date**.
 3. Ask AI to inspect it with `VancouvR` (using `where =` if it has more than 10,000 rows) *without analysing yet*: what is one row, which years does it cover, and what does it leave out?
 
@@ -311,7 +432,7 @@ Scroll down a few rows: `HUNDRED_BLOCK` becomes `"OFFSET TO PROTECT PRIVACY"`, a
 
 ::: notes
 - Each row is one founded incident from January 1 to March 6, 2026 (`r count_label(nrow(vpd_preview))` rows total, 10 columns).
-- Notice `X` (~492,000) and `Y` (~5,458,000): those are metres in UTM Zone 10N, not longitude and latitude. Deck 07 unpacks coordinate systems and maps points directly.
+- Notice `X` (~492,000) and `Y` (~5,458,000): those are metres in UTM Zone 10N, not longitude and latitude. The next slides turn them into points; deck 07 unpacks coordinate systems.
 - Notice also that rows 7 onward (`Offence Against a Person`) have `X = 0`, `Y = 0`, `HOUR = 0`, `MINUTE = 0`, and `HUNDRED_BLOCK = "OFFSET TO PROTECT PRIVACY"`—yet `NEIGHBOURHOOD` is still filled in!
 :::
 
@@ -319,170 +440,214 @@ Scroll down a few rows: `HUNDRED_BLOCK` becomes `"OFFSET TO PROTECT PRIVACY"`, a
 
 Police records are among the most popular open datasets in urban research—and among the easiest to misread.
 
-**Which Vancouver neighbourhoods had the most reported crimes in early 2026?**
+**Where in Vancouver were crimes reported in early 2026?**
 
 ::: notes
-- Ask students what could go wrong when joining VPD's CSV to CoV's `local-area-boundary` file before showing the agent's response.
-- Answer: Downtown leads by a wide margin (1,916 non-collision crimes, 34% of the 5,654 mapped), followed by Strathcona (511), West End (455), and Mount Pleasant (426). Getting that map right requires catching vehicle collisions, a partial year, privacy-masked rows, and three neighbourhood names that do not match the City's boundary file.
+- The file has an `X` and a `Y` for each incident, so each incident can be a point on a map. This section has two prompts: import the file as spatial data, then map it.
+- Ask students what could go wrong before showing the agent's replies. The rows whose `X` and `Y` are `0` are the ones to remember.
 :::
 
 ## We asked an agent
 
 ::: small
 ```text
-Map reported crimes by neighbourhood in Vancouver using the VPD crime
-file in data/ and Vancouver's local area boundaries from VancouvR.
+Import the VPD crime file in data/ as an sf object.
 ```
 :::
 
 ::: {.small .compact}
-It read the CSV and the VPD PDF in `data/`, then stopped before editing our file: *"I haven't changed `scripts/vancouver_crime.qmd` yet, because three choices would change what the map shows."*
+It read the CSV and the VPD PDF in `data/`, then stopped: *"I haven't changed `scripts/vancouver_crime.qmd` yet. Turning the coordinates into points means deciding what to do with 496 incidents that have no location, and that choice changes the results."*
 
-- **Crime types:** **A.** All 11 types (includes 213 traffic collisions), **B (recommended).** Exclude both collision types, or **C.** Separate violent/property maps.
-- **Metric:** **A (recommended).** Raw counts (notes Downtown's daytime population), **B.** Per km², or **C.** Rate per 1,000 residents.
-- **Names:** Recode **Central Business District** (1,956 rows) to **Downtown**; decide on **Musqueam** (3 rows) and **Stanley Park** (10 rows), which have no City polygon.
+1. **"Keep every row and give these rows an empty location (recommended)."** Counts stay complete; maps skip these rows.
+2. **"Drop them from the spatial data (5,879 → 5,383 rows)."** "The data then has no violent crime at all."
+3. **"Keep two objects"**: a full table for counts and a spatial object for maps.
 
-We replied: *Exclude the two vehicle collision types. Map raw counts, joined by neighbourhood name: recode Central Business District to Downtown, and drop Stanley Park and Musqueam (report them in a note). Keep all dates in the file and label the partial period clearly.*
+On the coordinates: *"the PDF says only 'UTM Zone 10'. I'll use EPSG:26910 (NAD83 / UTM zone 10N)."*
+
+We replied: *Option 1. Keep every row, and give the 496 rows an empty location.*
 :::
 
 ::: notes
-- Tested on 2026-11-21 with Claude Code 2.1.330 on Sonnet 5.5 at high effort in two fresh copies of the student `c407` folder, each with a minimal `scripts/vancouver_crime.qmd` open. The prompt is exactly as shown. The quote and the code on the next slides are from run 1.
-- Both runs read `VPD OpenData Crime Incidents Description.pdf`, caught the partial period (Jan 1 to Mar 6, 2026), flagged the 213 vehicle collisions, flagged the 496 zero-coordinate privacy-masked rows, spotted that the PDF's claim about missing neighbourhoods for collisions and bike thefts was false in this file, and caught all three unmatched neighbourhood names.
-- Run 1 initially suggested folding Musqueam's 3 rows into Dunbar-Southlands (because its 2 geolocated rows fall inside that polygon); we asked both runs to drop Stanley Park and Musqueam and report them instead, since Musqueam is a separate First Nation with a policing agreement (PDF p. 6).
-- Run 2 also asked whether to drop partial March (6 days), used `anti_join()` to record the dropped areas, checked point locations against polygons (finding ~3.5% near-border disagreements), and mapped counts with 5 **quantile** classes instead of Run 1's **jenks** breaks.
+- Tested on 2026-12-09 with Claude Code 2.1.337 on Sonnet 5.5 at high effort, in two fresh copies of the student `c407` folder, each with a minimal `scripts/vancouver_crime.qmd` open. R, Quarto, file edits and web search were approved in advance, as a student would approve them in Positron. The prompt and our reply are exactly as shown. The quotations and the code on the next slides are from run 2.
+- Both runs stopped with the same question and the same three options, and both recommended option 1. Both got the same reply.
+- The 496 rows are every `Offence Against a Person` (495) and the one `Homicide`. Their `X`, `Y`, `HOUR` and `MINUTE` are all `0`.
+- Both runs read `VPD OpenData Crime Incidents Description.pdf` and chose EPSG:26910. Both then converted the points to longitude and latitude and checked that they fall inside Vancouver. Both said the choice of NAD83 is an assumption that moves points by about a metre.
+- Both runs also reported the partial period (January 1 to March 6, 2026), the three `X NK_LOC ST` rows that VPD places at 312 Main Street, and that every row has a neighbourhood although the PDF says collisions and bicycle thefts do not.
 :::
 
-## The agent's code: read, filter, and recode
+## The agent's code: zeros that are codes
 
 ::: {style="font-size: 0.72em"}
 ```{r}
-#| label: read-and-clean-crime
+#| label: agent-crime-import
 #| echo: true
 #| output: false
-#| code-line-numbers: "|1-3|6-7|10-16"
-crime <- read_csv(
-  "data/crimedata_csv_AllNeighbourhoods_2026/crimedata_csv_AllNeighbourhoods_2026.csv"
-)
+#| code-line-numbers: "|1-4|13-14|15-16"
+crime_path <- "data/crimedata_csv_AllNeighbourhoods_2026/crimedata_csv_AllNeighbourhoods_2026.csv"
 
-# Traffic collisions are not offences, so they are excluded (decision: drop both collision types).
-crime_incidents <- crime |>
-  filter(!str_detect(TYPE, "^Vehicle Collision"))
+crime <- read_csv(crime_path, show_col_types = FALSE) |>
+  rename_with(str_to_lower)
 
-# VPD calls the downtown area "Central Business District"; the city's boundary file calls it "Downtown".
-crime_incidents <- crime_incidents |>
+# Offence Against a Person and Homicide rows are "OFFSET TO PROTECT PRIVACY":
+# VPD withholds their location (coded X = Y = 0) and time (coded HOUR =
+# MINUTE = 0). Convert these codes to NA so they are not read as real
+# locations (0, 0) or as midnight.
+crime <- crime |>
   mutate(
-    NEIGHBOURHOOD = if_else(
-      NEIGHBOURHOOD == "Central Business District",
-      "Downtown",
-      NEIGHBOURHOOD
-    )
+    privacy_offset = hundred_block == "OFFSET TO PROTECT PRIVACY",
+    x = if_else(x == 0, NA, x),
+    y = if_else(y == 0, NA, y),
+    hour = if_else(privacy_offset, NA, hour),
+    minute = if_else(privacy_offset, NA, minute)
   )
 ```
 :::
 
-Lines 6–7 drop `r nrow(crime) - nrow(crime_incidents)` vehicle collisions (`r count_label(nrow(crime))` → `r count_label(nrow(crime_incidents))` rows). Without lines 10–16, Downtown comes out blank on the map and **1,916 crimes** (one-third of the city) vanish.
+Lines 13–14: an `X` of `0` is a code for "location withheld", not a place. Left as it is, `r sum(is.na(crime$x))` incidents would become points at (0, 0), far from Vancouver.
 
 ::: notes
-- Run 1's chunk `read-crime` (file read) and the first half of `prepare-crime`, verbatim.
-- `str_detect(TYPE, "^Vehicle Collision")` matches both `"Vehicle Collision or Pedestrian Struck (with Injury)"` and `"(with Fatality)"`.
+- Run 2's chunks `import-crime` and `crime-special-codes`, verbatim.
+- Line 4 makes the column names lower case, so `X` and `Y` are `x` and `y` from here on. The prompt did not ask for this.
+- Lines 15–16: the same rows have hour and minute `0`. Without these lines every violent offence would look as if it happened at midnight.
+- Run 1 did the same in one `mutate()` with `across()`, and added a column that flags the three `X NK_LOC ST` rows.
 :::
 
-## The agent's code: count and join to boundaries
+## The agent's code: coordinates become points
+
+::: {style="font-size: 0.8em"}
+```{r}
+#| label: agent-crime-sf
+#| echo: true
+#| output: false
+#| code-line-numbers: "|3-4|7-8"
+# Keep every incident: rows without coordinates become empty points, so counts
+# by type, neighbourhood, and date stay complete while maps and spatial joins
+# skip them. The PDF gives only "UTM Zone 10"; we assume NAD83 (EPSG:26910),
+# the City of Vancouver's standard projection.
+# "X NK_LOC ST" rows (unknown location) are kept as is: VPD places them at
+# 312 Main St, so they add a false cluster there.
+crime_sf <- crime |>
+  st_as_sf(coords = c("x", "y"), crs = 26910, na.fail = FALSE)
+```
+:::
+
+::: small
+- **"as an sf object"** is `st_as_sf()`. `coords` names the two columns that hold the location.
+- **`crs = 26910`** says what the numbers mean: metres in UTM Zone 10. The agent found this in the PDF. The CSV does not say.
+- **`na.fail = FALSE`** is our reply: a row with no coordinates is kept, with an empty point.
+:::
+
+::: notes
+- Run 2's chunk `crime-to-sf`, verbatim. Lines 3–4 are where the agent says the coordinate system is an assumption.
+- `crime_sf` has all `r count_label(nrow(crime_sf))` rows: `r count_label(sum(!st_is_empty(crime_sf)))` points and `r sum(st_is_empty(crime_sf))` empty points.
+- A wrong `crs` gives no error. With `crs = 4326` R would read an `x` of about 492,000 as a longitude. Deck 07 explains coordinate reference systems and EPSG codes.
+- Run 1 wrote the same `st_as_sf()` call at the end of its import pipeline.
+:::
+
+## Follow-up: map the points
+
+In the same chat:
+
+::: small
+```text
+Map the crimes over Vancouver's local area boundaries from VancouvR.
+```
+:::
+
+It did not stop to ask. It downloaded the boundaries again, this time in the same coordinates as the crimes:
+
+::: {style="font-size: 0.8em"}
+```{r}
+#| label: agent-crime-local-areas
+#| echo: true
+#| output: false
+library(VancouvR)
+library(tmap)
+
+# The City of Vancouver's 22 local areas. Keep only the name; the other
+# columns repeat the geometry as text. Project to the crime data's CRS.
+local_areas <- get_cov_data(dataset_id = "local-area-boundary", format = "geojson") |>
+  select(name) |>
+  st_transform(26910)
+```
+:::
+
+::: notes
+- Tested on 2026-12-09 by resuming the same two sessions (Claude Code 2.1.337, Sonnet 5.5, high effort, the same approvals). The prompt is exactly as shown. The code is run 2's chunk `import-local-areas`, verbatim. Run 2 added the two `library()` lines to its setup chunk; they are shown here as the first lines.
+- Neither run asked a question. The test folders did not have the non-market housing file from earlier in this deck, so each run downloaded the boundaries itself.
+- `st_transform(26910)` converts the boundaries from longitude and latitude to the crime file's metres. Two layers must be in the same coordinate system before R can compare them. Deck 07 covers `st_transform()`.
+- Run 1 wrote `st_transform(st_crs(crime))`, which copies the coordinate system from the crime table.
+:::
+
+## The agent's code: the same two layers
 
 ::: {style="font-size: 0.72em"}
 ```{r}
-#| label: join-crime-boundaries
+#| label: agent-crime-map
 #| echo: true
-#| output: false
-#| code-line-numbers: "|2-10|13-19"
-# These two VPD neighbourhoods have no polygon in the city's 22 local areas, so they cannot be mapped.
-not_mapped <- c("Stanley Park", "Musqueam")
-
-crime_unmapped <- crime_incidents |>
-  filter(NEIGHBOURHOOD %in% not_mapped) |>
-  count(NEIGHBOURHOOD, name = "crime_count")
-
-crime_counts <- crime_incidents |>
-  filter(!NEIGHBOURHOOD %in% not_mapped) |>
-  count(NEIGHBOURHOOD, name = "crime_count")
-
-# one-to-one: each local area appears once in both tables, so duplicate names would stop with an error.
-crime_map_data <- local_areas |>
-  left_join(
-    crime_counts,
-    by = c("name" = "NEIGHBOURHOOD"),
-    relationship = "one-to-one"
+#| output-location: slide
+#| code-line-numbers: "|6-8|9-10"
+#| fig-width: 7.6
+#| fig-height: 5.6
+#| out-width: "62%"
+#| fig-alt: "Map of Vancouver's 22 local areas in light grey with a semi-transparent red dot for each located crime incident from January 1 to March 6, 2026. Dots are densest in Downtown and east along Hastings Street, line the main streets elsewhere, and are sparse on the west side. A few dots lie in Stanley Park, outside every local area."
+# Empty points (offences against a person, homicide) cannot be drawn, so this
+# map shows property crime and vehicle collisions only. Each dot is drawn at
+# its hundred block, so many incidents at one block stack into a single dot.
+# The map extent uses the crime points so Stanley Park incidents, which lie
+# outside every local area, are not cut off.
+tm_shape(local_areas, bbox = st_bbox(crime_sf)) +
+  tm_polygons(fill = "grey95", col = "grey50") +
+  tm_text("name", size = 0.6, col = "grey30") +
+  tm_shape(crime_sf |> filter(!st_is_empty(crime_sf))) +
+  tm_dots(fill = "firebrick", fill_alpha = 0.3, size = 0.15) +
+  tm_title("VPD crime incidents with a location, Jan 1 to Mar 6, 2026") +
+  tm_credits("Source: VPD GeoDASH open data; City of Vancouver local areas.\nOffences against a person and homicides have no location and are not shown.",
+    position = tm_pos_out("center", "bottom")
   )
 ```
 :::
 
-Lines 2–10 track the `r sum(crime_unmapped$crime_count)` unmapped crimes (`Stanley Park` 10, `Musqueam` 2) separately from the `r count_label(sum(crime_counts$crime_count))` mapped across 22 local areas. `relationship = "one-to-one"` catches any duplicate name.
-
-::: notes
-- The second half of Run 1's `prepare-crime` and its `join-crime-boundaries` chunk, verbatim.
-- Notice Musqueam fell from 3 rows in the raw file to 2 after dropping collisions (one of its 3 rows was a collision).
-- Notice there is no spatial geoprocessing here: just a plain table join by name onto `local_areas`.
+::: small
+The same two layers as the housing map: areas first (lines 6–8), points over them (lines 9–10). The agent said what the map leaves out in the comments, and again on the map itself.
 :::
 
----
-
-```{r}
-#| label: crime-period-and-map
-#| fig-width: 9.2
-#| fig-height: 4.9
-#| out-width: "100%"
-#| fig-alt: "Choropleth map of Vancouver's 22 local areas coloured by reported crimes from Jan 1 to Mar 6, 2026 using Jenks breaks: Downtown stands out in dark red (1,916), Strathcona, West End, and Mount Pleasant in orange-red, and west-side neighbourhoods in pale yellow."
-# Run 1's date label and chunk `map-crime-counts`, verbatim.
-crime_period <- crime |>
-  summarize(
-    first_date = min(make_date(YEAR, MONTH, DAY)),
-    last_date = max(make_date(YEAR, MONTH, DAY))
-  )
-
-period_label <- str_c(
-  month(crime_period$first_date, label = TRUE), " ",
-  day(crime_period$first_date), ", ",
-  year(crime_period$first_date),
-  " to ",
-  month(crime_period$last_date, label = TRUE), " ",
-  day(crime_period$last_date), ", ",
-  year(crime_period$last_date)
-)
-
-tm_shape(crime_map_data) +
-  tm_polygons(
-    fill = "crime_count",
-    fill.scale = tm_scale_intervals(style = "jenks", values = "brewer.yl_or_rd"),
-    fill.legend = tm_legend(title = "Reported crimes"),
-    col = "white"
-  ) +
-  tm_title(str_c("Reported crimes by neighbourhood, ", period_label, " (partial period)")) +
-  tm_layout(frame = FALSE)
-```
-
 ::: notes
-- Run 1's chunk `map-crime-counts`, verbatim.
-- Mapped total: `r count_label(sum(crime_counts$crime_count))` crimes (`r period_label`). Top four neighbourhoods: Downtown (1,916, 34%), Strathcona (511), West End (455), Mount Pleasant (426)—59% of the city. Lowest: Arbutus Ridge (28). Not mapped: Stanley Park (10) and Musqueam (2).
-- Run 2 used `style = "quantile"` (5 equal-count bins), which put Downtown (1,916) in the same dark-red top bin as neighbourhoods around 340–511. Both runs flagged the choice of breaks in their review notes.
+- Run 2's chunk `map-crime-points`, verbatim. The map is on the next slide.
+- The map draws `r count_label(sum(!st_is_empty(crime_sf)))` of the `r count_label(nrow(crime_sf))` incidents. The agent wrote: "Maps of `crime_sf` will show no violent crime."
+- On stacking, run 2 wrote: "Incidents on the same hundred block are drawn on top of each other; 7XX W Georgia St alone has 180." Run 1 counted 3,107 distinct points for the 5,383 located incidents.
+- Both runs found 10 points in Stanley Park, outside every local area. Run 2 widened the map so they are not cut off (`bbox =` on line 6).
+- Run 1 drew the same two layers with the same colour and a title built from the dates in the file.
 :::
 
-## Check the agent's choices: four open-data traps
+## Check the map: what it leaves out
 
 ```{r}
 #| label: vpd-checks
 #| include: false
-n_zero_xy <- sum(crime_incidents$X == 0)
+crime_points <- filter(crime_sf, !st_is_empty(crime_sf))
+n_no_point <- sum(st_is_empty(crime_sf))
+n_collisions_mapped <- sum(str_detect(crime_points$type, "^Vehicle Collision"))
+n_distinct_spots <- nrow(distinct(as_tibble(st_coordinates(crime_points))))
+n_outside_areas <- sum(lengths(st_intersects(crime_points, local_areas)) == 0)
 ```
 
 ::: {.small .compact}
-1. **Partial period & non-crime rows:** The file runs only from **Jan 1 to Mar 6, 2026**, and mixes **213 vehicle collisions** into the crime table. Always check date ranges and categories before counting.
-2. **Privacy masking (`X = Y = 0`):** All **`r n_zero_xy`** violent offences (`Offence Against a Person` + `Homicide`) have `X = Y = 0` and `"OFFSET TO PROTECT PRIVACY"`. Joining by `NEIGHBOURHOOD` kept them—mapping individual points (deck 07) silently drops 100% of violent crime.
-3. **Check the file, not just the PDF:** VPD's PDF (p. 4) says collisions and bike thefts have *"no neighbourhood information"*—yet every row in the 2026 CSV has one. Page 3 says *"latitude and longitude"* while page 6 says *"UTM Zone 10"*.
-4. **Counts ≠ risk:** Downtown's 1,916 incidents mix residents with commuters and shoppers; VPD records *reported* founded incidents ("All Offence"), not all crime and not StatCan UCR.
+1. **Violent crime is missing:** all **`r n_no_point`** violent offences (`Offence Against a Person` + `Homicide`) have no point, so the map shows none of them. Their rows are still in `crime_sf`, each with VPD's `neighbourhood` label.
+2. **Not all of it is crime:** the map includes **`r n_collisions_mapped` vehicle collisions**, and the file covers only **Jan 1 to Mar 6, 2026**. It holds *reported* incidents that police confirmed, not all crime.
+3. **Dots stack:** each incident is placed at its hundred block, so the **`r count_label(nrow(crime_points))`** mapped incidents sit on only **`r count_label(n_distinct_spots)`** spots. One dot can be many crimes.
+4. **Edges:** **`r n_outside_areas`** points in Stanley Park fall outside every local area. VPD's names differ too: it calls Downtown "Central Business District".
+:::
+
+::: {.key-point}
+A map shows only the rows that have a location. Say what it leaves out, on the map and in the text, as the agent did.
 :::
 
 ::: notes
-- One more check from Run 2: comparing the geolocated `X, Y` points against CoV's local area polygons confirms **99.2%** of `Central Business District` points land inside CoV's `Downtown` polygon (and 97.6% match overall across all 22 areas, with 123 offset points landing across a border).
+- Each dot is a row of `crime_sf` with coordinates, so R can also ask which local area each dot falls in. Deck 07 does that with a spatial join.
+- Counting crimes by local area raises a choice the map hides: count the points (which loses violent crime) or VPD's `neighbourhood` label (which keeps it). VPD's [district and neighbourhood map](https://vpd.ca/wp-content/uploads/2026/02/district-map-1.pdf) uses the City's local area boundaries, plus Stanley Park and a Musqueam area cut out of Dunbar-Southlands, so the label can be counted by local area.
+- Point 3 is from the agents' replies: run 2 found 180 incidents at 7XX W Georgia St; run 1 counted the distinct spots.
+- VPD's PDF (p. 4) says collisions and bike thefts have "no neighbourhood information", yet every row in the 2026 CSV has one. Check the file, not just the PDF.
 - Another trap documented on page 5 of the VPD PDF: `X NK_LOC ST` is VPD's default address for incidents with an unknown location, geolocated to `312 Main Street` (the old VPD headquarters).
 - Also note from the crime example presentation (`example_vancouver_crime.html`): VPD's multi-year `crimedata_csv_all_years.zip` snapshot was missing the entire year 2022—always count rows by year before plotting trends!
 :::
@@ -560,7 +725,8 @@ Unlike tables or polygons, **rasters** store values in a pixel grid—either **c
 #| fig-height: 3.4
 #| out-width: "82%"
 #| fig-alt: "30-metre Copernicus digital elevation model of Vancouver: pale yellow near sea level along the Fraser River and False Creek, rising to over 150 metres at Queen Elizabeth Park in dark brown."
-dem_city <- mask(crop(dem_ref, vect(local_areas)), vect(local_areas))
+la_dem <- vect(st_transform(local_areas, crs(dem_ref)))
+dem_city <- mask(crop(dem_ref, la_dem), la_dem)
 tm_shape(dem_city) +
   tm_raster(
     col.scale = tm_scale_continuous(values = "brewer.yl_or_br"),
@@ -583,7 +749,8 @@ tm_shape(dem_city) +
 #| fig-height: 3.4
 #| out-width: "82%"
 #| fig-alt: "10-metre ESA WorldCover 2021 satellite land cover raster of Vancouver: dark green tree cover on the west side, red built-up land downtown and in east Vancouver, and blue coastal water."
-lc_city <- mask(crop(lc_ref, vect(local_areas)), vect(local_areas))
+la_lc <- vect(st_transform(local_areas, crs(lc_ref)))
+lc_city <- mask(crop(lc_ref, la_lc), la_lc)
 levels(lc_city) <- data.frame(
   value = c(10, 30, 40, 50, 60, 80, 90),
   label = c("Tree cover", "Grassland", "Cropland", "Built-up", "Bare", "Water", "Wetland")
@@ -722,7 +889,7 @@ With statistical agencies, the main traps are denominators, weights, and periods
 :::
 
 ::: fragment
-Today we surveyed what open data exists and joined VPD crimes by **neighbourhood name**. Next class (**deck 07**), we open up `sf`, coordinate systems, geoprocessing (spatial joins, buffers, distances), and raster extraction—so you can combine any layers by **location**.
+Today we surveyed what open data exists and mapped VPD crimes as **points**. Next class (**deck 07**), we open up `sf`, coordinate systems, geoprocessing (spatial joins, buffers, distances), and raster extraction—so you can combine any layers by **location**.
 :::
 
 ::: notes

@@ -79,7 +79,7 @@ Every map layer in R is either **vector** (discrete shapes) or **raster** (a gri
 :::
 
 ::: notes
-- In deck 06 we mapped Vancouver zoning and joined VPD crimes by neighbourhood name. This deck opens up how spatial data works so you can join by **location**, measure **distances** and **areas**, and combine vectors with **rasters**.
+- In deck 06 an agent turned VPD crimes into points and mapped them over local areas. This deck opens up how that works so you can join by **location**, measure **distances** and **areas**, and combine vectors with **rasters**.
 - Note on packages: `sf`, `tmap`, and `VancouvR` are in the deck 01 install list; `terra` and `exactextractr` are on CRAN for rasters (your agent can install them in the Console when needed).
 :::
 
@@ -252,10 +252,10 @@ vpd_sample <- vpd_ref |> filter(X != 0) |> slice_head(n = 1)
 ```
 
 1. **Swapped coordinates:** `st_as_sf(coords = c("lat", "lon"), crs = 4326)` puts `x = 49.2` and `y = -123.1` (an impossible latitude)—**without throwing an error**. `coords` is always `c(x, y)` = **longitude first, latitude second**.
-2. **Wrong declared CRS (VPD from deck 06):** VPD's PDF says *"latitude and longitude"* on page 3 and *"UTM Zone 10"* on page 6. An `X` of **`r count_label(vpd_sample$X)`** cannot be a longitude—those are metres (`crs = 26910`).
+2. **Wrong declared CRS (VPD from deck 06, where the agent chose `crs = 26910`):** VPD's PDF says *"latitude and longitude"* on page 3 and *"UTM Zone 10"* on page 6. An `X` of **`r count_label(vpd_sample$X)`** cannot be a longitude—those are metres (`crs = 26910`).
 
 ::: {.warning}
-In VPD's 2026 file, **`r vpd_zero_n` rows** have `X = 0, Y = 0` (`Offence Against a Person` and `Homicide`). Dropping `X == 0` to map points silently removes **100% of violent crime**—always state what was dropped.
+In VPD's 2026 file, **`r vpd_zero_n` rows** have `X = 0, Y = 0` (`Offence Against a Person` and `Homicide`). In deck 06 the agent gave them empty points, so the map left out **100% of violent crime**—always state what was left out.
 :::
 
 ::: notes
@@ -326,7 +326,7 @@ Without a city, "1000 Main St" matched Dallas, Texas, with a score of 100. Alway
 :::
 
 ::: notes
-- We already saw `st_intersection()` and `st_area()` in deck 06 when the agent clipped Vancouver zoning to `local-area-boundary`.
+- Deck 06 mapped VPD crimes over local areas. Point-in-polygon is the next step: which local area is each crime in?
 - Below we test an agent on point-in-polygon (floodplain) and buffers/distances (SkyTrain), then turn to rasters.
 :::
 
@@ -385,7 +385,7 @@ Two agencies rarely draw the same neighbourhood boundaries. Match points to area
 
 ::: notes
 - A join by name does worse than the map suggests. Only `r nrow(name_match)` of BC Assessment's `r nrow(bca_names)` neighbourhood names in the City match a local area name, so `r count_label(nrow(no_area))` of `r count_label(nrow(van_2025_all))` sales in 2025 would get no area. An `anti_join()` by name lists the unmatched rows (deck 14).
-- Remember deck 06's exception: for VPD crime, joining by name was forced because 496 violent crimes had `X = Y = 0`. When points have valid coordinates, spatial joins avoid silent boundary mismatches like Kerrisdale.
+- Remember deck 06: 496 violent crimes had `X = Y = 0`, so a join by location cannot place them; only VPD's neighbourhood label can. When points have valid coordinates, spatial joins avoid silent boundary mismatches like Kerrisdale.
 :::
 
 ---
@@ -1075,7 +1075,7 @@ Pick **one** exercise, prompt your agent, and check its denominator and CRS:
 ## Six checks for every spatial analysis
 
 ::: {.small .compact}
-1. **Map new points before analysing them.** Catches swapped `c("lat", "lon")`, wrong declared CRS (like VPD's UTM `X, Y`), and stray polygons (like Stanley Park + Burrard Inlet in deck 06).
+1. **Map new points before analysing them.** Catches swapped `c("lat", "lon")`, wrong declared CRS (like VPD's UTM `X, Y`), and points outside every polygon (like the Stanley Park crimes in deck 06).
 2. **Project to metres before measuring.** Use `EPSG:26910` (UTM 10N) in BC before `st_buffer()`, `st_distance()`, or `st_area()`.
 3. **Compare row counts after every spatial join.** Overlapping polygons (floodplain) or buffers (SkyTrain) silently duplicate rows—dissolve with `st_union()`, or use `st_filter()` / `st_is_within_distance()`.
 4. **Watch the edges.** Municipal open data stops at the city line (Burnaby/Richmond stations missing; Stanley Park outside the 22 local areas).
