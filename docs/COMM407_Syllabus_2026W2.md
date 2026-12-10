@@ -205,3 +205,41 @@ All materials of this course (course handouts, lecture slides, assessments, cour
 ## Acknowledgement
 
 UBC's Point Grey Campus is located on the traditional, ancestral, and unceded territory of the xʷməθkʷəy̓əm (Musqueam) people, who for millennia have passed on their culture, history, and traditions from one generation to the next on this site.
+
+{{< pagebreak >}}
+
+## Course schedule
+
+This schedule is tentative and subject to change with class consultation.
+
+| Class | Topic | Due |
+|------|----------------|----------|
+| Tue, Jan 5 | 01: Set up R, Positron, and a coding agent | |
+| Thu, Jan 7 | 02: A sample analysis in Quarto | |
+| Tue, Jan 12 | 03: Working with AI | |
+| Thu, Jan 14 | 04: Canadian Census | Sun, Jan 17: DataCamp 1 |
+| Tue, Jan 19 | 05: StatCan and CMHC data | |
+| Thu, Jan 21 | 06: Open data | |
+| Tue, Jan 26 | 07: Spatial data and geoprocessing | |
+| Thu, Jan 28 | 08: Research questions | Fri, Jan 29: register your pair. Sun, Jan 31: DataCamp 2 |
+| Tue, Feb 2 | 09: Regression and omitted variables | |
+| Thu, Feb 4 | 10: Difference in differences | Fri, Feb 5: register your question, with one figure |
+| Tue, Feb 9 | 11: Discontinuities and instruments | Week of Feb 8: 15-minute pair meetings with the instructor |
+| Thu, Feb 11 | 12: A strategy for your project | Sun, Feb 14: DataCamp 3 |
+| Tue, Feb 16 | No class (midterm break) | |
+| Thu, Feb 18 | No class (midterm break) | |
+| Tue, Feb 23 | 13: Traps in one table | |
+| Thu, Feb 25 | 14: Traps across tables | |
+| Tue, Mar 2 | No class (midterm exam at 7 pm) | Midterm exam, 7 pm |
+| Thu, Mar 4 | 15: ggplot2 | |
+| Tue, Mar 9 | Papers: difference in differences. Asquith, Mast and Reed (2023); Ries and Somerville (2010) | |
+| Thu, Mar 11 | 16: Maps with tmap | Sun, Mar 14: DataCamp 4 |
+| Tue, Mar 16 | Papers: a boundary and a theory. Larsen, Lee and Lee (2026); Lee (2010) | |
+| Thu, Mar 18 | 17: Functions and loops | |
+| Tue, Mar 23 | No class (in place of the pair meetings in the week of Feb 8) | |
+| Thu, Mar 25 | No class (in place of the pair meetings in the week of Feb 8) | Thu, Mar 25, 11:59 pm: research project slides and code |
+| Tue, Mar 30 | Research project presentations, day 1 | |
+| Thu, Apr 1 | Research project presentations, day 2 | |
+| Tue, Apr 6 | Research project presentations, day 3 | |
+| Thu, Apr 8 | Research project presentations, day 4 | |
+| Apr 16–27 | Final exam period | Final exam (date TBA) |
