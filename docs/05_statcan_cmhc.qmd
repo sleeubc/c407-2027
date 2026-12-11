@@ -4,6 +4,8 @@ subtitle: "New house prices, housing starts, and rents"
 author: "Sanghoon Lee"
 date: today
 date-format: "D MMMM YYYY"
+params:
+  answers: true
 format:
   revealjs:
     theme: [simple, c407_revealjs.scss]
@@ -973,6 +975,181 @@ What changed between 2024 and 2025? Ask AI what period each number covers.
 - New residents per completed home: about `r round(growth_to(2023) / completed_in(2023), 1)` in 2023, `r round(growth_to(2025) / completed_in(2025), 1)` in 2025.
 :::
 
+## Housing numbers in the news
+
+```{r}
+#| label: news-data
+#| include: false
+scss_van <- function(series, dimension) {
+  cmhc::get_cmhc("Scss", series, dimension, "Historical Time Periods", geo_uid = "59933")
+}
+unabsorbed <- scss_van("Unabsorbed Inventory", "Dwelling Type") |>
+  transmute(date = Date, type = as.character(`Dwelling Type`), units = Value)
+# Homes completed for owners in the 12 months to each date. The absorption survey
+# leaves out rental and co-op buildings, so their completions are left out here.
+owner_completions <- scss_van("Completions", "Intended Market") |>
+  filter(`Intended Market` %in% c("Homeowner", "Condo")) |>
+  summarise(completed = sum(Value), .by = Date) |>
+  arrange(Date) |>
+  mutate(completed_12 = cumsum(completed) - lag(cumsum(completed), 12))
+unsold_all <- unabsorbed |>
+  filter(type == "All") |>
+  inner_join(owner_completions, by = c("date" = "Date")) |>
+  mutate(share = units / completed_12)
+rec <- slice_max(unsold_all, units, n = 1, with_ties = FALSE)
+before_2025 <- filter(unsold_all, date < as.Date("2025-01-01"))
+old_peak <- slice_max(before_2025, units, n = 1, with_ties = FALSE)
+old_share_peak <- slice_max(before_2025, share, n = 1, with_ties = FALSE)
+stopifnot(rec$units > 2300, rec$units < 22000)  # "nearest to 7,000" in the answer
+stopifnot(rec$share > old_share_peak$share)     # "also a record" in the answer
+apartments_unsold <- function(d) {
+  unabsorbed$units[unabsorbed$type == "Apartment" & unabsorbed$date == as.Date(d)]
+}
+condos_building <- scss_van("Under Construction", "Intended Market") |>
+  filter(`Intended Market` == "Condo", Date == rec$date) |>
+  pull(Value)
+# The 12 months to the record month, for the check in the notes.
+year_before <- rec$date %m-% months(12)
+absorbed_12 <- scss_van("Absorbed Units", "Dwelling Type") |>
+  filter(`Dwelling Type` == "All", Date > year_before, Date <= rec$date) |>
+  pull(Value) |>
+  sum()
+unsold_change <- rec$units - unsold_all$units[unsold_all$date == year_before]
+# City of Vancouver (GeoUID 5915022), October 2026, to set beside the asking rent
+# that Rentals.ca reported for Vancouver in November 2026.
+city_rental <- function(series) {
+  cmhc::get_cmhc("Rms", series, "Bedroom Type", "Historical Time Periods", geo_uid = "5915022") |>
+    filter(`Bedroom Type` == "Total", Date == as.Date("2026-10-01")) |>
+    pull(Value)
+}
+city_rent <- city_rental("Average Rent")
+city_rent_change <- city_rental("Average Rent Change")
+```
+
+::: smaller
+| Measures | In the headline | Published by | Download? |
+|:-------------|:------------------------------------------|:--------------------------|:-------------------|
+| New supply | Starts, under construction, unsold homes | CMHC, monthly | Yes: `cmhc` |
+| Rental market | Vacancy rate, average rent | CMHC, each fall | Yes: `cmhc` |
+|  | Asking rents | Rentals.ca, monthly | No |
+| New-home prices | Price indexes for new houses and new condos | StatCan | Yes: `cansim` |
+| Resale market | Sales, listings, benchmark price | CREA and local boards, monthly | Price index only |
+| Pre-sales | Launches, sales, unsold units | Rennie, MLA Canada | No |
+| Demand | Population growth, non-permanent residents | StatCan | Yes: `cansim` |
+| Borrowing | Interest and mortgage rates, household debt | Bank of Canada, StatCan | Yes: `cansim` |
+:::
+
+::: {.key-point}
+Resale, pre-sale, and asking rents come from industry reports, not public data.
+:::
+
+::: notes
+- Most housing headlines repeat a regular release from one of a few publishers. Ask students which of these they have seen in a headline this month. The table is a map of who publishes what, not a list to memorize.
+- Rentals.ca writes its monthly rent report with Urbanation. Rennie and MLA Canada market pre-sale condos and publish reports on that market. The New Housing Price Index is monthly and the condo index quarterly. Population estimates are quarterly for provinces and annual for CMAs.
+- Industry numbers can be quoted but not rebuilt: the listings and sales behind them are not public.
+- "Unsold homes" are completed new homes without a buyer. CMHC calls them unabsorbed inventory, and the next two slides use it.
+- StatCan tables, all current on 2026-12-11: starts at annual rates 34-10-0156; absorptions and unabsorbed inventory 34-10-0149; building permits 34-10-0292; the New Condominium Apartment Price Index 18-10-0273 (quarterly, nine CMAs, 2017 = 100); the Bank rate and mortgage rates 10-10-0122; CMHC's 5-year mortgage rate 34-10-0145; household debt as a share of disposable income 38-10-0235.
+- The Bank rate in table 10-10-0122 is the Bank of Canada's policy rate plus 0.25 percentage points.
+- Statistics Canada has no resale price index. Its Residential Property Price Index, which included resales in six CMAs, ended with the fourth quarter of 2021 (table 18-10-0169, archived).
+- CREA is the Canadian Real Estate Association. Its national release comes mid-month, with a "Download HPI Data" link to an Excel file of its price index. Greater Vancouver REALTORS (GVR) reports in the first days of each month.
+- GVR's "Metro Vancouver" is the board's own area. It includes Whistler, Squamish, and the Sunshine Coast, and leaves out Surrey and Langley, which belong to the Fraser Valley board. It is not the Vancouver CMA.
+:::
+
+## Similar names, different counts
+
+::: smaller
+| In the news | Its near twin | What differs |
+|:-----------------------------|:-----------------------------|:--------------------------------------|
+| "Over 14,000 new condos unsold in Metro Vancouver" (Rennie, June 2026) | CMHC unabsorbed apartments, Vancouver CMA, June 2026: **`r count_label(apartments_unsold("2026-06-01"))`** | Rennie counts every unsold unit in a project, built or not. CMHC counts completed units only |
+| Asking rent in Vancouver: **$2,700**, down 2.9% in a year (Rentals.ca, November 2026) | CMHC average rent in Vancouver: **`r dollars(city_rent)`**, up `r city_rent_change`% (October 2026) | Asking rents are for vacant units of any type. CMHC averages all purpose-built units, most with sitting tenants |
+| Sales-to-**new**-listings ratio: 48.7% (CREA, Canada, October 2026) | Sales-to-**active**-listings ratio: 12.4% (GVR, November 2026) | Homes listed that month, or all homes for sale. CREA calls 45% to 65% balanced. GVR expects prices to fall below 12% |
+| Benchmark price | Average price | The benchmark is the estimated price of a typical home. The average moves with the mix of homes sold |
+:::
+
+::: {.key-point}
+Before comparing two numbers, ask what each one counts.
+:::
+
+::: notes
+- Row 1: the headline is from Daily Hive, 2 November 2026, reporting Rennie's Fall 2026 report: more than 14,000 unsold at the end of June 2026, 15% in projects not yet under construction and 56%, nearly 8,000, under construction. That leaves about 4,000 completed, close to CMHC's count.
+- Row 2: from the Rentals.ca and Urbanation report for November 2026, published 7 December 2026. It uses asking rents for vacant units, including condos, houses, and basement suites, and lists Vancouver apart from Burnaby and Surrey. CMHC's figure is for the City of Vancouver, `geo_uid = "5915022"`. Its change compares the same buildings in both years.
+- Row 2 is not a contradiction. Most tenants in the CMHC average stayed in their units, where rent increases are capped. A new tenant pays the asking rent.
+- Row 3: both ratios divide the month's sales by listings, so they are easy to mix up. GVR's November 2026 release (2 December 2026): 1,741 sales, 14,639 active listings, and 3,627 new listings. It says prices come under downward pressure when the ratio stays below 12%, and upward pressure when it passes 20% for several months. CREA's figures are from its release of 17 November 2026.
+- Row 4: GVR's composite benchmark was $1,055,300 in November 2026. Its report defines the benchmark as the "estimated sale price of a benchmark property", a typical property in each market. If more detached homes sell one month, the average price rises even when no home is worth more.
+- Starts are another pair: the monthly headline is an annual rate, as on the slide near the end.
+:::
+
+## Try it: are unsold new homes at a record?
+
+**Data:** CMHC's Starts and Completions Survey, Vancouver CMA, monthly since 1990. **Unabsorbed inventory** is the number of new homes that are completed but not yet sold.
+
+1. **Predict:** the region has about `r round(max(van_population$population) / 1e6, 1)` million people. Are there about 700, 7,000, or 70,000 unsold new homes? Is that the most since 1990?
+2. **Prompt:** ask your agent to download the series by dwelling type and draw a line chart.
+3. **Audit:** which new homes does the count leave out?
+4. **Explain:** a count has no scale. Is it also a record as a share of the homes completed for owners in a year?
+
+::: notes
+- This is the four-step pattern used from deck 09 on: predict, prompt, audit, explain. The prediction comes before any code runs.
+- Students write their own prompts. In `cmhc` the series is `get_cmhc("Scss", "Unabsorbed Inventory", "Dwelling Type", "Historical Time Periods", geo_uid = "59933")`.
+- For step 4, the agent needs completions by intended market from the same survey.
+:::
+
+## Answer
+
+```{r include=params$answers}
+#| label: try-unabsorbed
+#| fig-width: 9
+#| fig-height: 2.9
+#| out-width: "88%"
+unsold_lines <- unabsorbed |>
+  filter(type %in% c("All", "Apartment")) |>
+  mutate(series = if_else(type == "All", "All new homes", "Apartments"))
+ggplot(unsold_lines, aes(x = date, y = units, colour = series)) +
+  geom_line(linewidth = 0.7) +
+  geom_text(data = slice_max(unsold_lines, date, by = series), aes(label = series),
+            hjust = 0, nudge_x = 150, size = 3.6, colour = "grey20") +
+  scale_colour_manual(values = c("All new homes" = "#257de0", "Apartments" = "#f47230"),
+                      guide = "none") +
+  scale_x_date(breaks = seq(as.Date("1990-01-01"), as.Date("2025-01-01"), by = "5 years"),
+               date_labels = "%Y", expand = expansion(mult = c(0.01, 0.16))) +
+  scale_y_continuous(labels = scales::label_comma(), limits = c(0, NA)) +
+  labs(title = "Completed and unsold new homes, Vancouver CMA", x = NULL, y = NULL,
+       caption = "Source: CMHC Starts and Completions Survey, via the cmhc package.") +
+  theme_minimal() +
+  theme(panel.grid.minor = element_blank())
+```
+
+::: small
+- **Nearest to 7,000, and a record:** `r count_label(rec$units)` in `r format(rec$date, "%B %Y")`, `r pct(apartments_unsold(rec$date) / rec$units)` of them apartments. Before 2025 the highest count was `r count_label(old_peak$units)`, in `r format(old_peak$date, "%B %Y")`.
+- **Left out:** rental buildings, and every home not yet completed. `r count_label(condos_building)` condo units were under construction that month, sold or not.
+- **Also a record next to completions:** the count equals `r pct(rec$share)` of the homes completed for owners in the previous 12 months. Before 2025 the highest was `r pct(old_share_peak$share)`, in `r format(old_share_peak$date, "%B %Y")`.
+:::
+
+::: notes
+- CMHC's [methodology page](https://www.cmhc-schl.gc.ca/professionals/housing-markets-data-and-research/housing-research/surveys/methods/methodologies-starts-completions-market-absorption-survey): "An unabsorbed unit is a housing unit that has been completed but not yet sold." The absorption survey covers only buildings intended for the homeownership or condominium market. A unit counts as sold when a buyer has signed a binding contract with a non-refundable deposit.
+- A home sold before completion counts as absorbed in the month its building is completed. So the count says nothing about unsold units in buildings under construction, which is where the "14,000" on the earlier slide comes from.
+- A check that the count is what it says: in the 12 months to `r format(rec$date, "%B %Y")`, `r count_label(rec$completed_12)` homes were completed for owners and `r count_label(absorbed_12)` were absorbed, a gap of `r count_label(rec$completed_12 - absorbed_12)`. The count rose by `r count_label(unsold_change)`. With rental completions included, the sum does not work.
+- Some agents will divide the count by monthly absorptions and call it months of supply. That understates the time to sell, because absorptions include homes sold before completion.
+- The composition changed. In `r format(old_peak$date, "%B %Y")`, `r pct(apartments_unsold(old_peak$date) / old_peak$units)` of the unsold homes were apartments.
+- Statistics Canada republishes the series in table 34-10-0149.
+:::
+
+## Try it: check a headline
+
+Pick one number from a housing story published in the past month.
+
+1. **Predict:** who published the number: Statistics Canada, CMHC, or an industry group?
+2. **Prompt:** ask your agent to find the original release and, if the data can be downloaded, to reproduce the number.
+3. **Audit:** which place, period, and homes does the number cover? Does the story say?
+4. **Explain:** in one sentence, what does the number leave out?
+
+::: notes
+- Do this in pairs, and have two or three pairs report.
+- A worked example is row 1 of the earlier slide. The number is Rennie's, for the end of June 2026, and it cannot be downloaded. The nearest published series is CMHC's unabsorbed apartments, which leaves out every unit not yet completed.
+- When a number cannot be reproduced, the answer is the nearest published series and how it differs.
+- Common finds: a story gives a monthly change without saying whether it is seasonally adjusted, or uses "Vancouver" for the city, the real estate board's area, and the CMA.
+:::
+
 ## What each source counts
 
 ::: smaller
@@ -1003,6 +1180,7 @@ An agent can find and download a table. Whether the table counts what your quest
 | New homes started or completed, by type or intended market | **CMHC** Starts and Completions Survey |
 | Rents and vacancies in purpose-built rentals, by area | **CMHC** Rental Market Survey |
 | Characteristics of people and households, by small area | **Census** (deck 04) |
+| Resale activity: sales, listings, benchmark prices | **CREA** and the local real estate board's monthly reports |
 :::
 
 Pick the source whose unit, place, and period match your question. Then let the AI find the table, and check what it counts.
