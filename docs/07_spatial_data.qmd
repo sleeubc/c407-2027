@@ -625,6 +625,81 @@ north_van <- condos_dist |>
   filter(juris_label == "City of North Vancouver")
 ```
 
+## Check: distance to the nearest station, by municipality
+
+```{r}
+#| label: condo-distance-histogram
+#| fig-width: 11
+#| fig-height: 4.4
+#| out-width: "100%"
+#| fig-alt: "Stacked histogram of 2025 Metro Vancouver condo sales by straight-line distance to the nearest SkyTrain station, on a log scale from 0.03 to 31 km, coloured by municipality. Sales within 1 km come mostly from Surrey, Vancouver, Burnaby, Richmond and Coquitlam; sales more than 5 km away come mostly from the Township of Langley, Surrey, the District of North Vancouver and other outer municipalities. A grey band marks the 1 to 5 km sales left out of the comparison."
+# Name the five municipalities with the most sales within 1 km and the three
+# with the most beyond 5 km; the rest are "Other".
+near_top <- condos_dist |>
+  filter(dist_km <= 1) |>
+  count(juris_label, sort = TRUE) |>
+  slice_head(n = 5)
+far_top <- condos_dist |>
+  filter(dist_km > 5) |>
+  count(juris_label, sort = TRUE) |>
+  slice_head(n = 3)
+shown_munis <- union(near_top$juris_label, far_top$juris_label)
+
+# Order the named municipalities from nearest to farthest (median distance)
+muni_levels <- condos_dist |>
+  filter(juris_label %in% shown_munis) |>
+  summarize(median_km = median(dist_km), .by = juris_label) |>
+  arrange(median_km) |>
+  pull(juris_label)
+
+distance_by_muni <- condos_dist |>
+  mutate(
+    municipality = if_else(juris_label %in% shown_munis, juris_label, "Other"),
+    municipality = factor(municipality, levels = c(muni_levels, "Other"))
+  )
+n_other_munis <- n_distinct(condos_dist$juris_label) - length(shown_munis)
+
+muni_colours <- c(
+  c("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2")[seq_along(muni_levels)],
+  "#b8b8b8"
+)
+names(muni_colours) <- c(muni_levels, "Other")
+
+ggplot(distance_by_muni, aes(x = dist_km, fill = municipality)) +
+  annotate("rect", xmin = 1, xmax = 5, ymin = -Inf, ymax = Inf, fill = "grey93") +
+  # Equal-width bins on the log scale, with edges at exactly 1 km and 5 km
+  geom_histogram(
+    binwidth = log10(5) / 7, boundary = 0,
+    colour = "white", linewidth = 0.3,
+    position = position_stack(reverse = TRUE)
+  ) +
+  geom_vline(xintercept = c(1, 5), linetype = "dashed", colour = "grey35") +
+  annotate(
+    "text", x = c(0.25, sqrt(5), 12), y = Inf, vjust = 1.6, size = 5,
+    label = c("Within 1 km", "Left out", "More than 5 km")
+  ) +
+  scale_x_log10(
+    breaks = c(0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20),
+    labels = c("0.05", "0.1", "0.2", "0.5", "1", "2", "5", "10", "20")
+  ) +
+  scale_y_continuous(labels = scales::label_comma(), expand = expansion(mult = c(0, 0.12))) +
+  scale_fill_manual(values = muni_colours, name = NULL) +
+  labs(x = "Straight-line distance to the nearest SkyTrain station (km, log scale)", y = "Condo sales") +
+  theme_minimal(base_size = 15) +
+  theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank())
+```
+
+::: small
+The near and far groups come from different municipalities.
+:::
+
+::: notes
+- This chart is ours, not the agent's: a stacked histogram of the agent's `condos_dist`, with `fill = municipality`. The code is hidden.
+- The distance axis is a log scale. Half the sales are within `r round(median(condos_dist$dist_km), 1)` km of a station and the farthest is `r round(max(condos_dist$dist_km))` km away, so on an ordinary scale the far group would be a flat line. The bins are equal widths on the log scale, with edges at exactly 1 km and 5 km.
+- The colours name the five municipalities with the most sales within 1 km and the three with the most beyond 5 km (Surrey is in both); the other `r n_other_munis` are "Other". The legend runs from nearest to farthest median distance.
+- Ask students what a comparison within one municipality would look like, and which municipalities have sales on both sides of the grey band.
+:::
+
 ---
 
 ```{r}

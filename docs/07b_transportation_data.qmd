@@ -81,6 +81,9 @@ closures <- read_rds("data/drivebc_closures.rds")
 notices <- read_rds("data/drivebc_events_lower_mainland.rds")
 crashes <- read_rds("data/icbc_crashes.rds") |> filter(metro_vancouver)
 vehicles <- read_rds("data/icbc_vehicle_population.rds") |> filter(region == "Lower Mainland")
+modo <- read_rds("data/modo_locations.rds") |> filter(region == "Lower Mainland")
+modo_cars <- read_rds("data/modo_cars.rds") |> semi_join(st_drop_geometry(modo), by = "location_id")
+modo_history <- read_rds("data/modo_location_history.rds") |> filter(region %in% "Lower Mainland")
 # Bike-share trips: 9.4 million rows. Keep the columns the slides use, and trips
 # of a minute or more, the definition that reproduces Mobi's published counts.
 mobi <- read_rds("data/mobi_trips.rds") |>
@@ -109,7 +112,7 @@ Transportation data can measure five different things. Each has a different row.
 | **Travel time**: how long a trip takes | A home location and a destination | A routing engine; Statistics Canada access measures |
 | **How people travel** | A person, or a pair of municipalities | Census microdata and flow tables |
 | **Use**: how many people ride | A station or route in a year | TransLink ridership |
-| **Roads, cars, and bikes** | A count site on a day, a crash, a meter, a trip | Province, ICBC, City of Vancouver, Mobi |
+| **Roads, cars, and bikes** | A count site on a day, a crash, a meter, a shared car, a trip | Province, ICBC, City of Vancouver, Modo, Mobi |
 :::
 
 ::: notes
@@ -355,14 +358,27 @@ Leaving home between 8 and 9 am on a weekday, how many minutes to Waterfront Sta
 #| fig-height: 5
 #| out-width: "100%"
 #| fig-alt: "Map of Metro Vancouver dissemination areas shaded by transit minutes to Waterfront Station. Downtown and the areas along the SkyTrain lines are darkest, under 30 minutes; the North Shore near the SeaBus is also dark; Langley, Maple Ridge and south Surrey are palest, over 90 minutes."
-# One scale for the Waterfront and UBC Sauder maps, so they can be compared
+# One scale for the Waterfront and UBC Sauder maps, so they can be compared.
+# Areas where nobody lives (parks, the airport, industrial land) are kept apart
+# from areas whose residents have no trip.
 minute_breaks <- c(0, 15, 30, 45, 60, 90, 120, 180)
 minute_labels <- c("Under 15", "15 to 29", "30 to 44", "45 to 59", "60 to 89", "90 to 119", "120 or more")
-tm_shape(times_da, bbox = wide_box) +
-  tm_polygons(fill = "transit_min_waterfront", col = NULL,
-              fill.scale = tm_scale_intervals(breaks = minute_breaks, values = "-brewer.yl_gn_bu",
-                                              labels = minute_labels, label.na = "No trip or no residents"),
-              fill.legend = tm_legend("Minutes to Waterfront", position = tm_pos_in("left", "bottom"))) +
+minute_levels <- c(minute_labels, "No trip found", "No residents")
+minute_colours <- setNames(c(rev(RColorBrewer::brewer.pal(7, "YlGnBu")), "grey40", "grey86"), minute_levels)
+minute_map <- function(areas, column, title) {
+  areas <- areas |>
+    mutate(class = case_when(
+      n_blocks == 0 ~ "No residents",
+      is.na(.data[[column]]) ~ "No trip found",
+      .default = as.character(cut(.data[[column]], minute_breaks, labels = minute_labels,
+                                  right = FALSE, include.lowest = TRUE))),
+      class = factor(class, levels = minute_levels))
+  tm_shape(areas, bbox = wide_box) +
+    tm_polygons(fill = "class", col = NULL,
+                fill.scale = tm_scale_categorical(values = minute_colours, levels.drop = FALSE),
+                fill.legend = tm_legend(title, position = tm_pos_in("left", "bottom")))
+}
+minute_map(times_da, "transit_min_waterfront", "Minutes to Waterfront") +
   tm_shape(skytrain) + tm_lines(col = "white", lwd = 1.6) +
   tm_layout(frame = FALSE, legend.text.size = 0.8, legend.title.size = 0.95, bg.color = "grey97")
 ```
@@ -383,6 +399,7 @@ White lines are SkyTrain. The dark patch on the North Shore is the SeaBus.
 
 ::: notes
 - Each dissemination area shows the population-weighted mean of its blocks.
+- Pale grey areas have no residents: Pacific Spirit Park between Dunbar and UBC, the airport, the North Shore watersheds, industrial land. Dark grey areas have residents and no trip under three hours.
 - The `r count_label(sum(no_time$Population))` people with no trip are mostly in rural Langley Township and Maple Ridge, and on Bowen Island, whose ferry is not in TransLink's feed.
 - Downtown is one destination. For jobs elsewhere, such as at UBC or in Surrey, the map would look different.
 :::
@@ -409,11 +426,7 @@ sauder_point <- st_sf(name = "UBC Sauder",
 #| fig-height: 5
 #| out-width: "100%"
 #| fig-alt: "Map of Metro Vancouver dissemination areas shaded by transit minutes to UBC Sauder for someone leaving home between 9 and 10 am. The UBC campus and Point Grey are darkest; times rise to the east, and most of Surrey, Coquitlam, Langley and Maple Ridge are 120 minutes or more."
-tm_shape(sauder_da, bbox = wide_box) +
-  tm_polygons(fill = "transit_min_sauder", col = NULL,
-              fill.scale = tm_scale_intervals(breaks = minute_breaks, values = "-brewer.yl_gn_bu",
-                                              labels = minute_labels, label.na = "No trip or no residents"),
-              fill.legend = tm_legend("Minutes to UBC Sauder", position = tm_pos_in("left", "bottom"))) +
+minute_map(sauder_da, "transit_min_sauder", "Minutes to UBC Sauder") +
   tm_shape(skytrain) + tm_lines(col = "white", lwd = 1.6) +
   tm_shape(sauder_point) + tm_dots(fill = "#c9283e", size = 0.7) +
   tm_layout(frame = FALSE, legend.text.size = 0.8, legend.title.size = 0.95, bg.color = "grey97")
@@ -463,11 +476,7 @@ leave_mean <- pop_mean(to_sauder$leave_by_min_sauder, to_sauder$Population)
 #| fig-height: 5
 #| out-width: "100%"
 #| fig-alt: "Map of Metro Vancouver dissemination areas shaded by the minutes before 9 am at which a resident must leave home to reach UBC Sauder by transit. The UBC campus and Point Grey are darkest, under 30 minutes. The west side of Vancouver is 30 to 59 minutes. East Vancouver, Burnaby and Richmond are 60 to 119, and most of Surrey, Coquitlam, Langley and Maple Ridge are 120 or more."
-tm_shape(sauder_da, bbox = wide_box) +
-  tm_polygons(fill = "leave_by_min_sauder", col = NULL,
-              fill.scale = tm_scale_intervals(breaks = minute_breaks, values = "-brewer.yl_gn_bu",
-                                              labels = minute_labels, label.na = "No trip or no residents"),
-              fill.legend = tm_legend("Minutes before 9 am", position = tm_pos_in("left", "bottom"))) +
+minute_map(sauder_da, "leave_by_min_sauder", "Minutes before 9 am") +
   tm_shape(skytrain) + tm_lines(col = "white", lwd = 1.6) +
   tm_shape(sauder_point) + tm_dots(fill = "#c9283e", size = 0.7) +
   tm_layout(frame = FALSE, legend.text.size = 0.8, legend.title.size = 0.95, bg.color = "grey97")
@@ -685,7 +694,7 @@ tm_shape(access_da, bbox = wide_box) +
               fill.scale = tm_scale_intervals(breaks = c(0, 0.05, 0.1, 0.2, 0.3, 0.7), values = "brewer.yl_gn_bu",
                                               labels = c("Under 0.05", "0.05 to 0.10", "0.10 to 0.20",
                                                          "0.20 to 0.30", "0.30 or more"),
-                                              label.na = "No population"),
+                                              label.na = "No residents", value.na = "grey86"),
               fill.legend = tm_legend("Access to jobs by transit", position = tm_pos_in("left", "bottom"))) +
   tm_shape(skytrain) + tm_lines(col = "white", lwd = 1.6) +
   tm_layout(frame = FALSE, legend.text.size = 0.8, legend.title.size = 0.95, bg.color = "grey97")
@@ -1595,6 +1604,72 @@ ICBC also counts insured vehicles every year, by municipality and by the first t
 - For a project, vehicles per household by postal-code area is a measure of how much a neighbourhood depends on cars.
 :::
 
+## Car share: one of two operators publishes its cars
+
+```{r}
+#| label: modo-numbers
+#| include: false
+# Cars by census municipality. Modo's own `city` column splits UBC from the
+# rest of its census area, so the census boundaries are used here.
+modo_munis <- st_join(modo, select(munis, muni = name, households)) |>
+  st_drop_geometry() |>
+  summarize(locations = n(), cars = sum(cars), households = first(households), .by = muni) |>
+  mutate(per_1000 = 1000 * cars / households)
+modo_van <- filter(modo_munis, muni == "Vancouver (CY)")
+modo_surrey <- filter(modo_munis, muni == "Surrey (CY)")
+modo_copies <- count(modo_history, snapshot, name = "locations")
+modo_first <- slice_min(modo_copies, snapshot)
+modo_peak <- slice_max(modo_copies, locations)
+# Map frame: every location except the two at ferry terminals (Tsawwassen
+# and Horseshoe Bay), which would double the height of the map
+modo_ferry <- str_detect(modo$location, "Ferry")
+modo_box <- st_bbox(st_buffer(st_transform(modo[!modo_ferry, ], 26910), 1500))
+```
+
+:::: columns
+::: {.column width="58%"}
+```{r}
+#| label: modo-map
+#| fig-width: 7
+#| fig-height: 4.4
+#| out-width: "100%"
+#| fig-alt: "Map of Metro Vancouver with a dot at each Modo car-share location. Dots are dense across the northern half of the City of Vancouver and thinner in its south. Outside the city they follow the SkyTrain lines through Burnaby to New Westminster and Coquitlam, with small groups in North Vancouver, Richmond, central Surrey and at UBC."
+tm_shape(munis, bbox = modo_box) +
+  tm_polygons(fill = "grey96", col = "grey75", lwd = 0.5) +
+  tm_shape(skytrain) + tm_lines(col = "grey45", lwd = 1.2) +
+  tm_shape(modo) +
+  tm_dots(fill = "#0b6b8a", fill_alpha = 0.6, size = 0.3) +
+  tm_layout(frame = FALSE)
+```
+:::
+
+::: {.column width="40%"}
+::: small
+Modo, a car-share co-operative, publishes its fleet: **`r nrow(modo_cars)` cars** at **`r nrow(modo)` locations** in the Lower Mainland.
+
+- A row is a car: its make, its fuel, and the location it returns to. There are no trips.
+- The City of Vancouver has **`r formatC(modo_van$per_1000, format = "f", digits = 1)`** Modo cars per 1,000 households; Surrey has `r formatC(modo_surrey$per_1000, format = "f", digits = 1)`.
+- The feed has no dates. Copies saved by the Wayback Machine show `r modo_first$locations` locations in `r format(modo_first$snapshot, "%B %Y")`.
+
+Evo, the other operator, publishes nothing. Its cars have no fixed location.
+:::
+:::
+::::
+
+::: notes
+- Draft question for a tested prompt: "Which Metro Vancouver municipalities have the most shared cars per household?"
+- Source: Modo's public API, `https://bookit.modo.coop/api/v2/car_list` and `.../location_list`, read on 11 December 2026. No key is needed. Course files `data/modo_locations.rds` and `data/modo_cars.rds`, built by `tools/build_modo.R`; columns and known problems are in `data/modo_notes.md`.
+- Modo calls the API open data but states no licence, so the files are not in the student folder. A student project reads the API directly: two requests.
+- `r sum(modo$cars == 0)` of the `r nrow(modo)` locations have no car today. The `r sum(modo_ferry)` locations at the Tsawwassen and Horseshoe Bay ferry terminals are beyond the frame. Most locations have one car, and `r sum(modo$cars >= 2)` have two or more. The feed also has Victoria, Kelowna, Nanaimo and Squamish, which are not shown.
+- `r share_label(modo_van$cars / sum(modo_munis$cars))` of the Lower Mainland cars are in the City of Vancouver. `r share_label(mean(modo_cars$fuel_type == "Electric"))` of the cars are electric and `r share_label(mean(modo_cars$fuel_type == "Hybrid"))` hybrid.
+- Compare with the last slide: the City of Vancouver has about `r count_label(round(1000 * cars_per$per_household[cars_per$municipality == "Vancouver"], -1))` personal vehicles per 1,000 households and under 2 Modo cars. Shared cars are few; the question for a project is what happens near one.
+- History: `data/modo_location_history.rds` has `r nrow(modo_copies) - 1` saved copies of the location list, from `r format(min(modo_copies$snapshot), "%B %Y")` to `r format(sort(modo_copies$snapshot, decreasing = TRUE)[2], "%B %Y")`, plus today's. The column `first_seen` in the locations file is the earliest copy that lists a location, so an opening date is known only to within the gap between two copies, which is up to `r round(max(as.numeric(diff(modo_copies$snapshot))) / 30.44)` months. The list peaked at `r modo_peak$locations` Lower Mainland locations in `r format(modo_peak$snapshot, "%B %Y")` and has `r nrow(modo)` today: locations close as well as open.
+- Evo (BCAA) has no public feed, and the City of Vancouver's open data portal has no car-share dataset. Its app shows each free car's position; the service behind the app is private and needs keys taken from the app, so we did not use it.
+- A trap for an agent: `https://evo.ca/api/Cars.aspx`, Evo's old web address for car positions, still answers. It returns the same 250 made-up records every time, with Brooklyn street names at Vancouver coordinates. The Wayback Machine has one real copy, from January 2016, with 246 cars.
+- A 2019 UBC Sustainability Scholars report (Sharma, "One-way carsharing as a first and last mile solution for transit") analysed Evo trips, working with TransLink and Evo staff. That is the route to Evo data: a partnership.
+- Not checked: the City of Vancouver's 2024 Transportation Snapshot is quoted as reporting 3,148 Evo and Modo vehicles and more than 5 million car-share trips in 2024. The City's site refuses scripted requests, so the PDF was not opened.
+:::
+
 # Cycling: bike share and counters {style="box-sizing: border-box;"}
 
 ## Bike share: one row per trip
@@ -1804,13 +1879,14 @@ Counting began on 16 June, four weeks before the lane opened, and late July is t
 
 ## Data that exist but are not public
 
-::: {style="font-size: 0.59em"}
+::: {style="font-size: 0.56em"}
 | Source | What it adds | How researchers get it |
 |:---|:---|:---|
 | Census master file, in a Statistics Canada Research Data Centre | Each worker's workplace coded to the block; duration in minutes; 1981 to 2021 | An approved research project |
 | Custom census tabulation | Flows between census tracts, by mode | 2006 and 2011: UBC Library's Abacus. Later years: a paid order |
 | DMTI CanMap RouteLogistics | Road networks built for routing: 1996, and 2005 to 2014 | UBC Library's Abacus, UBC licence |
 | TransLink Compass card records | Every tap in and out | No stated process; a partnership or a freedom-of-information request |
+| Evo car-share records | Every trip; where each free car is parked | No stated process; a 2019 UBC report had trips through TransLink |
 | TransLink Regional Transportation Model | Travel times between 1,700 zones, by mode | From a TransLink contact; needs licensed software |
 | TELUS Data for Good; Advan through Dewey | Movement between areas, and visits to businesses, from mobile phones | Application (TELUS); university subscription (Dewey) |
 | Google and HERE routing services | Driving times with traffic | Paid by the request; Google forbids storing results |
@@ -1835,7 +1911,7 @@ We found no open source of driving speeds on Vancouver streets. Public data desc
 
 ## What each source counts—and leaves out
 
-::: {style="font-size: 0.66em"}
+::: {style="font-size: 0.63em"}
 | Data | Counts | Watch for |
 |:---|:---|:---|
 | **Schedule feed** | Scheduled departures at each stop on one weekday | The plan, not the day; this season's network only |
@@ -1845,6 +1921,7 @@ We found no open source of driving speeds on Vancouver streets. Public data desc
 | **Highway counts and closures** | Vehicles past a point each day; closure notices with their times | Provincial highways only; missing months; "closed" is read from text |
 | **Parking meters** | The posted rate at each meter today | A price, not how full the block is; no history |
 | **ICBC crashes and vehicles** | Crashes reported to the insurer, by place and month; insured vehicles by municipality and year | 2021 to 2025 only; no dates; pickups are "commercial" |
+| **Car share** | Modo's cars today, and the location each returns to | One of two operators; no trips; no opening dates |
 | **Bike share and bike counters** | Every Mobi trip since 2017; bicycles per day at four counters, 2009 to 2012 | The central city only; counts after March 2012 are published separately |
 :::
 
@@ -1863,7 +1940,7 @@ We found no open source of driving speeds on Vancouver streets. Public data desc
 | Where a municipality's workers come from | **Census flow table** |
 | How busy a station or route is, and at what hour | **TransLink ridership** |
 | Car traffic or closures on a bridge or highway | **Provincial count stations**; **DriveBC notices** |
-| Road safety, or car ownership, by place | **ICBC** crashes and vehicle counts |
+| Road safety, car ownership, or shared cars, by place | **ICBC** crashes and vehicle counts; **Modo** locations |
 | Cycling | **Mobi** trips; City of Vancouver **bike counts** |
 | The effect of a new line, a toll, or a rule | The **dates table**: check that the data cover both sides |
 :::

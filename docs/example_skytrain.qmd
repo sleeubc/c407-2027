@@ -54,10 +54,9 @@ rezoning <- decimal_date(ymd("2018-05-01"))
 #| include: false
 # The four Canada Line stations (opened August 2009) on residential streets;
 # the downtown stations replaced existing transit, so they are left out
-new_stations <- c("King Edward", "Oakridge - 41st Avenue",
-                  "Langara - 49th Avenue", "Marine Drive")
-stations <- get_cov_data("rapid-transit-stations") |>
-  st_as_sf() |>
+new_stations <- c("King Edward Station", "Oakridge-41st Avenue Station",
+                  "Langara-49th Avenue Station", "Marine Drive Station")
+stations <- read_rds("data/skytrain_stations.rds") |>
   filter(station %in% new_stations) |>
   st_transform(26910)
 stopifnot(nrow(stations) == 4)
@@ -144,10 +143,10 @@ Speaker 1 presents slides 2–5; Speaker 2 presents slides 6–10. About 30 seco
 areas <- get_cov_data("local-area-boundary") |> st_as_sf() |> st_transform(26910)
 zone_near <- st_union(st_buffer(stations, 800))
 zone_far <- st_union(st_buffer(stations, 2000))
-stations$label <- c("King Edward" = "King Edward",
-                    "Oakridge - 41st Avenue" = "Oakridge–41st",
-                    "Langara - 49th Avenue" = "Langara–49th",
-                    "Marine Drive" = "Marine Drive")[stations$station]
+stations$label <- c("King Edward Station" = "King Edward",
+                    "Oakridge-41st Avenue Station" = "Oakridge–41st",
+                    "Langara-49th Avenue Station" = "Langara–49th",
+                    "Marine Drive Station" = "Marine Drive")[stations$station]
 
 # Labels sit 900 m east of each station, just outside its 800 m circle
 labels <- stations |> mutate(geometry = st_geometry(stations) + c(900, 0)) |>
@@ -175,7 +174,7 @@ tm_shape(areas, bbox = map_box) +
 ::::
 
 ::: footer
-City of Vancouver Open Data: rapid transit stations, local areas
+Stations: TransLink (course file `skytrain_stations.rds`). Local areas: City of Vancouver Open Data
 :::
 
 ::: {.notes}
@@ -365,7 +364,7 @@ About 30 seconds. End on the policy point, then stop and take questions.
 - Gibbons, S., and S. Machin (2005). "Valuing rail access using transport innovations." *Journal of Urban Economics* 57(1): 148–169.
 - McMillen, D. P., and J. McDonald (2004). "Reaction of house prices to a new rapid transit line: Chicago's Midway Line, 1983–1999." *Real Estate Economics* 32(3): 463–486.
 - City of Vancouver (2018). *Cambie Corridor Plan*, approved by Council on 1 May 2018.
-- Data: BC Assessment sales (course file `bca265.rds`); City of Vancouver Open Data.
+- Data: BC Assessment sales (course file `bca265.rds`); TransLink SkyTrain stations (course file `skytrain_stations.rds`); City of Vancouver Open Data (local areas).
 
 ## Backup: Decision log
 

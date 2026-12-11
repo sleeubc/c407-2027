@@ -38,7 +38,6 @@ knitr::opts_chunk$set(comment = NA)
 suppressPackageStartupMessages({
   library(tidyverse)
   library(sf)
-  library(VancouvR)
   library(fixest)
   library(modelsummary)
 })
@@ -50,10 +49,9 @@ suppressPackageStartupMessages({
 # The same sample as the example presentation "Did the Canada Line raise house
 # prices?": single-family sales in the City of Vancouver within 2 km of the
 # four Canada Line stations on residential streets. "Near" is within 800 m.
-new_stations <- c("King Edward", "Oakridge - 41st Avenue",
-                  "Langara - 49th Avenue", "Marine Drive")
-stations <- get_cov_data("rapid-transit-stations") |>
-  st_as_sf() |>
+new_stations <- c("King Edward Station", "Oakridge-41st Avenue Station",
+                  "Langara-49th Avenue Station", "Marine Drive Station")
+stations <- read_rds("data/skytrain_stations.rds") |>
   filter(station %in% new_stations) |>
   st_transform(26910)
 stopifnot(nrow(stations) == 4)
@@ -263,7 +261,7 @@ modelsummary(
 
 ## Try it: change the "after" years
 
-**Sample:** single-family sales in the City of Vancouver, 2000–2025, with a price over $100,000, within 2 km of King Edward, Oakridge–41st Avenue, Langara–49th Avenue, or Marine Drive station. **Near** is within 800 m. Station points: the City's `rapid-transit-stations` open data.
+**Sample:** single-family sales in the City of Vancouver, 2000–2025, with a price over $100,000, within 2 km of King Edward, Oakridge–41st Avenue, Langara–49th Avenue, or Marine Drive station. **Near** is within 800 m. Station points: `data/skytrain_stations.rds`.
 **Model:** `feols(log(price) ~ near * post)`, with 2000–2004 as "before".
 
 1. **Predict:** with 2010–2014 as "after", the estimate is about `r pct(coef(did)[["nearTRUE:postTRUE"]])`%. With 2016–2019 as "after", will it be higher, lower, or the same?
