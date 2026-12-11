@@ -1,0 +1,1708 @@
+---
+title: "Transportation data"
+subtitle: "Service, travel time, commuting, ridership, roads, and cycling"
+author: "Sanghoon Lee"
+date: today
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [simple, c407_revealjs.scss]
+    slide-number: c/t
+    transition: fade
+    background-transition: fade
+    center: false
+    width: 1280
+    height: 720
+    margin: 0.08
+    navigation-mode: linear
+    controls: true
+    progress: true
+    history: false
+    hash: true
+    link-external-newwindow: true
+    include-after-body: c407_table_scroll.html
+execute:
+  echo: false
+  error: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(sf)
+library(tmap)
+tmap_mode("plot")
+source("docs/c407_preview.R")
+knitr::opts_chunk$set(fig.width = 7, fig.height = 4.2, dpi = 150, fig.align = "center")
+count_label <- scales::label_number(accuracy = 1, big.mark = ",")
+share_label <- scales::label_percent(accuracy = 1)
+share_label1 <- scales::label_percent(accuracy = 0.1)
+```
+
+```{r}
+#| label: source-data
+#| include: false
+# Every file is in the project-root data/ folder. tools/build_*.R rebuilds each
+# one; the notes file beside each dataset describes its columns.
+stations <- read_rds("data/skytrain_stations.rds")
+skytrain <- read_rds("data/skytrain_lines.rds")
+munis <- cancensus::get_census("CA21", regions = list(CMA = "59933"), level = "CSD",
+                               geo_format = "sf", quiet = TRUE) |>
+  select(GeoUID, name, population = Population, households = Households)
+
+feed <- read_rds("data/transit_feed_summary.rds")
+stops <- read_rds("data/transit_stop_service.rds")
+flows <- read_rds("data/commute_flows_bc_2021.rds")
+pumf21 <- read_rds("data/2021_census_pumf_ind.rds") |>
+  filter(CMA == "Vancouver") |>
+  select(WEIGHT, MODE, PWDUR, POWST, DIST, PWLEAVE, PWOCC)
+pumf16 <- read_rds("data/2016_census_pumf_ind.rds") |>
+  filter(CMA == "Vancouver") |>
+  select(WEIGHT, MODE, PWDUR, POWST)
+# Map frame for the travel-time maps: the SkyTrain network plus 9 km, widened
+# to the west so that the legend sits over the Strait of Georgia
+wide_box <- st_bbox(st_buffer(st_transform(stations, 26910), 9000))
+wide_box["xmin"] <- wide_box["xmin"] - 13000
+times_blocks <- read_rds("data/transit_times_blocks.rds")
+times_da <- read_rds("data/transit_times_da.rds")
+access_blocks <- read_rds("data/spatial_access_blocks_vancouver.rds")
+access_da <- read_rds("data/spatial_access_da_vancouver.rds")
+boardings <- read_rds("data/translink_station_boardings.rds")
+hourly <- read_rds("data/translink_station_hourly.rds")
+bus_routes <- read_rds("data/translink_route_boardings.rds")
+bridges <- read_rds("data/tradas_daily.rds")
+meters <- read_rds("data/cov_parking_meters_2026-12-11.rds")
+crashes <- read_rds("data/icbc_crashes.rds") |> filter(metro_vancouver)
+vehicles <- read_rds("data/icbc_vehicle_population.rds") |> filter(region == "Lower Mainland")
+# Bike-share trips: 9.4 million rows. Keep the columns the slides use, and trips
+# of a minute or more, the definition that reproduces Mobi's published counts.
+mobi <- read_rds("data/mobi_trips.rds") |>
+  filter(!is.na(departure), duration_s >= 60) |>
+  select(departure, departure_station_id, electric, distance_m, duration_s)
+mobi_stations <- read_rds("data/mobi_stations.rds")
+bike_counts <- read_rds("data/cov_bike_counts.rds")
+
+# A plain base map of the region: municipalities in grey, SkyTrain on top
+base_map <- function(extent = munis) {
+  tm_shape(munis, bbox = st_bbox(extent)) +
+    tm_polygons(fill = "grey96", col = "grey75", lwd = 0.5)
+}
+```
+
+## Distance to a station is not access
+
+In deck 07 we measured transit access as the straight-line distance from a condo to the nearest SkyTrain station. The deck named the limit: a condo in North Vancouver can be within 5 km of a station that is across the water.
+
+Transportation data can measure five different things. Each has a different row.
+
+::: smaller
+| What it measures | One row is | Source in this deck |
+|:---|:---|:---|
+| **Service**: what is scheduled to run | A stop, with its departures | TransLink schedule feed |
+| **Travel time**: how long a trip takes | A home location and a destination | A routing engine; Statistics Canada access measures |
+| **How people travel** | A person, or a pair of municipalities | Census microdata and flow tables |
+| **Use**: how many people ride | A station or route in a year | TransLink ridership |
+| **Roads, cars, and bikes** | A count site on a day, a crash, a meter, a trip | Province, ICBC, City of Vancouver, Mobi |
+:::
+
+::: notes
+- This deck follows deck 07 because every section uses points, distances, or spatial joins.
+- Deck 04 already covered commuting mode by census tract from the Census Profile. This deck adds the microdata columns and the flow tables.
+- The agent-run slides ("We asked an agent") are not in this draft. They are added after the topics are chosen and each prompt has been tested twice.
+:::
+
+# Service: the schedule feed {style="box-sizing: border-box;"}
+
+## A schedule feed is a set of linked tables
+
+Transit agencies publish their timetable in one standard format, the General Transit Feed Specification (GTFS). It is the file behind trip planners such as Google Maps. TransLink's feed is a zip of text tables.
+
+::: smaller
+| Table | One row is | Rows |
+|:---|:---|---:|
+| `routes` | A route, such as the 99 B-Line or the Expo Line | `r count_label(feed$rows[["routes"]])` |
+| `trips` | One vehicle run along a route | `r count_label(feed$rows[["trips"]])` |
+| `stops` | A stop, platform, station, or entrance | `r count_label(feed$rows[["stops"]])` |
+| `stop_times` | One vehicle at one stop at one time | `r count_label(feed$rows[["stop_times"]])` |
+| `calendar` | The days of the week a service runs | |
+:::
+
+This feed covers `r format(feed$feed_start, "%e %B %Y")` to `r format(feed$feed_end, "%e %B %Y")`. It is the schedule for one season, as planned.
+
+::: notes
+- The stored copy is `data/translink_gtfs_2026-09-07.zip` at the project root. The SkyTrain station and line files that students already use were built from it.
+- Reading the feed takes several joins (routes to trips to stop times to stops), which is why the course ships finished files.
+- Source: TransLink, GTFS static data, <https://www.translink.ca/about-us/doing-business-with-translink/app-developer-resources/gtfs/gtfs-data>.
+:::
+
+## Which stops have a bus or train every ten minutes?
+
+```{r}
+#| label: stop-bands
+#| include: false
+band_labels <- c("None", "Fewer than 2 an hour", "2 to 3 an hour", "4 to 5 an hour",
+                 "6 to 11 an hour", "12 or more an hour")
+stops <- stops |>
+  mutate(per_hour = departures_7to9 / 2,
+         band = cut(per_hour, c(-Inf, 0, 1.99, 3.99, 5.99, 11.99, Inf), labels = band_labels))
+band_counts <- stops |> st_drop_geometry() |> count(band) |> mutate(share = n / sum(n))
+band_share <- function(labels) sum(band_counts$share[band_counts$band %in% labels])
+band_colours <- c("grey70", "#fdd49e", "#fdbb84", "#fc8d59", "#d7301f", "#7f0000")
+```
+
+:::: columns
+::: {.column width="62%"}
+```{r}
+#| label: stop-frequency-map
+#| fig-width: 7.6
+#| fig-height: 5.2
+#| out-width: "100%"
+#| fig-alt: "Map of Metro Vancouver's transit stops coloured by scheduled departures per hour between 7 and 9 am on a weekday. Dark red stops, with 12 or more departures an hour, follow the SkyTrain lines and the main streets of Vancouver, Burnaby and central Surrey; pale stops with fewer than 4 an hour cover the suburbs."
+core <- munis |> filter(name %in% c("Vancouver (CY)", "Burnaby (CY)", "New Westminster (CY)",
+                                    "Richmond (CY)", "Surrey (CY)", "Coquitlam (CY)",
+                                    "North Vancouver (CY)"))
+base_map(core) +
+  tm_shape(arrange(stops, band)) +
+  tm_dots(fill = "band", size = 0.11,
+          fill.scale = tm_scale_categorical(values = band_colours),
+          fill.legend = tm_legend_hide()) +
+  # The map's dots are too small to read in a legend, so draw larger ones
+  tm_add_legend(type = "symbols", fill = band_colours, col = NA, size = 0.9, labels = band_labels,
+                title = "Departures, 7 to 9 am", position = tm_pos_in("left", "bottom")) +
+  tm_layout(frame = FALSE, legend.text.size = 0.9, legend.title.size = 1)
+```
+:::
+
+::: {.column width="36%"}
+::: small
+The feed lists **`r count_label(nrow(stops))` stops** where passengers board. On Tuesday, `r format(feed$service_date, "%e %B %Y")`, between 7 and 9 am:
+
+- **`r share_label(band_share(band_labels[5:6]))`** have a departure at least every ten minutes (6 or more an hour).
+- **`r share_label(band_share(band_labels[1:3]))`** have fewer than 4 an hour.
+- **`r count_label(band_counts$n[1])`** have none.
+
+A departure is one bus or train leaving the stop, on any route.
+:::
+:::
+::::
+
+::: notes
+- Draft question for a tested prompt: "Which transit stops in Metro Vancouver have a bus or train at least every ten minutes on a weekday morning?"
+- The map is zoomed to the centre of the region; the feed covers all of Metro Vancouver.
+- Departures at a stop served by several routes are added together. Six buses an hour on six different routes count the same as six on one route.
+:::
+
+## A stop on the map is not service
+
+:::: columns
+::: {.column width="56%"}
+```{r}
+#| label: stop-frequency-bars
+#| fig-width: 6.4
+#| fig-height: 4.4
+#| out-width: "100%"
+#| fig-alt: "Bar chart of the number of transit stops by scheduled departures per hour between 7 and 9 am. The largest groups are 2 to 3 an hour and 4 to 5 an hour; the smallest are none and 12 or more."
+ggplot(band_counts, aes(n, fct_rev(band), fill = band)) +
+  geom_col(show.legend = FALSE) +
+  geom_text(aes(label = count_label(n)), hjust = -0.15, size = 5) +
+  scale_fill_manual(values = band_colours) +
+  scale_x_continuous(labels = count_label, expand = expansion(mult = c(0, 0.15))) +
+  labs(x = "Stops", y = NULL, title = "Departures per hour, 7 to 9 am") +
+  theme_minimal(base_size = 16) +
+  theme(panel.grid.major.y = element_blank())
+```
+:::
+
+::: {.column width="42%"}
+::: small
+A count of stops near a home treats a stop with one bus an hour the same as a stop with a bus every three minutes.
+
+- The median stop has **`r median(stops$per_hour)` departures an hour**.
+- The busiest, `r stops$stop_name[which.max(stops$per_hour)]`, has **`r max(stops$per_hour)`**.
+- The median SkyTrain platform has **`r median(stops$per_hour[stops$mode == "SkyTrain"])`**.
+:::
+
+::: {.key-point}
+Measure service by departures, not by the number of stops or the distance to one.
+:::
+:::
+::::
+
+::: notes
+- Students who count "bus stops within 400 m" in a project should be asked how many buses stop there.
+- SkyTrain platforms: each direction at a station is its own stop in the feed.
+:::
+
+## What the feed covers, and what it leaves out
+
+1. **The plan, not what ran.** The feed is the schedule. Delays, cancelled trips, and crowding are not in it.
+2. **One season.** This feed runs from `r format(feed$feed_start, "%e %B %Y")` to `r format(feed$feed_end, "%e %B %Y")`. It says nothing about service in 2009 or 2019.
+3. **One day, chosen by us.** We counted Tuesday, `r format(feed$service_date, "%e %B")`. A Sunday gives different numbers.
+4. **Boarding, not stopping.** On that day `r count_label(feed$no_boarding_on_date)` of the `r count_label(feed$stop_times_on_date)` scheduled stops do not let passengers board: last stops and layover points. They are not counted.
+5. **Times run past midnight.** A trip that starts on Tuesday and ends at 1:30 am is recorded as `25:30:00`. On that day `r count_label(feed$after_midnight)` departures are at "hour" 24 or later, up to `r floor(feed$latest_time)`.
+6. **Platforms, not stations.** The `r nrow(stations)` SkyTrain stations appear as `r sum(stops$mode == "SkyTrain", na.rm = TRUE)` platform stops.
+
+::: notes
+- Point 4 came up while building the file: a layover point at Newton Exchange had the most "departures" in the region until stops without boarding were removed.
+- Point 5: software that reads the times as clock times fails or wraps them to the morning.
+- HandyDART, the door-to-door service booked in advance, is listed in the feed as a route with no fixed stops and is left out.
+:::
+
+## The course file: one row per stop
+
+```{r}
+#| label: stops-preview
+raw_preview(
+  stops |> select(stop_name, mode, routes, n_routes, departures_day, departures_7to9,
+                  departures_midday, departures_evening) |>
+    arrange(desc(departures_7to9)),
+  "Rows of the stop service file", n = 30
+)
+```
+
+::: tiny
+`data/transit_stop_service.rds`, built by `tools/build_stop_service.R`. Midday is 11 am to 1 pm; evening is 8 to 10 pm.
+:::
+
+::: notes
+- The file is an `sf` object of points in longitude and latitude, like the station file.
+- It is not yet in the student folder. If this section is kept, copy it to `distribution/c407/data/` with a notes file.
+:::
+
+## Past schedules: only if someone saved them
+
+TransLink publishes the current feed and replaces it every few weeks. Three archives keep old ones.
+
+::: {style="font-size: 0.7em"}
+| Archive | Earliest TransLink feed | Feeds kept |
+|:---|:---|---:|
+| [UBC Library, Abacus](https://abacus.library.ubc.ca) | 14 September 2015; routes and stops only for 9 March 2010 | 6, and the 2010 maps |
+| [Transitland](https://www.transit.land/feeds/f-c28-nstranslinkca) | Fetched 12 February 2016 (service from 4 January 2016) | 540 |
+| [Mobility Database](https://mobilitydatabase.org/feeds/gtfs/mdb-696) | 7 February 2024 | 104 |
+:::
+
+::: small
+- The 2015 and 2016 feeds predate the Evergreen Extension (December 2016) and the RapidBus lines (2020), so service before and after each can be compared.
+- No archived schedule reaches back to the Canada Line opening in 2009. The March 2010 files show where routes and stops were, not how often anything ran.
+:::
+
+::: {.key-point}
+A source that shows only today has a history only if someone kept copies. Save a dated copy of anything you may want to compare later.
+:::
+
+::: notes
+- Archive counts were read from the archive pages on 11 December 2026.
+- What actually ran is harder to recover than the schedule: TransLink's live vehicle feed needs a key, allows 1,000 requests a day, and has no archive.
+- Abacus, the UBC Library's data repository, holds "TransLink Transit GIS Data" for 14 September 2015, 15 July 2016, 21 April 2017, 9 August 2019, 14 June 2024 and 4 April 2025 (the feed's tables plus shapefiles, open data), and bus, SkyTrain, Canada Line and West Coast Express shapefiles for 9 March 2010 (UBC licence).
+- Not confirmed: whether old Transitland versions can be downloaded without an account.
+- The same rule applies to the City's parking meter rates and zoning layers (deck 06).
+:::
+
+# Travel time: routing {style="box-sizing: border-box;"}
+
+## A routing engine turns a schedule into minutes
+
+A routing engine is the software inside a trip planner. Given a street map and a schedule feed, it finds the fastest trip between two points: walk, wait, ride, transfer, walk.
+
+```{r}
+#| label: times-numbers
+#| include: false
+blocks <- times_blocks |> st_drop_geometry()
+total_pop <- sum(blocks$Population)
+pop_mean <- function(x, w = blocks$Population) weighted.mean(x, w, na.rm = TRUE)
+pop_within <- function(minutes) {
+  sum(blocks$Population[which(blocks$transit_min_waterfront <= minutes)]) / total_pop
+}
+no_time <- blocks |> filter(is.na(transit_min_waterfront))
+```
+
+We asked one question of it `r count_label(nrow(blocks))` times, once for every census block where someone lives:
+
+::: {.key-point}
+Leaving home between 8 and 9 am on a weekday, how many minutes to Waterfront Station by transit?
+:::
+
+::: smaller
+| Input | What we used |
+|:---|:---|
+| Schedule | TransLink's feed, for Tuesday, 20 October 2026 |
+| Streets and paths | OpenStreetMap, 10 December 2026 |
+| Homes | 2021 Census blocks, `r count_label(total_pop)` people |
+| Software | `r5r`, an R package for the open-source R5 routing engine |
+:::
+
+::: notes
+- Draft question for a tested prompt: "How long does it take to reach downtown Vancouver by transit from each neighbourhood in Metro Vancouver?" The answer here was computed in advance by `tools/build_transit_times.R`; it needs Java, a 1.2 GB download and several minutes of computing, so students use the finished files.
+- The time is the median over 60 departures, one each minute from 8:00 to 8:59. The files also hold the 25th and 75th percentiles.
+- Course files: `data/transit_times_blocks.rds` (points), `transit_times_da.rds` and `transit_times_ct.rds` (polygons with population-weighted means), described in `data/transit_times_notes.md`.
+- The same files hold the walking time to the nearest SkyTrain station, the straight-line distances, and a driving time with no traffic.
+:::
+
+## How long to downtown by transit at 8 am?
+
+:::: columns
+::: {.column width="63%"}
+```{r}
+#| label: times-map
+#| fig-width: 7.6
+#| fig-height: 5
+#| out-width: "100%"
+#| fig-alt: "Map of Metro Vancouver dissemination areas shaded by transit minutes to Waterfront Station. Downtown and the areas along the SkyTrain lines are darkest, under 30 minutes; the North Shore near the SeaBus is also dark; Langley, Maple Ridge and south Surrey are palest, over 90 minutes."
+minute_breaks <- c(0, 15, 30, 45, 60, 90, 180)
+minute_labels <- c("Under 15", "15 to 29", "30 to 44", "45 to 59", "60 to 89", "90 or more")
+tm_shape(times_da, bbox = wide_box) +
+  tm_polygons(fill = "transit_min_waterfront", col = NULL,
+              fill.scale = tm_scale_intervals(breaks = minute_breaks, values = "-brewer.yl_gn_bu",
+                                              labels = minute_labels, label.na = "No trip or no residents"),
+              fill.legend = tm_legend("Minutes to Waterfront", position = tm_pos_in("left", "bottom"))) +
+  tm_shape(skytrain) + tm_lines(col = "white", lwd = 1.6) +
+  tm_layout(frame = FALSE, legend.text.size = 0.8, legend.title.size = 0.95, bg.color = "grey97")
+```
+:::
+
+::: {.column width="35%"}
+::: small
+The average resident is **`r round(pop_mean(blocks$transit_min_waterfront))` minutes** from Waterfront Station.
+
+- **`r share_label(pop_within(30))`** of residents are within 30 minutes.
+- **`r share_label(pop_within(60))`** are within 60.
+- **`r share_label1(sum(no_time$Population) / total_pop)`** have no trip under three hours.
+
+White lines are SkyTrain. The dark patch on the North Shore is the SeaBus.
+:::
+:::
+::::
+
+::: notes
+- Each dissemination area shows the population-weighted mean of its blocks.
+- The `r count_label(sum(no_time$Population))` people with no trip are mostly in rural Langley Township and Maple Ridge, and on Bowen Island, whose ferry is not in TransLink's feed.
+- Downtown is one destination. For jobs elsewhere, such as at UBC or in Surrey, the map would look different.
+:::
+
+## Near a station is not near downtown
+
+```{r}
+#| label: near-station
+#| include: false
+near <- blocks |> filter(straight_km_station <= 0.8, !is.na(transit_min_waterfront))
+near_by_station <- near |>
+  summarize(minutes = weighted.mean(transit_min_waterfront, Population), people = sum(Population),
+            .by = nearest_station_straight)
+minutes_near <- function(x) round(near_by_station$minutes[near_by_station$nearest_station_straight == x])
+north_van <- blocks |> filter(municipality == "North Vancouver (CY)")
+north_van_fast <- north_van |> filter(transit_min_waterfront <= 30)
+near_slow <- near |> filter(transit_min_waterfront >= 60)
+scatter <- blocks |>
+  filter(!is.na(transit_min_waterfront)) |>
+  mutate(group = case_when(
+    municipality == "North Vancouver (CY)" ~ "City of North Vancouver",
+    straight_km_station <= 0.8 & transit_min_waterfront >= 60 ~ "Within 800 m of a station, 60 minutes or more",
+    .default = "Other blocks"),
+    group = factor(group, levels = c("Other blocks", "City of North Vancouver",
+                                     "Within 800 m of a station, 60 minutes or more")))
+```
+
+:::: columns
+::: {.column width="58%"}
+```{r}
+#| label: near-station-chart
+#| fig-width: 6.8
+#| fig-height: 4.7
+#| out-width: "100%"
+#| fig-alt: "Scatter plot of census blocks: straight-line distance to the nearest SkyTrain station against transit minutes to Waterfront. The cloud rises with distance but is wide. Blocks in the City of North Vancouver sit at 3.5 to 6 km from a station and 23 to 60 minutes; a group within 800 metres of a station takes 60 minutes or more."
+ggplot(arrange(scatter, group), aes(straight_km_station, transit_min_waterfront, colour = group)) +
+  geom_point(aes(size = group == "Other blocks"), alpha = 0.5) +
+  scale_size_manual(values = c(`TRUE` = 0.3, `FALSE` = 0.9), guide = "none") +
+  scale_colour_manual(values = c("grey72", "#c9283e", "#0b6b8a"), name = NULL) +
+  coord_cartesian(xlim = c(0, 12), ylim = c(0, 150)) +
+  scale_x_continuous(breaks = seq(0, 12, 2)) +
+  labs(x = "Straight-line distance to the nearest SkyTrain station (km)",
+       y = "Transit minutes to Waterfront") +
+  guides(colour = guide_legend(override.aes = list(size = 3, alpha = 1), ncol = 1)) +
+  theme_minimal(base_size = 15) +
+  theme(legend.position = "top", legend.justification = "left")
+```
+:::
+
+::: {.column width="40%"}
+::: small
+Each dot is a census block.
+
+- **Close, but far.** `r count_label(sum(near_slow$Population))` people live within 800 m of a station and 60 minutes or more from Waterfront. Around Burrard Station the trip averages `r minutes_near("Burrard Station")` minutes; around Lafarge Lake–Douglas, `r minutes_near("Lafarge Lake-Douglas Station")`.
+- **Far, but close.** No home in the City of North Vancouver is within `r floor(min(north_van$straight_km_station) * 10) / 10` km of a station. `r count_label(sum(north_van_fast$Population))` of its residents reach Waterfront in 30 minutes or less, by SeaBus.
+:::
+:::
+::::
+
+::: notes
+- This is deck 07's North Vancouver caveat, measured.
+- The blue blocks are along the Millennium Line in Coquitlam and Port Moody, with a few at the Surrey end of the Expo Line: `r near_slow |> count(municipality, wt = Population) |> arrange(desc(n)) |> mutate(t = paste0(municipality, " ", count_label(n))) |> pull(t) |> paste(collapse = ", ")`.
+- The chart is cut at 12 km and 150 minutes; `r count_label(sum(scatter$straight_km_station > 12 | scatter$transit_min_waterfront > 150))` blocks lie beyond.
+- Distance to a station measures access to the network. Time to a destination measures what the network is worth from there. A project should say which one its question needs.
+:::
+
+## Condos by a station: the price follows the minutes
+
+```{r}
+#| label: condo-times
+#| include: false
+# The same 2025 apartment-condo sales as deck 07 (act_use 30, the 28 Metro
+# Vancouver jurisdictions), with coordinates, a price above $100,000 and a
+# floor area. Each sale takes the travel time of the nearest block point.
+metro_juris <- c(200, 216, 220, 221, 224, 225, 236, 301, 305, 306, 311, 312, 316, 319,
+                 320, 321, 326, 328, 403, 501, 504, 537, 631, 736, 739, 743, 744, 745)
+condos <- read_rds("data/bca265.rds") |>
+  filter(year(sale_date) == 2025, act_use == 30, juris_id %in% metro_juris,
+         !is.na(lon), price > 100000, floorarea > 0) |>
+  st_as_sf(coords = c("lon", "lat"), crs = 4326) |>
+  st_transform(26910)
+block_points <- st_transform(times_blocks, 26910)
+nearest_block <- st_nearest_feature(condos, block_points)
+condos <- condos |>
+  st_drop_geometry() |>
+  mutate(minutes = block_points$transit_min_waterfront[nearest_block],
+         km_station = block_points$straight_km_station[nearest_block],
+         price_sqft = price / floorarea)
+band_labels_min <- c("Under 15", "15 to 29", "30 to 44", "45 to 59", "60 or more")
+condos_near <- condos |>
+  filter(km_station <= 0.8, !is.na(minutes)) |>
+  mutate(band = cut(minutes, c(0, 14, 29, 44, 59, Inf), labels = band_labels_min))
+condo_bands <- condos_near |>
+  summarize(sales = n(), price_sqft = median(price_sqft), year_built = median(year_built, na.rm = TRUE),
+            .by = band) |>
+  arrange(band)
+sqft_at <- function(b) scales::dollar(round(condo_bands$price_sqft[condo_bands$band == b]))
+```
+
+:::: columns
+::: {.column width="56%"}
+```{r}
+#| label: condo-times-chart
+#| fig-width: 6.6
+#| fig-height: 4.5
+#| out-width: "100%"
+#| fig-alt: "Bar chart of the median price per square foot of 2025 condo sales within 800 metres of a SkyTrain station, by transit minutes to Waterfront. The bars are level at about 1,050 to 1,110 dollars up to 44 minutes, then fall to about 900 at 45 to 59 minutes and about 800 at 60 minutes or more."
+ggplot(condo_bands, aes(band, price_sqft)) +
+  geom_col(fill = "#0b6b8a", width = 0.7) +
+  geom_text(aes(label = paste0(scales::dollar(round(price_sqft)), "\n", count_label(sales), " sales")),
+            vjust = -0.2, size = 4.4, lineheight = 0.95) +
+  scale_y_continuous(labels = scales::dollar, expand = expansion(mult = c(0, 0.2))) +
+  labs(x = "Transit minutes to Waterfront", y = "Median price per square foot") +
+  theme_minimal(base_size = 15) +
+  theme(panel.grid.major.x = element_blank())
+```
+:::
+
+::: {.column width="42%"}
+::: small
+`r count_label(nrow(condos_near))` condos sold in 2025 within 800 m of a SkyTrain station. By the distance measure they all have the same access.
+
+- 15 to 29 minutes from Waterfront: **`r sqft_at("15 to 29")`** a square foot.
+- 60 minutes or more: **`r sqft_at("60 or more")`**.
+:::
+
+::: {.key-point}
+This is a comparison, not an effect. Homes close to downtown differ in age, size, and neighbourhood too.
+:::
+:::
+::::
+
+::: notes
+- Draft question for a tested prompt: "Among condos near a SkyTrain station, do those with a shorter transit trip to downtown sell for more per square foot?"
+- The sales are the 2025 apartment condos from deck 07, here `r count_label(nrow(condos))` after dropping sales without coordinates, a floor area, or a price above $100,000. A sale gets the travel time of the nearest block point.
+- The first bar is lower than the second: under 15 minutes is downtown itself, where the buildings sold are older.
+- Median year built by band: `r paste0(condo_bands$band, " ", condo_bands$year_built, collapse = "; ")`. Many 2025 sales are new buildings, and the mix differs by band.
+- Decks 09 to 11 take this further: what would have to be held fixed for the gap to be the value of travel time?
+:::
+
+## What these minutes assume
+
+::: small
+1. **The plan.** Every bus and train is on time and has room; every transfer is made.
+2. **One hour.** The last morning West Coast Express leaves Port Haney at 7:44. From 8 am, a home beside that station is 119 minutes from Waterfront; the train takes 56.
+3. **Three rides at most.** Allowing more would shorten some trips from Langley and Maple Ridge.
+4. **Missing is not zero.** `r count_label(sum(no_time$Population))` people have no time. Bowen Island's ferry is not in TransLink's feed.
+5. **2021 people on a 2026 network.**
+:::
+
+::: {.key-point}
+The driving times in the same file have no traffic: `r round(pop_mean(blocks$car_freeflow_min_waterfront))` minutes on average, against `r round(pop_mean(blocks$transit_min_waterfront))` by transit. Do not compare the two.
+:::
+
+::: notes
+- One destination: downtown is not where every job is. The next slide's index covers all jobs.
+- Point 5: the population is the last census; the schedule is this autumn's. The Broadway Subway is not in it.
+- Point 2 was checked in the feed: westbound departures from Port Haney are at 5:44, 6:14, 6:44, 7:14 and 7:44, then 10:17.
+- Point 4: with five rides allowed, 106,448 people (4.1%) would save five minutes or more, most of them in Langley Township and Maple Ridge, and the average falls by 0.6 minutes.
+- Walking is at 3.6 km/h with no hills, so walks on the North Shore and Burnaby Mountain are longer than shown.
+- A few blocks have no time because OpenStreetMap marks their streets private. They are listed in `data/transit_times_notes.md`.
+:::
+
+## A ready-made alternative: Statistics Canada's access index
+
+```{r}
+#| label: access-numbers
+#| include: false
+access <- access_blocks |> filter(!is.na(population_2021), population_2021 > 0)
+access_zero <- access |> filter(transit_peak_employment == 0)
+access_muni <- access |>
+  filter(!is.na(transit_peak_employment)) |>
+  summarize(index = weighted.mean(transit_peak_employment, population_2021), .by = CSDNAME)
+index_of <- function(x) formatC(access_muni$index[access_muni$CSDNAME == x], format = "f", digits = 2)
+```
+
+:::: columns
+::: {.column width="60%"}
+```{r}
+#| label: access-map
+#| fig-width: 7.4
+#| fig-height: 4.9
+#| out-width: "100%"
+#| fig-alt: "Map of Metro Vancouver dissemination areas shaded by Statistics Canada's index of access to employment by transit at the morning peak. The index is highest in downtown Vancouver and along the SkyTrain lines and close to zero in the outer suburbs."
+tm_shape(access_da, bbox = wide_box) +
+  tm_polygons(fill = "transit_peak_employment", col = NULL,
+              fill.scale = tm_scale_intervals(breaks = c(0, 0.05, 0.1, 0.2, 0.3, 0.7), values = "brewer.yl_gn_bu",
+                                              labels = c("Under 0.05", "0.05 to 0.10", "0.10 to 0.20",
+                                                         "0.20 to 0.30", "0.30 or more"),
+                                              label.na = "No population"),
+              fill.legend = tm_legend("Access to jobs by transit", position = tm_pos_in("left", "bottom"))) +
+  tm_shape(skytrain) + tm_lines(col = "white", lwd = 1.6) +
+  tm_layout(frame = FALSE, legend.text.size = 0.8, legend.title.size = 0.95, bg.color = "grey97")
+```
+:::
+
+::: {.column width="38%"}
+::: small
+The Spatial Access Measures score every census block in Canada for access to jobs, schools, health care, groceries and more, by transit, on foot and by bicycle.
+
+- The jobs index counts jobs reachable within 90 minutes; nearer jobs count more.
+- It runs from 0 to 1 **across Canada**. The highest block in the Vancouver area scores `r formatC(max(access$transit_peak_employment, na.rm = TRUE), format = "f", digits = 2)`.
+- City of Vancouver residents average **`r index_of("Vancouver")`**; Surrey, **`r index_of("Surrey")`**.
+- **`r count_label(sum(access_zero$population_2021))`** people live in blocks that score 0.
+:::
+:::
+::::
+
+::: notes
+- Draft question for a tested prompt: "Where in Metro Vancouver can you reach the most jobs by transit?"
+- Source: Statistics Canada, Spatial Access Measures, catalogue 27-26-0001, 2024 version (released July 2025). Course files: `data/spatial_access_blocks_vancouver.rds` and `spatial_access_da_vancouver.rds`, built by `tools/build_spatial_access.R`.
+- An index of 0.2 has no unit. It ranks places; it cannot be read as minutes or as a number of jobs. Statistics Canada publishes only the index.
+- The 2022 and 2024 versions are scaled separately and should not be compared.
+- Against our own routing: the index covers all jobs, not only downtown, and comes ready to use. Ours is in minutes, for one destination, and can be rerun for another year's schedule.
+:::
+
+# How people travel: the census {style="box-sizing: border-box;"}
+
+## Three census products describe commuting
+
+::: smaller
+| Product | One row is | Commuting content | Smallest place |
+|:---|:---|:---|:---|
+| **Census Profile** (deck 04) | A place | Counts of commuters by main mode, duration, and time leaving | Dissemination area |
+| **Individual PUMF** (deck 04) | A person | Six columns: mode, duration, time leaving, distance, vehicle occupancy, place of work status | Metropolitan area |
+| **Commuting flow tables** | A pair of places | Commuters from a place of residence to a place of work | Municipality |
+:::
+
+All three come from the same question on the long-form census, asked of one household in four. They describe the trip to work only, for people who had a job in census week.
+
+::: notes
+- The PUMF columns are `MODE`, `PWDUR`, `PWLEAVE`, `DIST`, `PWOCC`, and `POWST`. They are in the 2016 and 2021 individual files and the 2021 hierarchical file in the course folder.
+- `data/census_pumf_notes.md` does not mention the commuting columns yet.
+- The Profile gives mode by small area; the PUMF gives mode by any personal characteristic (income, tenure, dwelling type) but only for the metropolitan area as a whole.
+:::
+
+## Microdata: how long is the commute, by mode?
+
+```{r}
+#| label: pumf-duration
+#| include: false
+duration_levels <- c("Less than 15 minutes", "Between 15 and 29 minutes", "Between 30 and 44 minutes",
+                     "Between 45 and 59 minutes", "60 minutes and over")
+duration_short <- c("Under 15", "15–29", "30–44", "45–59", "60+")
+mode_short <- c("Car, truck or van - as a driver" = "Car, as driver",
+                "Car, truck or van - as a passenger" = "Car, as passenger",
+                "Public transit" = "Public transit", "Walked" = "Walked", "Bicycle" = "Bicycle")
+commuters21 <- pumf21 |>
+  filter(MODE %in% names(mode_short), PWDUR %in% duration_levels) |>
+  mutate(mode = factor(mode_short[as.character(MODE)], levels = rev(unname(mode_short))),
+         duration = factor(PWDUR, levels = duration_levels, labels = duration_short))
+duration_by_mode <- commuters21 |>
+  count(mode, duration, wt = WEIGHT) |>
+  mutate(share = n / sum(n), .by = mode)
+long_share <- function(m) {
+  duration_by_mode |> filter(mode == m, duration %in% duration_short[4:5]) |> pull(share) |> sum()
+}
+```
+
+:::: columns
+::: {.column width="60%"}
+```{r}
+#| label: pumf-duration-chart
+#| fig-width: 7
+#| fig-height: 4.3
+#| out-width: "100%"
+#| fig-alt: "Stacked bar chart of commuting duration by main mode for Vancouver CMA commuters in 2021. Walkers and cyclists mostly take under 30 minutes; transit commuters have the largest share taking 45 minutes or more."
+ggplot(duration_by_mode, aes(share, mode, fill = fct_rev(duration))) +
+  geom_col() +
+  scale_x_continuous(labels = scales::label_percent()) +
+  scale_fill_brewer(palette = "YlGnBu", direction = -1, name = "Minutes",
+                    guide = guide_legend(reverse = TRUE)) +
+  labs(x = "Share of commuters", y = NULL) +
+  theme_minimal(base_size = 16) +
+  theme(legend.position = "top", panel.grid.major.y = element_blank())
+```
+:::
+
+::: {.column width="38%"}
+::: small
+Vancouver metropolitan area, 2021, weighted.
+
+- **`r share_label(long_share("Public transit"))`** of transit commuters take 45 minutes or more.
+- **`r share_label(long_share("Car, as driver"))`** of drivers do.
+
+Duration is recorded in five bands. The top band is "60 minutes and over", so an average commute cannot be computed from this file.
+:::
+:::
+::::
+
+::: notes
+- Draft question for a tested prompt: "In the Vancouver area, do transit commuters spend longer getting to work than drivers?"
+- The sample is `r count_label(nrow(commuters21))` commuters in the Vancouver CMA who reported a mode and a duration; counts are sums of `WEIGHT`.
+- Duration is what the respondent reported for a usual one-way trip, door to door.
+- Transit commuters may also travel farther or to different places. The `DIST` column (straight-line distance to work, in seven bands) lets students compare like with like.
+:::
+
+## May 2021: the census caught the pandemic
+
+```{r}
+#| label: pumf-pandemic
+#| include: false
+# The 2016 file writes "Not Applicable" and 2021 "Not applicable"
+employed_status <- function(d) {
+  d |> filter(!str_to_lower(POWST) %in% c("not applicable", "not available")) |>
+    mutate(status = case_when(
+      POWST == "Worked at home" ~ "Worked at home",
+      POWST == "No fixed workplace" ~ "No fixed workplace",
+      .default = "Usual place of work")) |>
+    count(status, wt = WEIGHT) |>
+    mutate(share = n / sum(n))
+}
+status <- bind_rows(`2016` = employed_status(pumf16), `2021` = employed_status(pumf21), .id = "year") |>
+  mutate(status = factor(status, levels = c("Usual place of work", "No fixed workplace", "Worked at home")))
+home_share <- function(y) status$share[status$year == y & status$status == "Worked at home"]
+transit_commuters <- function(d) sum(d$WEIGHT[d$MODE == "Public transit"])
+transit_share <- function(d) {
+  transit_commuters(d) / sum(d$WEIGHT[!str_to_lower(d$MODE) %in% c("not applicable", "not available")])
+}
+```
+
+:::: columns
+::: {.column width="56%"}
+```{r}
+#| label: pumf-pandemic-chart
+#| fig-width: 6.4
+#| fig-height: 4.2
+#| out-width: "100%"
+#| fig-alt: "Stacked bars of employed people in the Vancouver CMA by place of work status in 2016 and 2021. The share who worked at home is much larger in 2021."
+ggplot(status, aes(year, share, fill = status)) +
+  geom_col(width = 0.6) +
+  geom_text(aes(label = share_label(share)), position = position_stack(vjust = 0.5),
+            size = 5.5, colour = "white") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = c("#0b6b8a", "#7fb8cc", "#c9283e"), name = NULL) +
+  labs(x = NULL, y = "Share of employed people") +
+  theme_minimal(base_size = 16) +
+  theme(legend.position = "top", panel.grid.major.x = element_blank())
+```
+:::
+
+::: {.column width="42%"}
+::: small
+The 2021 Census asked about the week of 2 to 8 May 2021.
+
+- Worked at home: **`r share_label(home_share("2016"))`** in 2016, **`r share_label(home_share("2021"))`** in 2021.
+- Transit commuters: **`r count_label(round(transit_commuters(pumf16), -3))`** in 2016, **`r count_label(round(transit_commuters(pumf21), -3))`** in 2021.
+- Transit share of commuters: **`r share_label(transit_share(pumf16))`**, then **`r share_label(transit_share(pumf21))`**.
+:::
+
+::: {.key-point}
+A change in commuting from 2016 to 2021 is mostly the pandemic. The next census was taken in May 2026.
+:::
+:::
+::::
+
+::: notes
+- This affects every 2021 commuting number in the course, including the transit-share map in deck 04.
+- People who worked at home are not asked for a commuting mode, so the mode shares are shares of those who travelled.
+- The 2021 commuting results came out in November 2022, eighteen months after census day. Check the release schedule for the 2026 results before the term.
+:::
+
+## A flow table has a row for every pair
+
+```{r}
+#| label: flow-numbers
+#| include: false
+full_rows <- 26635921   # rows in the full download, from tools/build_commute_flows.R
+nonzero_rows <- 39687
+van <- "5915022"
+metro_flows <- flows |> filter(str_starts(res_code, "5915") | str_starts(work_code, "5915"))
+```
+
+::: small
+Statistics Canada table 98-10-0459-01 has one row for every pair of Canada's 5,161 municipalities: where people live, and where they work. The full table has **`r count_label(full_rows)` rows**. Only **`r count_label(nonzero_rows)`** have any commuters, and **`r count_label(nrow(metro_flows))`** of those start or end in Metro Vancouver.
+:::
+
+```{r}
+#| label: flows-preview
+raw_preview(
+  flows |> filter(str_starts(res_code, "5915")) |> arrange(desc(commuters)) |>
+    select(res_code, res_name, work_code, work_label, commuters, men, women),
+  "Rows of the commuting flow file", n = 30
+)
+```
+
+::: notes
+- The course copy, `data/commute_flows_bc_2021.rds`, keeps the pairs with at least one commuter and a residence in British Columbia. `tools/build_commute_flows.R` builds it from the 2.2 GB download.
+- The table covers employed people aged 15 and over with a usual place of work. People who worked at home or had no fixed workplace are not in it.
+- A public 2021 flow table by main mode and duration exists only between metropolitan areas (table 98-10-0460-01). For 2006 and 2011, tract-to-tract flows by mode are in UBC Library's Abacus repository (see "Data that exist but are not public").
+:::
+
+## Where do the City of Vancouver's workers live?
+
+```{r}
+#| label: flows-into-vancouver
+#| include: false
+into_van <- flows |> filter(work_code == van)
+van_workers <- sum(into_van$commuters)
+van_locals <- into_van$commuters[into_van$res_code == van]
+into_van_map <- munis |>
+  left_join(into_van |> select(GeoUID = res_code, commuters), by = "GeoUID")
+```
+
+:::: columns
+::: {.column width="60%"}
+```{r}
+#| label: flows-into-vancouver-map
+#| fig-width: 7.2
+#| fig-height: 4.9
+#| out-width: "100%"
+#| fig-alt: "Map of Metro Vancouver municipalities shaded by the number of residents who commute to a workplace in the City of Vancouver. Vancouver itself is darkest, followed by Burnaby, Surrey and Richmond."
+tm_shape(into_van_map) +
+  tm_polygons(fill = "commuters",
+              fill.scale = tm_scale_intervals(breaks = c(0, 1000, 5000, 10000, 25000, 150000),
+                                              values = "brewer.blues", label.na = "None recorded",
+                                              labels = c("Under 1,000", "1,000 to 4,999", "5,000 to 9,999",
+                                                         "10,000 to 24,999", "25,000 or more")),
+              fill.legend = tm_legend("Commuters to Vancouver", position = tm_pos_out("right", "center")),
+              col = "grey50", lwd = 0.5) +
+  tm_shape(skytrain) + tm_lines(col = "grey20", lwd = 1.2) +
+  tm_layout(frame = FALSE)
+```
+:::
+
+::: {.column width="38%"}
+::: small
+**`r count_label(van_workers)`** people had a usual workplace in the City of Vancouver in May 2021.
+
+- **`r share_label(van_locals / van_workers)`** of them live in the city.
+- The largest outside sources: `r into_van |> filter(res_code != van) |> slice_max(commuters, n = 3) |> mutate(t = paste0(res_name, " (", count_label(commuters), ")")) |> pull(t) |> paste(collapse = ", ")`.
+- **`r count_label(sum(into_van$commuters[!str_starts(into_van$res_code, "5915")]))`** live outside Metro Vancouver.
+:::
+:::
+::::
+
+::: notes
+- Draft question for a tested prompt: "Where do the people who work in the City of Vancouver live?"
+- The same file answers the reverse question: where do Surrey's residents work?
+- Municipal boundaries are 2021 census subdivisions from `cancensus`.
+:::
+
+## Who works in the municipality they live in?
+
+```{r}
+#| label: flows-stay
+#| include: false
+stay <- flows |>
+  filter(str_starts(res_code, "5915")) |>
+  summarize(workers = sum(commuters), stay = sum(commuters[res_code == work_code]),
+            to_van = sum(commuters[work_code == van]), .by = c(res_code, res_name)) |>
+  left_join(munis |> st_drop_geometry() |> select(res_code = GeoUID, label = name), by = "res_code") |>
+  mutate(stay_share = stay / workers, van_share = to_van / workers) |>
+  slice_max(workers, n = 14)
+stay_of <- function(code) stay$stay_share[stay$res_code == code]
+```
+
+:::: columns
+::: {.column width="58%"}
+```{r}
+#| label: flows-stay-chart
+#| fig-width: 6.8
+#| fig-height: 4.7
+#| out-width: "100%"
+#| fig-alt: "Bar chart of the share of employed residents who work in their own municipality, for the 14 largest municipalities in Metro Vancouver. Vancouver and Richmond are highest, above 60 percent; Langley City, Port Moody and New Westminster are lowest, near 20 percent."
+ggplot(stay, aes(stay_share, fct_reorder(label, stay_share))) +
+  geom_col(fill = "#0b6b8a") +
+  geom_text(aes(label = share_label(stay_share)), hjust = -0.15, size = 4.6) +
+  scale_x_continuous(labels = scales::label_percent(), expand = expansion(mult = c(0, 0.12))) +
+  labs(x = "Share working in their own municipality", y = NULL) +
+  theme_minimal(base_size = 15) +
+  theme(panel.grid.major.y = element_blank())
+```
+:::
+
+::: {.column width="40%"}
+::: small
+Of residents with a usual place of work:
+
+- **`r share_label(stay_of(van))`** of Vancouver's work in Vancouver.
+- **`r share_label(stay_of("5915004"))`** of Surrey's work in Surrey.
+- **`r share_label(stay_of("5915029"))`** of New Westminster's work in New Westminster.
+
+A small municipality has a low share partly because its border is close to every home. Compare places of similar size.
+:::
+:::
+::::
+
+::: notes
+- Draft question for a tested prompt: "In which Metro Vancouver municipalities do most residents work somewhere else?"
+- The labels carry the census type in brackets: CY is a city, DM a district municipality.
+- This is the denominator point from the research decks: the share depends on how the unit is drawn.
+:::
+
+## Four traps in the flow table
+
+```{r}
+#| label: flow-traps
+#| include: false
+twins <- flows |> filter(str_starts(res_code, "5915")) |> distinct(res_code, res_name) |>
+  add_count(res_name) |> filter(n > 1) |> arrange(res_name)
+smallest <- min(flows$commuters)
+stopifnot(all(flows$commuters %% 5 == 0))
+```
+
+1. **Two places share a name.** The table has two rows named `r paste(unique(twins$res_name), collapse = " and two named ")`: a city and a district in each case. Group by the code, not the name.
+2. **The pair identifier looks like a number.** The download identifies Surrey to Surrey as `4450.4450`. Read as a number it becomes 4450.445, which is Surrey to Linkletter, Prince Edward Island. Surrey then shows no one working in Surrey.
+3. **Counts are rounded.** Every count is a multiple of 5, and the smallest flow in the file is `r smallest`. Small flows are noise.
+4. **Not every worker is counted.** People who worked at home or had no fixed workplace have no flow. In May 2021 that was `r share_label(sum(status$share[status$year == "2021" & status$status != "Usual place of work"]))` of the employed in the Vancouver area.
+
+::: {.key-point}
+After building a flow table, check one fact you already know: the largest flow out of a big city is to itself.
+:::
+
+::: notes
+- Trap 2 happened while building the course file. The check that caught it was the chart on the previous slide: Surrey at 0%.
+- Statistics Canada rounds census counts at random to a multiple of 5 to protect confidentiality.
+:::
+
+
+## The trip to work is not every trip
+
+The census asks about one trip: home to work. TransLink's Trip Diary asks a sample of residents to record every trip they make in a day.
+
+::: {style="font-size: 0.7em"}
+|  | Census commuting | TransLink Trip Diary |
+|:---|:---|:---|
+| **Trips covered** | The usual trip to work | Every trip: work, school, shopping, errands |
+| **Years** | Every five years; mode since 1996, duration since 2011 | 2004, 2008, 2011, 2017, 2023 |
+| **Smallest place** | Dissemination area (Profile); municipality pairs (flows) | Municipality, in the public dashboard |
+| **What you can download** | Tables and microdata | Dashboard views; the trip records are not public |
+:::
+
+::: {.key-point}
+A source can exist and still not be yours to use. Check what can be downloaded before building a question on it.
+:::
+
+::: notes
+- Trip Diary page: <https://www.translink.ca/plans-and-projects/data-and-information/research-and-insights/trip-diary-survey>. The 2023 dashboard is on Tableau Public.
+- The census asks about one week in May; the 2023 Trip Diary ran from 11 September to 8 December.
+- TransLink states no process for requesting the trip records, and its disclaimer says the data cannot be redistributed without permission.
+- Not confirmed: which export options the dashboard's Download button allows.
+:::
+
+# Use: ridership {style="box-sizing: border-box;"}
+
+## What TransLink publishes about ridership
+
+Each year's Transit Service Performance Review comes with data files.
+
+::: smaller
+| File | One row is | Years |
+|:---|:---|:---|
+| Station boardings | A SkyTrain or West Coast Express station in a year | 2016 to 2025; autumn only for 2020 and 2021 |
+| Hourly boardings | A station, a type of day, and an hour | 2016 to 2019, 2022 to 2025 |
+| Bus route boardings | A bus route in a year, with service hours | 2015 to 2025; autumn only for 2020 and 2021 |
+:::
+
+A **boarding** is one entry through a fare gate or one tap on a bus. A transfer is another boarding.
+
+::: {.key-point}
+Boardings count entries, not people and not trips. A commuter who takes a bus to the SkyTrain and back makes four boardings a day.
+:::
+
+::: notes
+- Source: TransLink, Managing the Transit Network, <https://www.translink.ca/plans-and-projects/strategies-plans-and-guidelines/managing-the-transit-network>. TransLink's 2019 rail definitions (page 2): "Transfers are counted as additional boardings. If a customer transfers between two vehicles (including different modes) to reach a destination, then that customer would generate two boardings."
+- Course files: `data/translink_station_boardings.rds`, `translink_station_hourly.rds` and `translink_route_boardings.rds`, built by `tools/build_translink_ridership.R`, with `data/translink_ridership_notes.md`.
+- Transfers between platforms inside one station are not counted (Commercial-Broadway, Lougheed, Production Way, Columbia, Bridgeport). A transfer between the Canada Line and the Expo Line at Waterfront is counted, because riders tap out and in.
+- "Journeys", a trip from start to end with its transfers, are published only as a total for the system.
+- Before 2016 for stations and 2015 for buses, the numbers exist only in PDF reports.
+:::
+
+## Which SkyTrain stations have regained their 2019 riders?
+
+```{r}
+#| label: station-change
+#| include: false
+station_change <- boardings |>
+  filter(mode == "SkyTrain", year %in% c(2019, 2025)) |>
+  select(station, year, annual_boardings) |>
+  pivot_wider(names_from = year, values_from = annual_boardings, names_prefix = "y") |>
+  mutate(change = y2025 / y2019 - 1)
+stopifnot(!anyNA(station_change$station), all(station_change$station %in% stations$station))
+same_stations <- station_change |> filter(!is.na(y2019))
+change_labels <- c("Down 20% or more", "Down 10% to 20%", "Down less than 10%", "Up", "Opened after 2019")
+change_colours <- c("#b2182b", "#ef8a62", "#fddbc7", "#2166ac", "grey45")
+station_map <- stations |>
+  left_join(station_change, by = "station") |>
+  mutate(band = case_when(is.na(change) ~ change_labels[5],
+                          change <= -0.2 ~ change_labels[1],
+                          change <= -0.1 ~ change_labels[2],
+                          change < 0 ~ change_labels[3],
+                          .default = change_labels[4]),
+         band = factor(band, levels = change_labels))
+biggest <- function(d, n, wt) {
+  d |> slice_max({{ wt }}, n = n) |>
+    mutate(t = paste0(str_remove(station, " Station$"), " (", signed_share(change), ")")) |>
+    pull(t) |> paste(collapse = ", ")
+}
+signed_share <- scales::label_percent(accuracy = 1, style_positive = "plus", style_negative = "minus")
+```
+
+:::: columns
+::: {.column width="60%"}
+```{r}
+#| label: station-change-map
+#| fig-width: 7.2
+#| fig-height: 4.9
+#| out-width: "100%"
+#| fig-alt: "Map of SkyTrain stations coloured by the change in annual boardings from 2019 to 2025 and sized by 2025 boardings. Downtown Vancouver and Broadway stations are red, down 20 percent or more; stations in Surrey and at Brentwood are blue, above their 2019 level."
+base_map(st_buffer(st_transform(stations, 26910), 1500)) +
+  tm_shape(skytrain) + tm_lines(col = "grey60", lwd = 1.5) +
+  tm_shape(arrange(station_map, desc(y2025))) +
+  tm_symbols(fill = "band", size = "y2025", col = "white", lwd = 0.6,
+             fill.scale = tm_scale_categorical(values = change_colours),
+             size.scale = tm_scale_continuous(values.scale = 1.6),
+             fill.legend = tm_legend("Boardings, 2019 to 2025", position = tm_pos_in("left", "bottom")),
+             size.legend = tm_legend_hide()) +
+  tm_layout(frame = FALSE, legend.text.size = 0.85, legend.title.size = 0.95)
+```
+:::
+
+::: {.column width="38%"}
+::: small
+The `r nrow(same_stations)` stations open in both years had **`r count_label(sum(same_stations$y2019) / 1e6)` million** boardings in 2019 and **`r count_label(sum(same_stations$y2025) / 1e6)` million** in 2025: **`r signed_share(sum(same_stations$y2025) / sum(same_stations$y2019) - 1)`**.
+
+- Only **`r sum(same_stations$change > 0)`** are above their 2019 level. The largest gains in percent: `r biggest(same_stations, 3, change)`.
+- The largest falls: `r biggest(same_stations, 3, -change)`.
+
+Circle size is 2025 boardings.
+:::
+:::
+::::
+
+::: notes
+- Draft question for a tested prompt: "Which SkyTrain stations have more riders now than in 2019, and which have fewer?"
+- Capstan Station opened in December 2024, so it has no 2019 value. Adding it puts 2025 at `r count_label(sum(station_change$y2025) / 1e6)` million; compare the same stations in both years.
+- The stations that lost most serve downtown offices and the Broadway corridor; the gains are in Surrey and at Brentwood, where housing has been built. That is a reading of the map, not a tested claim, and a good project question.
+- Station names join exactly to `data/skytrain_stations.rds` through the `station` column.
+:::
+
+## The series has a hole in it
+
+```{r}
+#| label: ridership-series
+#| include: false
+skytrain_years <- boardings |>
+  filter(mode == "SkyTrain", station != "Capstan Station") |>
+  summarize(boardings = sum(annual_boardings), .by = year) |>
+  mutate(series = "SkyTrain, the 53 stations open since 2016")
+bus_years <- bus_routes |>
+  summarize(boardings = sum(annual_boardings), .by = year) |>
+  mutate(series = "Bus, all routes")
+ridership_years <- bind_rows(skytrain_years, bus_years) |>
+  filter(year >= 2016) |>
+  mutate(boardings = boardings / 1e6)
+bus_at <- function(y) ridership_years$boardings[ridership_years$year == y & ridership_years$series == "Bus, all routes"]
+```
+
+:::: columns
+::: {.column width="58%"}
+```{r}
+#| label: ridership-series-chart
+#| fig-width: 6.8
+#| fig-height: 4.4
+#| out-width: "100%"
+#| fig-alt: "Line chart of annual boardings from 2016 to 2025 for buses and SkyTrain. Both lines rise to 2019, are missing for 2020 and 2021, and resume in 2022 below their 2019 level."
+ggplot(ridership_years, aes(year, boardings, colour = series)) +
+  annotate("rect", xmin = 2019.5, xmax = 2021.5, ymin = -Inf, ymax = Inf, fill = "grey92") +
+  annotate("text", x = 2020.5, y = 60, label = "No calendar-\nyear figure", size = 4.2, colour = "grey35") +
+  geom_line(linewidth = 0.9) + geom_point(size = 2.4) +
+  scale_x_continuous(breaks = 2016:2025) +
+  scale_y_continuous(limits = c(0, NA), labels = count_label) +
+  scale_colour_manual(values = c("#0b6b8a", "#c9283e"), name = NULL) +
+  labs(x = NULL, y = "Boardings (millions)") +
+  theme_minimal(base_size = 15) +
+  theme(legend.position = "top", legend.direction = "vertical", panel.grid.minor = element_blank())
+```
+:::
+
+::: {.column width="40%"}
+::: small
+- **2020 and 2021 are missing.** For those years TransLink published an autumn study period only, not the year.
+- **The bus count changed method.** Through 2019, sensors on about a third of the fleet. From 2021, Compass taps, adjusted for riders who do not tap.
+- Bus boardings: `r count_label(bus_at(2019))` million in 2019, `r count_label(bus_at(2025))` million in 2025. Part of the gap may be the method.
+:::
+
+::: {.key-point}
+Before comparing two years, check that the number was produced the same way in both.
+:::
+:::
+::::
+
+::: notes
+- The autumn study periods were 14 September to 8 November 2020 and 13 September to 5 December 2021. The files keep those values in a separate column, `fall_period_boardings`.
+- The "about a third of the fleet" and the adjustment for riders who do not tap are TransLink's descriptions, from the bus definitions (page 13) and the 2025 review (page 5).
+- SkyTrain and West Coast Express boardings are fare-gate entries throughout, so the rail series is consistent across the gap.
+- Six bus lines were renamed (95 to R5, 96 to R1, 43 to R4, 239 to R2 and two others). Later editions report the old line's history under the new name; stacking editions without checking counts those lines twice.
+:::
+
+## Morning boardings show where riders live
+
+```{r}
+#| label: station-morning
+#| include: false
+morning <- hourly |>
+  filter(mode == "SkyTrain", year == 2025, day_type == "weekday") |>
+  summarize(weekday = sum(avg_boardings), am = sum(avg_boardings[hour %in% 6:8]), .by = station) |>
+  mutate(am_share = am / weekday)
+morning_map <- stations |> left_join(morning, by = "station")
+stopifnot(!anyNA(morning_map$am_share))
+am_of <- function(x) share_label(morning$am_share[morning$station == x])
+```
+
+:::: columns
+::: {.column width="60%"}
+```{r}
+#| label: station-morning-map
+#| fig-width: 7.2
+#| fig-height: 4.9
+#| out-width: "100%"
+#| fig-alt: "Map of SkyTrain stations coloured by the share of weekday boardings that happen between 6 and 9 am in 2025. Stations at the outer ends of the lines in Surrey, Coquitlam and Richmond are dark, above 30 percent; downtown Vancouver stations are pale, under 12 percent."
+base_map(st_buffer(st_transform(stations, 26910), 1500)) +
+  tm_shape(skytrain) + tm_lines(col = "grey60", lwd = 1.5) +
+  tm_shape(morning_map) +
+  tm_symbols(fill = "am_share", size = 0.7, col = "white", lwd = 0.6,
+             fill.scale = tm_scale_intervals(breaks = c(0, 0.12, 0.2, 0.28, 0.4), values = "brewer.yl_gn_bu",
+                                             labels = c("Under 12%", "12% to 20%", "20% to 28%", "28% or more")),
+             fill.legend = tm_legend("Boardings from 6 to 9 am", position = tm_pos_in("left", "bottom"))) +
+  tm_layout(frame = FALSE, legend.text.size = 0.85, legend.title.size = 0.95)
+```
+:::
+
+::: {.column width="38%"}
+::: small
+The hourly file gives average boardings at each station for each hour of a weekday.
+
+- At King George, **`r am_of("King George Station")`** of weekday boardings are between 6 and 9 am. At Granville, **`r am_of("Granville Station")`**.
+- A station where people board in the morning is where they live. A station where they board in the late afternoon is where they work, study, or shop.
+
+The file also counts riders getting off, hour by hour.
+:::
+:::
+::::
+
+::: notes
+- Draft question for a tested prompt: "At which SkyTrain stations do most riders board in the morning?"
+- 2025, weekdays, SkyTrain only. "Morning" here is the three hours starting at 6, 7 and 8 am.
+- This is a way to classify station areas without any land-use data, and to see them change: the same share can be computed for 2016.
+:::
+
+## Four things to check in ridership data
+
+1. **Entries, not people.** A boarding is counted at every transfer. Station totals cannot be added up into riders.
+2. **Names drift.** In the 2016, 2017, 2020 and 2021 files, 13 station names are spelled with a long dash, such as "Commercial–Broadway"; other years use a hyphen. A join on the name silently drops them.
+3. **New stations change the total.** With Capstan, 2025 SkyTrain boardings are `r count_label(sum(station_change$y2025) / 1e6)` million; for the stations that existed in 2019 they are `r count_label(sum(same_stations$y2025) / 1e6)` million.
+4. **Missing and changed years.** 2020 and 2021 are autumn periods, and the bus count changed method between 2019 and 2021.
+
+::: notes
+- Point 2: the course file adds a `station` column that matches the station file in every year; `station_name` keeps the name as published.
+- Two things in TransLink's own files could not be reconciled and should not be quoted until checked: the 2025 SeaBus total in the data file (6.05 million) differs from the report (5.6 million), and the weekday growth rates on page 10 of the 2024 review could not be reproduced from the calendar-year averages.
+:::
+
+# Roads, cars, and parking {style="box-sizing: border-box;"}
+
+## Count stations: vehicles per day on provincial highways
+
+```{r}
+#| label: bridge-numbers
+#| include: false
+toll_removed <- ymd("2017-09-01")
+site_labels <- c("Port Mann" = "Highway 1 at the Port Mann Bridge",
+                 "Alex Fraser" = "Highway 91 at the Alex Fraser Bridge",
+                 "Massey" = "Highway 99 at the Massey Tunnel")
+weekdays_only <- bridges |>
+  filter(wday(date) %in% 2:6) |>
+  mutate(site_label = factor(site_labels[crossing], levels = site_labels))
+# Weeks with no counted weekday stay in the table as NA, so the line breaks
+# at a gap and does not draw a straight line across missing months
+weekly <- weekdays_only |>
+  mutate(week = floor_date(date, "week")) |>
+  summarize(volume = mean(volume), days = n(), .by = c(site_label, week)) |>
+  complete(site_label, week = seq(min(week), max(week), by = "week"))
+gap_weeks <- weekly |> summarize(missing = sum(is.na(volume)), .by = site_label)
+# Compare the same six months on each side, September to February. The Alex
+# Fraser file stops in February 2018 and has gaps in spring 2017, so a
+# year-against-year comparison would set its autumn and winter against a
+# "before" that includes spring.
+year_around <- weekdays_only |>
+  mutate(period = case_when(date >= ymd("2016-09-01") & date < ymd("2017-03-01") ~ "before",
+                            date >= ymd("2017-09-01") & date < ymd("2018-03-01") ~ "after")) |>
+  filter(!is.na(period)) |>
+  summarize(volume = mean(volume), days = n(), .by = c(crossing, period)) |>
+  pivot_wider(names_from = period, values_from = c(volume, days)) |>
+  mutate(change = volume_after / volume_before - 1)
+change_at <- function(x) year_around$change[year_around$crossing == x]
+signed_share <- scales::label_percent(accuracy = 1, style_positive = "plus", style_negative = "minus")
+```
+
+:::: columns
+::: {.column width="60%"}
+```{r}
+#| label: bridge-chart
+#| fig-width: 7
+#| fig-height: 4.6
+#| out-width: "100%"
+#| fig-alt: "Line chart of average weekday vehicles per week at three provincial count stations from September 2015 to August 2019. The Port Mann line jumps up when tolls were removed on 1 September 2017; the Alex Fraser line steps down; the Massey Tunnel line stays flat."
+ggplot(weekly, aes(week, volume, colour = site_label)) +
+  geom_vline(xintercept = toll_removed, linetype = "dashed", colour = "grey40") +
+  geom_line(linewidth = 0.7) +
+  annotate("text", x = toll_removed + 20, y = 58000, label = "Tolls removed,\n1 September 2017",
+           hjust = 0, size = 4.2, colour = "grey30") +
+  scale_y_continuous(labels = count_label, limits = c(50000, NA)) +
+  scale_colour_manual(values = c("#c9283e", "#0b6b8a", "grey55"), name = NULL) +
+  labs(x = NULL, y = "Vehicles per weekday (weekly average)") +
+  theme_minimal(base_size = 15) +
+  theme(legend.position = "top", legend.direction = "vertical")
+```
+:::
+
+::: {.column width="38%"}
+::: small
+The Province counts vehicles at permanent stations on its highways and publishes the count for every hour.
+
+Weekday traffic from September to February, after tolls ended on the Port Mann against the same months a year earlier:
+
+- Port Mann: **`r signed_share(change_at("Port Mann"))`**
+- Alex Fraser, the free alternative: **`r signed_share(change_at("Alex Fraser"))`**
+- Massey Tunnel: **`r signed_share(change_at("Massey"))`**
+:::
+:::
+::::
+
+::: notes
+- Draft question for a tested prompt: "Did traffic on the Port Mann Bridge rise after its toll was removed in September 2017?"
+- Source: BC Ministry of Transportation and Transit, Traffic Data Program, <https://tradas.th.gov.bc.ca>. One file per station per month, from 2004; there is no bulk download. The course file `data/tradas_daily.rds` was built from the monthly reports by `tools/build_tradas_daily.R`.
+- The Port Mann station used here (P-16-22EW) is on Highway 1 just east of the 152 Street overpass, on the Surrey side, and counts both directions.
+- The y-axis starts at 50,000 so the three lines can be told apart; the changes look larger than they are.
+- The comparison uses the same six months on each side because the Alex Fraser file stops in February 2018 and has gaps in spring 2017. Comparing a full year before with whatever followed gave −5% for the Alex Fraser: its autumn and winter were set against a "before" that included spring. Each side here has `r min(year_around$days_before, year_around$days_after)` to `r max(year_around$days_before, year_around$days_after)` weekdays per station.
+- Gaps in a line are weeks with no complete weekday count: `r paste0(gap_weeks$missing, " weeks at ", c("the Port Mann", "the Alex Fraser", "the Massey Tunnel"), collapse = ", ")`. Counters fail, and the series has holes.
+- A station counts vehicles passing one point. It does not say where they came from or where they went.
+:::
+
+## Parking meters: the price of the curb
+
+```{r}
+#| label: meter-numbers
+#| include: false
+# Rates are stored as text such as "$2.00"
+meters_live <- meters |>
+  filter(service_status == "In Service") |>
+  mutate(rate = parse_number(rate_9am_6pm),
+         rate_band = cut(rate, c(0, 1.99, 2.99, 4.99, Inf), right = TRUE,
+                         labels = c("Under $2", "$2 to $2.99", "$3 to $4.99", "$5 or more")))
+rate_colours <- c("#fdd49e", "#fc8d59", "#d7301f", "#7f0000")
+meter_areas <- meters_live |> st_drop_geometry() |> filter(!is.na(rate)) |>
+  summarize(meters = n(), median_rate = median(rate), .by = local_area)
+city <- munis |> filter(GeoUID == "5915022")
+```
+
+:::: columns
+::: {.column width="60%"}
+```{r}
+#| label: meter-map
+#| fig-width: 7.2
+#| fig-height: 4.4
+#| out-width: "100%"
+#| fig-alt: "Map of the City of Vancouver's parking meters coloured by hourly rate from 9 am to 6 pm. The most expensive meters, $5 an hour or more, are downtown and along Broadway; cheaper meters are on shopping streets farther out."
+tm_shape(city, bbox = st_bbox(filter(meters_live, !is.na(rate)))) +
+  tm_polygons(fill = "grey96", col = "grey75", lwd = 0.5) +
+  tm_shape(skytrain) + tm_lines(col = "grey45", lwd = 1.2) +
+  tm_shape(arrange(filter(meters_live, !is.na(rate)), rate)) +
+  tm_dots(fill = "rate_band", size = 0.16,
+          fill.scale = tm_scale_categorical(values = rate_colours),
+          fill.legend = tm_legend_hide()) +
+  tm_add_legend(type = "symbols", fill = rate_colours, col = NA, size = 0.9,
+                labels = levels(meters_live$rate_band), title = "Per hour, 9 am to 6 pm",
+                position = tm_pos_in("left", "bottom")) +
+  tm_layout(frame = FALSE, legend.text.size = 0.9, legend.title.size = 1)
+```
+:::
+
+::: {.column width="38%"}
+::: small
+The City of Vancouver lists every parking meter with its hourly rate: `r count_label(nrow(meters_live))` meters in service.
+
+- Rates run from **`r scales::dollar(min(meters_live$rate, na.rm = TRUE))`** to **`r scales::dollar(max(meters_live$rate, na.rm = TRUE))`** an hour.
+- The rate is text, such as `$2.00`, and must be converted before averaging.
+- `r n_distinct(meter_areas$local_area)` of the 22 local areas have a meter. They are concentrated downtown and on shopping streets.
+
+Each year the City raises the rate on blocks more than 85% full and lowers it on blocks under 60%, so the rate records demand for that block.
+:::
+:::
+::::
+
+::: notes
+- Draft question for a tested prompt: "Where is street parking most expensive in the City of Vancouver?"
+- Source: City of Vancouver Open Data Portal, `parking-meters`, downloaded 11 December 2026 and saved as `data/cov_parking_meters_2026-12-11.rds`.
+- The rate rule is from the City's November 2016 staff report, <https://council.vancouver.ca/20161115/documents/a2.pdf>. The size of the yearly step ($1 in the report, $0.50 in the current by-law text) should be confirmed before quoting it.
+- The portal holds today's rates only. To study a rate change, save dated copies.
+- The portal also has parking tickets by 100-block: 2011 to 2013, 2014 to 2016, 2017 to 2019, 2020 to 2025, and 2026 to date. Tickets issued by the Vancouver Police are not included.
+- City of Vancouver only. Other municipalities publish their own files or none.
+:::
+
+## Crashes: every reported crash has a place
+
+```{r}
+#| label: crash-numbers
+#| include: false
+on_foot <- crashes |> filter(pedestrian)
+# Places with five or more crashes that involved a pedestrian, 2021 to 2025
+foot_places <- on_foot |>
+  filter(!is.na(lon)) |>
+  summarize(crashes = sum(crashes), location = first(location), .by = c(lon, lat)) |>
+  filter(crashes >= 5) |>
+  arrange(desc(crashes)) |>
+  st_as_sf(coords = c("lon", "lat"), crs = 4326)
+crash_total <- sum(crashes$crashes)
+```
+
+:::: columns
+::: {.column width="58%"}
+```{r}
+#| label: crash-map
+#| fig-width: 7.2
+#| fig-height: 4.6
+#| out-width: "100%"
+#| fig-alt: "Map of Metro Vancouver with a red circle at each place that had five or more crashes involving a pedestrian from 2021 to 2025. The circles are densest in downtown Vancouver and the Downtown Eastside, along Broadway and Kingsway, and in central Surrey and Richmond."
+# The SkyTrain network plus 4 km, widened to the west to leave room for the legend
+crash_box <- st_bbox(st_buffer(st_transform(stations, 26910), 4000))
+crash_box["xmin"] <- crash_box["xmin"] - 9000
+tm_shape(munis, bbox = crash_box) +
+  tm_polygons(fill = "grey96", col = "grey75", lwd = 0.5) +
+  tm_shape(skytrain) + tm_lines(col = "grey45", lwd = 1.2) +
+  tm_shape(foot_places) +
+  tm_bubbles(size = "crashes", fill = "#c9283e", fill_alpha = 0.45, lwd = 0,
+             size.scale = tm_scale_continuous(values.scale = 1.1),
+             size.legend = tm_legend("Crashes with a pedestrian,\n2021 to 2025",
+                                     position = tm_pos_in("left", "bottom"))) +
+  tm_layout(frame = FALSE, legend.text.size = 0.85, legend.title.size = 0.95)
+```
+:::
+
+::: {.column width="40%"}
+::: small
+ICBC, the provincial auto insurer, publishes the crashes reported to it: `r count_label(crash_total)` in Metro Vancouver from 2021 to 2025.
+
+- A row gives the place, the month, the weekday and a three-hour band. There is no date.
+- **`r count_label(sum(on_foot$crashes))`** crashes involved a pedestrian. The map shows the `r count_label(nrow(foot_places))` places with five or more.
+- **`r share_label(sum(crashes$crashes[crashes$parking_lot]) / crash_total)`** of all crashes were in a parking lot.
+- **`r share_label(sum(crashes$crashes[is.na(crashes$lon)]) / crash_total)`** have no coordinates.
+:::
+:::
+::::
+
+::: notes
+- Draft question for a tested prompt: "Where in Metro Vancouver are pedestrians most often hit by vehicles?"
+- Source: ICBC, "ICBC Reported Crashes" on Tableau Public, 2021 to 2025, with data to 31 March 2026. Course file `data/icbc_crashes.rds`, built by `tools/build_icbc.R` and described in `data/icbc_notes.md`. Contains information licensed under ICBC's Open Data Licence.
+- A row is a group of crashes that share every attribute, with the number in `crashes`. Nearly every row is one crash, but totals need `sum(crashes)`, not a count of rows.
+- `r share_label(sum(on_foot$crashes[on_foot$severity == "Casualty"]) / sum(on_foot$crashes))` of the crashes with a pedestrian injured or killed someone, against `r share_label(sum(crashes$crashes[crashes$severity == "Casualty"]) / crash_total)` of all crashes.
+- The parking-lot flag is not consistent with ICBC's own definition, and ICBC's lists of the worst intersections leave out crashes in parking lots and with parked vehicles. ICBC also says its cyclist data changed in early 2023, so cyclist counts before and after are not comparable.
+- The place with the most pedestrian crashes is `r str_to_title(foot_places$location[1])`, with `r foot_places$crashes[1]`.
+- A count of crashes follows the number of people walking and driving there. A busy corner has more crashes than a quiet one without being more dangerous for each person who crosses it.
+- These are crashes reported to ICBC by drivers, owners, pedestrians and cyclists: the record of an insurer. Police-reported collisions are a different, smaller set. Years before 2021 are not public.
+- Columns flag a cyclist, a motorcycle, a heavy vehicle, an animal and a parked vehicle, and whether anyone was injured or killed (`severity`).
+:::
+
+## Vehicles: how many cars does a household have?
+
+```{r}
+#| label: vehicle-numbers
+#| include: false
+# Vehicles owned by a person for personal use. Pickup trucks are registered as
+# "Commercial" in British Columbia even when the use is personal.
+personal <- vehicles |>
+  filter(year == 2021, owner == "Person", vehicle_use == "Personal",
+         vehicle_type %in% c("Passenger", "Commercial"))
+# ICBC's "Langley" and "North Vancouver" each combine a city and a district, so
+# the census counts are added the same way
+muni_people <- munis |>
+  st_drop_geometry() |>
+  mutate(municipality = str_remove(as.character(name), " \\(.*\\)$")) |>
+  summarize(population = sum(population, na.rm = TRUE), households = sum(households, na.rm = TRUE),
+            .by = municipality)
+cars_per <- personal |>
+  count(municipality, wt = vehicles, name = "vehicles") |>
+  inner_join(muni_people, by = "municipality") |>
+  filter(population >= 10000) |>
+  mutate(per_household = vehicles / households, per_100 = 100 * vehicles / population)
+car_low <- slice_min(cars_per, per_household)
+car_high <- slice_max(cars_per, per_household)
+trucks_share <- sum(personal$vehicles[personal$vehicle_type == "Commercial"]) / sum(personal$vehicles)
+electric_share <- vehicles |>
+  filter(vehicle_type == "Passenger") |>
+  summarize(share = sum(vehicles[electric]) / sum(vehicles), .by = year)
+```
+
+:::: columns
+::: {.column width="56%"}
+```{r}
+#| label: vehicle-chart
+#| fig-width: 6.6
+#| fig-height: 4.9
+#| out-width: "100%"
+#| fig-alt: "Horizontal bar chart of personal vehicles per household in 2021 for Metro Vancouver municipalities. Vancouver is lowest at about 0.9; New Westminster and Burnaby are near 1.0 and 1.1; Surrey is about 1.5; Langley and Maple Ridge are highest at about 1.6."
+ggplot(cars_per, aes(per_household, fct_reorder(municipality, per_household))) +
+  geom_col(fill = "#0b6b8a", width = 0.7) +
+  geom_text(aes(label = formatC(per_household, format = "f", digits = 2)), hjust = -0.15, size = 4.4) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.12))) +
+  labs(x = "Personal vehicles per household, 2021", y = NULL) +
+  theme_minimal(base_size = 15) +
+  theme(panel.grid.major.y = element_blank(), panel.grid.minor = element_blank())
+```
+:::
+
+::: {.column width="42%"}
+::: small
+ICBC also counts insured vehicles every year, by municipality and by the first three characters of the postal code.
+
+- A household in `r car_low$municipality` has **`r formatC(car_low$per_household, format = "f", digits = 2)`** vehicles; in `r car_high$municipality`, **`r formatC(car_high$per_household, format = "f", digits = 2)`**.
+- Per 100 residents the gap is smaller: `r round(car_low$per_100)` against `r round(car_high$per_100)`. Suburban households are larger.
+- Pickup trucks are filed as "Commercial" even for personal use. Counting only "Passenger" vehicles drops **`r share_label(trucks_share)`** of them.
+:::
+:::
+::::
+
+::: notes
+- Draft question for a tested prompt: "Which Metro Vancouver municipalities have the most cars per household?"
+- Source: ICBC, "Vehicle population" on Tableau Public, 2021 to 2025. Course file `data/icbc_vehicle_population.rds`, built by `tools/build_icbc.R`. Households and population are from the 2021 Census, which is why the chart uses 2021. Contains information licensed under ICBC's Open Data Licence.
+- Vehicles are counted on 31 December and placed by the owner's mailing address, which is not always where the vehicle is kept.
+- ICBC's "Langley" and "North Vancouver" each combine a city and a district, so the census counts were added the same way. ICBC lists UBC separately; it is left out because the census has no matching municipality. Municipalities under 10,000 people are not shown.
+- Electric vehicles were `r share_label1(electric_share$share[electric_share$year == 2021])` of passenger vehicles in the Lower Mainland in 2021 and `r share_label1(electric_share$share[electric_share$year == 2025])` in 2025.
+- For a project, vehicles per household by postal-code area is a measure of how much a neighbourhood depends on cars.
+:::
+
+# Cycling: bike share and counters {style="box-sizing: border-box;"}
+
+## Bike share: one row per trip
+
+```{r}
+#| label: mobi-numbers
+#| include: false
+mobi_months <- mobi |>
+  mutate(year = year(departure), month = month(departure)) |>
+  count(year, month, name = "trips") |>
+  mutate(date = make_date(year, month, 1)) |>
+  filter(date < ymd("2026-12-01")) |>
+  arrange(date)
+trips_in <- function(y, m) mobi_months$trips[mobi_months$year == y & mobi_months$month == m]
+busiest_month <- slice_max(mobi_months, trips)
+mobi_2025 <- mobi |> filter(year(departure) == 2025)
+```
+
+:::: columns
+::: {.column width="58%"}
+```{r}
+#| label: mobi-months-chart
+#| fig-width: 7
+#| fig-height: 4.5
+#| out-width: "100%"
+#| fig-alt: "Line chart of Mobi bike-share trips per month from January 2017 to November 2026. Trips peak every July or August and fall to a third or a quarter of that in winter. The summer peaks roughly double between 2017 and 2023 and are a little lower after that; the 2020 peak is lower than 2019's."
+ggplot(mobi_months, aes(date, trips)) +
+  geom_line(colour = "#0b6b8a", linewidth = 0.9) +
+  scale_y_continuous(labels = scales::label_comma(), limits = c(0, NA)) +
+  scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
+  labs(x = NULL, y = "Trips per month") +
+  theme_minimal(base_size = 15) +
+  theme(panel.grid.minor = element_blank())
+```
+:::
+
+::: {.column width="40%"}
+::: small
+Mobi, Vancouver's bike-share system, publishes every trip since 2017: **`r count_label(sum(mobi_months$trips) / 1e6)` million** rows.
+
+- A row has the start and end stations, both times, the distance, the type of pass, and whether the bike was electric.
+- July 2025 had **`r round(trips_in(2025, 7) / trips_in(2025, 12))` times** the trips of December 2025.
+- The median trip in 2025 was `r formatC(median(mobi_2025$distance_m, na.rm = TRUE) / 1000, format = "f", digits = 1)` km and `r round(median(mobi_2025$duration_s, na.rm = TRUE) / 60)` minutes.
+
+Mobi's terms do not allow passing the files on. Each person downloads a copy.
+:::
+:::
+::::
+
+::: notes
+- Draft question for a tested prompt: "How does bike-share use in Vancouver change over the year?"
+- Source: Mobi by Rogers, system data, <https://www.mobibikes.ca/en/system-data>: one file per month. The instructor's combined file is `data/mobi_trips.parquet`, built by `tools/build_mobi.R`. It cannot go in the student folder.
+- Mobi's terms allow analysis for non-commercial purposes and forbid hosting or redistributing the data. A student project would download the months it needs.
+- Mobi launched on 20 July 2016; the files start in January 2017. The busiest month was `r format(busiest_month$date, "%B %Y")`, with `r count_label(busiest_month$trips)` trips.
+- The counts here are trips of 60 seconds or more. That definition reproduces the City's published figure for 2024 (1,193,557 rides; this file gives 1,194,839). Shorter rows, 2% to 10% of the file, look like failed unlockings.
+- Start and end times are rounded to the hour, and accounts are anonymous, so a rider cannot be followed from trip to trip.
+- Known problems are in `data/mobi_notes.md`: the monthly files change column names and date formats, two months are in UTC, and the evening of 31 August 2025 is missing.
+- `r share_label(mean(mobi_2025$electric, na.rm = TRUE))` of 2025 trips were on electric bikes.
+:::
+
+## Bike share covers the central city only
+
+```{r}
+#| label: mobi-station-numbers
+#| include: false
+station_trips <- mobi_2025 |> count(departure_station_id, name = "trips")
+mobi_map <- mobi_stations |>
+  left_join(station_trips, by = c("station_id" = "departure_station_id")) |>
+  mutate(trips = replace_na(trips, 0L)) |>
+  arrange(desc(trips))
+unmatched <- sum(station_trips$trips[!station_trips$departure_station_id %in% mobi_stations$station_id])
+stations_in <- st_join(mobi_stations, select(munis, muni = name)) |> st_drop_geometry() |> count(muni)
+```
+
+:::: columns
+::: {.column width="60%"}
+```{r}
+#| label: mobi-map
+#| fig-width: 7.2
+#| fig-height: 4.3
+#| out-width: "100%"
+#| fig-alt: "Map of the City of Vancouver and UBC with a circle at each Mobi station sized by trips started there in 2025. Stations fill downtown, the West End, Kitsilano, Mount Pleasant and the UBC campus; the largest circles are in Stanley Park and along the downtown waterfront. There are no stations in the southern third of the city."
+tm_shape(munis, bbox = st_bbox(filter(munis, GeoUID %in% c("5915022", "5915803")))) +
+  tm_polygons(fill = "grey96", col = "grey75", lwd = 0.5) +
+  tm_shape(skytrain) + tm_lines(col = "grey45", lwd = 1.2) +
+  tm_shape(mobi_map) +
+  tm_bubbles(size = "trips", fill = "#0b6b8a", fill_alpha = 0.5, lwd = 0,
+             size.scale = tm_scale_continuous(values.scale = 1.5),
+             size.legend = tm_legend("Trips started, 2025", position = tm_pos_out("right", "center"))) +
+  tm_layout(frame = FALSE, legend.text.size = 0.85, legend.title.size = 0.95)
+```
+:::
+
+::: {.column width="38%"}
+::: small
+Mobi has `r nrow(mobi_stations)` stations: `r stations_in$n[stations_in$muni == "Vancouver (CY)"]` in the City of Vancouver and `r sum(stations_in$n[stations_in$muni != "Vancouver (CY)"])` at UBC. No other municipality has any.
+
+- The busiest station in 2025 was **`r mobi_map$station[1]`**, with `r count_label(mobi_map$trips[1])` trips. Of the ten busiest, `r sum(str_detect(mobi_map$station[1:10], "Stanley Park"))` are in Stanley Park.
+- `r share_label1(unmatched / nrow(mobi_2025))` of 2025 trips start at a station that is not in the current station list.
+
+Bike-share trips tell us about the central city, and about leisure as much as commuting.
+:::
+:::
+::::
+
+::: notes
+- Draft question for a tested prompt: "Which Mobi bike-share stations are the busiest, and where are they?"
+- The station list is Mobi's live feed on 11 December 2026 (`data/mobi_stations.rds`). Stations that have closed or moved are missing from it, so their trips cannot be mapped.
+- A station's trips depend on its number of docks and on how often it is restocked, as well as on demand.
+:::
+
+## Bike counters: before and after a bike lane
+
+```{r}
+#| label: burrard-numbers
+#| include: false
+lane_opened <- ymd("2009-07-13")
+burrard <- bike_counts |>
+  filter(counter == "Burrard Bridge", date <= ymd("2009-09-30")) |>
+  mutate(day = if_else(wday(date) %in% 2:6, "Monday to Friday", "Weekend"))
+# The same number of weekdays on each side: the four weeks before the lane
+# (counting began on 16 June) and the four weeks after
+burrard_weekdays <- burrard |>
+  filter(day == "Monday to Friday", date >= lane_opened - 28, date < lane_opened + 28) |>
+  mutate(after = date >= lane_opened) |>
+  summarize(days = sum(!is.na(bikes)), bikes = mean(bikes, na.rm = TRUE), .by = after)
+bikes_at <- function(x) burrard_weekdays$bikes[burrard_weekdays$after == x]
+counter_spans <- bike_counts |>
+  summarize(from = min(date), to = max(date), .by = counter)
+```
+
+:::: columns
+::: {.column width="58%"}
+```{r}
+#| label: burrard-chart
+#| fig-width: 7
+#| fig-height: 4.5
+#| out-width: "100%"
+#| fig-alt: "Daily bicycle counts on the Burrard Bridge from 16 June to 30 September 2009, with weekdays and weekends in different colours and a vertical line at 13 July, when the protected bike lane opened. Weekday counts are mostly 3,000 to 4,500 before the line and 4,000 to 6,000 in the weeks after, with large day-to-day swings."
+ggplot(burrard, aes(date, bikes, colour = day)) +
+  geom_vline(xintercept = lane_opened, linetype = "dashed", colour = "grey40") +
+  geom_point(size = 1.8) +
+  annotate("text", x = lane_opened + 2, y = 800, label = "Bike lane opens, 13 July", hjust = 0, size = 4.4,
+           colour = "grey30") +
+  scale_colour_manual(values = c("#0b6b8a", "#e0a030"), name = NULL) +
+  scale_y_continuous(labels = scales::label_comma(), limits = c(0, NA)) +
+  labs(x = NULL, y = "Bicycles per day, Burrard Bridge, 2009") +
+  theme_minimal(base_size = 15) +
+  theme(legend.position = "top", legend.justification = "left")
+```
+:::
+
+::: {.column width="40%"}
+::: small
+The City of Vancouver's open data have daily bicycle counts at four places downtown, from 2009 to 2012.
+
+On 13 July 2009 a car lane on the Burrard Bridge became a protected bike lane. Weekday bicycles, four weeks before against four weeks after:
+
+- Before: **`r count_label(bikes_at(FALSE))`** a day
+- After: **`r count_label(bikes_at(TRUE))`** a day (`r signed_share(bikes_at(TRUE) / bikes_at(FALSE) - 1)`)
+
+Counting began on 16 June, four weeks before the lane opened, and late July is the peak of the cycling season anyway.
+:::
+:::
+::::
+
+::: notes
+- Draft question for a tested prompt: "Did more people cycle across the Burrard Bridge after the bike lane opened in July 2009?"
+- Source: City of Vancouver Open Data Portal, bike lane statistics. Course file `data/cov_bike_counts.rds`, built by `tools/build_cov_bike_counts.R`. Counters and periods: `r paste0(counter_spans$counter, " (", format(counter_spans$from, "%B %Y"), " to ", format(counter_spans$to, "%B %Y"), ")", collapse = "; ")`.
+- With no count from the summer before, the season cannot be separated from the lane. The Mobi chart two slides back shows how large the season is. This is the problem deck 10 addresses with a comparison group.
+- The file's `comment` column marks fireworks nights, holidays and the 2010 Olympic Games.
+- Each side of the comparison has `r min(burrard_weekdays$days)` to `r max(burrard_weekdays$days)` weekdays with a count.
+- Counts after March 2012 are on the City's page "How we collect bike volumes on designated bikeways": daily totals from August 2018 and monthly totals before that, as Excel and PDF files. The site refuses scripted downloads, so they are not in the course file and have not been checked. The City says its method changed in August 2018.
+- The City's `bikeways` layer gives the year each bike route was built; it was not checked for this draft.
+:::
+
+# Before and after: dates {style="box-sizing: border-box;"}
+
+## An event is usable only if data cover both sides
+
+::: {style="font-size: 0.61em"}
+| Date | What changed | Data that cover before and after |
+|:---|:---|:---|
+| 1 April 2001 | Bus strike begins; lasts 123 days | Home sales. The 2001 Census was taken in May, during the strike |
+| 13 July 2009 | Burrard Bridge bike lane trial | City bike counts, 2009 to 2012 |
+| 17 August 2009 | Canada Line opens | Home sales; census 2006 and 2011, with tract-to-tract commuting |
+| 20 July 2016 | Mobi bike share launches | Home sales (Mobi's trip files start in 2017) |
+| 2 December 2016 | Evergreen Extension opens | Home sales; census 2016 and 2021; schedule feeds from February 2016 |
+| 1 September 2017 | Tolls end on the Port Mann and Golden Ears bridges | Highway counts; home sales |
+| 6 January 2020 | RapidBus R1, R3, R4 and R5 start | Schedule feeds; route ridership for 2019 and 2022 on |
+| 24 January 2020 | Uber and Lyft start | Home sales (no trip data are published) |
+| 30 June 2024 | Transit-Oriented Areas take effect within 800 m of SkyTrain stations | Home sales; station ridership |
+| 20 December 2024 | Capstan Station opens | Home sales; station ridership; schedule feeds |
+| Planned | Broadway Subway (2027); Surrey–Langley SkyTrain (late 2029) | Not yet |
+:::
+
+::: notes
+- Difference in differences (deck 10) needs a date and data on both sides of it. This table pairs the two.
+- Events in early 2020 are followed within weeks by the pandemic, which makes a clean before and after hard.
+- Other dates: Compass fare gates closed on 4 April 2016; RapidBus R2 started on 6 April 2020 and R6 on 2 January 2024.
+- Transit-Oriented Areas also cover 400 m around bus exchanges and West Coast Express stations.
+- Under the Transit-Oriented Areas rules the minimum allowed density around a Metro Vancouver SkyTrain station is 20 storeys within 200 m, 12 storeys from 200 to 400 m, and 8 storeys from 400 to 800 m.
+- Most dates here were taken from Wikipedia and news reports on 11 December 2026. Confirm each against a primary source before it goes in a paper. Not confirmed: the exact day buses resumed in 2001.
+:::
+
+# Beyond public data {style="box-sizing: border-box;"}
+
+## Data that exist but are not public
+
+::: {style="font-size: 0.59em"}
+| Source | What it adds | How researchers get it |
+|:---|:---|:---|
+| Census master file, in a Statistics Canada Research Data Centre | Each worker's workplace coded to the block; duration in minutes; 1981 to 2021 | An approved research project |
+| Custom census tabulation | Flows between census tracts, by mode | 2006 and 2011: UBC Library's Abacus. Later years: a paid order |
+| DMTI CanMap RouteLogistics | Road networks built for routing: 1996, and 2005 to 2014 | UBC Library's Abacus, UBC licence |
+| TransLink Compass card records | Every tap in and out | No stated process; a partnership or a freedom-of-information request |
+| TransLink Regional Transportation Model | Travel times between 1,700 zones, by mode | From a TransLink contact; needs licensed software |
+| TELUS Data for Good; Advan through Dewey | Movement between areas, and visits to businesses, from mobile phones | Application (TELUS); university subscription (Dewey) |
+| Google and HERE routing services | Driving times with traffic | Paid by the request; Google forbids storing results |
+:::
+
+::: {.key-point}
+We found no open source of driving speeds on Vancouver streets. Public data describe transit far better than cars.
+:::
+
+::: notes
+- This slide is mainly for the instructor's own research; for students it shows why some good questions cannot be answered with public data.
+- Google's Routes service accepts past departure times only for transit. HERE accepts past departure times and answers from historical traffic.
+- Uber Movement, once a free source of zone-to-zone driving times, has been shut down.
+- Strava Metro gives bike and walking counts by street segment to an academic cohort chosen once a year.
+- United States equivalents that Canada lacks: block-level home-to-work flows every year since 2002 (LODES), monthly ridership by agency since 2002 (National Transit Database), and trip-level taxi and ride-hail records (New York, Chicago).
+- BC collects ride-hail trip records with pick-up and drop-off coordinates and publishes only charts.
+- Abacus items were found on 11 December 2026: "Census of Canada. 2006 Census Place of Work (POW) Custom Consortium Tables" (618 files, including tract-to-tract flows by mode and jobs by tract of work) and "[Commuting Flows for British Columbia, 2011 National Household Survey]" (tract to tract, 15 modes). Both carry the Statistics Canada Open Licence. The 2011 survey was voluntary, so its small-area numbers are weaker than the 2006 Census's. The files have not been downloaded or checked.
+- Abacus also has DMTI street files (1996, 2001, 2006 to 2014) and business locations ("Enhanced Points of Interest", 2006 to 2013). ICBC's "Registered vehicles in BC by postal codes and vehicle types" is there too, but licensed to Simon Fraser University researchers only.
+:::
+
+# Putting the sources together {style="box-sizing: border-box;"}
+
+## What each source counts—and leaves out
+
+::: {style="font-size: 0.66em"}
+| Data | Counts | Watch for |
+|:---|:---|:---|
+| **Schedule feed** | Scheduled departures at each stop on one weekday | The plan, not the day; this season's network only |
+| **Travel times; access index** | Minutes from each block to Waterfront at 8 am; a 0-to-1 index of jobs in reach | One hour and one destination; no traffic; the index has no unit |
+| **Census commuting** | The usual trip to work of employed people, May 2021 | The pandemic; work trips only; flows stop at the municipality |
+| **TransLink ridership** | Boardings by station, route and hour | Boardings are not people; 2020 and 2021 are partial; station names drift |
+| **Highway counts** | Vehicles past a point each day | Provincial highways only; missing months |
+| **Parking meters** | The posted rate at each meter today | A price, not how full the block is; no history |
+| **ICBC crashes and vehicles** | Crashes reported to the insurer, by place and month; insured vehicles by municipality and year | 2021 to 2025 only; no dates; pickups are "commercial" |
+| **Bike share and bike counters** | Every Mobi trip since 2017; bicycles per day at four counters, 2009 to 2012 | The central city only; counts after March 2012 are published separately |
+:::
+
+::: notes
+- Each dataset comes from the process that produced it: a timetable, a routing program, a census form, a fare gate, a loop in the pavement, a meter.
+:::
+
+## Which source would you open first?
+
+::: {style="font-size: 0.7em"}
+| What does your question need? | Where to start |
+|:---|:---|
+| How much transit a home has nearby | **Schedule feed**: departures at the stops within walking distance |
+| How long it takes to reach downtown, or how many jobs are in reach | **Travel times**; Statistics Canada's **access index** |
+| How the residents of an area get to work, and for how long | **Census Profile** (deck 04); **census microdata** |
+| Where a municipality's workers come from | **Census flow table** |
+| How busy a station or route is, and at what hour | **TransLink ridership** |
+| Car traffic on a bridge or highway | **Provincial count stations** |
+| Road safety, or car ownership, by place | **ICBC** crashes and vehicle counts |
+| Cycling | **Mobi** trips; City of Vancouver **bike counts** |
+| The effect of a new line, a toll, or a rule | The **dates table**: check that the data cover both sides |
+:::
+
+::: notes
+- The last row leads into decks 09 to 11.
+- Remind students that the station and line files from deck 07 work with every dataset here that has coordinates.
+:::
+
+## Practice - Choose the measure your question needs
+
+A student wants to know whether homes with better transit sell for more.
+
+1. Name two ways to measure "better transit" with the data in this deck.
+2. For each, say what one row is and what period it covers.
+3. Find a home location where the two measures would disagree. Which one fits the question?
+4. Name one thing neither measure can tell you.
+
+::: notes
+- About 10 minutes, in pairs.
+- Good answers to 1: distance to a station against minutes to downtown; departures per hour at the nearest stop against the access index.
+- For 3, North Vancouver near the SeaBus and Coquitlam near the Millennium Line are the examples from the travel-time section.
+- For 4: whether the bus arrives on time, how crowded it is, and whether the buyer uses transit at all.
+:::
