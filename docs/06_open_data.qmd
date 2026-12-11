@@ -117,7 +117,7 @@ No API key is needed. Give the identifier to `VancouvR::get_cov_data()`, or to y
 | `local-area-boundary` | One of 22 local areas | City of Vancouver only; excludes Stanley Park |
 | `non-market-housing` | A social or co-op housing project | Current inventory (`r count_label(nrow(non_market))` projects), with unit mix and operator |
 | `rapid-transit-stations`, `rapid-transit-lines` | A SkyTrain station or line | Only stations inside the City of Vancouver |
-| `designated-floodplain` | A floodplain zone | Overlapping polygons (deck 07) |
+| `designated-floodplain` | A floodplain zone | Overlapping polygons |
 | `issued-building-permits` | One issued permit | Starts in 2017; permits are not completions |
 | `storefronts-inventory` | A surveyed storefront-year | Survey coverage expanded over time; some duplicate IDs |
 | `property-tax-report` | One property-year | Large table (~220k rows/year); filter server-side with `where =` |
@@ -893,6 +893,6 @@ Today we surveyed what open data exists and mapped VPD crimes as **points**. Nex
 :::
 
 ::: notes
-- Deck 07 brings back `bca265.rds`, CoV layers (`rapid-transit-stations`, `designated-floodplain`, `local-area-boundary`), Burnaby parks (`Park_Inventory.geojson`), VPD's UTM coordinates (`X, Y`), and adds raster data (elevation and tree cover).
+- Deck 07 brings back `bca265.rds`, CoV layers (`rapid-transit-stations`, `local-area-boundary`), Burnaby parks (`Park_Inventory.geojson`), VPD's UTM coordinates (`X, Y`), and adds raster data (elevation and tree cover).
 - Remind students to check the "Where to find data" table on the research project page as they narrow their project question.
 :::
