@@ -75,6 +75,8 @@ hourly <- read_rds("data/translink_station_hourly.rds")
 bus_routes <- read_rds("data/translink_route_boardings.rds")
 bridges <- read_rds("data/tradas_daily.rds")
 meters <- read_rds("data/cov_parking_meters_2026-12-11.rds")
+closures <- read_rds("data/drivebc_closures.rds")
+notices <- read_rds("data/drivebc_events_lower_mainland.rds")
 crashes <- read_rds("data/icbc_crashes.rds") |> filter(metro_vancouver)
 vehicles <- read_rds("data/icbc_vehicle_population.rds") |> filter(region == "Lower Mainland")
 # Bike-share trips: 9.4 million rows. Keep the columns the slides use, and trips
@@ -1221,6 +1223,70 @@ Weekday traffic from September to February, after tolls ended on the Port Mann a
 - A station counts vehicles passing one point. It does not say where they came from or where they went.
 :::
 
+## Road closures: how often is each crossing closed?
+
+```{r}
+#| label: closure-numbers
+#| include: false
+# Closures by an incident, not planned work, in the seven full years of the
+# current notice format. A closure is at least one direction fully closed.
+crossing_order <- c("Lions Gate Bridge", "Ironworkers Memorial Bridge", "George Massey Tunnel",
+                    "Alex Fraser Bridge", "Port Mann Bridge")
+crossing_closures <- closures |>
+  filter(!planned, year(closed_from) %in% 2019:2025, crossing %in% crossing_order) |>
+  mutate(crossing = factor(crossing, levels = rev(crossing_order)))
+crossing_summary <- crossing_closures |>
+  summarize(closures = n(), median_minutes = median(hours) * 60, longest = max(hours), .by = crossing)
+closed_at <- function(x) crossing_summary$closures[crossing_summary$crossing == x]
+minutes_at <- function(x) round(crossing_summary$median_minutes[crossing_summary$crossing == x])
+```
+
+:::: columns
+::: {.column width="58%"}
+```{r}
+#| label: closure-chart
+#| fig-width: 7
+#| fig-height: 4.5
+#| out-width: "100%"
+#| fig-alt: "Dot chart with one row for each of five crossings and one dot for each closure by an incident from 2019 to 2025, sized by hours closed. The Lions Gate Bridge has by far the most dots, spread over every year. The Massey Tunnel is next. The Ironworkers Memorial Bridge has only a few. The largest dots are on the Port Mann and Alex Fraser bridges in December 2022."
+ggplot(crossing_closures, aes(closed_from, crossing, size = hours)) +
+  geom_point(colour = "#c9283e", alpha = 0.45) +
+  scale_size_area(max_size = 11, breaks = c(1, 6, 24), name = "Hours closed") +
+  scale_x_datetime(date_breaks = "1 year", date_labels = "%Y") +
+  scale_y_discrete(labels = \(x) str_wrap(x, 14)) +
+  labs(x = NULL, y = NULL) +
+  theme_minimal(base_size = 15) +
+  theme(legend.position = "top", legend.justification = "left", panel.grid.minor = element_blank())
+```
+:::
+
+::: {.column width="40%"}
+::: small
+DriveBC, the Province's road-information site, archives every notice it has posted since 2006.
+
+- A row is one version of a notice, with the time it went up.
+- No column says "closed". We read it from the words: *Road closed.*
+- From 2019 to 2025 an incident closed the Lions Gate Bridge **`r closed_at("Lions Gate Bridge")`** times, for `r minutes_at("Lions Gate Bridge")` minutes at the median; the Ironworkers, **`r closed_at("Ironworkers Memorial Bridge")`** times.
+
+Provincial highways only. The City of Vancouver publishes today's street closures and keeps no history.
+:::
+:::
+::::
+
+::: notes
+- Draft question for a tested prompt: "How often are the bridges to the North Shore closed by an incident?"
+- Source: "Historical DriveBC Events", BC Data Catalogue, Open Government Licence – British Columbia; one file per year, 150 to 230 MB each. Course files: `data/drivebc_closures.rds` (`r count_label(nrow(closures))` closure spells) and `data/drivebc_events_lower_mainland.rds` (`r count_label(nrow(notices))` versions of `r count_label(n_distinct(notices$id))` notices), built by `tools/build_drivebc_closures.R` and described in `data/drivebc_closures_notes.md`.
+- An incident has several versions, one for each update by the operator; a closure runs from the first version that says closed to the first that does not.
+- A closure here means that at least one direction was fully closed, as the operator wrote it. Lane closures are not counted. The rule was checked by reading samples, not against a second source.
+- The chart leaves out planned work (night maintenance, paving, events). Those notices go up ahead of time with a schedule in words, so they do not give the hours the road was closed.
+- The largest dots: the Port Mann (`r round(max(crossing_closures$hours[crossing_closures$crossing == "Port Mann Bridge"]))` hours) and Alex Fraser (`r round(max(crossing_closures$hours[crossing_closures$crossing == "Alex Fraser Bridge"]))` hours) bridges were closed for "winter operations" on 23 December 2022.
+- Notices are written by hand. A closure starts when the operator posted it, which is after the road closed, and a short closure may never be posted.
+- The file covers DriveBC's Lower Mainland district, which reaches Manning Park, Pemberton and the Sunshine Coast. Its longest closures are the November 2021 floods and slides, when Highway 1 through Abbotsford was closed for about ten days.
+- Built from August 2018 on. Earlier files have another layout, and the 2017 file has almost no Lower Mainland notices.
+- For a project: a home's access depends on how often its crossing fails as well as on the minutes when it works. The closure times could also be set against the hourly counts at the other crossings.
+- City of Vancouver: `road-ahead-current-road-closures` on the open data portal lists today's closures with an expected completion date and no start date.
+:::
+
 ## Parking meters: the price of the curb
 
 ```{r}
@@ -1660,7 +1726,7 @@ We found no open source of driving speeds on Vancouver streets. Public data desc
 | **Travel times; access index** | Minutes from each block to Waterfront at 8 am; a 0-to-1 index of jobs in reach | One hour and one destination; no traffic; the index has no unit |
 | **Census commuting** | The usual trip to work of employed people, May 2021 | The pandemic; work trips only; flows stop at the municipality |
 | **TransLink ridership** | Boardings by station, route and hour | Boardings are not people; 2020 and 2021 are partial; station names drift |
-| **Highway counts** | Vehicles past a point each day | Provincial highways only; missing months |
+| **Highway counts and closures** | Vehicles past a point each day; closure notices with their times | Provincial highways only; missing months; "closed" is read from text |
 | **Parking meters** | The posted rate at each meter today | A price, not how full the block is; no history |
 | **ICBC crashes and vehicles** | Crashes reported to the insurer, by place and month; insured vehicles by municipality and year | 2021 to 2025 only; no dates; pickups are "commercial" |
 | **Bike share and bike counters** | Every Mobi trip since 2017; bicycles per day at four counters, 2009 to 2012 | The central city only; counts after March 2012 are published separately |
@@ -1680,7 +1746,7 @@ We found no open source of driving speeds on Vancouver streets. Public data desc
 | How the residents of an area get to work, and for how long | **Census Profile** (deck 04); **census microdata** |
 | Where a municipality's workers come from | **Census flow table** |
 | How busy a station or route is, and at what hour | **TransLink ridership** |
-| Car traffic on a bridge or highway | **Provincial count stations** |
+| Car traffic or closures on a bridge or highway | **Provincial count stations**; **DriveBC notices** |
 | Road safety, or car ownership, by place | **ICBC** crashes and vehicle counts |
 | Cycling | **Mobi** trips; City of Vancouver **bike counts** |
 | The effect of a new line, a toll, or a rule | The **dates table**: check that the data cover both sides |
