@@ -68,6 +68,8 @@ wide_box <- st_bbox(st_buffer(st_transform(stations, 26910), 9000))
 wide_box["xmin"] <- wide_box["xmin"] - 13000
 times_blocks <- read_rds("data/transit_times_blocks.rds")
 times_da <- read_rds("data/transit_times_da.rds")
+sauder_blocks <- read_rds("data/transit_times_sauder_blocks.rds")
+sauder_da <- read_rds("data/transit_times_sauder_da.rds")
 access_blocks <- read_rds("data/spatial_access_blocks_vancouver.rds")
 access_da <- read_rds("data/spatial_access_da_vancouver.rds")
 boardings <- read_rds("data/translink_station_boardings.rds")
@@ -353,8 +355,9 @@ Leaving home between 8 and 9 am on a weekday, how many minutes to Waterfront Sta
 #| fig-height: 5
 #| out-width: "100%"
 #| fig-alt: "Map of Metro Vancouver dissemination areas shaded by transit minutes to Waterfront Station. Downtown and the areas along the SkyTrain lines are darkest, under 30 minutes; the North Shore near the SeaBus is also dark; Langley, Maple Ridge and south Surrey are palest, over 90 minutes."
-minute_breaks <- c(0, 15, 30, 45, 60, 90, 180)
-minute_labels <- c("Under 15", "15 to 29", "30 to 44", "45 to 59", "60 to 89", "90 or more")
+# One scale for the Waterfront and UBC Sauder maps, so they can be compared
+minute_breaks <- c(0, 15, 30, 45, 60, 90, 120, 180)
+minute_labels <- c("Under 15", "15 to 29", "30 to 44", "45 to 59", "60 to 89", "90 to 119", "120 or more")
 tm_shape(times_da, bbox = wide_box) +
   tm_polygons(fill = "transit_min_waterfront", col = NULL,
               fill.scale = tm_scale_intervals(breaks = minute_breaks, values = "-brewer.yl_gn_bu",
@@ -382,6 +385,119 @@ White lines are SkyTrain. The dark patch on the North Shore is the SeaBus.
 - Each dissemination area shows the population-weighted mean of its blocks.
 - The `r count_label(sum(no_time$Population))` people with no trip are mostly in rural Langley Township and Maple Ridge, and on Bowen Island, whose ferry is not in TransLink's feed.
 - Downtown is one destination. For jobs elsewhere, such as at UBC or in Surrey, the map would look different.
+:::
+
+## How long to UBC Sauder by transit, leaving at 9 am?
+
+```{r}
+#| label: sauder-leaving-numbers
+#| include: false
+to_sauder <- sauder_blocks |> st_drop_geometry()
+leaving_within <- function(minutes) {
+  sum(to_sauder$Population[which(to_sauder$transit_min_sauder <= minutes)]) / total_pop
+}
+leaving_none <- to_sauder |> filter(is.na(transit_min_sauder))
+sauder_point <- st_sf(name = "UBC Sauder",
+                      geometry = st_sfc(st_point(c(-123.25400, 49.26515)), crs = 4326))
+```
+
+:::: columns
+::: {.column width="63%"}
+```{r}
+#| label: sauder-leaving-map
+#| fig-width: 7.6
+#| fig-height: 5
+#| out-width: "100%"
+#| fig-alt: "Map of Metro Vancouver dissemination areas shaded by transit minutes to UBC Sauder for someone leaving home between 9 and 10 am. The UBC campus and Point Grey are darkest; times rise to the east, and most of Surrey, Coquitlam, Langley and Maple Ridge are 120 minutes or more."
+tm_shape(sauder_da, bbox = wide_box) +
+  tm_polygons(fill = "transit_min_sauder", col = NULL,
+              fill.scale = tm_scale_intervals(breaks = minute_breaks, values = "-brewer.yl_gn_bu",
+                                              labels = minute_labels, label.na = "No trip or no residents"),
+              fill.legend = tm_legend("Minutes to UBC Sauder", position = tm_pos_in("left", "bottom"))) +
+  tm_shape(skytrain) + tm_lines(col = "white", lwd = 1.6) +
+  tm_shape(sauder_point) + tm_dots(fill = "#c9283e", size = 0.7) +
+  tm_layout(frame = FALSE, legend.text.size = 0.8, legend.title.size = 0.95, bg.color = "grey97")
+```
+:::
+
+::: {.column width="35%"}
+::: small
+The same question as for Waterfront, with a new destination and hour: leaving home between 9 and 10 am, how many minutes to the Henry Angus Building?
+
+The average resident is **`r round(pop_mean(to_sauder$transit_min_sauder, to_sauder$Population))` minutes** away; from Waterfront Station, `r round(pop_mean(blocks$transit_min_waterfront))`.
+
+- **`r share_label(leaving_within(30))`** of residents are within 30 minutes.
+- **`r share_label(leaving_within(60))`** are within 60.
+- **`r share_label1(sum(leaving_none$Population) / total_pop)`** have no trip under three hours.
+
+The red dot is UBC Sauder.
+:::
+:::
+::::
+
+::: notes
+- Draft question for a tested prompt: "How long does it take to reach UBC Sauder by transit from each neighbourhood in Metro Vancouver?"
+- Built by `tools/build_transit_times_sauder.R`; files `data/transit_times_sauder_blocks.rds` and `transit_times_sauder_da.rds`. The destination is the centre of the Henry Angus Building, 2053 Main Mall.
+- Same method as the Waterfront map: the median over 60 departures, one each minute from 9:00 to 9:59, on Tuesday, 20 October 2026. The colour scale is the same, so the two maps can be compared.
+- The Waterfront figure is for 8 to 9 am, so the two averages differ in hour as well as in destination.
+- A campus at the end of a peninsula is far from most of the region. The same exercise for a student's own destination is one changed line in the script.
+:::
+
+## When must you leave to be at UBC Sauder by 9 am?
+
+```{r}
+#| label: sauder-numbers
+#| include: false
+sauder_within <- function(minutes) {
+  sum(to_sauder$Population[which(to_sauder$leave_by_min_sauder <= minutes)]) / total_pop
+}
+sauder_none <- to_sauder |> filter(is.na(leave_by_min_sauder))
+leave_mean <- pop_mean(to_sauder$leave_by_min_sauder, to_sauder$Population)
+```
+
+:::: columns
+::: {.column width="63%"}
+```{r}
+#| label: sauder-map
+#| fig-width: 7.6
+#| fig-height: 5
+#| out-width: "100%"
+#| fig-alt: "Map of Metro Vancouver dissemination areas shaded by the minutes before 9 am at which a resident must leave home to reach UBC Sauder by transit. The UBC campus and Point Grey are darkest, under 30 minutes. The west side of Vancouver is 30 to 59 minutes. East Vancouver, Burnaby and Richmond are 60 to 119, and most of Surrey, Coquitlam, Langley and Maple Ridge are 120 or more."
+tm_shape(sauder_da, bbox = wide_box) +
+  tm_polygons(fill = "leave_by_min_sauder", col = NULL,
+              fill.scale = tm_scale_intervals(breaks = minute_breaks, values = "-brewer.yl_gn_bu",
+                                              labels = minute_labels, label.na = "No trip or no residents"),
+              fill.legend = tm_legend("Minutes before 9 am", position = tm_pos_in("left", "bottom"))) +
+  tm_shape(skytrain) + tm_lines(col = "white", lwd = 1.6) +
+  tm_shape(sauder_point) + tm_dots(fill = "#c9283e", size = 0.7) +
+  tm_layout(frame = FALSE, legend.text.size = 0.8, legend.title.size = 0.95, bg.color = "grey97")
+```
+:::
+
+::: {.column width="35%"}
+::: small
+A class starts at 9:00. The question changes: how long before 9:00 must you leave home to be there on time?
+
+The average resident must leave **`r round(leave_mean)` minutes** before, at `r str_trim(format(as.POSIXct("2026-10-20 09:00", tz = "America/Vancouver") - round(leave_mean) * 60, "%l:%M"))`.
+
+- **`r share_label(sauder_within(30))`** of residents can leave at 8:30 or later.
+- **`r share_label(sauder_within(60))`** can leave at 8:00 or later.
+- **`r share_label1(sum(sauder_none$Population) / total_pop)`** have no trip that arrives on time, even leaving at 6:00.
+
+The red dot is UBC Sauder.
+:::
+:::
+::::
+
+::: notes
+- Draft question for a tested prompt: "How long does it take to get to a 9 am class at UBC Sauder by transit from each neighbourhood in Metro Vancouver?"
+- Built by `tools/build_transit_times_sauder.R`; files `data/transit_times_sauder_blocks.rds` and `transit_times_sauder_da.rds`. The destination is the centre of the Henry Angus Building, 2053 Main Mall.
+- The measure differs from the last two maps, which give the median trip for someone leaving in a given hour. This one fixes the arrival: the routing engine plans from a departure time, so we asked for the trip from every minute from 6:00 to 8:59 and kept the last one that arrives by 9:00. The minutes count from leaving home to 9:00, so they include any time spent waiting at UBC when the trip arrives early.
+- The time on the move for that last trip averages `r round(pop_mean(to_sauder$ride_min_sauder, to_sauder$Population))` minutes. The gap to the `r round(pop_mean(to_sauder$leave_by_min_sauder, to_sauder$Population))` minutes above is the early arrival.
+- The last slide's median trip, for someone leaving between 9:00 and 9:59, is `r round(pop_mean(to_sauder$transit_min_sauder, to_sauder$Population))` minutes for the average resident. The two differ because the buses before 9:00 are not the buses after it, and because arriving on time usually means arriving early.
+- Same assumptions as the Waterfront map: the published schedule for Tuesday, 20 October 2026, every bus on time and with room, at most three rides, walking at 3.6 km/h. Trips over three hours are not found.
+- `r count_label(sum(sauder_none$Population))` people have no trip that arrives by 9:00. The search starts at 6:00 am and stops at three hours.
+- The averages on both Sauder slides leave out the people with no trip.
 :::
 
 ## Near a station is not near downtown
