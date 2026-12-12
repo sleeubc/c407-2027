@@ -35,13 +35,16 @@ execute:
 #| label: setup
 #| include: false
 knitr::opts_chunk$set(comment = NA)
+count_label <- scales::label_number(accuracy = 1, big.mark = ",")
+money <- scales::label_dollar(accuracy = 1)
+signed_pct <- function(x) sprintf("%+.1f%%", 100 * x)
 ```
 
 ## A regression is a comparison
 
-- A hedonic model explains a home's price with its characteristics: size, age, bathrooms, location, and time of sale.
+- A hedonic model relates a home's price to its size, age, bathrooms, location and time of sale.
 - Each coefficient compares homes that differ in one characteristic and are alike in the others **in the model**.
-- Today: what a coefficient compares, how it changes when a variable is left out, which variables to add, and what no added variable can fix.
+- Which characteristics should we hold fixed? What can still go wrong when we do?
 
 ::: {.key-point}
 "Holding the others fixed" is what a regression adds to a scatter plot. It holds fixed only what you put in.
@@ -49,7 +52,7 @@ knitr::opts_chunk$set(comment = NA)
 
 ::: {.notes}
 - Deck 10 builds a price index from repeat sales. Decks 11 and 12 cover three ways to study cause and effect.
-- Each idea ends with a "Try it" that students do with their agent, in four steps: predict, prompt, audit, explain. The prediction comes before any code runs. The answers on the slides are computed from the course data.
+- Students predict, prompt, audit and explain in each "Try it". Get a prediction before anyone runs code.
 :::
 
 ## Two packages
@@ -64,7 +67,7 @@ library(fixest)        # estimate regressions
 library(modelsummary)  # build regression tables
 ```
 
-## Sample: Vancouver condos and townhouses, 2016–2025
+## Vancouver condos and townhouses, 2016–2025
 
 ```{r}
 #| label: sample
@@ -95,10 +98,41 @@ ggplot(condo, aes(price)) +
   labs(x = "Sale price (log scale)", y = "Sales")
 ```
 
-A few sales near `r scales::label_dollar(scale = 1e-6, suffix = " million", accuracy = 1)(max(condo$price))` stretch the axis. What are they, and are all sales market sales?
+The highest recorded price is **`r money(max(condo$price))`**. What else can we learn about that property?
 
 ::: {.notes}
 `scale_x_log10()` puts the axis on a log scale, so that $500,000 to $1 million takes as much room as $1 million to $2 million. Deck 15 lists the scale functions.
+:::
+
+## What other prices appear for the same condo?
+
+```{r}
+#| label: top-sale
+top_sale <- condo |> slice_max(price, n = 1)
+same_unit <- condo |>
+  filter(folioid == top_sale$folioid) |>
+  arrange(sale_date)
+```
+
+```{r}
+#| label: top-sale-history
+#| echo: false
+stopifnot(nrow(top_sale) == 1, !is.na(top_sale$folioid),
+          n_distinct(same_unit$roll_num, same_unit$str_no, same_unit$str_name) == 1)
+next_date <- min(same_unit$sale_date[same_unit$sale_date > top_sale$sale_date])
+same_unit |>
+  transmute(`Registration date` = sale_date, `Recorded price` = money(price),
+            `Floor area (sq ft)` = floorarea, Bedrooms = bedrooms) |>
+  knitr::kable(align = "lrrr")
+```
+
+::: {.warning}
+The next record is only **`r as.integer(next_date - top_sale$sale_date)` days** later. Can we tell from this file what the first price covered?
+:::
+
+::: {.notes}
+- `folioid` identifies a property. Within the city and period, the roll number and street address also agree across these records. Dates are registration dates.
+- The file alone cannot tell us whether the price covered other units or was recorded incorrectly. Keep the record for now. We will fit the same regression with and without it.
 :::
 
 ## Look for bulk sales
@@ -116,25 +150,32 @@ bulk_rows <- semi_join(condo, bulk, by = c("sale_date", "price"))
 ```
 
 ::: {.warning}
-`r bulk$n` units sold on one day at an identical `r scales::label_dollar()(bulk$price)`. This pattern can flag a bulk sale with the price split across the units. Check the underlying records before fitting a model.
+`r bulk$n` units at one address have the same date and price of `r money(bulk$price)`. A buyer may have bought them together, with the total split across the units.
 :::
 
 ::: {.notes}
-- The group covers `r n_distinct(bulk_rows$str_no, bulk_rows$str_name)` street address. `r sum(is.na(bulk_rows$floorarea))` units have no floor area, so the regressions drop those observations.
-- Prices are right-skewed, which is why we model log(price).
+- This is a separate check from tracing the maximum price. The group has `r n_distinct(bulk_rows$folioid)` property IDs and `r n_distinct(bulk_rows$str_no, bulk_rows$str_name)` street address. The pattern is a reason to check the transaction records.
+- All `r sum(is.na(bulk_rows$floorarea))` units lack floor area. Ask what will happen when floor area enters the regression.
 :::
 
 # What a coefficient compares
 
 ## Reading coefficients in a log model
 
-| Model | A coefficient of *b* means |
-|---|---|
-| `log(price) ~ x` | One more unit of *x* is linked to about 100 × *b* % higher price. |
-| `log(price) ~ log(x)` | 1% more *x* is linked to about *b* % higher price. |
+We model log price. The **typical price** is the geometric mean, found by averaging log prices and converting back to dollars.
+
+| Model with coefficient *b* | Change in *x* | Difference in typical price |
+|---|---|---|
+| `log(price) ~ x` | One more unit | 100 × (e^b^ − 1)% |
+| `log(price) ~ log(x)` | 1% more | About *b*% |
 
 ::: {.key-point}
-The second form is an elasticity. We use it for floor area.
+In the first row, `100 * (exp(b) - 1)` gives the exact percentage. The shortcut 100 × *b* works well only when *b* is close to zero.
+:::
+
+::: {.notes}
+- In each row, *b* is the coefficient on the variable as written. Exponentiating a difference in log prices gives a price ratio. Subtracting one converts that ratio to a proportional difference.
+- In the second row *b* is the elasticity. The exact percentage for a 1% increase is `100 * (1.01^b - 1)`. Start with this row for floor area. Return to the first row for bedroom count.
 :::
 
 ## Start with one variable
@@ -148,7 +189,7 @@ m1
 
 ## fixest drops rows it cannot use
 
-Read the note at the top of the output.
+Which sales did the floor-area model use?
 
 ```{r}
 #| label: nobs
@@ -157,20 +198,46 @@ nrow(condo)
 ```
 
 ::: {.warning}
-The model dropped `r nrow(condo) - nobs(m1)` sales, the ones with no floor area, including the `r bulk$n` bulk-sale units. Ask whether the missing rows differ from the rest.
+The model dropped `r nrow(condo) - nobs(m1)` sales with no floor area, including the `r bulk$n` possible bulk-sale units. How might the missing sales differ from the rest?
 :::
 
-## Try it: read a coefficient
+## Does the highest price change the result?
 
-**Sample:** single-family sales (`act_use_cat == "S/F Res"`) in the City of Vancouver, 2016–2025.
-**Model:** `feols(log(price) ~ log(floorarea))`
+```{r}
+#| label: omit-top
+without_top <- condo |> filter(price < max(price))
+m1_check <- feols(log(price) ~ log(floorarea), data = without_top)
+```
 
-1. **Predict:** for condos the floor-area elasticity is `r round(coef(m1)[["log(floorarea)"]], 2)`. Will it be higher or lower for houses? Why?
-2. **Prompt:** ask your agent to estimate the model on this sample.
-3. **Audit:** how many sales did the model leave out, and why? Did your agent add a filter you did not ask for?
-4. **Explain:** in one sentence, what does the coefficient compare?
+```{r}
+#| label: top-comparison
+#| echo: false
+stopifnot(nobs(m1_check) == nobs(m1) - 1)
+tibble(`Highest price` = c("Included", "Excluded"),
+       Sales = count_label(c(nobs(m1), nobs(m1_check))),
+       `Floor-area elasticity` = sprintf("%.5f", c(coef(m1)[["log(floorarea)"]],
+                                                 coef(m1_check)[["log(floorarea)"]]))) |>
+  knitr::kable(align = "lrr")
+```
 
-## Answer
+The **elasticity** tells us how much typical price differs for 1% more floor area. Either way, the answer is about **`r round(coef(m1)[["log(floorarea)"]], 2)`% more**.
+
+We keep the record. Its price still needs checking.
+
+::: {.notes}
+There is one maximum in this sample. Drop just that sale for the check and keep the other sales of the same property. A different question, such as the highest price paid in the city, could depend entirely on this record.
+:::
+
+## Try it with single-family homes
+
+Use City of Vancouver sales with `act_use_cat == "S/F Res"` in 2016–2025. Fit `feols(log(price) ~ log(floorarea))`.
+
+1. **Predict** whether the elasticity for houses will be higher or lower. For condos and townhouses together it was `r round(coef(m1)[["log(floorarea)"]], 2)`.
+2. **Prompt** your agent to estimate the model on this sample.
+3. **Audit** the missing sales. How many did the model leave out, and why? Did your agent add a filter you did not ask for?
+4. **Explain** what the coefficient compares in one sentence.
+
+`r if (params$answers) "## The floor-area elasticity is lower for houses"`
 
 ```{r include=params$answers}
 #| label: try-coef
@@ -182,57 +249,62 @@ coef(m_sfd) |> round(3)
 nrow(sfd) - nobs(m_sfd)
 ```
 
-- **Lower:** `r round(coef(m_sfd)[["log(floorarea)"]], 2)`. A house with 1% more floor area sells for about `r round(coef(m_sfd)[["log(floorarea)"]], 2)`% more. Much of a house's price is its land, which this model leaves out.
-- The model leaves out the `r nrow(sfd) - nobs(m_sfd)` sales with no floor area.
+`r if (params$answers) sprintf("Among houses, 1%% more floor area goes with about **%.2f%%** higher typical prices. The model drops **%d sales** with missing floor area.", coef(m_sfd)[["log(floorarea)"]], nrow(sfd) - nobs(m_sfd))`
+
+```{asis, echo=params$answers}
+::: {.notes}
+Ask why the two elasticities might differ. Land may account for more of a house's price. These regressions alone cannot tell us how much of the gap reflects land.
+:::
+```
 
 # Omitted variables
 
-## A coefficient changes when you add a variable
+## What does one more bedroom tell us about price?
 
-:::: {.columns .small}
-::: {.column width="49%"}
 ```{r}
-#| label: bed-alone
-feols(log(price) ~ bedrooms,
-      data = condo) |>
-  coef() |> round(3)
+#| label: bed-models
+bed_sales <- condo |> filter(floorarea > 0, !is.na(bedrooms))
+bed_a <- feols(log(price) ~ bedrooms, data = bed_sales)
+bed_b <- feols(log(price) ~ bedrooms + log(floorarea), data = bed_sales)
 ```
+
+```{r}
+#| label: compare-prices
+#| echo: false
+# Both fits must use the same input table for their row numbers to be comparable.
+price_comparison <- function(first, second, term) {
+  stopifnot(identical(obs(first), obs(second)))
+  b <- c(coef(first)[[term]], coef(second)[[term]])
+  tibble(`Hold floor area fixed?` = c("No", "Yes"),
+         Sales = count_label(c(nobs(first), nobs(second))),
+         Coefficient = sprintf("%.4f", b),
+         `Price difference` = signed_pct(exp(b) - 1)) |>
+    knitr::kable(align = "lrrr")
+}
+b_alone <- coef(bed_a)[["bedrooms"]]
+price_comparison(bed_a, bed_b, "bedrooms")
+```
+
+For *b* = `r sprintf("%.4f", b_alone)`, `100 * (exp(b) - 1)` gives **`r scales::percent(exp(b_alone) - 1, accuracy = 0.1)`**. The shortcut gives only `r scales::percent(b_alone, accuracy = 0.1)`.
+
+Both models use the **same sales**. Why does the sign change?
+
+::: {.notes}
+We exclude `r count_label(sum(!is.na(condo$bedrooms) & is.na(condo$floorarea)))` sales that have a bedroom count but no floor area from both models. Use the full coefficient before rounding the percentage.
 :::
 
-::: {.column width="49%"}
-```{r}
-#| label: bed-area
-feols(log(price) ~ bedrooms + log(floorarea),
-      data = condo) |>
-  coef() |> round(3)
-```
-:::
-::::
+## Bedroom count was standing in for size
 
-```{r}
-#| label: bed-numbers
-#| include: false
-b_alone <- coef(feols(log(price) ~ bedrooms, data = condo))[["bedrooms"]]
-b_area <- coef(feols(log(price) ~ bedrooms + log(floorarea), data = condo))[["bedrooms"]]
-```
-
-- Left: one more bedroom goes with a price about `r round(100 * (exp(b_alone) - 1))`% higher.
-- Right: with floor area in the model, one more bedroom goes with a price about `r abs(round(100 * (exp(b_area) - 1)))`% **lower**.
-
-Which one is right?
-
-## Bedrooms was standing in for size
-
-- Units with more bedrooms are larger, and larger units cost more. On its own, `bedrooms` picks up the effect of size.
-- With floor area in the model, the coefficient compares units of the **same size**: one more bedroom then means smaller rooms.
-- Both numbers are right. They answer different questions.
+- Units with more bedrooms tend to be larger. Larger units tend to cost more. On its own, bedroom count picks up some of that price difference.
+- At the **same floor area**, an extra bedroom might mean a smaller living room.
+- Both estimates describe the sales. Neither tells us how much a renovation would add to a home's value.
 
 ::: {.key-point}
-**Omitted variable bias:** when a variable that affects the outcome and moves with *x* is left out, the coefficient on *x* takes credit for it.
+**Omitted variable bias** arises when a variable left out of the model affects the outcome and moves with *x*, even after accounting for the other controls.
 :::
 
 ::: {.notes}
-- The two conditions matter together. Floor area affects price, and it is correlated with bedrooms (about `r round(cor(condo$bedrooms, log(condo$floorarea), use = "complete.obs"), 2)`). A variable that affects price but is unrelated to bedrooms would leave the bedrooms coefficient alone.
+- The two conditions matter together. The correlation between bedroom count and log floor area is `r round(cor(bed_sales$bedrooms, log(bed_sales$floorarea)), 2)`. Ask which comparison a buyer would want when choosing between two layouts in the same space.
 - The direction can be predicted: floor area raises price and rises with bedrooms, so leaving it out pushes the bedrooms coefficient up.
 :::
 
@@ -240,13 +312,16 @@ Which one is right?
 
 ```{r}
 #| label: m2
+model_sales <- condo |> drop_na(floorarea, bedrooms, total_bath, age, neigh_id)
+m1_same <- feols(log(price) ~ log(floorarea), data = model_sales)
 m2 <- feols(log(price) ~ log(floorarea) + bedrooms + total_bath + age + type,
-            data = condo)
+            data = model_sales)
 coeftable(m2) |> round(4)
 ```
 
 ::: {.notes}
-`total_bath` counts all bathrooms. `full_bath` and `part_bath` change definition in 2020: older records sometimes count a 3-piece bathroom as partial, newer ones as full. For condos the total is consistent across that change; for houses it is not.
+- We need the same sales for the next three columns. `drop_na()` keeps `r count_label(nrow(model_sales))` sales with all the required fields, including the neighbourhood ID we use next.
+- For strata units, `total_bath` counts all bathrooms consistently across a change in the definitions of `full_bath` and `part_bath` around 2020. For houses, even the total changes definition. See `data/bca265_notes.md`.
 :::
 
 ## Fixed effects compare like with like
@@ -254,25 +329,34 @@ coeftable(m2) |> round(4)
 ```{r}
 #| label: m3
 m3 <- feols(log(price) ~ log(floorarea) + bedrooms + total_bath + age + type |
-              neigh_id + sale_year, data = condo)
+              neigh_id + sale_year, data = model_sales)
 coeftable(m3) |> round(4)
 ```
 
-`| neigh_id + sale_year` adds a dummy for every neighbourhood and every year. The ID groups records even when the capitalization of a neighbourhood name changes.
+Each neighbourhood gets its own starting price level. Each year gets a price shift common to all neighbourhoods.
 
-## Three models of condo prices
+::: {.notes}
+The terms after `|` are fixed effects. We use the neighbourhood ID because the spelling of its name can change. Deck 10 replaces the neighbourhood effect with a separate intercept for each property.
+:::
+
+## Three models on the same sales
 
 ::: {.small}
 ```{r}
 #| label: msummary
 #| echo: false
+stopifnot(identical(obs(m1_same), obs(m2)), identical(obs(m2), obs(m3)))
 modelsummary(
-  list("Size only" = m1, "Characteristics" = m2, "Fixed effects" = m3),
+  list("Size only" = m1_same, "Characteristics" = m2, "Fixed effects" = m3),
   stars = TRUE,
   gof_map = c("nobs", "r.squared"),
   coef_omit = "Intercept"
 )
 ```
+:::
+
+::: {.notes}
+We refit the size-only model on the sales with complete characteristics. Its coefficient changes from `r round(coef(m1)[["log(floorarea)"]], 3)` to `r round(coef(m1_same)[["log(floorarea)"]], 3)` from the sample change alone. Ask students to follow the bedroom row across the last two columns. Numbers in parentheses are IID standard errors.
 :::
 
 ## A neighbourhood is an omitted variable too
@@ -285,18 +369,19 @@ modelsummary(
 A coefficient depends on what else is in the model.
 :::
 
-## Try it: an omitted variable
+## Try it with lot size and neighbourhood
 
-**Sample:** single-family sales in the City of Vancouver, 2016–2025, as before.
-**Model A:** `feols(log(price) ~ log(lotsize))`
-**Model B:** `feols(log(price) ~ log(lotsize) | neigh_id)`
+Use the same single-family sales in the City of Vancouver, 2016–2025.
 
-1. **Predict:** will the lot-size coefficient rise, fall, or stay the same in Model B? Think about where the large lots are.
-2. **Prompt:** ask your agent to estimate both models and show the two coefficients side by side.
-3. **Audit:** do both models use the same sales?
-4. **Explain:** in one sentence, what does Model B compare that Model A does not?
+- **Model A** `feols(log(price) ~ log(lotsize))`
+- **Model B** `feols(log(price) ~ log(lotsize) | neigh_id)`
 
-## Answer
+1. **Predict** how the lot-size coefficient will change. Where are the large lots?
+2. **Prompt** your agent to estimate both models and show the coefficients side by side.
+3. **Audit** which sales each model uses. How can you check the rows themselves?
+4. **Explain** what Model B compares in one sentence.
+
+`r if (params$answers) "## Comparing lots within a neighbourhood"`
 
 ```{r include=params$answers}
 #| label: try-ovb
@@ -304,99 +389,117 @@ lot_a <- feols(log(price) ~ log(lotsize), data = sfd)
 lot_b <- feols(log(price) ~ log(lotsize) | neigh_id, data = sfd)
 c(A = coef(lot_a)[["log(lotsize)"]],
   B = coef(lot_b)[["log(lotsize)"]]) |> round(3)
-c(A = nobs(lot_a), B = nobs(lot_b))
+identical(obs(lot_a), obs(lot_b))
 ```
 
-- **It falls.** Large lots are more common in expensive neighbourhoods, so in Model A lot size takes credit for location.
-- Model B compares lots of different sizes **within the same neighbourhood**.
+`r if (params$answers) paste0("Both models use the **same ", count_label(nobs(lot_a)), " sales**. Check the row numbers because equal counts alone can hide different sales.")`
+
+```{asis, echo=params$answers}
+The coefficient falls. Large lots are more common in expensive neighbourhoods. Model B compares lots **within the same neighbourhood**.
+
+::: {.notes}
+`obs()` returns the row numbers used in each regression. The numbers are comparable here because both models start from the same table, `sfd`, in the same order. If the tables differ, compare unique sale IDs instead.
+:::
+```
 
 # Choosing controls
 
-## Adding a control changes the question
-
-:::: {.columns .small}
-::: {.column width="49%"}
-```{r}
-#| label: type-alone
-feols(log(price) ~ type,
-      data = condo) |>
-  coef() |> round(3)
-```
-:::
-
-::: {.column width="49%"}
-```{r}
-#| label: type-area
-feols(log(price) ~ type + log(floorarea),
-      data = condo) |>
-  coef() |> round(3)
-```
-:::
-::::
+## Do townhouses sell for more than condos?
 
 ```{r}
-#| label: type-numbers
-#| include: false
-t_alone <- coef(feols(log(price) ~ type, data = condo))[["typeTownhouse"]]
-t_area <- coef(feols(log(price) ~ type + log(floorarea), data = condo))[["typeTownhouse"]]
+#| label: type-models
+type_sales <- condo |> filter(floorarea > 0)
+type_a <- feols(log(price) ~ type, data = type_sales)
+type_b <- feols(log(price) ~ type + log(floorarea), data = type_sales)
 ```
 
-- **"Do townhouses sell for more than condos?"** Yes, about `r round(100 * (exp(t_alone) - 1))`% more. The left model answers this.
-- **"Do they sell for more than condos of the same size?"** No, about `r abs(round(100 * (exp(t_area) - 1)))`% less. The right model answers this.
+```{r}
+#| label: type-comparison
+#| echo: false
+price_comparison(type_a, type_b, "typeTownhouse")
+```
+
+`typeTownhouse` compares townhouses with condos. The typical townhouse sells for **more** overall and **less** at the same floor area.
 
 ::: {.key-point}
-Decide the question first. Then the controls follow from it.
+Would you hold floor area fixed if you wanted to know how much to budget for a typical townhouse?
 :::
 
-## Which variables to add, and which to leave out
+::: {.notes}
+The first row includes the difference in size between typical townhouses and condos. The second suits a buyer choosing between two homes of the same size. Both rows use the same sales with recorded floor area. The first row compares geometric means.
+:::
+
+## When was the control determined?
+
+Did a new SkyTrain station raise nearby home prices? We want the **total effect**, including changes the station brought about.
 
 ::: {.small}
-| | The variable… | Example: does a nearby station raise prices? |
+| Nearby shops | Why might they matter? | What to do |
 |---|---|---|
-| **Add** | affects the outcome, moves with *x*, and was settled **before** *x* | Lot size, age of the home, the neighbourhood |
-| **Add** | affects the outcome, even if unrelated to *x*: it sharpens the estimate | Year of sale |
-| **Leave out** | is a **result** of *x* | Shops that opened because of the station; new towers after rezoning |
-| **Leave out** | is another measure of the outcome | Assessed value; listing price |
+| **Before the route was planned** | A busy shopping street could attract both a station and home buyers. | Consider controlling for the shops already there. |
+| **Opened because of the station** | Better access attracts shops. Buyers pay more to live near them. | Leave these shops out of the regression. |
 :::
 
 ::: {.warning}
-Controlling for a result of the cause removes part of the effect you want to measure. If the station raised prices by bringing shops, holding shops fixed hides that.
+Holding the new shops fixed would hide part of the station's effect.
 :::
 
 ::: {.notes}
-- A variable that is a result of the cause is often called a bad control, or a mediator.
-- Agents tend to add every available column. More controls are not safer.
+- The first row describes a potential confounder. In the second, the shops transmit part of the effect. The technical term is a mediator.
+- Ask when the station could first have affected decisions. A developer could respond to an announcement years before trains start running. Timing helps us ask which way the causal arrow runs.
+- A baseline variable that predicts price can also improve precision. A current listing price or assessment may already reflect expected station benefits.
 :::
 
-## Try it: sort the controls
+## Try it with SkyTrain
 
-A pair asks: **do homes within 800 m of a SkyTrain station sell for more?**
+**Did the new station raise prices for homes within 800 m?** Include any effect that came through redevelopment.
 
-1. **Predict:** before you ask, write down two variables you would add and one you would leave out.
-2. **Prompt:** ask your agent for ten control variables for this regression, each with a reason. No code.
-3. **Audit:** sort the ten into "add" and "leave out". Which did your agent get wrong?
-4. **Explain:** for one you left out, what would holding it fixed do to the estimate?
+1. **Predict** two controls you would add and one you would leave out.
+2. **Prompt** your agent for ten possible controls and a reason for each. No code.
+3. **Audit** each suggestion. When was it measured? Could plans for the station have changed it?
+4. **Explain** how holding one of those variables fixed could hide part of the effect.
 
+```{asis, echo=params$answers}
 ::: {.fragment}
-There is no single list. Floor area, lot size, age, and year of sale are settled apart from the station: add them. Nearby shops, density, and assessed value can be results of the station or the price: leave them out.
+Consider **floor area before the plans were announced**. If the station led to larger homes, holding **floor area at sale** fixed would remove that part of the effect.
 :::
 
 ::: {.notes}
-Compare lists between pairs: agents differ, and most propose at least one variable that is a result of the station.
+Ask a pair to defend its dates. Redevelopment can combine lots, replace older homes and change floor area. Current lot size and building age can therefore be consequences too. Deck 11 asks how to choose a comparison group.
 :::
+```
 
-## Choose standard errors on purpose
+## How precise is the bathroom estimate?
 
-- `fixest` reports IID standard errors by default.
-- Sales in the same neighbourhood share shocks we do not observe, so cluster by neighbourhood.
+Sales in a neighbourhood can share a shock, such as a school closure. Clustering allows their errors to move together.
 
 ```{r}
 #| label: cluster
-summary(m3, vcov = ~neigh_id) |> coeftable() |> round(4)
+iid <- coeftable(m3, vcov = "iid")
+clustered <- coeftable(m3, vcov = ~neigh_id)
 ```
 
+```{r}
+#| label: bathroom-table
+#| echo: false
+bath <- rbind(iid["total_bath", ], clustered["total_bath", ])
+stopifnot(bath[1, "Estimate"] == bath[2, "Estimate"])
+p <- bath[, "Pr(>|t|)"]
+tibble(`Standard errors` = c("IID", "Clustered by neighbourhood"),
+       `Bathroom coefficient` = sprintf("%.4f", bath[, "Estimate"]),
+       `Standard error` = sprintf("%.4f", bath[, "Std. Error"]),
+       `p-value` = if_else(p < 0.001, "< 0.001", sprintf("%.3f", p))) |>
+  knitr::kable(align = "lrrr")
+```
+
+::: {.key-point}
+The estimate stays the same. With clustering, the standard error grows and the p-value rises above 0.05.
+:::
+
 ::: {.notes}
-Compare with the previous slide: with clustered standard errors, only floor area and age remain clearly different from zero. The bathroom coefficient was "significant" only under IID errors.
+- Both rows use the fixed effects model. Its default IID standard errors assume independent errors with a common variance. A local shock that changes over time can remain after neighbourhood and year fixed effects.
+- We allow errors to move together within each of `r m3$fixef_sizes[["neigh_id"]]` neighbourhoods and assume independence across them. Choose the clusters for the likely shocks before looking at p-values. Clustering can also reduce a standard error.
+- At the 5% level we can no longer reject a zero coefficient. That does not establish that the true coefficient is zero.
 :::
 
 ## What no control variable can fix
@@ -430,7 +533,8 @@ Deck 10 compares the same home across sales. Decks 11 and 12 ask when a comparis
 **Know**<br>*Explain it without help*
 
 ::: {.small}
-- What a coefficient compares, in a log model
+- How to turn a log price difference into a percentage
+- Why models should use the same sales when testing a control
 - Omitted variable bias, and its two conditions
 - What fixed effects hold fixed
 - Which variables to add and which to leave out
@@ -442,7 +546,7 @@ Deck 10 compares the same home across sales. Decks 11 and 12 ask when a comparis
 
 ::: {.small}
 - `feols(y ~ x1 + x2 | fe)`
-- `nobs()`: the rows a model used
+- `nobs()` counts sales and `obs()` identifies the rows
 - A `modelsummary()` table
 - `vcov = ~neigh_id`
 :::
