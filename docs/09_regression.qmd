@@ -696,15 +696,100 @@ c(A = coef(lot_a)[["log(lotsize)"]],
 identical(obs(lot_a), obs(lot_b))
 ```
 
-`r if (params$answers) paste0("Both models use the **same ", count_label(nobs(lot_a)), " sales**. Check the row numbers because equal counts alone can hide different sales.")`
+```{r}
+#| label: lot-sample-check
+#| include: false
+only_a <- setdiff(obs(lot_a), obs(lot_b))
+stopifnot(length(only_a) == 1,
+          sum(sfd$neigh_id == sfd$neigh_id[only_a], na.rm = TRUE) == 1,
+          identical(obs(lot_b), setdiff(obs(lot_a), only_a)))
+lot_a_same <- feols(log(price) ~ log(lotsize), data = sfd[obs(lot_b), ])
+lot_slope <- function(model) coef(model)[["log(lotsize)"]]
+```
+
+`r if (params$answers) paste0("Model A uses **", count_label(nobs(lot_a)), " sales**. Model B uses **", count_label(nobs(lot_b)), "** because one sale has no other sale in its neighbourhood for comparison.")`
+
+`r if (params$answers) sprintf("Refitting Model A on Model B's sales gives **%.3f**. Comparing lots **within neighbourhoods** brings the coefficient down to **%.3f**.", lot_slope(lot_a_same), lot_slope(lot_b))`
 
 ```{asis, echo=params$answers}
-The coefficient falls. Large lots are more common in expensive neighbourhoods. Model B compares lots **within the same neighbourhood**.
-
 ::: {.notes}
-`obs()` returns the row numbers used in each regression. The numbers are comparable here because both models start from the same table, `sfd`, in the same order. If the tables differ, compare unique sale IDs instead.
+- `obs()` gives row numbers in the source table. Both models start from `sfd` in the same order. With different tables, compare unique sale IDs instead.
+- Use `sfd[setdiff(obs(lot_a), obs(lot_b)), ]` to find the sale. Its neighbourhood has no within-neighbourhood variation in lot size. By default, `fixest` drops this singleton.
+- Refit Model A on `sfd[obs(lot_b), ]` for the last comparison. Large lots are more common in expensive neighbourhoods.
 :::
 ```
+
+## Is the larger lot a bargain?
+
+Imagine browsing two listings for detached houses in the **same neighbourhood** this week.
+
+| | House A | House B |
+|---|---:|---:|
+| Lot size | 4,000 sq ft | 6,000 sq ft |
+| Asking price | $1,800,000 | $1,850,000 |
+
+An extra **2,000 square feet of land for $50,000**. What would you check before making an offer?
+
+::: {.fragment}
+You open the map. House A sits on a quiet street. House B faces a busy arterial road. Does it still look like a bargain?
+:::
+
+::: {.notes}
+- These are hypothetical asking prices. The regressions use actual sale prices. Pause before revealing the streets and ask what students would look for in the listings.
+- Would the two houses fetch the same price if both lots were 4,000 square feet? This comparison gives us a reason to doubt it. Ask whether one such pair tells us the direction of bias across all sales.
+:::
+
+## Can we interpret the lot-size coefficient causally?
+
+Back to **sale prices**. Keep the neighbourhood effects from Model B and add a market-wide price shift for each quarter from 2016 Q1 to 2025 Q4.
+
+```{r}
+#| label: lot-quarter
+#| include: false
+sfd_q <- sfd |> mutate(sale_quarter = floor_date(sale_date, "quarter"))
+lot_q <- feols(log(price) ~ log(lotsize) | neigh_id + sale_quarter, data = sfd_q)
+stopifnot(identical(obs(lot_q), obs(lot_b)), lot_q$fixef_sizes[["sale_quarter"]] == 40)
+```
+
+$$
+\log(\mathrm{Price}_i) = \beta \log(\mathrm{LotSize}_i)
+  + \alpha_{n(i)} + \delta_{q(i)} + \varepsilon_i
+$$
+
+A 1% larger lot goes with about **`r sprintf("%.2f", lot_slope(lot_q))`%** higher typical sale prices.
+
+For houses sold in the same neighbourhood and quarter, the **conditional independence assumption (CIA)** says that lot size tells us nothing about $\varepsilon_i$.
+
+::: {.key-point}
+Does one large lot on a noisy road undermine the CIA? What pattern across sales would worry you?
+:::
+
+::: {.notes}
+- `floor_date(sale_date, "quarter")` gives each calendar quarter a distinct date. Fit `feols(log(price) ~ log(lotsize) | neigh_id + sale_quarter, data = sfd_q)`. This uses the same sales as Model B.
+- The neighbourhood effect $\alpha_{n(i)}$ allows each neighbourhood its own price level. The quarter effect $\delta_{q(i)}$ allows a common market movement. The model assumes that movement is the same across neighbourhoods.
+- For the causal interpretation, imagine changing the lot size of the same property. Assume a constant elasticity and a common error across possible lot sizes. The CIA concerns the potential log prices at those sizes. We also need comparable sales over the range of sizes we discuss.
+- One pair can differ even under random assignment. The question is whether larger and smaller lots systematically differ in other ways that affect prices. The road example is a hypothesis about the market.
+- Angrist and Pischke, *Mostly Harmless Econometrics*, section 3.2.1, pp. 40–44.
+:::
+
+## What would a sceptic ask?
+
+| Question | The lot-size example |
+|---|---|
+| What is still in $\varepsilon_i$? | Buyers may pay less for homes exposed to traffic noise and pollution. |
+| Could traffic exposure vary with lot size even within a neighbourhood and quarter? | If larger lots more often face busy roads, the traffic discount pulls the lot-size coefficient **down**. |
+| How could we investigate? | Compare road exposure across lot sizes. Refit the model with a control for road type. |
+
+::: {.key-point}
+At a minimum, address obvious reasons why the treatment and $\varepsilon_i$ might still be correlated after adjustment. The data alone cannot establish the CIA.
+:::
+
+::: {.notes}
+- Ask for the strongest objection to the causal claim. Even within the same neighbourhood and quarter, would the homes on larger lots have sold for less if all lots had been the same size?
+- The downward bias assumes that buyers discount traffic exposure and that other differences balance. We have not measured traffic exposure here. With road data, check the relationship with lot size after adjusting for neighbourhood and quarter. Then consider controlling for pre-existing road type and refitting on the same sales.
+- Zero correlation is weaker than conditional independence. Checking the fitted OLS residuals cannot settle this question. The economic argument concerns the unobserved causal error.
+- If a plausible concern remains, describe the estimate as an association and explain the likely direction of bias. Could adding a control ever make the comparison worse?
+:::
 
 # 6. Bad controls
 
