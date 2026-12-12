@@ -462,10 +462,46 @@ What could break the comparison?
 Spillover arises whenever people can switch between the two groups. A toll removed from one bridge draws drivers from the next bridge, so that bridge is a poor comparison.
 :::
 
+# Checks for your project
+
+## Robustness: does the finding survive?
+
+Change one choice at a time and see whether the finding holds.
+
+- **Another period:** a placebo year where nothing changed.
+- **Another comparison:** a different comparison group.
+- **Another definition:** a different distance band, or weekdays only.
+- **Another sample:** drop the largest case or the incomplete months.
+
+::: {.key-point}
+A finding that holds under several reasonable choices is more convincing than one precise estimate.
+:::
+
+::: {.notes}
+The two Try it exercises in this deck are robustness checks: other "after" years, and a placebo opening.
+:::
+
+## Your alternative-explanation slide
+
+State it in three parts:
+
+1. **The alternative:** "Rezoning along Cambie Street raised prices near the stations, not the line."
+2. **What we would see if it were true:** "The gap between near and far would move when the rezoning came, not when the line opened in 2009."
+3. **What we see:** "The gap does not jump in 2009. It jumps in 2017 and 2018."
+
+::: {.key-point}
+Pick the alternative a sceptical listener would raise first, and test it with data. Report the result even when the alternative wins.
+:::
+
+::: {.notes}
+- The research project requires a test of the strongest alternative explanation. AI writes the code for a comparison easily; it rarely asks whether the comparison is fair.
+- The example is the gap chart from this deck's parallel trends slide. Here the alternative fits the data better than the original claim, and saying so is the finding.
+:::
+
 ## What to know from this deck
 
 :::: {.columns}
-::: {.column width="36%"}
+::: {.column width="40%"}
 **Know**<br>*Explain it without help*
 
 ::: {.small}
@@ -473,10 +509,11 @@ Spillover arises whenever people can switch between the two groups. A toll remov
 - Difference in differences: the two groups, the two periods, and the calculation
 - Which row of `near * post` is the estimate
 - Parallel trends, and how to check it
+- An alternative-explanation slide
 :::
 :::
 
-::: {.column width="32%"}
+::: {.column width="30%"}
 **Recognize**<br>*Say what it shows*
 
 ::: {.small}
@@ -484,6 +521,7 @@ Spillover arises whenever people can switch between the two groups. A toll remov
 - A placebo year
 - Spillover, anticipation, composition
 - `i(year, near, ref = 2004)`
+- A robustness check
 :::
 :::
 

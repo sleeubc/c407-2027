@@ -1,6 +1,6 @@
 ---
 title: "Traps in one table"
-subtitle: "COMM 407 · Missing values, filters, groups, and averages"
+subtitle: "COMM 407 · Missing values, filters, groups, averages, and rates"
 author: "Sanghoon Lee"
 date: today
 date-format: "D MMMM YYYY"
@@ -42,6 +42,7 @@ knitr::opts_chunk$set(comment = NA)
 - An agent writes `filter()`, `group_by()`, and `summarise()` without mistakes in the syntax.
 - The mistakes that matter give no error. The code runs, and the number is wrong.
 - Today: nine traps in one table. Each starts with a small example you can type and run.
+- Then two rates where the arithmetic is right and what the number seems to say is wrong.
 
 ::: {.key-point}
 For every slide: read the code, predict the result, then run it. If you were wrong, find out why before you move on.
@@ -299,6 +300,23 @@ The file ends on `r paste(mday(max(bca$sale_date)), format(max(bca$sale_date), "
 Check the first and last date of every year you compare. Drop incomplete years, or compare the same months in each year.
 :::
 
+## Quick check: a missing December
+
+A student compares average daily traffic on a bridge from September to February, this year against last year. This year's counts have no data for December.
+
+Is this year's average too high or too low?
+
+::: {.fragment}
+Too high. December is one of the lowest months for traffic, so leaving it out raises the average and overstates the growth.
+
+Count the days and months in each period first, and compare only months that both periods have.
+:::
+
+::: {.notes}
+- The same happens with a partial final year of sales, and with any average over periods that cover different seasons.
+- This happened with the Port Mann Bridge counter of the BC Ministry of Transportation and Infrastructure: its report for December 2017 is missing.
+:::
+
 ## Trap 8: an average can fall while every type rises
 
 ::: {.small}
@@ -362,6 +380,22 @@ mix_real <- bca |>
 Both types rose in 2017, yet the average fell: single-family homes dropped from `r round(100 * mix_real$sf_share[1])`% to `r round(100 * mix_real$sf_share[2])`% of sales. An average describes the mix of homes sold. Compare within types, or use a regression (deck 09).
 :::
 
+## Quick check: who is in the sample?
+
+Vacancy among all surveyed storefronts fell from 12.1% in 2021 to 9.5% in 2026.
+
+Among storefronts surveyed in every year, it was 8.1% in 2026. Why might the two differ?
+
+::: {.fragment}
+The survey grew from 8,205 to 9,610 units. Units added after 2020 were more often vacant.
+
+Follow the same units over time to separate real change from a change in what is counted.
+:::
+
+::: {.notes}
+From the City of Vancouver storefronts inventory, 2020–2026. A set of units observed in every year is called a balanced panel.
+:::
+
 # Categories
 
 ## Trap 9: a factor is not a number
@@ -384,6 +418,42 @@ Check a column's type with `class()` before any arithmetic. Census files store m
 
 ::: {.notes}
 In the Census PUMF, an age group or an income bracket is a factor, so `as.numeric()` gives the bracket's position. The census deck shows the PUMF's columns.
+:::
+
+# Rates
+
+## A rate can fall because its base grew
+
+```{r}
+#| label: denominator
+downtown <- tribble(
+  ~period,   ~incidents, ~residents,
+  "2003–05", 11100,      37200,
+  "2023–25", 10100,      74100
+)
+downtown |> mutate(rate_per_1000 = 1000 * incidents / residents)
+```
+
+- Property crimes fell 9%; residents doubled; the rate fell 54%.
+- Most of the fall in Downtown's rate comes from the denominator.
+
+::: {.notes}
+- These two slides apply to every project, including the ones that make no causal claim. The agent's code runs, the arithmetic is right, and the number still misleads.
+- Rounded annual averages from an analysis of Vancouver Police Department open data and census populations. Residents are also the wrong base for Downtown, where workers and visitors far outnumber residents. Always report the count alongside the rate.
+:::
+
+## Small counts swing rates
+
+- Shaughnessy's location quotient for automotive storefronts is 4.6: almost five times the city share.
+- It rests on three businesses out of 37.
+- One closure would cut it by a third.
+
+::: {.key-point}
+Report the count beside every rate, share, or ratio. Treat results from a handful of cases as anecdotes.
+:::
+
+::: {.notes}
+A location quotient is an area's share of a category divided by the city's share of the same category.
 :::
 
 # Practice
@@ -434,6 +504,7 @@ Still left out: the sales with no floor area, and the mix of homes within each t
 
 ## A checklist for one table
 
+::: {.small}
 | Before you trust a number | Check |
 |---|---|
 | Missing values | `sum(is.na(x))` before any `na.rm = TRUE` |
@@ -442,6 +513,9 @@ Still left out: the sales with no floor area, and the mix of homes within each t
 | `lag()`, `first()`, `nth()` | The sort order, and gaps in the years |
 | A comparison of years | The first and last date of each year |
 | An average over time | Did the mix of units change? |
+| A sample over time | Are the same units in every period? |
+| A rate, share, or ratio | The count behind it; did the base change? |
+:::
 | Arithmetic on a column | `class()`: is it a factor? |
 
 ::: {.key-point}

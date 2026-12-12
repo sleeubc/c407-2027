@@ -1,6 +1,6 @@
 ---
 title: "Discontinuities and instruments"
-subtitle: "COMM 407 · Cut-offs, instruments, and the regressions that run them"
+subtitle: "COMM 407 · Cut-offs, instruments, and a strategy for your own question"
 author: "Sanghoon Lee"
 date: today
 date-format: "D MMMM YYYY"
@@ -119,6 +119,7 @@ west_pct <- round(100 * (exp(coef(west_fit)[["westTRUE"]]) - 1))
 
 - Deck 10: a difference in differences uses a comparison group's change as the stand-in for what would have happened otherwise.
 - Today: two more designs, a **discontinuity** and an **instrument**, each with the regression that runs it.
+- Then: the strategy for your own question, in four sentences.
 
 ::: {.key-point}
 Every design answers the same question: why should we believe the two groups differ only in the cause?
@@ -396,6 +397,55 @@ A regression with control variables (deck 09) is a fourth approach: it compares 
 3. An instrument: land moves construction.
 :::
 
+# Your strategy
+
+## State your strategy in four sentences
+
+::: {.small}
+| | Template | Example: the Canada Line |
+|---|------|--------|
+| **Question** | Did X change Y? | Did the Canada Line raise house prices near its stations? |
+| **Challenge** | The obvious comparison is …. It fails because …. | Near against far fails: homes near the stations cost more before the line existed. |
+| **Strategy** | We compare … with …. One was affected because …. | Price changes within 800 m of a station against 800 m to 2 km, before and after the line. Only the first group gained a station within walking distance. |
+| **Assumption** | This is fair if …. We check it by …. | Fair if the two groups would have moved together. We check the gap in the years before. |
+:::
+
+::: {.key-point}
+If you cannot finish the third sentence, you do not have a causal design yet.
+:::
+
+::: {.notes}
+- The filled column is the Canada Line example from deck 10.
+- The same four things are what to look for in a paper. The abstract and the introduction usually state them, so students can find them without reading an equation.
+- A pair that cannot finish the third sentence should describe instead of claiming a cause. Deck 08 shows which words a description can use, and step 4 of the practice on the next slide says what to do.
+- These four sentences belong in the talk, beside the alternative-explanation slide from deck 10.
+:::
+
+## Practice: a referee for your strategy
+
+::: {.small}
+```text
+My question: <your question>
+My comparison: <who against whom, and when>
+Act as a sceptical referee. Why might the group that was affected differ
+from my comparison group for reasons tied to the outcome? Give the three
+strongest reasons, and for each one a check I could run with my data.
+Do not write code yet.
+```
+:::
+
+1. Write the four sentences for your registered question.
+2. Run the prompt. Which reason is "someone chose", "a bundle", or "the outcome drives the cause"?
+3. Rewrite your fourth sentence to answer the strongest reason.
+4. If no comparison survives, restate your question as a description, a measurement check, or a forecast. Deck 08 sets the bar for a description: new and deep.
+
+::: {.notes}
+- About 15 minutes. TODO: The prompt is untested.
+- The three reasons in step 2 are from deck 09.
+- Step 4 is a good outcome, not a failure. A careful description is a stronger project than a causal claim with a weak design.
+- For homework, each pair can pick one paper from the last slide and write its four sentences from the abstract and introduction.
+:::
+
 ## What to know from this deck
 
 :::: {.columns}
@@ -406,6 +456,7 @@ A regression with control variables (deck 09) is a fourth approach: it compares 
 - A cut-off and what it compares
 - Which term in a discontinuity regression is the jump
 - An instrument's two conditions, and which one data can check
+- The four sentences: question, challenge, strategy, assumption
 :::
 :::
 
@@ -428,10 +479,53 @@ A regression with control variables (deck 09) is a fourth approach: it compares 
 - Bandwidths
 - Two-stage least squares
 - First-stage F statistics
+- The papers on the last slide
 :::
 :::
 ::::
 
 ::: {.key-point}
 For any causal claim, name the comparison, the assumption behind it, and the check that tests it.
+:::
+
+## The papers
+
+:::: {.columns}
+::: {.column width="49%"}
+::: {.tiny}
+**Case studies**
+
+- Chetty, Hendren and Katz (2016). [The effects of exposure to better neighborhoods on children](https://doi.org/10.1257/aer.20150572). *AER*.
+- Gupta, Van Nieuwerburgh and Kontokosta (2022). [Take the Q train](https://doi.org/10.1016/j.jue.2021.103422). *JUE*.
+- Asquith, Mast and Reed (2023). [Local effects of large new apartment buildings in low-income areas](https://doi.org/10.1162/rest_a_01055). *REStat*.
+- Somerville, Wang and Yang (2020). [Using purchase restrictions to cool housing markets](https://doi.org/10.1016/j.jue.2019.103189). *JUE*.
+- Ries and Somerville (2010). [School quality and residential property values](https://doi.org/10.1162/REST_a_00038). *REStat*.
+- Diamond, McQuade and Qian (2019). [The effects of rent control expansion on tenants, landlords, and inequality](https://doi.org/10.1257/aer.20181289). *AER*.
+- Cellini, Ferreira and Rothstein (2010). [The value of school facility investments](https://doi.org/10.1162/qjec.2010.125.1.215). *QJE*.
+- Larsen, Lee and Lee (2026). The Value of W. Working paper. [Example presentation](example_west_side.html).
+:::
+:::
+
+::: {.column width="49%"}
+::: {.tiny}
+- Duranton and Turner (2011). [The fundamental law of road congestion](https://doi.org/10.1257/aer.101.6.2616). *AER*.
+- Badarinza and Ramadorai (2018). [Home away from home? Foreign demand and London house prices](https://doi.org/10.1016/j.jfineco.2018.07.010). *JFE*.
+
+**More strategies to borrow**
+
+- Pope and Pope (2015). [When Walmart comes to town](https://doi.org/10.1016/j.jue.2014.10.004). *JUE*.
+- Linden and Rockoff (2008). [Estimates of the impact of crime risk on property values from Megan's Laws](https://doi.org/10.1257/aer.98.3.1103). *AER*.
+- Kopczuk and Munroe (2015). [Mansion tax](https://doi.org/10.1257/pol.20130361). *AEJ: Economic Policy*.
+- Anderson (2014). [Subways, strikes, and slowdowns](https://doi.org/10.1257/aer.104.9.2763). *AER*.
+- Hanson and Hawley (2011). [Do landlords discriminate in the rental housing market?](https://doi.org/10.1016/j.jue.2011.02.003) *JUE*.
+- Black (1999). [Do better schools matter?](https://academic.oup.com/qje/article/114/2/577/1844232) *QJE*.
+- Lee (2010). Ability sorting and consumer city. *JUE*. [Example presentation](example_ability_sorting.html).
+:::
+:::
+::::
+
+::: {.notes}
+- Most links need the UBC Library login from off campus.
+- The slides of decks 10 and 11 present Asquith, Mast and Reed, and Diamond, McQuade and Qian. The notes describe Chetty, Hendren and Katz; Gupta, Van Nieuwerburgh and Kontokosta; Ries and Somerville; Black; and Duranton and Turner. The rest are for the homework and for pairs looking for a strategy to borrow. Deck 08's "Strategies you can borrow" slide links six of them.
+- The instrument example, not in the list: Saiz (2010), "The Geographic Determinants of Housing Supply", *Quarterly Journal of Economics*.
 :::
