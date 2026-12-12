@@ -376,6 +376,24 @@ Leaving out floor area raises the bedroom coefficient by **`r round(area_step, 1
 The two models describe different population relationships. The formula explains the gap even when neither coefficient is causal. Before using the term omitted variable bias, specify the desired coefficient or causal effect and explain why the proposed controls help recover it.
 :::
 
+## How were the data generated?
+
+The **data-generating process (DGP)** describes how the values we observe came about. Consider two 800-square-foot condos in the same building.
+
+- **What determines the bedroom count?** The developer might consider window placement and the view when deciding whether to divide the living room.
+- **What determines the sale price?** Buyers might pay more for a water view whether the condo has one bedroom or two.
+
+::: {.key-point}
+If the view influences both the layout and the price, what could the bedroom coefficient pick up even after we hold floor area fixed?
+:::
+
+::: {.notes}
+- The price equation describes only part of the DGP. For a causal question, ask how each condo got its layout (treatment assignment) and how much it would sell for under either layout (potential outcomes).
+- Return to the lottery in Section 4. Keep buyers' preferences the same and change how the developer assigns layouts. Why would the same regression now be easier to interpret?
+- The view example is hypothetical. The DGP also includes which condos sell and how the assessor records their characteristics. Deck 10 returns to the bedroom records.
+- See Andrew Sweeting, [Basic Econometrics and Stata](https://web.mit.edu/course/14/14.271/www/stata.pdf), section 1, and Angrist and Pischke, *Mostly Harmless Econometrics*, section 3.2.1.
+:::
+
 ## When can the bedroom coefficient measure a causal effect?
 
 Compare one- and two-bedroom condos at 800 square feet. The **conditional expectation function (CEF)** gives the average price for each layout at that size.

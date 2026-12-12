@@ -341,8 +341,9 @@ Papers report the first stage as an F statistic. A small one means the instrumen
 
 ## Instruments are easy to propose and hard to defend
 
-- Mountains and water limit building. They are also views and beaches that people pay for: a second route to prices.
-- Most instruments have a story like this. A critic needs only one plausible second route.
+**What is the DGP here?** If two cities built the same number of homes, how could mountains and water still affect house prices?
+
+Mountains and water limit construction. Buyers may also pay more for views and beach access. That gives geography a second route to prices.
 
 ::: {.warning}
 An agent will suggest an instrument for almost any question and write the code in a minute. The code cannot tell you whether the second condition holds.
@@ -350,6 +351,10 @@ An agent will suggest an instrument for almost any question and write the code i
 
 ::: {.key-point}
 In this course: recognize an instrument when you read one, and ask about its second condition. Use one in your project only if you can defend that condition in a sentence a sceptic would accept.
+:::
+
+::: {.notes}
+Recall the data-generating process from deck 09. Ask what determines how many homes developers build and what determines buyers' willingness to pay. If geography affects demand through amenities, the exclusion restriction is in doubt even when geography predicts construction well.
 :::
 
 ## Try it: referee an instrument

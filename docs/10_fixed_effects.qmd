@@ -517,9 +517,14 @@ tibble(`Fixed effects` = c("Neighbourhood and year", "Address and year",
 ```
 
 - All three models control for log floor area. Street address approximates the building.
-- Only **`r sum(bed_units$counts > 1)` of `r count_label(nrow(bed_units))` units** in this sample have a recorded bedroom change. A correction in the records could look like remodelling.
+- Only **`r sum(bed_units$counts > 1)` of `r count_label(nrow(bed_units))` units** in this sample have a recorded bedroom change.
+
+::: {.key-point}
+**What is the DGP here?** Did the owner add a bedroom or did the assessor correct the record? Would you expect the same price change in both cases?
+:::
 
 ::: {.notes}
+- Recall the data-generating process from deck 09. An owner who adds a bedroom might also renovate the kitchen. A correction alone leaves the physical condo unchanged. The regression sees a change in bedroom count in either case.
 - Before requiring usable controls, `r count_label(changed)` repeat-sale units had a change. Keep positive floor area, a bedroom count, a neighbourhood and a street address. Require sales in two distinct years and a stable address after these filters. Address means street number and street name. One building can have several entrances and buildings can share an address.
 - All rows use `log(price) ~ log(floorarea) + bedrooms`. We retain singleton groups to keep the input rows identical. A singleton has no within-group information. Other units help estimate the common year movements even when their bedroom count stays the same.
 - These are descriptive estimates. None gives the expected return to a renovation. In the last row only recorded changes supply within-unit bedroom variation.

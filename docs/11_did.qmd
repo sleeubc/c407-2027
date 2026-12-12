@@ -126,10 +126,11 @@ Homes near the stations cost more, and already did in 2000, before the line exis
 - Cities do not work that way. Stations go where planners expect riders. Rent control covers older buildings. New towers go where land is expensive.
 
 ::: {.key-point}
-Each design looks for a situation where something other than the outcome decided who was affected.
+**What is the DGP here?** Why might planners choose one street over another? Could the same factors make prices rise faster there even without the Canada Line?
 :::
 
 ::: {.notes}
+- Recall the data-generating process from deck 09. Planners might anticipate population growth. If that growth would also have raised prices faster near the future stations, it threatens parallel trends. A higher starting price alone does not.
 - Random assignment is the benchmark that the three designs imitate. It rarely exists in urban data; housing lotteries are one exception.
 - Economists call such situations natural experiments.
 - The best-known housing lottery is Moving to Opportunity. In the mid-1990s it offered housing vouchers to randomly selected families in high-poverty housing projects. Children who moved before age 13 were more likely to attend college and earned more as adults; children who moved as teenagers did slightly worse (Chetty, Hendren and Katz, 2016).
