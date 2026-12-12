@@ -1,21 +1,31 @@
-# Agent instructions: COMM 407 (c407-2027-2)
+# COMM 407 instructor instructions (c407-2027-2)
 
 ## Maps
 
-- Use the R package `tmap` for maps in course materials.
+- Use R’s `tmap` for course maps.
+
+## Student test copies
+
+- When copying `distribution/c407` into `temp_c407s/` or making any fresh test copy, exclude `.git`, `.quarto`, `.cancensus_cache`, `AGENTS_files` and `.DS_Store`.
+- Inside each new copy, run `git init -b main && git add .`. Check `git status --short` for only the starter files listed in Deck 01. Keep `data/` ignored. Then run `git commit -m "Initial course folder"`.
 
 ## Testing AI prompts for slides
 
-- Whenever copying `distribution/c407` into `temp_c407s/` (or creating a fresh copy for testing), exclude `.git`, `.quarto`, `.cancensus_cache`, `AGENTS_files`, and `.DS_Store`, then initialize a fresh local Git repository matching Deck 01: `git init -b main && git add . && git commit -m "Initial course folder"` (so only starter files are committed and `data/` stays ignored).
-- Before drafting slides that show an agent's work, test the prompt for real. Run it twice, each time in a fresh copy of `distribution/c407`, with the latest Claude Code on Sonnet 5.5 at high effort: `claude -p "<prompt>" --model claude-sonnet-5-5 --effort high`. The flag overrides any effort level in the user settings.
-- Run each test with a clean environment, `env -i HOME="$HOME" USER="$USER" PATH="$PATH" LANG=en_US.UTF-8 TMPDIR="$TMPDIR" claude -p ...`, so settings from the session running the tests, such as `CLAUDE_EFFORT`, do not change how the test runs behave.
-- Before each run, add a minimal `scripts/<topic>.qmd` (YAML and an empty `setup` chunk) for the agent to write to, as a student would have open in Positron. Tell the agent it is the open file with `--append-system-prompt "The user has scripts/<topic>.qmd open in the editor."`, not in the prompt, so the prompt on the slide stays exactly as tested.
-- If the agent stops to ask a question, answer with the analytically correct choice, as a student who followed the preceding slides would. Give both runs the same reply, continue with `claude -p --resume <session id>`, and show the exchange on the slide.
-- Show one run's code verbatim and quote the agent's words exactly. In the speaker notes, give the date and model, say that the prompt is exactly as shown, and describe how the other run differed.
-- If the agent's code looks unnatural, check whether a rule in the student `distribution/c407/AGENTS.md` caused it before changing the prompt.
+- Before drafting slides showing agent work, test each independent example once in each of two fresh copies. After each initial commit, create `scripts/<topic>.qmd` with minimal YAML and an empty `setup` chunk.
+- Run the latest Claude Code in each copy. Set `topic` to the filename stem and `message` to the exact student prompt or reply. Save each run’s `session_id`.
 
-## Git
+```sh
+env -i HOME="$HOME" USER="$USER" PATH="$PATH" LANG=en_US.UTF-8 TMPDIR="$TMPDIR" \
+  claude -p "$message" --model claude-sonnet-5-5 --effort high --output-format json \
+  --append-system-prompt "The user has scripts/$topic.qmd open in the editor."
+```
 
-- Only `docs/`, `.gitignore`, and this file are tracked. Everything else stays local.
-- After finishing a task that changed files under `docs/`, offer to commit and propose a one-line message. Commit only after I say yes.
-- If there were already uncommitted changes before the task, say so, because the commit will include them.
+- For dependent prompts and replies, repeat the command with `--resume "$session_id"` in each run’s original folder. Keep its files and session together.
+- If either run asks, give both the same self-contained, analytically correct reply based on preceding slides. Show the actual exchange. Note if only one asked.
+- Show the prompt exactly as tested, copy one run’s code verbatim and quote the agent exactly. In speaker notes, identify the run, date, Claude Code version and model, confirm the exact prompt and describe how the other run differed.
+- If code looks unnatural, check whether `distribution/c407/AGENTS.md` caused it before changing the prompt.
+
+## Course repository
+
+- Check `git status --short` at the start. Track only `docs/`, `.gitignore` and this file. Keep everything else local.
+- After changing `docs/`, offer to commit with a one-line message. Disclose any pre-existing uncommitted changes and explain they’ll be included. Wait for my approval before committing.
