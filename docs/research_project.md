@@ -26,7 +26,7 @@ You choose your tools and workflow. The requirements and evaluation criteria bel
 
 ## Your research question and contribution
 
-A strong question identifies something worth learning. Explain why its answer matters, why the answer is not obvious, and what comparison or evidence would help resolve it. A broad topic such as “housing affordability” needs a more specific question. Decks 04 to 07 cover the main data sources, deck 08 covers research questions, and decks 09 to 11 cover regression and causal designs. Deck 11 ends with stating your strategy.
+A strong question identifies something worth learning. Explain why its answer matters, why the answer is not obvious, and what comparison or evidence would help resolve it. A broad topic such as “housing affordability” needs a more specific question. Decks 04 to 07 cover the main data sources, deck 08 covers research questions, and decks 09 to 12 cover regression, fixed effects and causal designs. Deck 12 ends with stating your strategy.
 
 Build on earlier work and explain **what your project adds**. A meaningful extension might test a finding in a setting where there is reason to expect a different answer, distinguish competing explanations, check whether a pattern survives a measurement problem, or evaluate a forecast against a useful benchmark. A new place, period, or dataset should serve the question; the change alone does not establish a contribution. Repeating a published study for another city or a newer year is a useful first step, and an AI agent can do it from one sentence. Go on to ask why the answer differs in your setting, or what the study could not test.
 

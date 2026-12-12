@@ -88,7 +88,7 @@ A causal claim is only as good as its stand-in for what would have happened othe
 :::
 
 ::: {.notes}
-- Deck 09 ended with what control variables cannot fix. This deck and the next cover three designs that make a comparison fair enough to support the word "caused". Each comes with the regression that runs it.
+- Deck 10 measured how much prices changed for the same homes. Now ask how much prices would have changed without the line. We begin with all eligible sales, then return to repeat sales.
 - The technical word for the unseen world is the counterfactual.
 :::
 
@@ -140,7 +140,7 @@ Each design looks for a situation where something other than the outcome decided
 The comparison a study uses instead of the obvious one is its **identification strategy**.
 
 ::: {.small}
-| Where the comparison comes from | Why one unit and not another | Design | In decks 10 and 11 |
+| Where the comparison comes from | Why one unit and not another | Design | In decks 11 and 12 |
 |---|---|---|---|
 | **A lottery** | Chance | Experiment | Housing vouchers |
 | **An event with a date** | It reached some places and not others | Difference in differences | The Canada Line; new apartment buildings |
@@ -155,7 +155,7 @@ A strategy answers one question: why was this place affected and that one not?
 ::: {.notes}
 - Papers call differences that nobody chose exogenous variation, and a setting that produces them quasi-experimental. "Endogenous" means chosen for reasons tied to the outcome. When one of these words appears, the strategy is usually in the same sentence.
 - An event does not need to hit places at random. Difference in differences allows the two groups to differ in levels, as long as they would have moved together.
-- The rest of the deck takes the last three rows in turn.
+- This deck covers difference in differences. Deck 12 covers discontinuities and instruments.
 :::
 
 # The design
@@ -283,10 +283,64 @@ coeftable(did_late)[, 1:2] |> round(4)
 :::
 
 - **Higher:** about +`r pct(coef(did_late)[["nearTRUE:postTRUE"]])`%, against `r pct(coef(did)[["nearTRUE:postTRUE"]])`% for 2010–2014. The model uses `r format(nobs(did_late), big.mark = ",")` sales, `r format(sum(cl_late$near), big.mark = ",")` of them near a station.
-- The line opened in 2009 in both cases. The City's plan to rezone lots along Cambie Street was approved in 2018, so the later estimate measures the line **and** the rezoning.
+- The line opened in 2009 in both cases. The City approved rezoning along Cambie Street in 2018, so the later estimate may also reflect rezoning.
 
 ::: {.notes}
 The choice of "after" years is part of the design. State it, and say what else happened in those years.
+:::
+
+## What if we follow the same houses?
+
+Return to 2000–2004 and 2010–2014. Keep houses with one sale in each period and the same distance group at both sales.
+
+```{r}
+#| label: matched-houses
+matched <- cl |>
+  filter(!is.na(folioid)) |>
+  filter(n() == 2, n_distinct(post) == 2,
+         n_distinct(near) == 1, .by = folioid) |>
+  mutate(near_post = as.integer(near & post))
+```
+
+**Predict** whether adding property fixed effects to this matched sample will change the estimate.
+
+::: {.notes}
+- Deck 10 used condos. Here the sales are single-family homes from the Canada Line comparison. The original sample has `r sum(is.na(cl$folioid))` sales without a property ID. A missing ID cannot identify a pair.
+- Of the matched houses, `r sum(matched$near & matched$post)` are near a station and `r sum(!matched$near & matched$post)` are farther away. A folio can survive a rebuild.
+:::
+
+## Which step changed the estimate?
+
+::: {.small}
+```{r}
+#| label: paired-did
+paired <- feols(log(price) ~ near * post, data = matched)
+with_fe <- feols(log(price) ~ near_post | folioid + post, data = matched)
+annual_fe <- feols(log(price) ~ near_post | folioid + year, data = matched)
+```
+
+```{r}
+#| label: paired-comparison
+#| echo: false
+effects <- c(coef(did)[["nearTRUE:postTRUE"]], coef(paired)[["nearTRUE:postTRUE"]],
+             coef(with_fe)[["near_post"]], coef(annual_fe)[["near_post"]])
+counts <- c(nobs(did), nobs(paired), nobs(with_fe), nobs(annual_fe))
+stopifnot(abs(effects[2] - effects[3]) < 1e-8, all(counts[-1] == nrow(matched)))
+tibble(Sample = c("All eligible sales", rep("Matched sales", 3)),
+       Model = c("Four averages", "Four averages", "Property and period FE",
+                 "Property and year FE"),
+       Sales = scales::comma(counts),
+       `Extra change near stations` = sprintf("%+.1f%%", 100 * expm1(effects))) |>
+  knitr::kable(align = "llrr")
+```
+:::
+
+The sign changes when we **select the houses**. With one sale per house in each period, adding property effects leaves the two-period estimate unchanged.
+
+::: {.notes}
+- Near is constant for each house. Post is constant within each period. The fixed effects absorb both. Only the interaction changes differently for near and far houses.
+- In each group, the difference of the two means equals the mean of the changes for these houses. The last row uses deck 10's model. It also adjusts for which calendar years the houses sold in.
+- Ask whether these `r nrow(matched) / 2` houses represent all houses in the area. The sign change is a warning about sample choice. Neither estimate alone identifies a causal effect. Return to all eligible sales for the annual gap.
 :::
 
 # The assumption
@@ -417,7 +471,7 @@ Name the event, the two groups, and the dates. Then ask these four questions bef
 ## What the regression does not add
 
 - The interaction is the effect of the line **only if** prices near and far would have moved together without it.
-- That assumption is the same in the table of four averages and in the regression. More control variables do not test it.
+- We need parallel trends for whichever sample we use. Even comparing the same houses leaves this assumption untested.
 - The gap by year is the check: it did not move when the line opened in 2009. It jumped in 2017 and 2018, with the rezoning along Cambie Street.
 
 ::: {.key-point}

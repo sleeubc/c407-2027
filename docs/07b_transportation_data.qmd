@@ -642,7 +642,7 @@ This is a comparison, not an effect. Homes close to downtown differ in age, size
 - The sales are the 2025 apartment condos from deck 07, here `r count_label(nrow(condos))` after dropping sales without coordinates, a floor area, or a price above $100,000. A sale gets the travel time of the nearest block point.
 - The first bar is lower than the second: under 15 minutes is downtown itself, where the buildings sold are older.
 - Median year built by band: `r paste0(condo_bands$band, " ", condo_bands$year_built, collapse = "; ")`. Many 2025 sales are new buildings, and the mix differs by band.
-- Decks 09 to 11 take this further: what would have to be held fixed for the gap to be the value of travel time?
+- Decks 09 to 12 take this further: what would have to be held fixed for the gap to be the value of travel time?
 :::
 
 ## What these minutes assume
@@ -1839,7 +1839,7 @@ Counting began on 16 June, four weeks before the lane opened, and late July is t
 ::: notes
 - Draft question for a tested prompt: "Did more people cycle across the Burrard Bridge after the bike lane opened in July 2009?"
 - Source: City of Vancouver Open Data Portal, bike lane statistics. Course file `data/cov_bike_counts.rds`, built by `tools/build_cov_bike_counts.R`. Counters and periods: `r paste0(counter_spans$counter, " (", format(counter_spans$from, "%B %Y"), " to ", format(counter_spans$to, "%B %Y"), ")", collapse = "; ")`.
-- With no count from the summer before, the season cannot be separated from the lane. The Mobi chart two slides back shows how large the season is. This is the problem deck 10 addresses with a comparison group.
+- With no count from the summer before, the season cannot be separated from the lane. The Mobi chart two slides back shows how large the season is. This is the problem deck 11 addresses with a comparison group.
 - The file's `comment` column marks fireworks nights, holidays and the 2010 Olympic Games.
 - Each side of the comparison has `r min(burrard_weekdays$days)` to `r max(burrard_weekdays$days)` weekdays with a count.
 - Counts after March 2012 are on the City's page "How we collect bike volumes on designated bikeways": daily totals from August 2018 and monthly totals before that, as Excel and PDF files. The site refuses scripted downloads, so they are not in the course file and have not been checked. The City says its method changed in August 2018.
@@ -1867,7 +1867,7 @@ Counting began on 16 June, four weeks before the lane opened, and late July is t
 :::
 
 ::: notes
-- Difference in differences (deck 10) needs a date and data on both sides of it. This table pairs the two.
+- Difference in differences (deck 11) needs a date and data on both sides of it. This table pairs the two.
 - Events in early 2020 are followed within weeks by the pandemic, which makes a clean before and after hard.
 - Other dates: Compass fare gates closed on 4 April 2016; RapidBus R2 started on 6 April 2020 and R6 on 2 January 2024.
 - Transit-Oriented Areas also cover 400 m around bus exchanges and West Coast Express stations.
@@ -1946,7 +1946,7 @@ We found no open source of driving speeds on Vancouver streets. Public data desc
 :::
 
 ::: notes
-- The last row leads into decks 09 to 11.
+- The last row leads into decks 09 to 12.
 - Remind students that the station and line files from deck 07 work with every dataset here that has coordinates.
 :::
 

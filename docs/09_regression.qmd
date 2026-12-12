@@ -48,7 +48,7 @@ knitr::opts_chunk$set(comment = NA)
 :::
 
 ::: {.notes}
-- This deck opens the research-design block. Decks 10 and 11 cover the designs that take over where control variables stop.
+- Deck 10 builds a price index from repeat sales. Decks 11 and 12 cover three ways to study cause and effect.
 - Each idea ends with a "Try it" that students do with their agent, in four steps: predict, prompt, audit, explain. The prediction comes before any code runs. The answers on the slides are computed from the course data.
 :::
 
@@ -278,8 +278,8 @@ modelsummary(
 ## A neighbourhood is an omitted variable too
 
 - Without fixed effects, the bedrooms coefficient also reflects **where** multi-bedroom units are: they are more common in cheaper neighbourhoods.
-- With fixed effects, the comparison is within a neighbourhood and year, and the coefficient shrinks towards zero.
-- Fixed effects hold fixed everything that is the same for all sales in a neighbourhood, measured or not.
+- The model adjusts for differences across neighbourhoods and for price movements common to each year. The bedrooms coefficient shrinks towards zero.
+- Neighbourhood fixed effects absorb persistent neighbourhood differences. A change confined to one neighbourhood can still matter.
 
 ::: {.key-point}
 A coefficient depends on what else is in the model.
@@ -401,7 +401,7 @@ Compare with the previous slide: with clustered standard errors, only floor area
 
 ## What no control variable can fix
 
-Controls fix only what was measured. Three problems remain, and papers call them the **identification challenge**.
+Even after adjusting for size, location and year, three problems can remain. Papers call them the **identification challenge**.
 
 ::: {.small}
 | Reason | What goes wrong | Example |
@@ -412,12 +412,12 @@ Controls fix only what was measured. Three problems remain, and papers call them
 :::
 
 ::: {.key-point}
-When controls are not enough, you need a comparison where the cause differs for reasons unrelated to the outcome. Decks 10 and 11 cover three.
+Deck 10 compares the same home across sales. Decks 11 and 12 ask when a comparison can tell us what caused a change.
 :::
 
 ::: {.notes}
 - The second row is the omitted variable from earlier today, in a form no control fixes: what is bundled with the cause was never measured.
-- The Canada Line, in deck 10, is the first reason: the stations were put on a street that was already expensive.
+- The Canada Line, in deck 11, is the first reason: the stations were put on a street that was already expensive.
 - The technical names are selection, omitted variables (or confounding), and reverse causation. Papers group all three under the word endogeneity.
 - The challenge is the reason a sceptic gives for not believing the obvious comparison. State it before the sceptic does.
 - One case can have more than one reason. Rent-controlled buildings are older (a bundle), and tenants who want to stay choose them (someone chose).

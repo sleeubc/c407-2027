@@ -1,0 +1,730 @@
+---
+title: "Fixed effects and repeat sales"
+subtitle: "COMM 407 · What can we learn by comparing a home with itself?"
+author: "Sanghoon Lee"
+date: today
+date-format: "D MMMM YYYY"
+params:
+  answers: true
+format:
+  revealjs:
+    theme: [simple, c407_revealjs.scss]
+    slide-number: c/t
+    transition: fade
+    background-transition: fade
+    center: false
+    width: 1280
+    height: 720
+    margin: 0.08
+    navigation-mode: linear
+    controls: true
+    progress: true
+    history: false
+    hash: true
+    link-external-newwindow: true
+    code-line-numbers: false
+    html-math-method: mathml
+execute:
+  eval: true
+  echo: true
+  error: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(comment = NA, fig.align = "center", dpi = 150)
+library(tidyverse)
+library(fixest)
+library(sf)
+library(tmap)
+library(VancouvR)
+tmap_mode("plot")
+count_label <- scales::label_number(accuracy = 1, big.mark = ",")
+money <- scales::label_dollar(accuracy = 1)
+signed_pct <- function(x) sprintf("%+.1f%%", 100 * x)
+```
+
+```{r}
+#| label: condo-data
+#| include: false
+condo <- read_rds("data/bca265.rds") |>
+  filter(juris_label == "City of Vancouver", act_use == 30) |>
+  mutate(yr = year(sale_date)) |>
+  filter(between(yr, 2016, 2025))
+```
+
+```{r}
+#| label: all-prices
+#| include: false
+stopifnot(all(is.finite(log(condo$price))))
+annual <- condo |>
+  summarise(sales = n(), typical = exp(mean(log(price))), .by = yr) |>
+  arrange(yr)
+focus <- filter(annual, yr %in% 2023:2024)
+raw_growth <- focus$typical[2] / focus$typical[1] - 1
+```
+
+## Did Vancouver condo prices rise in 2024?
+
+```{r}
+#| label: opening-prices
+#| echo: false
+focus |>
+  transmute(Year = yr, Sales = count_label(sales),
+            `Typical sale price` = money(typical)) |>
+  knitr::kable(align = "rrr")
+```
+
+The typical sale price rose **`r scales::percent(raw_growth, accuracy = 0.1)`**. We use the **geometric mean** throughout. We average log prices and convert the result back to dollars.
+
+::: {.key-point}
+You owned a condo throughout both years. Does this tell you how much it gained?
+:::
+
+::: {.notes}
+- Give students a minute to name two ways the mix of units could change. Larger units or more sales in expensive neighbourhoods could raise the average.
+- This is the geometric mean. We use it throughout so that switching to log prices cannot explain the result. Source is BC Assessment, City of Vancouver condos, code 30. Deck 09 also included townhouses.
+:::
+
+## Three condos in an imaginary market
+
+| Condo | 2022 | 2023 | 2024 |
+|:---|---:|---:|---:|
+| A | $500,000 | $550,000 | |
+| B | | $800,000 | $760,000 |
+| C | | | $1,200,000 |
+
+The typical sale price rises between 2023 and 2024. What happened to the only condo that sold in both years?
+
+::: {.fragment}
+**B lost 5%.** The expensive condo C replaced the cheaper condo A in the sales average.
+:::
+
+::: {.notes}
+- In 2023 the geometric mean is about $663,325. In 2024 it is about $954,987. Use B's prices to calculate 760/800 − 1.
+- Ask which condo connects 2022 to 2023. Could we build a three-year index even though no condo sold in all three years?
+:::
+
+## A price index from two repeat sales
+
+Set the 2022 index to **100**. Use each condo to measure the change between its own sale dates.
+
+| Year | Sale that links the years | Calculation | Index |
+|---|---|---|---:|
+| 2022 | Base year | | 100 |
+| 2023 | A gained 10% | 100 × 1.10 | 110 |
+| 2024 | B lost 5% | 110 × 0.95 | 104.5 |
+
+::: {.key-point}
+A and B connect all three years. C sold only once. Its price tells us nothing about its change in value.
+:::
+
+::: {.notes}
+- The example assumes a common market change for each year. Ask how much the index gained over the whole period. A 10% gain followed by a 5% loss is a 4.5% gain.
+- If another condo sold in 2022 and 2024, its two-year gain might disagree. Regression uses all the links to fit one path through the years.
+:::
+
+## Property and year fixed effects
+
+$$
+\log P_{it} = \alpha_i + \delta_t + \varepsilon_{it}
+$$
+
+- Each condo gets its own **property fixed effect** $\alpha_i$. It captures persistent differences, such as a view that never changes.
+- Each year gets its own **year fixed effect** $\delta_t$. It measures the common movement in log prices relative to a base year.
+- The **residual** $\varepsilon_{it}$ is the part of this sale's log price that the model misses.
+
+::: {.key-point}
+One observation is a sale of condo $i$ in year $t$. The same condo keeps its $\alpha_i$ at every sale.
+:::
+
+::: {.notes}
+Think of a separate intercept for each condo. In deck 09 one intercept applied to a whole neighbourhood. This model allows two units next door to each other to have different starting levels.
+:::
+
+## Why the view drops out
+
+For condo B, subtract its earlier log price from its later one.
+
+$$
+\begin{aligned}
+\log P_{B,2024} &= \alpha_B + \delta_{2024} + \varepsilon_{B,2024} \\
+\log P_{B,2023} &= \alpha_B + \delta_{2023} + \varepsilon_{B,2023}
+\end{aligned}
+$$
+
+The same $\alpha_B$ appears on both lines. Subtracting leaves the change in the market and the change specific to B.
+
+::: {.warning}
+Suppose a new tower blocked B's view in 2024. Would the property fixed effect absorb that loss?
+:::
+
+::: {.notes}
+No. A constant view premium cancels. A changing view premium enters the price change. In the tiny example B alone links 2023 and 2024, so the fitted index would attribute its entire loss to the market.
+:::
+
+# Vancouver condos
+
+## One record per sale
+
+```{r}
+#| label: show-condo-data
+#| ref.label: [condo-data]
+#| eval: false
+```
+
+- We have **`r count_label(nrow(condo))` sales**. BC Assessment code 30 identifies condos.
+- `folioid` identifies the property. **`r sum(is.na(condo$folioid))` sales** have no ID. We can count them in all sales but cannot link them to another sale.
+
+::: {.notes}
+- Use `library(tidyverse)` and `library(fixest)` as in deck 09. Read `data/bca265_notes.md` in the course folder. Check IDs within this city and period before extending the sample.
+- These are nominal prices. The file ends in June 2026, so 2025 is the last full year. Keep all recorded prices for this exercise. A transaction filter is a useful sensitivity check.
+:::
+
+## Which sales connect different years?
+
+```{r}
+#| label: repeat-sample
+repeats <- condo |>
+  filter(!is.na(folioid)) |>
+  filter(n_distinct(yr) >= 2, .by = folioid)
+```
+
+**`r count_label(n_distinct(repeats$folioid))` condos** sold in at least two years, accounting for **`r count_label(nrow(repeats))` sales**.
+
+- A sale in 2017 and another in 2024 help estimate the change over seven years.
+- Two sales in 2024 alone tell us nothing about the difference between years.
+
+::: {.notes}
+- Ask why `n() >= 2` gives a different sample. We count distinct years. For eligible condos we keep all their sales, including multiple transactions in a year.
+- No need to create sale pairs with a join. The regression takes the long table, one sale per row. Deck 14 matches two specific years by hand.
+:::
+
+## Year coefficients in R
+
+```{r}
+#| label: index-model
+index_fit <- feols(log(price) ~ i(yr, ref = 2016) | folioid,
+                   data = repeats)
+round(coef(index_fit), 5)
+```
+
+- `| folioid` gives every condo its own intercept.
+- `i(yr, ref = 2016)` puts year indicators in the output. The omitted year's coefficient is zero.
+
+::: {.notes}
+- Either set of fixed effects can be the object of interest. We display the year coefficients and absorb the property effects because we want to plot the years.
+- `yr` alone would fit a straight line in log prices. It imposes the same growth rate every year. Ask which syntax lets prices fall after rising.
+:::
+
+```{r}
+#| label: index-checks
+#| include: false
+stopifnot(nobs(index_fit) == nrow(repeats),
+          identical(names(coef(index_fit)), paste0("yr::", 2017:2025)))
+b23 <- coef(index_fit)[["yr::2023"]]
+b24 <- coef(index_fit)[["yr::2024"]]
+index_growth <- exp(b24 - b23) - 1
+```
+
+## Did prices rise between 2023 and 2024?
+
+Both coefficients are positive. **Predict the direction** before you ask.
+
+::: {.small}
+```text
+My repeat-sales regression uses log price, condo fixed effects and year
+indicators with 2016 as the reference. The 2023 coefficient is 0.44337
+and the 2024 coefficient is 0.43060. Did prices rise or fall from 2023
+to 2024, and by how much? Give me one line of R and one sentence.
+Do not edit any files.
+```
+:::
+
+::: {.fragment}
+```r
+(exp(0.43060 - 0.44337) - 1) * 100  # about -1.27
+```
+
+> Prices **fell by about 1.27%** from 2023 to 2024, holding each condo fixed (the change is relative to the 2023 level, not a difference of percentage changes measured from 2016).
+:::
+
+::: {.notes}
+- Tested twice on 11 December 2026 in fresh copies of the student folder with Claude Code 2.1.346, Sonnet 5.5 at high effort. The prompt is exactly as shown. The R code and sentence are verbatim from run 1. Neither run asked a question.
+- Run 2 put the factor of 100 first and reported a 1.3% fall, explaining the log difference of −0.01277. The prompt uses the coefficients rounded to five decimals. Check them against the previous slide when refreshing the data.
+:::
+
+## The price index with 2016 set to 100
+
+$$
+I_t = 100 \exp(\delta_t - \delta_{2016})
+$$
+
+```{r}
+#| label: year-index
+index <- tibble(yr = 2016:2025,
+                delta = c(0, coef(index_fit))) |>
+  mutate(level = 100 * exp(delta))
+```
+
+The index fell from **`r round(100 * exp(b23), 2)`** to **`r round(100 * exp(b24), 2)`**. Divide the 2024 level by the 2023 level and subtract one. Does that match the agent's answer?
+
+::: {.notes}
+- The output lists 2017 through 2025 in that order. Check the names before attaching years. The zero we insert is the omitted 2016 coefficient. Each coefficient measures a difference in log prices. Exponentiating gives a price ratio.
+- Students should get `r signed_pct(index_growth)` to one decimal place. The difference in index points has different units from a percentage change.
+:::
+
+```{r}
+#| label: compare-series
+#| include: false
+repeat_means <- repeats |>
+  summarise(typical = exp(mean(log(price))), .by = yr) |>
+  arrange(yr)
+repeat_growth <- with(repeat_means, typical[yr == 2024] / typical[yr == 2023] - 1)
+paths <- index |>
+  select(yr, `Repeat-sales index` = level) |>
+  left_join(annual, by = "yr", relationship = "one-to-one") |>
+  mutate(`All sales` = 100 * typical / typical[yr == 2016]) |>
+  select(yr, `Repeat-sales index`, `All sales`) |>
+  pivot_longer(-yr, names_to = "measure", values_to = "value")
+stopifnot(round(b23, 5) == 0.44337, round(b24, 5) == 0.43060,
+          raw_growth > 0, repeat_growth > 0, index_growth < 0)
+```
+
+## Two measures of Vancouver condo prices
+
+```{r}
+#| label: price-chart
+#| echo: false
+#| fig-width: 11
+#| fig-height: 4.15
+#| fig-alt: "Both series rise over the decade. From 2023 to 2024 the all-sales geometric mean rises while the repeat-sales index falls."
+ggplot(paths, aes(yr, value, colour = measure, linetype = measure)) +
+  annotate("rect", xmin = 2023, xmax = 2024, ymin = -Inf, ymax = Inf,
+           fill = "#eaf4f7") +
+  geom_line(linewidth = 1.15) +
+  geom_point(size = 2.3) +
+  scale_x_continuous(breaks = 2016:2025) +
+  scale_colour_manual(values = c("All sales" = "#b24731",
+                                 "Repeat-sales index" = "#0b486b")) +
+  scale_linetype_manual(values = c("All sales" = "dashed",
+                                   "Repeat-sales index" = "solid")) +
+  labs(x = NULL, y = "Price index (2016 = 100)", colour = NULL, linetype = NULL) +
+  theme_minimal(base_size = 16) +
+  theme(legend.position = "top", panel.grid.minor = element_blank())
+```
+
+In the shaded interval the two measures move in opposite directions. Does restricting the sample to repeat sellers explain the difference?
+
+::: {.notes}
+Source is the course BC Assessment file. Both measures use nominal prices. The dashed line is the geometric mean across sales in each year, scaled to 100 in 2016.
+:::
+
+## Why the average rose while the index fell
+
+```{r}
+#| label: three-changes
+#| echo: false
+tibble(`Sales used, 2016–2025` = c("All", "Repeat sales", "Repeat sales"),
+       Measure = c("Geometric mean", "Geometric mean", "Property and year FE"),
+       Sales = count_label(c(nrow(condo), nrow(repeats), nobs(index_fit))),
+       `2023 to 2024` = signed_pct(c(raw_growth, repeat_growth, index_growth))) |>
+  knitr::kable(align = "llrr")
+```
+
+- Rows 1 and 2 change **which sales count**. The average still rises.
+- Rows 2 and 3 use **identical sales**. A unit sold in 2017 and 2024 enters the 2024 average, but the index compares it with its own 2017 price.
+
+::: {.notes}
+- A common mistake is to filter to repeat sellers, average prices each year and call that a repeat-sales index. The mix of repeat sellers changes too.
+- Counts cover the decade used to fit the index. The second row compares `r count_label(sum(repeats$yr == 2023))` sales in 2023 with `r count_label(sum(repeats$yr == 2024))` in 2024. The regression uses sale links across the full decade.
+:::
+
+## Try it with a different base year
+
+Keep `repeats` and change only `ref = 2016` to `ref = 2023`.
+
+1. **Predict** the new sign of the 2024 coefficient.
+2. **Prompt** your agent to fit both models and calculate growth from 2023 to 2024 in each.
+3. **Audit** the omitted year and the number of sales. Which two coefficients do you need in the first model?
+4. **Explain** why a different base year changes the levels of the index.
+
+::: {.notes}
+Allow about four minutes in pairs. Ask one student to give the 2024 index level and the other to give its growth rate. The two numbers answer different questions.
+:::
+
+```{r}
+#| label: base-year-answer
+#| include: false
+rebased <- feols(log(price) ~ i(yr, ref = 2023) | folioid,
+                 data = repeats)
+new_b24 <- coef(rebased)[["yr::2024"]]
+stopifnot(nobs(rebased) == nobs(index_fit),
+          abs(new_b24 - (b24 - b23)) < 1e-7)
+```
+
+```{r}
+#| label: show-base-answer
+#| echo: false
+#| results: asis
+if (params$answers) {
+  cat("## A new base year leaves growth unchanged\n\n")
+  print(knitr::kable(
+    tibble(`Base year` = c(2016, 2023),
+           `2024 coefficient` = sprintf("%.5f", c(b24, new_b24)),
+           `2024 index` = sprintf("%.2f", 100 * exp(c(b24, new_b24))),
+           `2023 to 2024` = signed_pct(c(index_growth, expm1(new_b24)))),
+    format = "pipe", align = "rrrr"))
+  cat("\n\nWith 2023 as the base, the 2024 coefficient is already the change in log prices over that year. Both fits use **",
+      count_label(nobs(rebased)), " sales**.\n\n", sep = "")
+}
+```
+
+## Where are the year effects after the bar?
+
+We can put both sets of fixed effects after `|`. Use `fixef()` to recover the estimates for each year.
+
+```{r}
+#| label: absorbed-years
+both_fe <- feols(log(price) ~ 1 | folioid + yr, data = repeats)
+years <- fixef(both_fe)$yr
+levels_2016 <- 100 * exp(years - years[["2016"]])
+round(levels_2016[c("2016", "2023", "2024")], 2)
+```
+
+The same condos and the same year indicators give us the same index. We choose the base year when we subtract the 2016 effect.
+
+::: {.notes}
+- `~ 1` leaves all the work to the fixed effects. Use `coef()` for the displayed coefficients of the earlier model and `fixef()` for the effects after the bar.
+- Only differences between year effects matter. Adding a constant to every condo effect and subtracting it from every year effect leaves all fitted prices unchanged.
+:::
+
+```{r}
+#| label: confirm-year-effects
+#| include: false
+stopifnot(nobs(both_fe) == nrow(repeats),
+          max(abs(levels_2016[as.character(index$yr)] - index$level)) < 0.001)
+```
+
+## What else changed between sales?
+
+- **Renovation.** A new kitchen may raise the resale price.
+- **Age.** The same condo is older at its second sale.
+- **Selection.** Condos that sell frequently may follow a different price path from condos that stay with one owner.
+
+::: {.key-point}
+Can we separate a constant yearly cost of ageing from market growth by adding the condo's age to the regression?
+:::
+
+::: {.notes}
+- No. Age equals sale year minus year built. If the construction year stays fixed, the year and property effects together absorb this variable. A change in recorded construction year calls for investigation.
+- Deck 14 shows that the land and a replaced structure can share a property ID. Deck 05's new housing index covers a different population. This is a simple, unweighted classroom index of repeat transactions.
+:::
+
+# Bedrooms and location
+
+## What is an extra bedroom worth?
+
+Compare condos of the same floor area, adjusting for the sale year. Change the group that gets its own intercept.
+
+| Fixed effect | Where do we find differences in bedrooms? |
+|---|---|
+| Neighbourhood | Across condos in the same neighbourhood |
+| Building | Across units in the same building |
+| Condo | Only where the same unit's recorded count changes |
+
+::: {.key-point}
+Suppose every unit keeps the same bedroom count. What would happen to the last estimate?
+:::
+
+::: {.notes}
+- It would be impossible to estimate. A separate intercept for each unit already accounts for all differences in bedroom counts across units. Software may drop the variable. A missing coefficient is different from an estimated zero.
+- Return to the deck 09 question. At a given size, two bedrooms can mean less living space or smaller bedrooms.
+:::
+
+## Try it with the bedroom records
+
+Use the same `repeats` table as the price index.
+
+1. **Predict** how many condos have two different recorded bedroom counts.
+2. **Prompt** your agent to count distinct bedroom values for each condo, ignoring missing entries.
+3. **Audit** a unit with a missing value. Does a blank followed by a two count as a change?
+4. **Explain** what you would check before calling a change a renovation.
+
+::: {.notes}
+Count properties, not sales. Students can sample the full sale history of a unit whose count changed. Check floor area, the dates and any change in how the record was coded. The file alone cannot confirm a renovation.
+:::
+
+```{r}
+#| label: bedroom-changes
+#| include: false
+bed_check <- repeats |>
+  summarise(counts = n_distinct(bedrooms, na.rm = TRUE), .by = folioid)
+bed_check |> count(counts, name = "condos")
+```
+
+## Which units contribute a bedroom change?
+
+```{r show-bedroom-changes, ref.label="bedroom-changes", include=params$answers}
+```
+
+```{r}
+#| label: count-changed
+#| include: false
+changed <- sum(bed_check$counts > 1)
+```
+
+A zero in `counts` means no usable record. A studio recorded as zero bedrooms has **one** distinct value if the count never changes.
+
+::: {.notes}
+Only `r count_label(changed)` of `r count_label(nrow(bed_check))` condos have more than one recorded bedroom count. BC Assessment building characteristics come from assessment records, which may be updated or corrected between sales. See the course data notes.
+:::
+
+```{r}
+#| label: bedroom-models
+#| include: false
+# Keep the same sales in each model. A street address approximates a building.
+bed_sales <- repeats |>
+  filter(floorarea > 0, !is.na(bedrooms), !is.na(neigh_id),
+         !is.na(str_no), !is.na(str_name)) |>
+  mutate(address = paste(str_no, str_to_upper(str_name))) |>
+  filter(n_distinct(yr) > 1, n_distinct(address) == 1, .by = folioid)
+bed_area <- feols(log(price) ~ log(floorarea) + bedrooms | neigh_id + yr,
+                  data = bed_sales, fixef.rm = "none")
+bed_address <- feols(log(price) ~ log(floorarea) + bedrooms | address + yr,
+                     data = bed_sales, fixef.rm = "none")
+bed_unit <- feols(log(price) ~ log(floorarea) + bedrooms | folioid + yr,
+                  data = bed_sales, fixef.rm = "none")
+fits <- list(bed_area, bed_address, bed_unit)
+stopifnot(all(map_int(fits, nobs) == nrow(bed_sales)))
+bed_units <- bed_sales |>
+  summarise(counts = n_distinct(bedrooms), .by = folioid)
+```
+
+## The bedroom coefficient changes its meaning
+
+```{r}
+#| label: bedroom-table
+#| echo: false
+tibble(`Fixed effects` = c("Neighbourhood and year", "Address and year",
+                            "Condo and year"),
+       `One more bedroom` = signed_pct(map_dbl(fits, \(m) expm1(coef(m)[["bedrooms"]]))),
+       Sales = count_label(map_int(fits, nobs))) |>
+  knitr::kable(align = "lrr")
+```
+
+- All three models control for log floor area. Street address approximates the building.
+- Only **`r sum(bed_units$counts > 1)` of `r count_label(nrow(bed_units))` units** in this sample have a recorded bedroom change. A correction in the records could look like remodelling.
+
+::: {.notes}
+- Before requiring usable controls, `r count_label(changed)` repeat-sale units had a change. Keep positive floor area, a bedroom count, a neighbourhood and a street address. Require sales in two distinct years and a stable address after these filters. Address means street number and street name. One building can have several entrances and buildings can share an address.
+- All rows use `log(price) ~ log(floorarea) + bedrooms`. We retain singleton groups to keep the input rows identical. A singleton has no within-group information. Other units help estimate the common year movements even when their bedroom count stays the same.
+- These are descriptive estimates. None gives the expected return to a renovation. In the last row only recorded changes supply within-unit bedroom variation.
+:::
+
+## How much more does a condo cost in Kitsilano?
+
+Compare Kitsilano with Marpole, adjusting for size, bedrooms, bathrooms, age and sale year. Use the City's local areas from deck 06.
+
+::: {.small}
+```{r}
+#| label: local-sales
+areas <- get_cov_data("local-area-boundary") |>
+  select(name) |>
+  st_transform(26910)
+points <- condo |>
+  filter(!is.na(lon), !is.na(lat)) |>
+  st_as_sf(coords = c("lon", "lat"), crs = 4326) |>
+  st_transform(26910)
+located <- st_join(points, areas) |> st_drop_geometry()
+```
+:::
+
+The spatial join puts the local area in `name`. Check whether a sale matched twice or missed every area.
+
+::: {.notes}
+- We return to all condo sales, including those with only one sale. Join to [City of Vancouver local area boundaries](https://opendata.vancouver.ca/explore/dataset/local-area-boundary/) with `sf`. The City's local areas differ from BC Assessment neighbourhoods. Do not join these two sets of names.
+- `r count_label(nrow(condo) - nrow(points))` sales lack coordinates. The join produces `r count_label(nrow(located))` rows from `r count_label(nrow(points))` points and `r sum(is.na(located$name))` miss every area.
+:::
+
+## A fixed effect for each local area
+
+```{r}
+#| label: area-premium
+stopifnot(nrow(located) == nrow(points), !anyNA(located$name))
+place <- feols(log(price) ~ log(floorarea) + bedrooms + total_bath +
+                 I(yr - year_built) | name + yr, data = located)
+area_fe <- fixef(place)$name
+premium <- 100 * (exp(area_fe - area_fe[["Marpole"]]) - 1)
+round(premium[c("Kitsilano", "Marpole")], 1)
+```
+
+`fixef(place)$name` gives us the fitted area effects. Subtract Marpole's effect before converting to percentages. What would change if we used Kitsilano instead?
+
+::: {.notes}
+- `r count_label(nrow(located) - nobs(place))` records lack a required field. The fitted model uses `r count_label(nobs(place))` sales. Age is sale year minus year built. The formula allows the same year effects across areas.
+- The reference area gets a zero premium. The ordering stays the same. Reversing the comparison makes Marpole `r round(100 * (1 - exp(area_fe[["Marpole"]] - area_fe[["Kitsilano"]])), 1)`% cheaper than Kitsilano. The denominator changes.
+:::
+
+## Vancouver condo prices relative to Marpole
+
+```{r}
+#| label: local-map
+#| echo: false
+#| fig-width: 10.8
+#| fig-height: 4.6
+#| fig-alt: "Map of adjusted condo price differences across Vancouver local areas. Kitsilano is about 18 percent above Marpole. Several eastern areas are below Marpole."
+areas$gap <- unname(premium[areas$name])
+stopifnot(all(is.finite(areas$gap)), all(abs(areas$gap) < 30))
+labels <- areas |>
+  filter(name %in% c("Kitsilano", "Marpole", "Downtown", "Killarney")) |>
+  st_point_on_surface()
+tm_shape(areas) +
+  tm_polygons(fill = "gap", col = "white", lwd = 1.6,
+              fill.scale = tm_scale_intervals(
+                style = "fixed", breaks = c(-30, -15, -5, 5, 15, 30),
+                values = c("#b44d27", "#e8a674", "#f0eee8", "#88bdcf", "#145572"),
+                labels = c("−30 to −15%", "−15 to −5%", "−5 to +5%",
+                           "+5 to +15%", "+15 to +30%")),
+              fill.legend = tm_legend(title = "Gap vs Marpole", text.size = 1,
+                                      title.size = 1.1)) +
+  tm_shape(labels) +
+  tm_text("name", size = 1, fontface = "bold", col = "#17252f",
+          bgcol = "white", bg.alpha = 0.88) +
+  tm_layout(frame = FALSE, legend.position = tm_pos_out("right", "center"))
+```
+
+Kitsilano condos sold for **`r round(premium[["Kitsilano"]], 1)`% more** than comparable Marpole condos in 2016–2025. What else might that gap include?
+
+::: {.notes}
+- This is an adjusted price gap. Building quality, parking or views may still differ. A buyer cannot move the identical condo between these two neighbourhoods.
+- Source is BC Assessment and City of Vancouver local areas. The map uses `tmap`. Each polygon gets its own estimated gap by name, never by row number. The middle class covers small gaps on either side of zero.
+:::
+
+# Who changes groups?
+
+## Do big cities pay more?
+
+Do workers earn more because they work in a big city, or do people with high earning potential tend to work there?
+
+$$
+\log w_{it} = \alpha_i + \delta_t + \gamma_{\mathrm{city}(i,t)} + \varepsilon_{it}
+$$
+
+- A **worker fixed effect** captures persistent differences in earning power.
+- A **year fixed effect** captures common wage growth.
+- A **city fixed effect** measures the adjusted wage premium for a city.
+
+::: {.key-point}
+Which workers let us compare two cities?
+:::
+
+::: {.notes}
+A city premium requires workers who connect cities by moving, directly or through other cities. Workers who stay still help estimate common year effects. The [ability sorting presentation](example_ability_sorting.html) uses a cross-section. This is a different design we could use with a worker panel.
+:::
+
+## A mover and a stayer
+
+Suppose we follow two workers who start in Kelowna.
+
+| Worker | 2023 hourly wage | 2024 hourly wage | Growth |
+|---|---|---|---:|
+| Jo | Kelowna, $25 | Kelowna, $26 | 4% |
+| Sam | Kelowna, $30 | Vancouver, $33 | 10% |
+
+How much did Sam gain beyond the common wage increase?
+
+::: {.fragment}
+**About 5.8%** because $1.10 / 1.04 - 1 \approx 0.058$. What if Sam moved for a promotion?
+:::
+
+::: {.notes}
+- Invented wages. In logs the comparison is the difference in the log wage changes. The promotion is a time-varying change specific to Sam. The worker effect cannot remove it.
+- The individual census PUMF does not link the same worker across censuses. We would need a longitudinal data source to estimate this model.
+:::
+
+## The Canada Line and nearby house prices
+
+Return to repeat sales. Add a variable that switches on after the line opens for homes within 800 m of a station.
+
+$$
+\log P_{it} = \alpha_i + \delta_t
+  + \beta (\mathrm{Near}_i \times \mathrm{Post}_t) + \varepsilon_{it}
+$$
+
+| Variable | What happens with property and year effects? |
+|---|---|
+| Near a station | The property effect absorbs this constant difference. |
+| After opening | The year effects absorb this common change. |
+| Near × After | Only nearby homes switch from 0 to 1. |
+
+::: {.notes}
+- Define near as within 800 m of a station site, measured the same way before and after. Use full calendar years before and after, excluding the opening year. Here the outcome is a house price.
+- In the repeat-sales index, time effects described the common change. With the interaction, the comparison group anchors the change and the extra coefficient measures differential appreciation.
+:::
+
+## What does the extra change tell us?
+
+For [the houses matched in deck 11](11_did.html#/what-if-we-follow-the-same-houses), `near` marks the location and `post` marks a sale after the line opened.
+
+```{r}
+#| label: did-preview
+#| eval: false
+matched <- matched |>
+  mutate(near_post = as.integer(near & post))
+
+feols(log(price) ~ near_post | folioid + year, data = matched)
+```
+
+The coefficient measures how much more log prices changed near stations than farther away, comparing repeat sales.
+
+::: {.key-point}
+Would those prices have moved together without the line? Deck 11 checks the evidence for **parallel trends**.
+:::
+
+::: {.notes}
+- Deck 11 constructs the sample, matches houses with one sale in each period and runs this model. It first uses two periods for an exact comparison with the four averages, then allows a separate effect for each calendar year.
+- A zoning change concentrated near the stations could also move the gap. Fixed effects alone do not decide what caused it.
+:::
+
+## What to know from this deck
+
+:::: {.columns}
+::: {.column width="36%"}
+**Know**<br>*Explain it without help*
+
+::: {.small}
+- Which sales connect years
+- Why a constant characteristic drops out
+- Why an index can fall while an average rises
+:::
+:::
+
+::: {.column width="32%"}
+**Recognize**<br>*Say what it measures*
+
+::: {.small}
+- `| folioid + yr`
+- `i(yr, ref = 2016)`
+- `exp(b24 - b23) - 1`
+- A location premium
+:::
+:::
+
+::: {.column width="28%"}
+**Look up**<br>*When you need it*
+
+::: {.small}
+- Extracting effects with `fixef()`
+- Local area boundaries
+- Data that follow workers over time
+:::
+:::
+::::
+
+::: {.key-point}
+After adding fixed effects, what variation is left to estimate the coefficient?
+:::

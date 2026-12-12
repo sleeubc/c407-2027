@@ -110,7 +110,7 @@ raw_preview(hier, "First 20 people in the 2021 hierarchical PUMF", n = 20)
 ```
 :::
 
-## HH, EF, CF, and PP
+## HH, EF, CF, and PP {.compact}
 
 ::: smaller
 | Column | Unit | What the ID identifies |
@@ -589,7 +589,7 @@ transit_by_province |>
 - Line 1: the chart starts from the table the agent had already made. "The transit share" needed no explanation in the same chat. Line 3 puts the share on the x-axis and orders the provinces by it. Line 4, `geom_col()`, is "bar chart".
 - Unasked: horizontal bars, percent labels on the axis, one colour, and no horizontal grid lines. The agent explained two of them: "the bars start at 0%, so their lengths can be compared directly" and "all bars use one colour because colour carries no information here."
 - Neither run asked a question. Run 1 wrote almost the same chart, with the same colour, axis and theme. Its table still had the abbreviations, so it removed them inside the chart code.
-- Deck 10 covers ggplot2.
+- Deck 15 covers ggplot2.
 :::
 
 ---
@@ -814,7 +814,7 @@ tm_shape(transit_vancouver_ct) +
 - Lines 1–3 fill each tract by its share. Lines 4–5 sort the shares into the classes set on the previous slide.
 - Lines 7–9: a darker blue is a higher share, and the six tracts without counts are grey, labelled "No data". This is "grey out only the six missing ones" from our reply.
 - Lines 11–12 draw thin white tract outlines.
-- Deck 10 covers `tmap`.
+- Deck 16 covers `tmap`.
 :::
 
 ---
@@ -1243,7 +1243,7 @@ value_summary
 - `matrixStats` is in the setup deck's list of course packages.
 :::
 
-## Check the agent's claim in the guide
+## Check the agent's claim in the guide {.compact}
 
 ```{r}
 #| label: value-top-code

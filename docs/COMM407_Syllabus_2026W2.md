@@ -223,9 +223,9 @@ This schedule is tentative and subject to change with class consultation.
 | Tue, Jan 26 | 07: Spatial data and geoprocessing | |
 | Thu, Jan 28 | 08: Research questions | Fri, Jan 29: register your pair. Sun, Jan 31: DataCamp 2 |
 | Tue, Feb 2 | 09: Regression and omitted variables | |
-| Thu, Feb 4 | 10: Difference in differences | Fri, Feb 5: register your question, with one figure |
-| Tue, Feb 9 | 11: Discontinuities and instruments | Week of Feb 8: 15-minute pair meetings with the instructor |
-| Thu, Feb 11 | To be announced | Sun, Feb 14: DataCamp 3 |
+| Thu, Feb 4 | 10: Fixed effects and repeat sales | Fri, Feb 5: register your question, with one figure |
+| Tue, Feb 9 | 11: Difference in differences | Week of Feb 8: 15-minute pair meetings with the instructor |
+| Thu, Feb 11 | 12: Discontinuities and instruments | Sun, Feb 14: DataCamp 3 |
 | Tue, Feb 16 | No class (midterm break) | |
 | Thu, Feb 18 | No class (midterm break) | |
 | Tue, Feb 23 | 13: Traps in one table | |

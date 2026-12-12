@@ -68,7 +68,7 @@ The question came from four students in this class: Andre Linaksita, Vivian Pan,
 - Keep the question and the strategy separate. The question is about the value of an address. Ontario Street is how the students answered it. The comparison assumes that amenities change smoothly across the street. What could violate that assumption?
 - Larsen, Lee and Lee (2026) credit the four students with the original idea. Their contribution was the question and the comparison. The code came later.
 - The course example estimates a premium of about 17% for single-family homes near Ontario Street. The paper estimates 20.5% for single-family homes. The thesis on the slide uses the course data.
-- Ask for other places where a rule or a boundary changes one thing and little else. A school catchment, a municipal boundary or a tax change might work. Decks 10 and 11 show how to evaluate those comparisons.
+- Ask for other places where a rule or a boundary changes one thing and little else. A school catchment, a municipal boundary or a tax change might work. Decks 11 and 12 show how to evaluate those comparisons.
 :::
 
 # From your topic to your question
@@ -87,7 +87,7 @@ A question that fails the first two tests is dull. One that fails the third is a
 ::: {.notes}
 - Apply the tests to the Value of W. It matters: buyers and sellers price addresses. It is unknown: expensive neighbourhoods have both prestige and amenities, so prices alone cannot say what an address is worth. Data can answer it: sales with locations, close to one street. The strategy is the street: Ontario Street changes the address and little else.
 - Test 2 is easy to pass on paper by changing the place or the year: nobody has asked this question about Burnaby in 2026. The same question against a different background is interesting only if you can say, before looking, why the answer might differ here. Then either result teaches something about how housing markets or cities work in general: a different answer supports the reason, and the same answer shows that the reason matters less than expected. Without a reason, a different answer is a curiosity and the same answer is a repeat.
-- Test 3 names four things to fix. The comparison is the one that students skip most often. Without it there is a number but no finding: deck 10 starts from this point.
+- Test 3 names four things to fix. The comparison is the one that students skip most often. Without it there is a number but no finding: deck 11 starts from this point.
 - "Repeat this paper with Vancouver data" passes tests 1 and 3, passes test 2 only on paper, and fails test 4.
 :::
 
@@ -253,7 +253,7 @@ A description, a measurement check, or a forecast makes no causal claim, so it n
 :::
 
 ::: {.notes}
-Decks 10 and 11 cover three such strategies and the checks each one needs.
+Decks 11 and 12 cover three such strategies and the checks each one needs.
 :::
 
 ## Look for a dated event or a boundary
@@ -270,9 +270,9 @@ Decks 10 and 11 cover three such strategies and the checks each one needs.
 - An agent can run the regression. You choose the comparison and argue that it is fair.
 
 ::: {.notes}
-- For a dated event, ask what would have happened to the affected group without the event. Deck 10 uses the Canada Line to show why the choice of comparison group matters.
-- For a boundary, ask what else changes there. Deck 11 estimates the jump at Ontario Street and checks whether comparable jumps appear at other streets.
-- Deck 09 introduces regression. Deck 11 ends with each pair stating its question, challenge, strategy and assumption.
+- For a dated event, ask what would have happened to the affected group without the event. Deck 11 uses the Canada Line to show why the choice of comparison group matters.
+- For a boundary, ask what else changes there. Deck 12 estimates the jump at Ontario Street and checks whether comparable jumps appear at other streets.
+- Deck 09 introduces regression and deck 10 uses fixed effects to compare a home with itself. Deck 12 ends with each pair stating its question, challenge, strategy and assumption.
 :::
 
 # 3. A new theory
@@ -347,9 +347,9 @@ Borrow the comparison, then name its challenge. What else changed on that date, 
 
 ::: {.notes}
 - `bca` has each sale's date, price, and coordinates, which is what the first three rows need. The student adds the address and date of the arrival, or a boundary file.
-- Decks 10 and 11 name these comparisons and show how to estimate and check them. The last slide of deck 11 has the full references.
+- Decks 11 and 12 name these comparisons and show how to estimate and check them. The last slide of deck 12 has the full references.
 - TODO: Before suggesting a British Columbia price threshold, confirm which ones raise the whole tax bill at a single price (as the mansion tax does) and which only raise the rate on the amount above it.
-- Deck 10's Empty Homes Tax quick check is a policy that covers some places.
+- Deck 11's Empty Homes Tax quick check is a policy that covers some places.
 :::
 
 ## Quick check: which question would you register?
@@ -366,7 +366,7 @@ Pause for a vote. Ask one person to defend each choice and identify the comparis
 
 ## Quick check: C gives us a comparison
 
-- **A** has an obvious answer, and deck 10 shows why "near against far" misleads.
+- **A** has an obvious answer, and deck 11 shows why "near against far" misleads.
 - **B** repeats a study in a new place and gives no reason to expect a different answer.
 - **C** specifies the unit, place, opening date and comparison. We still need to decide how close counts as “near” and which years to include.
 
@@ -423,7 +423,7 @@ It did not supply a strategy for separating the train from the rezoning. **That 
 - The agent also ran R to count sales within 800 m of the stations, and searched the web. It left two scripts in `temp/` and did not change the open `.qmd`.
 - The other run made the same first two objections and found the same study. It typed station coordinates from memory instead of looking them up, noted that Coquitlam Central has very few sales, and ended by offering three ways to rescue the question and asking which the classmate would take.
 - TODO: Before class, confirm the October 2011 funding date and the June 2017 plan date, and open Chernoff and Craig (2022, International Economic Review). An agent's facts need the same checking as its references.
-- Objection 2 is the problem with the Canada Line example: rezoning followed the line, so a station's effect and the rezoning's effect arrive together. Deck 10 returns to it.
+- Objection 2 is the problem with the Canada Line example: rezoning followed the line, so a station's effect and the rezoning's effect arrive together. Deck 11 returns to it.
 :::
 
 ## Check the unit, period, and comparison in the data

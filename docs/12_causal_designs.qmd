@@ -117,7 +117,7 @@ west_pct <- round(100 * (exp(coef(west_fit)[["westTRUE"]]) - 1))
 
 ## Three designs, one question
 
-- Deck 10: a difference in differences uses a comparison group's change as the stand-in for what would have happened otherwise.
+- Deck 11: a difference in differences uses a comparison group's change as the stand-in for what would have happened otherwise.
 - Today: two more designs, a **discontinuity** and an **instrument**, each with the regression that runs it.
 - Then: the strategy for your own question, in four sentences.
 
@@ -415,10 +415,10 @@ If you cannot finish the third sentence, you do not have a causal design yet.
 :::
 
 ::: {.notes}
-- The filled column is the Canada Line example from deck 10.
+- The filled column is the Canada Line example from deck 11.
 - The same four things are what to look for in a paper. The abstract and the introduction usually state them, so students can find them without reading an equation.
 - A pair that cannot finish the third sentence should describe instead of claiming a cause. Deck 08 shows which words a description can use, and step 4 of the practice on the next slide says what to do.
-- These four sentences belong in the talk, beside the alternative-explanation slide from deck 10.
+- These four sentences belong in the talk, beside the alternative-explanation slide from deck 11.
 :::
 
 ## Practice: a referee for your strategy
@@ -526,6 +526,6 @@ For any causal claim, name the comparison, the assumption behind it, and the che
 
 ::: {.notes}
 - Most links need the UBC Library login from off campus.
-- The slides of decks 10 and 11 present Asquith, Mast and Reed, and Diamond, McQuade and Qian. The notes describe Chetty, Hendren and Katz; Gupta, Van Nieuwerburgh and Kontokosta; Ries and Somerville; Black; and Duranton and Turner. The rest are for the homework and for pairs looking for a strategy to borrow. Deck 08's "Strategies you can borrow" slide links six of them.
+- The slides of decks 11 and 12 present Asquith, Mast and Reed, and Diamond, McQuade and Qian. The notes describe Chetty, Hendren and Katz; Gupta, Van Nieuwerburgh and Kontokosta; Ries and Somerville; Black; and Duranton and Turner. The rest are for the homework and for pairs looking for a strategy to borrow. Deck 08's "Strategies you can borrow" slide links six of them.
 - The instrument example, not in the list: Saiz (2010), "The Geographic Determinants of Housing Supply", *Quarterly Journal of Economics*.
 :::
