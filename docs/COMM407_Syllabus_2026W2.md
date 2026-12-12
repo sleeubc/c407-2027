@@ -97,7 +97,7 @@ TODO: Confirm the weights. The research project here takes the 30% that the indi
 - **Participation (10%):** Based on attendance, adherence to deadlines, and quality of contributions. Engagement on Piazza is encouraged. Misuse of iClicker (e.g., polling outside class) will be considered an academic misconduct.
 - **DataCamp assignments (10%):** Four assignments, with twelve chapters in total, due Sun Jan 17, Jan 31, Feb 14, and Mar 14. Grades will be given based on the number of completed chapters. See the [DataCamp assignments page](DataCamp.html) for the chapters.
 - **Research project (30%):** In pairs, develop an original research question about real estate, urban economics, or urban public policy, and answer it with your own analysis in R. Register your pair by Fri Jan 29 and your question, with one figure, by Fri Feb 5; each pair then meets the instructor for 15 minutes in the week of Feb 8. Slides (PDF) and code (a Quarto `.qmd` that renders) are due Thu Mar 25, 11:59 pm. Presentations are on Mar 30, Apr 1, Apr 6, and Apr 8: 10 minutes plus 5 minutes of questions, including at least one question about your code. Story and evidence are graded for the pair; defence and delivery for each member. Presentations are video-recorded for grading only. GenAI permitted with attribution. See the [research project page](research_project.html) for the requirements and criteria. TODO: confirm the registration, meeting and submission dates.
-- **Midterm exam (20%):** Tue Mar 2, 7 pm, TODO: room. No class that day. Lockdown browser required. GenAI prohibited.
+- **Midterm exam (20%):** Mon Feb 22, 7 pm, TODO: room. No class on Tue Feb 23. Lockdown browser required. GenAI prohibited.
 - **Final exam (30%):** Scheduled during the formal exam period, Apr 16–27 (date TBA). Lockdown browser required. GenAI prohibited.
 
 ## Learning materials
@@ -228,9 +228,9 @@ This schedule is tentative and subject to change with class consultation.
 | Thu, Feb 11 | 12: Discontinuities and instruments | Sun, Feb 14: DataCamp 3 |
 | Tue, Feb 16 | No class (midterm break) | |
 | Thu, Feb 18 | No class (midterm break) | |
-| Tue, Feb 23 | 13: Traps in one table | |
-| Thu, Feb 25 | 14: Traps across tables | |
-| Tue, Mar 2 | No class (midterm exam at 7 pm) | Midterm exam, 7 pm |
+| Tue, Feb 23 | No class (in place of the midterm exam on Mon, Feb 22) | Mon, Feb 22, 7 pm: midterm exam |
+| Thu, Feb 25 | 13: Traps in one table | |
+| Tue, Mar 2 | 14: Traps across tables | |
 | Thu, Mar 4 | 15: ggplot2 | |
 | Tue, Mar 9 | Papers: difference in differences. Asquith, Mast and Reed (2023); Ries and Somerville (2010) | |
 | Thu, Mar 11 | 16: Maps with tmap | Sun, Mar 14: DataCamp 4 |

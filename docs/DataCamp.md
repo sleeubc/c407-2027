@@ -36,7 +36,7 @@ Do the chapters in the order listed.
 
 ## Exams
 
-- **Midterm exam (Tuesday, March 2):** its coding questions cover Assignments 1 to 3: vectors, dplyr, joins, pivots, ggplot2, dates, and factors.
+- **Midterm exam (Monday, February 22):** its coding questions cover Assignments 1 to 3: vectors, dplyr, joins, pivots, ggplot2, dates, and factors.
 - **Final exam:** its coding questions cover Assignment 4 and the rest of the course's code, such as maps.
 - **How to practise:** DataCamp asks you to fill in code, with hints. The exams ask you to read code, predict what it returns, and find what is wrong with it. Before you run each exercise, predict its result.
 
