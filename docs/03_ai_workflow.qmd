@@ -164,7 +164,7 @@ Start with a short request—just like the video—and let the conversation shar
 
 ::: {.notes}
 - Ungraded practice using the local file already in `c407/data/`; no API setup needed.
-- The course check pairs consecutive Metro Vancouver sales by `juris_id` and `roll_num`. It keeps holds of 31–730 days where both sales are dwellings and both prices are at least $100,000. This yields about 5,600–6,300 quick resales per year in 2021–2022 (22–27% median gross gain and about 4% sold at a loss) and about 1,850 in 2025 (2.4% median gross gain and about 38% sold at a loss).
+- On the screened file, pair consecutive Metro Vancouver sales by `juris_id` and `roll_num` in registration order. After matching, keep pairs where both properties are recorded as dwellings (codes 0, 30, 32–36, 38–41), both prices are at least $100,000 and the holding period is 31–730 days. By resale year, this gives 5,948 sales in 2021 and 5,599 in 2022, with median gross gains of 21.4% and 26.8%. In 2025 there were 1,841, with a median gross gain of 2.4% and 37.6% sold at a loss. Check the treatment of ties when replicating these numbers.
 - Do not spoil the numbers before students run the analysis.
 :::
 
@@ -214,7 +214,7 @@ flip_window <- resales_roll |>
 ::: {.notes}
 - Tested on 2026-11-29 with Claude Code 2.1.332 on Sonnet 5.5 at high effort in two fresh student folders with `scripts/home_flipping.qmd` open. The prompt on the preceding slide is exactly as tested. The questions and the excerpt from `filter-flips` are verbatim from run 1.
 - Both runs initially recommended 365 days. Run 1 recommended grouping by resale year, while run 2 recommended grouping by purchase year. Both received the reply shown here.
-- Run 2 kept the highest price when a property had multiple records on the same day. The runs counted 146,186 and 146,200 quick resales, respectively. Both got a median gross gain of $67,000 and an 8.9% loss share.
+- Run 2 kept the highest price when a property had multiple records on the same day. Both runs used the earlier file, before the transaction checks in deck 09. The runs counted 146,186 and 146,200 quick resales, respectively. Both got a median gross gain of $67,000 and an 8.9% loss share.
 :::
 
 ## Push further, then verify one property

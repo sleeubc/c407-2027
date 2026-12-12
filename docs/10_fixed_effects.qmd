@@ -181,7 +181,7 @@ No. A constant view premium cancels. A changing view premium enters the price ch
 
 ::: {.notes}
 - Use `library(tidyverse)` and `library(fixest)` as in deck 09. Read `data/bca265_notes.md` in the course folder. Check IDs within this city and period before extending the sample.
-- These are nominal prices. The file ends in June 2026, so 2025 is the last full year. Keep all recorded prices for this exercise. A transaction filter is a useful sensitivity check.
+- These are nominal prices. The file ends in June 2026, so 2025 is the last full year. Use the same screened file as deck 09. Keep all prices that pass those checks.
 :::
 
 ## Which sales connect different years?
@@ -232,7 +232,7 @@ index_growth <- exp(b24 - b23) - 1
 
 ## Did prices rise between 2023 and 2024?
 
-Both coefficients are positive. **Predict the direction** before you ask.
+This exchange used the **earlier file**. Would the screened data give the same answer?
 
 ::: {.small}
 ```text
@@ -254,7 +254,7 @@ Do not edit any files.
 
 ::: {.notes}
 - Tested twice on 11 December 2026 in fresh copies of the student folder with Claude Code 2.1.346, Sonnet 5.5 at high effort. The prompt is exactly as shown. The R code and sentence are verbatim from run 1. Neither run asked a question.
-- Run 2 put the factor of 100 first and reported a 1.3% fall, explaining the log difference of −0.01277. The prompt uses the coefficients rounded to five decimals. Check them against the previous slide when refreshing the data.
+- Run 2 put the factor of 100 first and reported a 1.3% fall, explaining the log difference of −0.01277. The prompt uses the coefficients rounded to five decimals. The preceding slide uses the screened file. Its coefficients are `r sprintf('%.5f', b23)` and `r sprintf('%.5f', b24)`. Use those values to check whether the conclusion changes.
 :::
 
 ## The price index with 2016 set to 100
@@ -270,7 +270,7 @@ index <- tibble(yr = 2016:2025,
   mutate(level = 100 * exp(delta))
 ```
 
-The index fell from **`r round(100 * exp(b23), 2)`** to **`r round(100 * exp(b24), 2)`**. Divide the 2024 level by the 2023 level and subtract one. Does that match the agent's answer?
+With the **screened file**, the index fell from **`r round(100 * exp(b23), 2)`** to **`r round(100 * exp(b24), 2)`**. Divide the second level by the first and subtract one. Prices fell **`r scales::percent(-index_growth, accuracy = 0.01)`**, compared with 1.27% in the earlier file.
 
 ::: {.notes}
 - The output lists 2017 through 2025 in that order. Check the names before attaching years. The zero we insert is the omitted 2016 coefficient. Each coefficient measures a difference in log prices. Exponentiating gives a price ratio.
@@ -290,7 +290,7 @@ paths <- index |>
   mutate(`All sales` = 100 * typical / typical[yr == 2016]) |>
   select(yr, `Repeat-sales index`, `All sales`) |>
   pivot_longer(-yr, names_to = "measure", values_to = "value")
-stopifnot(round(b23, 5) == 0.44337, round(b24, 5) == 0.43060,
+stopifnot(round(b23, 5) == 0.44270, round(b24, 5) == 0.43089,
           raw_growth > 0, repeat_growth > 0, index_growth < 0)
 ```
 

@@ -26,7 +26,7 @@ format:
 execute:
   eval: true
   echo: true
-  error: true
+  error: false
   warning: false
   message: false
 ---
@@ -40,20 +40,27 @@ money <- scales::label_dollar(accuracy = 1)
 signed_pct <- function(x) sprintf("%+.1f%%", 100 * x)
 ```
 
-## A regression is a comparison
+## What is a second bedroom worth?
 
-- A hedonic model relates a home's price to its size, age, bathrooms, location and time of sale.
-- Each coefficient compares homes that differ in one characteristic and are alike in the others **in the model**.
-- Which characteristics should we hold fixed? What can still go wrong when we do?
+It is January 2025. You own an 800-square-foot, one-bedroom condo in Vancouver. You could turn part of the living room into a second bedroom.
+
+| Question | What do you want to know? |
+|---|---|
+| **Description** | What did two-bedroom condos sell for on average last year? |
+| **Prediction** | What price would you predict for an 800-square-foot two-bedroom condo this year? |
+| **Causality** | How much would the renovation change the sale price of **your condo**? |
 
 ::: {.key-point}
-"Holding the others fixed" is what a regression adds to a scatter plot. It holds fixed only what you put in.
+Which answer would you want before hiring a contractor?
 :::
 
 ::: {.notes}
-- Deck 10 builds a price index from repeat sales. Decks 11 and 12 cover three ways to study cause and effect.
+- Put the class at the start of 2025. We will use 2024 sales to make predictions and 2025 sales to check them. The condo and proposed renovation are hypothetical.
+- Return to deck 08. The words we choose for a finding depend on the comparison we can defend. Today's sequence follows Angrist and Pischke, *Mostly Harmless Econometrics*, chapter 3.
 - Students predict, prompt, audit and explain in each "Try it". Get a prediction before anyone runs code.
 :::
+
+# 1. Conditional expectation
 
 ## Two packages
 
@@ -84,81 +91,485 @@ condo <- bca |>
 nrow(condo)
 ```
 
-BC Assessment codes 30 and 39 identify condos and strata row houses.
+Codes 30 and 39 identify condos and strata row houses. We start with **2024 condos** in the screened file.
 
-## Look at the outcome before you model it
+## What did two-bedroom condos sell for?
+
+```{r}
+#| label: condo-means
+sales24 <- condo |> filter(type == "Condo", sale_year == 2024)
+by_bed <- sales24 |>
+  summarise(sales = n(), average = mean(price), .by = bedrooms)
+```
+
+```{r}
+#| label: condo-means-table
+#| echo: false
+stopifnot(!anyNA(sales24[c("price", "bedrooms", "floorarea")]))
+two_mean <- by_bed$average[by_bed$bedrooms == 2]
+by_bed |>
+  arrange(bedrooms) |>
+  transmute(Bedrooms = bedrooms, Sales = count_label(sales),
+            `Average price` = money(average)) |>
+  knitr::kable(align = "rrr")
+```
+
+We estimate the **conditional expectation** `E[price | bedrooms = 2]` by averaging just the two-bedroom sales. The result is **`r money(two_mean)`**.
+
+::: {.notes}
+- Ask which sales belong in the average. Each row represents a sale. A studio has zero bedrooms. The file has a price, floor area and bedroom count for every condo sale in this city and year.
+- Write E[price | bedrooms = 2] and read the bar as "given". Each group average estimates one value of the conditional expectation function, or CEF. We are averaging dollars here.
+- Angrist and Pischke, *Mostly Harmless Econometrics*, section 3.1.1.
+:::
+
+# 2. Regression
+
+## How close does a straight line come?
+
+```{r}
+#| label: bedroom-line
+rooms <- feols(price ~ bedrooms, data = sales24)
+```
+
+```{r}
+#| label: line-and-means
+#| echo: false
+#| fig-width: 11
+#| fig-height: 3.55
+by_bed <- by_bed |> mutate(fitted_price = predict(rooms, newdata = by_bed))
+ggplot(by_bed, aes(bedrooms)) +
+  geom_segment(aes(xend = bedrooms, y = fitted_price, yend = average),
+               colour = "#8199a4", linetype = "dashed", linewidth = 0.8) +
+  geom_line(aes(y = fitted_price, colour = "Fitted price"), linewidth = 1.3) +
+  geom_point(aes(y = average, colour = "Group average"), size = 4.5) +
+  scale_colour_manual(values = c("Group average" = "#0b486b",
+                                 "Fitted price" = "#c74426"),
+                      breaks = c("Group average", "Fitted price")) +
+  scale_x_continuous(breaks = by_bed$bedrooms) +
+  scale_y_continuous(labels = scales::label_dollar(scale = 1e-6, suffix = "M"),
+                     limits = c(0, NA)) +
+  labs(x = "Bedrooms", y = "2024 condo sale price", colour = NULL) +
+  theme_minimal(base_size = 16) +
+  theme(legend.position = "top", panel.grid.minor = element_blank())
+```
+
+The dots estimate the **conditional expectation function**. The line approximates it by minimizing squared errors across individual sales. Which groups get the most weight?
+
+::: {.notes}
+- Each sale counts equally. The one- and two-bedroom groups account for `r scales::percent(mean(sales24$bedrooms %in% 1:2), accuracy = 1)` of the sample. Fitting a line to the five averages with equal weights would give a different answer.
+- Population least squares gives the best linear prediction under squared error. It also gives the best linear approximation to the conditional expectation function. The line matches that function exactly when the function is linear. A separate indicator for each bedroom count can reproduce the group means in our sample.
+- Angrist and Pischke, *Mostly Harmless Econometrics*, section 3.1.2, theorems 3.1.4–3.1.6.
+:::
+
+## What does the bedroom coefficient tell us?
+
+```{r}
+#| label: bedroom-slope
+coef(rooms) |> round()
+```
+
+```{r}
+#| label: room-interpretation
+#| include: false
+room_slope <- coef(rooms)[["bedrooms"]]
+room_intercept <- coef(rooms)[["(Intercept)"]]
+two_fitted <- by_bed$fitted_price[by_bed$bedrooms == 2]
+stopifnot(isTRUE(all.equal(two_fitted, room_intercept + 2 * room_slope)))
+```
+
+The line starts at **`r money(room_intercept)`** for a studio. Each extra bedroom adds **`r money(room_slope)`** to the fitted price.
+
+| Two bedrooms | Price |
+|:---|---:|
+| Average of the sales | `r money(two_mean)` |
+| Prediction from the line | `r money(two_fitted)` |
+
+::: {.key-point}
+The line imposes the same dollar step from one to two bedrooms as from two to three. The group averages can take different steps.
+:::
+
+::: {.notes}
+Ask students to compute the fitted price by adding twice the slope to the intercept. The formula describes differences in predictions. We have made no claim about the value of a renovation.
+:::
+
+# 3. Prediction
+
+## How much for two bedrooms in 800 square feet?
+
+Use the 2024 sales to predict the price of a **two-bedroom** condo in 2025.
+
+```{r}
+#| label: next-condo
+rooms_size <- feols(price ~ bedrooms + floorarea, data = sales24)
+unit <- tibble(bedrooms = 2, floorarea = 800)
+predict(rooms, newdata = unit) |> round()
+predict(rooms_size, newdata = unit) |> round()
+```
+
+The first model gives every two-bedroom condo the same prediction. The second uses its floor area too.
+
+::: {.key-point}
+Which model would you trust more? How could we check?
+:::
+
+::: {.notes}
+- A hedonic model uses a home's characteristics to predict its price. The additional information here is floor area, measured in square feet.
+- The first prediction is the fitted price from the last slide. In the 2024 sales, two-bedroom condos averaged `r count_label(mean(sales24$floorarea[sales24$bedrooms == 2]))` square feet. This example is smaller.
+:::
+
+## Which model predicts 2025 sales better?
+
+```{r}
+#| label: prediction-test
+sales25 <- condo |>
+  filter(type == "Condo", sale_year == 2025) |>
+  drop_na(bedrooms, floorarea)
+guess <- predict(rooms_size, newdata = sales25)
+mean(abs(sales25$price - guess))
+```
+
+```{r}
+#| label: prediction-errors
+#| echo: false
+stopifnot(identical(obs(rooms), obs(rooms_size)),
+          max(sales24$sale_date) < min(sales25$sale_date),
+          all(is.finite(guess)), !anyNA(sales25$price))
+err_rooms <- mean(abs(sales25$price - predict(rooms, newdata = sales25)))
+err_both <- mean(abs(sales25$price - guess))
+tibble(`Information used` = c("Bedrooms", "Bedrooms and floor area"),
+       `Average absolute error` = money(c(err_rooms, err_both))) |>
+  knitr::kable(align = "lr")
+```
+
+We tested both models on the same **`r count_label(nrow(sales25))` sales**. Using floor area reduced the average absolute error by **`r money(err_rooms - err_both)`**.
+
+::: {.notes}
+- Fit both models on 2024 sales only. For each 2025 sale, subtract the prediction from the recorded price, take the absolute value and then average. Ask why positive and negative errors should not cancel.
+- We chose average absolute error for its dollar interpretation. Least squares fits the models using squared errors in 2024. The evaluation here asks a separate question about 2025.
+- Of `r count_label(sum(condo$type == "Condo" & condo$sale_year == 2025))` condo sales in 2025, `r sum(condo$type == "Condo" & condo$sale_year == 2025) - nrow(sales25)` lack a required characteristic. We exclude them from both scores. Assume the buyer knows bedrooms and floor area. The assessment file can reflect later updates, so this is a retrospective exercise.
+:::
+
+# 4. Causality
+
+## Would dividing the living room lower the price?
+
+```{r}
+#| label: layouts
+layouts <- tibble(bedrooms = c(1, 2), floorarea = 800)
+layout_prices <- predict(rooms_size, newdata = layouts)
+```
+
+```{r}
+#| label: layout-table
+#| echo: false
+same_size_slope <- coef(rooms_size)[["bedrooms"]]
+stopifnot(isTRUE(all.equal(diff(layout_prices), same_size_slope)))
+layouts |>
+  transmute(Bedrooms = bedrooms, `Floor area (sq ft)` = floorarea,
+            `Predicted price` = money(layout_prices)) |>
+  knitr::kable(align = "rrr")
+```
+
+At the same size, the model predicts about **`r money(round(abs(same_size_slope), -3))` less** for two bedrooms. Would you advise the owner against renovating?
+
+::: {.fragment}
+Two-bedroom units of this size might be in older buildings or on less expensive streets. Dividing your living room changes neither the building nor the street.
+:::
+
+::: {.notes}
+- The table uses `predict(rooms_size, newdata = layouts)`. With an additive model, changing bedrooms by one at fixed floor area changes the prediction by exactly the bedroom coefficient.
+- The model fits a line using all the sales. Around 800 square feet, the sample has `r sum(between(sales24$floorarea, 775, 825) & sales24$bedrooms == 1)` one-bedroom and `r sum(between(sales24$floorarea, 775, 825) & sales24$bedrooms == 2)` two-bedroom sales within 25 square feet. These are different units. The stories about age and location are possible explanations.
+:::
+
+## When could the difference be causal?
+
+Imagine a building of 800-square-foot units. A lottery picks which units get a second bedroom. All go on sale the same week.
+
+- **The target** is the difference in average price if all these units received the partition versus if none did.
+- **The regression** `price ~ partition` uses 1 for a partition and 0 otherwise. Its two predictions equal the two groups' average prices.
+- **The lottery** balances views, floors and other advantages across the groups on average.
+
+::: {.key-point}
+Here the difference in conditional averages estimates the **average causal effect**. The lottery makes each group a credible stand-in for what would have happened to the other.
+:::
+
+::: {.notes}
+- Link to the counterfactual in deck 08. In the thought experiment all units sell, buyers cannot change the assignment, and changing one layout leaves other units' outcomes unchanged. The lottery identifies an average effect. An individual owner's gain may differ.
+- With just two values of the predictor, the line can fit both group means exactly. Ask whether the line would still do that if developers chose the layout for each unit. Yes. The causal argument would change.
+- With observational data, ask whether assignment is as good as random within the groups we compare and whether we observe both choices there. A credible design gives a difference in conditional expectations a causal interpretation. The regression must also represent that comparison adequately.
+- Angrist and Pischke, *Mostly Harmless Econometrics*, section 3.2.1.
+:::
+
+## What could make the comparison misleading?
+
+Even after adjusting for size, location and year, three problems can remain. Papers call them the **identification challenge**.
+
+::: {.small}
+| Reason | What goes wrong | Example |
+|---|---|---|
+| **Someone chose** | The people or places affected were picked, or picked themselves, for reasons tied to the outcome | Planners choose station sites. Families choose their neighbourhoods. |
+| **It comes in a bundle** | The cause arrives with other things that matter, and some are never measured | Good schools are in good neighbourhoods. |
+| **The outcome drives the cause** | The arrow also runs the other way | Cities build roads where traffic is already heavy. |
+:::
+
+::: {.key-point}
+For each example, ask what would have happened to the people or places affected if the intervention had never occurred.
+:::
+
+::: {.notes}
+- In the second row, an unmeasured feature of the neighbourhood could account for some of the price gap attributed to schools.
+- The Canada Line, in deck 11, is the first reason: the stations were put on a street that was already expensive.
+- The technical names are selection, omitted variables (or confounding), and reverse causation. Papers group all three under the word endogeneity.
+- The challenge is the reason a sceptic gives for not believing the obvious comparison. State it before the sceptic does.
+- One case can have more than one reason. Rent-controlled buildings are older (a bundle), and tenants who want to stay choose them (someone chose).
+:::
+
+# 5. Omitted variables
+
+## Why did the bedroom coefficient change sign?
+
+```{r}
+#| label: room-decomposition
+#| echo: false
+area_by_rooms <- feols(floorarea ~ bedrooms, data = sales24)
+area_step <- coef(area_by_rooms)[["bedrooms"]]
+area_slope <- coef(rooms_size)[["floorarea"]]
+size_term <- area_step * area_slope
+stopifnot(identical(obs(rooms), obs(area_by_rooms)),
+          isTRUE(all.equal(room_slope, same_size_slope + size_term)))
+tibble(`2024 condo model` = c("Bedrooms alone", "Bedrooms and floor area"),
+       `Bedroom coefficient` = money(c(room_slope, same_size_slope))) |>
+  knitr::kable(align = "lr")
+```
+
+1. In `floorarea ~ bedrooms`, one more bedroom goes with **`r round(area_step, 1)` more square feet**.
+2. In `price ~ bedrooms + floorarea`, each additional square foot goes with **`r money(area_slope)` more** at a given bedroom count.
+
+::: {.key-point}
+Leaving out floor area raises the bedroom coefficient by **`r round(area_step, 1)` × `r money(area_slope)` ≈ `r money(round(size_term, -3))`**. This calculation uses only associations.
+:::
+
+::: {.notes}
+- Fit `feols(floorarea ~ bedrooms, data = sales24)` for the first slope. The second is the floor-area coefficient from `rooms_size`. Both models use the same `r count_label(nrow(sales24))` sales.
+- The omitted variable formula is an identity. The short coefficient equals the long coefficient plus the omitted variable's coefficient times its slope on the included variable. We check the identity with unrounded slopes. With other controls, include them in all three regressions.
+- Angrist and Pischke, *Mostly Harmless Econometrics*, section 3.2.2.
+:::
+
+## Which coefficient is biased?
+
+| What do you want to know? | Which comparison fits? |
+|---|---|
+| What can I predict from bedroom count alone? | The first model gives the best straight line for that information in 2024. |
+| How do fitted prices differ at the same floor area? | The second model holds floor area fixed. Omitting size misses this target. |
+| What would the partition do to sale prices? | Neither model establishes what the same units would sell for with and without it. |
+
+::: {.key-point}
+**Omitted variable bias depends on the target.** For the same-size comparison, leaving out size matters because it varies with bedroom count and predicts price even within a bedroom group.
+:::
+
+::: {.notes}
+The two models describe different population relationships. The formula explains the gap even when neither coefficient is causal. Before using the term omitted variable bias, specify the desired coefficient or causal effect and explain why the proposed controls help recover it.
+:::
+
+## What did the highest price buy?
+
+Return to **Vancouver condos and townhouses, 2016–2025**. For this check, put the excluded records back.
+
+```{r}
+#| label: before-screen
+#| error: false
+removed <- read_rds("data/bca265_excluded.rds") |>
+  filter(juris_id == 200, act_use %in% c(30, 39),
+         between(year(sale_date), 2016, 2025))
+original <- bind_rows(condo, removed)
+```
 
 ```{r}
 #| label: price-hist
-#| fig-width: 9
-#| fig-height: 3.2
-ggplot(condo, aes(price)) +
-  geom_histogram(bins = 60) +
-  scale_x_log10(labels = scales::label_dollar()) +
-  labs(x = "Sale price (log scale)", y = "Sales")
+#| fig-width: 10
+#| echo: false
+#| fig-height: 2.75
+#| error: false
+stopifnot(nrow(condo) == 78009, nrow(original) == 78501,
+          sum(removed$reason == "verified_bulk") == 111,
+          sum(removed$reason == "monthly_conflict") == 381)
+ggplot(original, aes(price)) +
+  geom_histogram(bins = 60, fill = "#0b486b") +
+  geom_vline(xintercept = max(original$price), colour = "#c74426", linewidth = 1) +
+  scale_x_log10(breaks = c(1e4, 1e5, 1e6, 1e7, 3e7),
+                labels = c("$10k", "$100k", "$1m", "$10m", "$30m")) +
+  labs(x = "Recorded price (log scale)", y = "Sales") +
+  theme_minimal(base_size = 15)
 ```
 
-The highest recorded price is **`r money(max(condo$price))`**. What else can we learn about that property?
+The red line marks **`r money(max(original$price))`**. How would you check that sale?
 
 ::: {.notes}
-`scale_x_log10()` puts the axis on a log scale, so that $500,000 to $1 million takes as much room as $1 million to $2 million. Deck 15 lists the scale functions.
+- The course file has `r count_label(nrow(condo))` Vancouver observations in this sample. We restore `r count_label(nrow(removed))` only for the audit. The original course selection already omitted transactions classified as unsuitable.
+- The log scale gives equal space to equal price ratios. The largest price can be hard to see on a histogram with thousands of sales in other bins.
 :::
 
-## What other prices appear for the same condo?
+## Three prices for the same condo
 
 ```{r}
 #| label: top-sale
-top_sale <- condo |> slice_max(price, n = 1)
-same_unit <- condo |>
+top_sale <- original |> slice_max(price, n = 1)
+same_unit <- original |>
   filter(folioid == top_sale$folioid) |>
   arrange(sale_date)
 ```
 
+**Unit 205, 1515 East 6th Avenue** · Vancouver
+
 ```{r}
 #| label: top-sale-history
 #| echo: false
+#| error: false
 stopifnot(nrow(top_sale) == 1, !is.na(top_sale$folioid),
-          n_distinct(same_unit$roll_num, same_unit$str_no, same_unit$str_name) == 1)
-next_date <- min(same_unit$sale_date[same_unit$sale_date > top_sale$sale_date])
+          n_distinct(same_unit$roll_num, same_unit$str_no, same_unit$str_name) == 1,
+          all(same_unit$str_no == "1515", same_unit$str_name == "6TH AVE E",
+              same_unit$apt_no == "205", same_unit$floorarea == 851),
+          identical(same_unit$price, c(29100000, 639000, 850000)),
+          same_unit$reason[1] == "monthly_conflict", all(is.na(same_unit$reason[-1])))
+gap <- as.integer(diff(same_unit$sale_date)[1])
 same_unit |>
   transmute(`Registration date` = sale_date, `Recorded price` = money(price),
-            `Floor area (sq ft)` = floorarea, Bedrooms = bedrooms) |>
-  knitr::kable(align = "lrrr")
+            `Floor area (sq ft)` = floorarea) |>
+  knitr::kable(align = "lrr")
 ```
 
 ::: {.warning}
-The next record is only **`r as.integer(next_date - top_sale$sale_date)` days** later. Can we tell from this file what the first price covered?
+Only **`r gap` days** separate the first two records. Did someone buy the whole building? What evidence would settle it?
 :::
 
 ::: {.notes}
-- `folioid` identifies a property. Within the city and period, the roll number and street address also agree across these records. Dates are registration dates.
-- The file alone cannot tell us whether the price covered other units or was recorded incorrectly. Keep the record for now. We will fit the same regression with and without it.
+- Ask for more than one explanation before revealing the answer. A package purchase, an incorrect amount and an incorrect property link call for different checks.
+- The folio is the property identifier. The roll number and street address also agree here. Dates are registration dates.
 :::
 
-## Look for bulk sales
+## The sale was linked to the wrong property
+
+The monthly extract attached the **same sale ID and transfer document** to two properties.
+
+| Property | Monthly extract | Annual records |
+|---|:---:|:---:|
+| Condo at 1515 East 6th | Yes | No |
+| Parking lot at 2950 Prince Edward | Yes | Yes |
+
+[Claridge’s 2019 sales report](https://www.claridgeadvisors.com/wp-content/uploads/2020/05/7-12-2019-2.pdf#page=2) lists the **Prince Edward site** at **`r money(top_sale$price)`**.
+
+::: {.key-point}
+Remove the incorrect link. Keep the two later sales of the condo.
+:::
+
+::: {.notes}
+- The same sale ID (D00013DT75), document (CA7891363), date and amount point to one annual folio, A000001THR. The condo folio is A000001TVF. We cannot tell where the extra link arose in the monthly data.
+- This check requires the upstream records. The 27 course columns alone cannot settle the question. The source report lists the parking lot in the East Side table on page 2.
+- We used the same rule across the file. We found `r count_label(sum(removed$reason == "monthly_conflict"))` conflicting links in this Vancouver sample, including prices that look ordinary.
+:::
+
+## Do same-day registrations mean one buyer?
 
 ```{r}
 #| label: bulk-count
-condo |> count(sale_date, price, sort = TRUE) |> head(3)
+buildings <- original |>
+  summarise(units = n_distinct(roll_num), prices = n_distinct(price),
+            .by = c(str_no, str_name, sale_date))
 ```
 
 ```{r}
 #| label: bulk
-#| include: false
-bulk <- condo |> count(sale_date, price, sort = TRUE) |> slice(1)
-bulk_rows <- semi_join(condo, bulk, by = c("sale_date", "price"))
+#| echo: false
+#| error: false
+cases <- tribble(
+  ~str_no, ~str_name, ~sale_date, ~address,
+  "1021", "BURNABY ST", "2025-03-18", "1021 Burnaby",
+  "1770", "12TH AVE W", "2023-10-12", "1770 West 12th",
+  "1289", "HORNBY ST", "2022-08-18", "1289 Hornby"
+) |> mutate(sale_date = as.Date(sale_date))
+keys <- c("str_no", "str_name", "sale_date")
+examples <- cases |> left_join(buildings, by = keys, relationship = "one-to-one")
+case_sales <- original |> inner_join(cases, by = keys, relationship = "many-to-one")
+burnaby <- filter(case_sales, str_no == "1021")
+twelfth <- filter(case_sales, str_no == "1770")
+hornby <- filter(case_sales, str_no == "1289")
+stopifnot(all(examples$units == c(21, 41, 326)), all(examples$prices == c(3, 4, 262)),
+          nrow(case_sales) == sum(examples$units),
+          sum(burnaby$price) == 15349994, sum(twelfth$price) == 41104484,
+          all(is.na(burnaby$floorarea)), all(twelfth$floorarea > 0),
+          all(burnaby$reason == "verified_bulk", twelfth$reason == "verified_bulk"),
+          all(is.na(hornby$reason)), all(hornby$year_built == 2022))
+built <- case_sales |>
+  summarise(built = first(year_built), .by = address)
+examples |>
+  left_join(built, by = "address", relationship = "one-to-one") |>
+  transmute(Address = address, Built = built, Registered = sale_date,
+            Units = units, `Distinct prices` = prices) |>
+  knitr::kable(align = "lrlrr")
 ```
 
-::: {.warning}
-`r bulk$n` units at one address have the same date and price of `r money(bulk$price)`. A buyer may have bought them together, with the total split across the units.
+::: {.key-point}
+Which building looks like buyers closing presales when construction finished? Which two would you investigate for a bulk purchase?
 :::
 
 ::: {.notes}
-- This is a separate check from tracing the maximum price. The group has `r n_distinct(bulk_rows$folioid)` property IDs and `r n_distinct(bulk_rows$str_no, bulk_rows$str_name)` street address. The pattern is a reason to check the transaction records.
-- All `r sum(is.na(bulk_rows$floorarea))` units lack floor area. Ask what will happen when floor area enters the regression.
+- Show three selected building dates, not the three largest counts. The sample is one city. Add jurisdiction to the grouping keys for the whole file. Counting rolls guards against repeated records for one unit.
+- Each of these buildings has a different document per unit. One document per unit does not prove there were separate buyers. A repeated price by itself is also inconclusive.
 :::
 
-# What a coefficient compares
+## How can one purchase produce three prices?
+
+**1021 Burnaby Street.** [Goodman](https://goodmanreport.com/wp-content/uploads/2026/03/Reported_Apt_Sales_December-31-2025.pdf#page=1) reports a **$15,350,000** purchase. The `r nrow(burnaby)` recorded prices sum to **`r money(sum(burnaby$price))`**.
+
+```{r}
+#| label: allocation
+#| echo: false
+#| error: false
+# Assessments from the upstream residential records, in ascending price order.
+split_prices <- burnaby |> count(price) |> arrange(price) |>
+  mutate(assessment = c(456400, 629400, 755400),
+         share = assessment / sum(n * assessment),
+         allocated = round(15350000 * share))
+stopifnot(all(split_prices$allocated == split_prices$price))
+split_prices |>
+  transmute(Units = n, `Assessment per unit` = money(assessment),
+            `Allocated price` = money(allocated), `Recorded price` = money(price)) |>
+  knitr::kable(align = "rrrr")
+```
+
+Multiply the purchase price by each unit’s share of the total assessment. Round to the nearest dollar.
+
+::: {.key-point}
+Every price matches. Did the buyer negotiate `r nrow(burnaby)` separate prices?
+:::
+
+::: {.notes}
+- The total assessment is `r money(sum(split_prices$n * split_prices$assessment))`. For one of the first `r split_prices$n[1]` units, multiply $15,350,000 by `r money(split_prices$assessment[1])` divided by that total.
+- The fit supports an allocation by assessed value. We do not know who chose the split. The assessments come from the upstream file and are absent from the course file. A regression on allocated prices could pick up the assessment formula. The missing areas keep these particular rows out of our floor-area model.
+- This pattern does not establish a general allocation rule for BC Assessment.
+:::
+
+## Which prices belong in a unit-level regression?
+
+| Address | Evidence | Decision |
+|---|---|---|
+| 1021 Burnaby | One purchase. All `r nrow(burnaby)` lack floor area. | Exclude |
+| 1770 W 12th | [Site purchase](https://goodmanreport.com/wp-content/uploads/2024/02/Reported_Apt_Sales_December-31-2023.pdf#page=1). All `r nrow(twelfth)` have floor area. | Exclude |
+| 1289 Hornby | `r n_distinct(hornby$price)` prices at completion. Likely presales. | Keep |
+
+All three groups passed the suitability filter as **type 7**, the code for an improved single property.
+
+::: {.warning}
+Which package would survive a filter for missing floor area?
+:::
+
+::: {.notes}
+- West 12th. [Greystar acquired the site](https://vancouvermarket.ca/2024/06/06/latest-broadway-plan-application-envisions-21-storey-rental-tower-at-burrard-12th/) in 2023. The `r nrow(twelfth)` amounts sum to `r money(sum(twelfth$price))`, just `r money(41104500 - sum(twelfth$price))` below the reported $41,104,500. The Burnaby formula does not reproduce these unit prices.
+- [One Burrard Place](https://www.nestpresales.com/listings/bldg-4021/One%2BBurrard%2BPlace-Vancouver%2BWest) was completed in 2022. The buyer identities are unknown. Many registrations together can be normal for a new project.
+- All three groups were coded as improved single-property transactions (type 7). The course selection already removed type 4 multiple-property and type 5 rejected transactions. The [code definitions](https://abacus-code.github.io/abacus_resources/dataset_code/bc_assessment/bc_assessment/) explain why the additional review matters.
+- The project derives `usable_for_analysis` upstream. Before the price minimum the Vancouver subset had 17,266 unsuitable records, including 16,525 type 5 and 486 type 4 records. The remaining 255 were legacy rejections or lease sales. None of these appear in either teaching file.
+- Use price repetition, property age and simultaneous registrations to find cases for investigation. Exclude corroborated packages using the plan and date. Retain uncertain cases.
+:::
 
 ## Reading coefficients in a log model
 
@@ -178,7 +589,9 @@ In the first row, `100 * (exp(b) - 1)` gives the exact percentage. The shortcut 
 - In the second row *b* is the elasticity. The exact percentage for a 1% increase is `100 * (1.01^b - 1)`. Start with this row for floor area. Return to the first row for bedroom count.
 :::
 
-## Start with one variable
+## How does price vary with floor area?
+
+Return to `condo`, the screened sample of **`r count_label(nrow(condo))` sales**.
 
 ```{r}
 #| label: m1
@@ -198,34 +611,45 @@ nrow(condo)
 ```
 
 ::: {.warning}
-The model dropped `r nrow(condo) - nobs(m1)` sales with no floor area, including the `r bulk$n` possible bulk-sale units. How might the missing sales differ from the rest?
+The model drops **`r count_label(nrow(condo) - nobs(m1))` sales** with no floor area. We already removed the confirmed packages and conflicting links when we built the course file.
 :::
 
-## Does the highest price change the result?
+::: {.notes}
+- We are back to the screened `condo` sample. Missing area is a separate source of selection. How might the missing sales differ from the rest?
+:::
+
+## How much did the exclusions matter?
 
 ```{r}
-#| label: omit-top
-without_top <- condo |> filter(price < max(price))
-m1_check <- feols(log(price) ~ log(floorarea), data = without_top)
+#| label: sensitivity
+#| error: false
+before <- feols(log(price) ~ log(floorarea), data = original)
+no_bulk <- original |> filter(is.na(reason) | reason != "verified_bulk")
+after_bulk <- feols(log(price) ~ log(floorarea), data = no_bulk)
 ```
 
 ```{r}
-#| label: top-comparison
+#| label: sensitivity-table
 #| echo: false
-stopifnot(nobs(m1_check) == nobs(m1) - 1)
-tibble(`Highest price` = c("Included", "Excluded"),
-       Sales = count_label(c(nobs(m1), nobs(m1_check))),
-       `Floor-area elasticity` = sprintf("%.5f", c(coef(m1)[["log(floorarea)"]],
-                                                 coef(m1_check)[["log(floorarea)"]]))) |>
-  knitr::kable(align = "lrr")
+#| error: false
+fits <- list(before, after_bulk, m1)
+used <- map_int(fits, nobs)
+stopifnot(all(used == c(78135, 78045, 77666)), sum(is.na(condo$floorarea)) == nrow(condo) - nobs(m1))
+tibble(Sample = c("Original", "Remove bulk purchases", "Also remove wrong links"),
+       Records = count_label(c(nrow(original), nrow(no_bulk), nrow(condo))),
+       `Used in model` = count_label(used),
+       Elasticity = sprintf("%.5f", map_dbl(fits, ~ coef(.x)[["log(floorarea)"]]))) |>
+  knitr::kable(align = "lrrr")
 ```
 
-The **elasticity** tells us how much typical price differs for 1% more floor area. Either way, the answer is about **`r round(coef(m1)[["log(floorarea)"]], 2)`% more**.
-
-We keep the record. Its price still needs checking.
+::: {.key-point}
+In all three samples, 1% more floor area goes with about **`r sprintf("%.2f", coef(m1)[["log(floorarea)"]])`%** higher typical prices. Would the maximum price be as stable?
+:::
 
 ::: {.notes}
-There is one maximum in this sample. Drop just that sale for the check and keep the other sales of the same property. A different question, such as the highest price paid in the city, could depend entirely on this record.
+- Rows from the screened file have missing `reason` after `bind_rows()`. Keep them explicitly. Filtering on `reason != "verified_bulk"` alone would accidentally drop them.
+- Six documented purchases remove `r count_label(sum(removed$reason == "verified_bulk"))` records. Only `r used[1] - used[2]` were in the model. The conflicting links remove another `r count_label(sum(removed$reason == "monthly_conflict"))` records and `r used[2] - used[3]` model observations.
+- The maximum drops from `r money(max(original$price))` to `r money(max(condo$price))`. Choose the rule based on what the transaction represents, before looking at its effect on the estimate.
 :::
 
 ## Try it with single-family homes
@@ -257,9 +681,7 @@ Ask why the two elasticities might differ. Land may account for more of a house'
 :::
 ```
 
-# Omitted variables
-
-## What does one more bedroom tell us about price?
+## Does the bedroom coefficient still change sign?
 
 ```{r}
 #| label: bed-models
@@ -287,28 +709,40 @@ price_comparison(bed_a, bed_b, "bedrooms")
 
 For *b* = `r sprintf("%.4f", b_alone)`, `100 * (exp(b) - 1)` gives **`r scales::percent(exp(b_alone) - 1, accuracy = 0.1)`**. The shortcut gives only `r scales::percent(b_alone, accuracy = 0.1)`.
 
-Both models use the **same sales**. Why does the sign change?
+The sign still flips on the **same sales**. Which row would you use to compare two layouts of the same size?
 
 ::: {.notes}
-We exclude `r count_label(sum(!is.na(condo$bedrooms) & is.na(condo$floorarea)))` sales that have a bedroom count but no floor area from both models. Use the full coefficient before rounding the percentage.
+- We exclude `r count_label(sum(!is.na(condo$bedrooms) & is.na(condo$floorarea)))` sales that have a bedroom count but no floor area from both models. Use the full coefficient before rounding the percentage.
+- The correlation between bedroom count and log floor area is `r round(cor(bed_sales$bedrooms, log(bed_sales$floorarea)), 2)`. Bedroom count was standing in for size. At the same size, an extra bedroom might mean a smaller living room.
+- We have changed the period, property types and model. Compare the direction of the results with the 2024 dollar example. Neither exercise establishes the value of the partition.
 :::
 
-## Bedroom count was standing in for size
+## Do townhouses sell for more than condos?
 
-- Units with more bedrooms tend to be larger. Larger units tend to cost more. On its own, bedroom count picks up some of that price difference.
-- At the **same floor area**, an extra bedroom might mean a smaller living room.
-- Both estimates describe the sales. Neither tells us how much a renovation would add to a home's value.
+```{r}
+#| label: type-models
+type_sales <- condo |> filter(floorarea > 0)
+type_a <- feols(log(price) ~ type, data = type_sales)
+type_b <- feols(log(price) ~ type + log(floorarea), data = type_sales)
+```
+
+```{r}
+#| label: type-comparison
+#| echo: false
+price_comparison(type_a, type_b, "typeTownhouse")
+```
+
+`typeTownhouse` compares townhouses with condos. The typical townhouse sells for **more** overall and **less** at the same floor area.
 
 ::: {.key-point}
-**Omitted variable bias** arises when a variable left out of the model affects the outcome and moves with *x*, even after accounting for the other controls.
+Would you hold floor area fixed if you wanted to know how much to budget for a typical townhouse?
 :::
 
 ::: {.notes}
-- The two conditions matter together. The correlation between bedroom count and log floor area is `r round(cor(bed_sales$bedrooms, log(bed_sales$floorarea)), 2)`. Ask which comparison a buyer would want when choosing between two layouts in the same space.
-- The direction can be predicted: floor area raises price and rises with bedrooms, so leaving it out pushes the bedrooms coefficient up.
+The first row includes the difference in size between typical townhouses and condos. The second suits a buyer choosing between two homes of the same size. Both rows use the same sales with recorded floor area. The first row compares geometric means.
 :::
 
-## Add more characteristics
+## What else should we hold fixed?
 
 ```{r}
 #| label: m2
@@ -316,27 +750,17 @@ model_sales <- condo |> drop_na(floorarea, bedrooms, total_bath, age, neigh_id)
 m1_same <- feols(log(price) ~ log(floorarea), data = model_sales)
 m2 <- feols(log(price) ~ log(floorarea) + bedrooms + total_bath + age + type,
             data = model_sales)
-coeftable(m2) |> round(4)
-```
-
-::: {.notes}
-- We need the same sales for the next three columns. `drop_na()` keeps `r count_label(nrow(model_sales))` sales with all the required fields, including the neighbourhood ID we use next.
-- For strata units, `total_bath` counts all bathrooms consistently across a change in the definitions of `full_bath` and `part_bath` around 2020. For houses, even the total changes definition. See `data/bca265_notes.md`.
-:::
-
-## Fixed effects compare like with like
-
-```{r}
-#| label: m3
 m3 <- feols(log(price) ~ log(floorarea) + bedrooms + total_bath + age + type |
               neigh_id + sale_year, data = model_sales)
-coeftable(m3) |> round(4)
 ```
 
-Each neighbourhood gets its own starting price level. Each year gets a price shift common to all neighbourhoods.
+The terms after `|` are **fixed effects**. Each neighbourhood gets its own starting price level. Each year gets a price shift common to all neighbourhoods.
+
+What do you predict will happen to the bedroom coefficient?
 
 ::: {.notes}
-The terms after `|` are fixed effects. We use the neighbourhood ID because the spelling of its name can change. Deck 10 replaces the neighbourhood effect with a separate intercept for each property.
+- `drop_na()` keeps `r count_label(nrow(model_sales))` sales with the required fields. We use the neighbourhood ID because the spelling of its name can change. Deck 10 gives each property a separate intercept.
+- For strata units, `total_bath` counts all bathrooms consistently across a change in the definitions of `full_bath` and `part_bath` around 2020. For houses, even the total changes definition. See `data/bca265_notes.md`.
 :::
 
 ## Three models on the same sales
@@ -359,14 +783,61 @@ modelsummary(
 We refit the size-only model on the sales with complete characteristics. Its coefficient changes from `r round(coef(m1)[["log(floorarea)"]], 3)` to `r round(coef(m1_same)[["log(floorarea)"]], 3)` from the sample change alone. Ask students to follow the bedroom row across the last two columns. Numbers in parentheses are IID standard errors.
 :::
 
-## A neighbourhood is an omitted variable too
+## What changes when we hold location fixed?
 
-- Without fixed effects, the bedrooms coefficient also reflects **where** multi-bedroom units are: they are more common in cheaper neighbourhoods.
-- The model adjusts for differences across neighbourhoods and for price movements common to each year. The bedrooms coefficient shrinks towards zero.
-- Neighbourhood fixed effects absorb persistent neighbourhood differences. A change confined to one neighbourhood can still matter.
+```{r}
+#| label: isolate-location
+#| echo: false
+year_only <- feols(log(price) ~ log(floorarea) + bedrooms + total_bath + age +
+                     type | sale_year, data = model_sales)
+stopifnot(identical(obs(year_only), obs(m3)))
+tibble(`Fixed effects` = c("None", "Year", "Year and neighbourhood"),
+       `Bedroom coefficient` = sprintf("%.4f", map_dbl(list(m2, year_only, m3),
+                                                        ~ coef(.x)[["bedrooms"]]))) |>
+  knitr::kable(align = "lr")
+```
+
+All three models hold floor area, bathrooms, age and type fixed. Adding neighbourhood effects to the model with year effects brings the bedroom coefficient close to zero.
 
 ::: {.key-point}
-A coefficient depends on what else is in the model.
+Location helps explain the gap. A neighbourhood effect still leaves differences between buildings on the same street.
+:::
+
+::: {.notes}
+The last two columns of the earlier table changed two things at once. Insert the year-only model to isolate the change from adjusting for location. A shock confined to one neighbourhood in one year can also remain.
+:::
+
+## How precise is the bathroom estimate?
+
+Sales in a neighbourhood can share a shock, such as a school closure. Clustering allows their errors to move together.
+
+```{r}
+#| label: cluster
+iid <- coeftable(m3, vcov = "iid")
+clustered <- coeftable(m3, vcov = ~neigh_id)
+```
+
+```{r}
+#| label: bathroom-table
+#| echo: false
+bath <- rbind(iid["total_bath", ], clustered["total_bath", ])
+stopifnot(bath[1, "Estimate"] == bath[2, "Estimate"])
+p <- bath[, "Pr(>|t|)"]
+tibble(`Standard errors` = c("IID", "Clustered by neighbourhood"),
+       `Bathroom coefficient` = sprintf("%.4f", bath[, "Estimate"]),
+       `Standard error` = sprintf("%.4f", bath[, "Std. Error"]),
+       `p-value` = if_else(p < 0.001, "< 0.001", sprintf("%.3f", p))) |>
+  knitr::kable(align = "lrrr")
+```
+
+::: {.key-point}
+The estimate stays the same. With clustering, the standard error grows and the p-value rises above 0.05.
+:::
+
+::: {.notes}
+- Both rows use the fixed effects model. Its default IID standard errors assume independent errors with a common variance. A local shock that changes over time can remain after neighbourhood and year fixed effects.
+- We allow errors to move together within each of `r m3$fixef_sizes[["neigh_id"]]` neighbourhoods and assume independence across them. Choose the clusters for the likely shocks before looking at p-values. Clustering can also reduce a standard error.
+- At the 5% level we can no longer reject a zero coefficient. That does not establish that the true coefficient is zero.
 :::
 
 ## Try it with lot size and neighbourhood
@@ -402,32 +873,7 @@ The coefficient falls. Large lots are more common in expensive neighbourhoods. M
 :::
 ```
 
-# Choosing controls
-
-## Do townhouses sell for more than condos?
-
-```{r}
-#| label: type-models
-type_sales <- condo |> filter(floorarea > 0)
-type_a <- feols(log(price) ~ type, data = type_sales)
-type_b <- feols(log(price) ~ type + log(floorarea), data = type_sales)
-```
-
-```{r}
-#| label: type-comparison
-#| echo: false
-price_comparison(type_a, type_b, "typeTownhouse")
-```
-
-`typeTownhouse` compares townhouses with condos. The typical townhouse sells for **more** overall and **less** at the same floor area.
-
-::: {.key-point}
-Would you hold floor area fixed if you wanted to know how much to budget for a typical townhouse?
-:::
-
-::: {.notes}
-The first row includes the difference in size between typical townhouses and condos. The second suits a buyer choosing between two homes of the same size. Both rows use the same sales with recorded floor area. The first row compares geometric means.
-:::
+# 6. Bad controls
 
 ## When was the control determined?
 
@@ -441,13 +887,52 @@ Did a new SkyTrain station raise nearby home prices? We want the **total effect*
 :::
 
 ::: {.warning}
-Holding the new shops fixed would hide part of the station's effect.
+A **bad control** can hide a part of the effect we want to measure. Holding the new shops fixed would block the gain from easier shopping.
 :::
 
 ::: {.notes}
 - The first row describes a potential confounder. In the second, the shops transmit part of the effect. The technical term is a mediator.
 - Ask when the station could first have affected decisions. A developer could respond to an announcement years before trains start running. Timing helps us ask which way the causal arrow runs.
 - A baseline variable that predicts price can also improve precision. A current listing price or assessment may already reflect expected station benefits.
+:::
+
+## Can a control spoil a lottery?
+
+Imagine four streets. A lottery gives a station to one quiet street and one busy street. Each station brings five shops. In this example, **the station has no effect on prices**.
+
+| Street | Station | Shops after opening | Average home price |
+|:---|:---|---:|---:|
+| Quiet A | No  | 5 | $600,000 |
+| Quiet B | Yes | **10** | $600,000 |
+| Busy A  | No  | **10** | $800,000 |
+| Busy B  | Yes | 15 | $800,000 |
+
+Compare streets with and without a station. Now compare only streets with **ten shops**. What happened?
+
+::: {.notes}
+- Invented example. Average the street prices with equal weight. Unlike the previous example, the shops themselves have no effect on prices. This isolates the second danger of a bad control.
+- Ask which streets remain when we hold the number of shops fixed. The two streets with ten shops also supply the only within-group comparison if we include indicators for each shop count.
+:::
+
+## Holding shop count fixed selects different streets
+
+| Streets compared | With station | Without station | Gap |
+|:---|---:|---:|---:|
+| All four streets | $700,000 | $700,000 | $0 |
+| Only streets with ten shops | $600,000 | $800,000 | −$200,000 |
+
+- With a station, a **quiet** street reached ten shops.
+- Without a station, it took a **busy** street to reach ten shops.
+
+::: {.warning}
+This is **selection bias**. By holding shop count fixed, we selected a quiet street with a station and a busy street without one. That choice created the price gap.
+:::
+
+::: {.notes}
+- Return to the partition lottery. In both lotteries the original groups are comparable on average. Here the groups we keep depend on what happened after the lottery.
+- Ask what would have happened had we controlled for how busy each street was before assignment. The lottery gave one street of each kind a station, and prices are identical within each kind.
+- Both the station and prior activity determine the later shop count. Conditioning on that shared outcome can create an association between the two. The technical name is collider bias.
+- This example adapts the selection argument in Angrist and Pischke, *Mostly Harmless Econometrics*, section 3.2.3. Holding a mediator fixed also need not recover a direct causal effect.
 :::
 
 ## Try it with SkyTrain
@@ -457,7 +942,7 @@ Holding the new shops fixed would hide part of the station's effect.
 1. **Predict** two controls you would add and one you would leave out.
 2. **Prompt** your agent for ten possible controls and a reason for each. No code.
 3. **Audit** each suggestion. When was it measured? Could plans for the station have changed it?
-4. **Explain** how holding one of those variables fixed could hide part of the effect.
+4. **Explain** how one control could hide an effect or make the groups less comparable.
 
 ```{asis, echo=params$answers}
 ::: {.fragment}
@@ -469,63 +954,6 @@ Ask a pair to defend its dates. Redevelopment can combine lots, replace older ho
 :::
 ```
 
-## How precise is the bathroom estimate?
-
-Sales in a neighbourhood can share a shock, such as a school closure. Clustering allows their errors to move together.
-
-```{r}
-#| label: cluster
-iid <- coeftable(m3, vcov = "iid")
-clustered <- coeftable(m3, vcov = ~neigh_id)
-```
-
-```{r}
-#| label: bathroom-table
-#| echo: false
-bath <- rbind(iid["total_bath", ], clustered["total_bath", ])
-stopifnot(bath[1, "Estimate"] == bath[2, "Estimate"])
-p <- bath[, "Pr(>|t|)"]
-tibble(`Standard errors` = c("IID", "Clustered by neighbourhood"),
-       `Bathroom coefficient` = sprintf("%.4f", bath[, "Estimate"]),
-       `Standard error` = sprintf("%.4f", bath[, "Std. Error"]),
-       `p-value` = if_else(p < 0.001, "< 0.001", sprintf("%.3f", p))) |>
-  knitr::kable(align = "lrrr")
-```
-
-::: {.key-point}
-The estimate stays the same. With clustering, the standard error grows and the p-value rises above 0.05.
-:::
-
-::: {.notes}
-- Both rows use the fixed effects model. Its default IID standard errors assume independent errors with a common variance. A local shock that changes over time can remain after neighbourhood and year fixed effects.
-- We allow errors to move together within each of `r m3$fixef_sizes[["neigh_id"]]` neighbourhoods and assume independence across them. Choose the clusters for the likely shocks before looking at p-values. Clustering can also reduce a standard error.
-- At the 5% level we can no longer reject a zero coefficient. That does not establish that the true coefficient is zero.
-:::
-
-## What no control variable can fix
-
-Even after adjusting for size, location and year, three problems can remain. Papers call them the **identification challenge**.
-
-::: {.small}
-| Reason | What goes wrong | Example |
-|---|---|---|
-| **Someone chose** | The people or places affected were picked, or picked themselves, for reasons tied to the outcome | Planners choose station sites. Families choose their neighbourhoods. |
-| **It comes in a bundle** | The cause arrives with other things that matter, and some are never measured | Good schools are in good neighbourhoods. |
-| **The outcome drives the cause** | The arrow also runs the other way | Cities build roads where traffic is already heavy. |
-:::
-
-::: {.key-point}
-Deck 10 compares the same home across sales. Decks 11 and 12 ask when a comparison can tell us what caused a change.
-:::
-
-::: {.notes}
-- The second row is the omitted variable from earlier today, in a form no control fixes: what is bundled with the cause was never measured.
-- The Canada Line, in deck 11, is the first reason: the stations were put on a street that was already expensive.
-- The technical names are selection, omitted variables (or confounding), and reverse causation. Papers group all three under the word endogeneity.
-- The challenge is the reason a sceptic gives for not believing the obvious comparison. State it before the sceptic does.
-- One case can have more than one reason. Rent-controlled buildings are older (a bundle), and tenants who want to stay choose them (someone chose).
-:::
-
 ## What to know from this deck
 
 :::: {.columns}
@@ -533,11 +961,11 @@ Deck 10 compares the same home across sales. Decks 11 and 12 ask when a comparis
 **Know**<br>*Explain it without help*
 
 ::: {.small}
-- How to turn a log price difference into a percentage
-- Why models should use the same sales when testing a control
-- Omitted variable bias, and its two conditions
-- What fixed effects hold fixed
-- Which variables to add and which to leave out
+- How a line approximates group averages
+- How to test a prediction on new sales
+- What makes a comparison causal
+- When an omission creates bias
+- Two ways a control can hurt
 :::
 :::
 
@@ -546,7 +974,9 @@ Deck 10 compares the same home across sales. Decks 11 and 12 ask when a comparis
 
 ::: {.small}
 - `feols(y ~ x1 + x2 | fe)`
-- `nobs()` counts sales and `obs()` identifies the rows
+- `predict()` on new sales
+- `nobs()` and `obs()`
+- `100 * (exp(b) - 1)`
 - A `modelsummary()` table
 - `vcov = ~neigh_id`
 :::
@@ -563,5 +993,9 @@ Deck 10 compares the same home across sales. Decks 11 and 12 ask when a comparis
 ::::
 
 ::: {.key-point}
-Before you read a coefficient, ask what else is in the model and what is not.
+Regression tells us how predictions differ given what we observe. Research design tells us when those differences can measure a causal effect.
+:::
+
+::: {.notes}
+Return to the owner. A second bedroom helps predict price, yet we still need a credible comparison to value the renovation. Deck 10 compares the same home across sales. Decks 11 and 12 ask when a comparison can tell us what caused a change.
 :::

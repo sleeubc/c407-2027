@@ -456,12 +456,24 @@ The prompt is exactly as tested on 30 November 2026 with Claude Code 2.1.330, So
 ::: {.small}
 > **Yes, the file can answer this, but you need to add station locations.**
 
-| Step | Rows before → after |
-|---|---|
-| All sales → City of Coquitlam | 2,179,959 → 115,187 |
-| → strata | 115,187 → 64,933 |
-| → 2010–2025 | 64,933 → 37,075 |
-| → has coordinates | 37,075 → 36,894 |
+```{r}
+#| label: coquitlam-screened
+#| echo: false
+#| error: false
+# Preserve the figures from the tested exchange alongside the current sample.
+counts_now <- local({
+  b <- readRDS("data/bca265.rds")
+  city <- b$juris_label == "City of Coquitlam"
+  strata <- city & b$act_use_cat == "Strata Res"
+  period <- strata & b$sale_date >= "2010-01-01" & b$sale_date < "2026-01-01"
+  c(nrow(b), sum(city), sum(strata), sum(period), sum(period & complete.cases(b[c("lon", "lat")])))
+})
+knitr::kable(data.frame(
+  Sample = c("All sales", "Coquitlam", "Strata", "2010–2025", "With coordinates"),
+  `Original run` = format(c(2179959, 115187, 64933, 37075, 36894), big.mark = ","),
+  `Screened file` = format(counts_now, big.mark = ","),
+  check.names = FALSE), align = "lrr")
+```
 
 > **Mix of new units:** units built in the sale year or the year before were 49% of nearby sales both before and after. Elsewhere they rose from 26% to 46%. Comparing raw median prices would therefore mislead.
 :::
@@ -471,7 +483,7 @@ You submit one chart with your question.
 :::
 
 ::: {.notes}
-- The quotations and the table are the agent's, from one run. The prompt gave no period, so the agent chose 2010–2025 "for illustration only" and said so.
+- The quotations and original counts are from the same tested run. The right column reruns the filters on the screened file used in deck 09. The quoted percentages refer to the earlier data. The prompt gave no period, so the agent chose 2010–2025 "for illustration only" and said so.
 - The agent took the station locations from OpenStreetMap, counted sales within 400, 800 and 1,200 m, and found that Coquitlam Central has too few sales to study alone (56 before and 67 after, within 800 m).
 - It wrote no analysis code and did not change the open `.qmd`. Its check scripts are in `temp/`.
 - Both runs ended by asking the student to choose a period, a definition of "near", and a price measure, with a recommendation for each. Those choices belong to the analysis, so the deck stops here.

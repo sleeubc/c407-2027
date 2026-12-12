@@ -132,9 +132,10 @@ library(tidyverse)
 
 ```{{r}}
 #| label: data
-metro <- c(200, 216, 220, 221, 224, 225, 236, 301, 305, 306,
-           311, 312, 316, 319, 320, 321, 326, 328, 403, 501,
-           504, 537, 631, 736, 739, 743, 744, 745)
+metro <- c(200, 216, 220, 221, 224, 225, 236,
+           301, 305, 306, 311, 312, 316, 319,
+           320, 321, 326, 328, 403, 501, 504,
+           537, 631, 736, 739, 743, 744, 745)
 bca <- read_rds("data/bca265.rds") |>
   filter(juris_id %in% metro, year(sale_date) >= 2000)
 avg_price <- bca |>
@@ -171,6 +172,7 @@ avg_price_plot
 You do not need to understand the code yet. Type it, and run it with the keys in the table.
 
 ::: {.notes}
+- Use the screened `bca265.rds`. The companion `bca265_excluded.rds` is for the audit in deck 09.
 - Say: `group_by()`, `summarise()`, and `ggplot()` come back in the DataCamp assignments and in decks 13 and 15. Today, type and run the code, and read the results.
 - Run a statement: `library(tidyverse)`. `Enter` makes a new line; `Ctrl/Command + Enter` sends the statement to the Console. A chunk can also run with **Run Cell** above it.
 - The `data` chunk prints nothing: `<-` stores each result as an object, `bca` and `avg_price` (the next slide shows how to inspect them).
@@ -178,13 +180,13 @@ You do not need to understand the code yet. Type it, and run it with the keys in
 
 ## Look up objects in your environment
 
-The `data` chunk prints nothing: `<-` saves `bca` and `avg_price` as **objects** in your current R session (along with `avg_price_plot`).
+The `data` chunk saves `bca` and `avg_price` as **objects** in your R session.
 
 :::: {.columns}
 ::: {.column width="48%"}
 ### Session → Variables
 
-- Click the **Session** icon in the right sidebar, then look under **Variables** to see every object, its type, and its size (rows × columns).
+- In the right sidebar, open **Session → Variables** to see each object’s type and size.
 - Click the **table icon** next to `bca` or `avg_price` to open it in the **Data Explorer** tab.
 :::
 
@@ -271,9 +273,10 @@ library(tidyverse)
 
 ```{{r}}
 #| label: data
-metro <- c(200, 216, 220, 221, 224, 225, 236, 301, 305, 306,
-           311, 312, 316, 319, 320, 321, 326, 328, 403, 501,
-           504, 537, 631, 736, 739, 743, 744, 745)
+metro <- c(200, 216, 220, 221, 224, 225, 236,
+           301, 305, 306, 311, 312, 316, 319,
+           320, 321, 326, 328, 403, 501, 504,
+           537, 631, 736, 739, 743, 744, 745)
 bca <- read_rds("data/bca265.rds") |>
   filter(juris_id %in% metro, year(sale_date) >= 2000)
 avg_price <- bca |>
@@ -390,9 +393,10 @@ Your document still starts with the tidyverse startup messages.
 ```{r}
 #| label: inline-data
 #| include: false
-metro <- c(200, 216, 220, 221, 224, 225, 236, 301, 305, 306,
-           311, 312, 316, 319, 320, 321, 326, 328, 403, 501,
-           504, 537, 631, 736, 739, 743, 744, 745)
+metro <- c(200, 216, 220, 221, 224, 225, 236,
+           301, 305, 306, 311, 312, 316, 319,
+           320, 321, 326, 328, 403, 501, 504,
+           537, 631, 736, 739, 743, 744, 745)
 bca <- read_rds("data/bca265.rds") |>
   filter(juris_id %in% metro, year(sale_date) >= 2000)
 # Yearly averages for the speaker notes
@@ -546,8 +550,7 @@ ggsave("temp/avg_price.png", avg_price_plot, width = 8, height = 4.5)
 `c407` → `temp` → `avg_price.png`
 :::
 
-- Run the chunk, and find `avg_price.png` in the Explorer.
-- Every render saves the PNG again, so it always matches your code.
+- Find the PNG in the Explorer. Each render updates it.
 - `width` and `height` are in inches; 8 × 4.5 fits a 16:9 slide.
 
 ::: {.key-point}

@@ -464,7 +464,7 @@ station with those more than 5 km away, in price, floor area, and year built.
 :::
 
 ::: {.small .compact}
-**Agent** (before writing any code): *"Two choices change the answer a lot, so I'd like you to decide them first. I made these counts in the console from the 2025 strata sales (37,402 rows; 2 have no coordinates), using straight-line distance to the nearest of the 54 stations."*
+**Agent** (earlier file): *"Two choices change the answer a lot, so I'd like you to decide them first. I made these counts in the console from the 2025 strata sales (37,402 rows; 2 have no coordinates), using straight-line distance to the nearest of the 54 stations."*
 
 > **1. What counts as a "condo"?** — **A. Code 30 only (recommended).** These are apartment condos.
 >
@@ -484,7 +484,7 @@ station with those more than 5 km away, in price, floor area, and year built.
 - How run 2 differed: the same first two questions and recommendations. On new units it offered three options and recommended keeping them and splitting the results by building age. It got the same reply, used the same method, and reached the same table, but added the split anyway (next slides' notes).
 :::
 
-## What the agent found
+## What the agent found in the earlier file
 
 ::: small
 *"Condos within 1 km of a station cost more in total and much more per square foot, even though they are smaller and newer."*
@@ -690,10 +690,11 @@ ggplot(distance_by_muni, aes(x = dist_km, fill = municipality)) +
 ```
 
 ::: small
-The near and far groups come from different municipalities.
+The screened file has **`r count_label(near$sales)` near** and **`r count_label(far$sales)` far** sales. The colours show how the mix of municipalities changes with distance.
 :::
 
 ::: notes
+- The earlier table includes `r count_label(16579 - near$sales)` units at 1021 Burnaby Street. Deck 09 explains why we exclude that purchase. With the screened file, the near median is `r dollars(median(condos_compare$price[condos_compare$distance_group == "Within 1 km"]))`. The far sample is unchanged.
 - This chart is ours, not the agent's: a stacked histogram of the agent's `condos_dist`, with `fill = municipality`. The code is hidden.
 - The distance axis is a log scale. Half the sales are within `r round(median(condos_dist$dist_km), 1)` km of a station and the farthest is `r round(max(condos_dist$dist_km))` km away, so on an ordinary scale the far group would be a flat line. The bins are equal widths on the log scale, with edges at exactly 1 km and 5 km.
 - The colours name the five municipalities with the most sales within 1 km and the three with the most beyond 5 km (Surrey is in both); the other `r n_other_munis` are "Other". The legend runs from nearest to farthest median distance.
