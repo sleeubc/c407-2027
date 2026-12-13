@@ -97,7 +97,7 @@ A paper can contribute in three ways.
 
 1. **A new fact.** Document something that nobody had shown.
 2. **A causal effect.** Measure how much one thing changes another.
-3. **A new theory.** Propose an explanation and test a prediction that distinguishes it from a rival. [March 16 discussion](12_causal_designs.html)
+3. **A new theory.** Propose an explanation and test a prediction that distinguishes it from a rival. [March 2 discussion](12_causal_designs.html)
 
 The answer changes what someone believes, how sure they are, or what they decide.
 
@@ -129,7 +129,7 @@ Write down your guess and the guess you think most people would make.
 ::: {.notes}
 - Ask students to write down their own prediction and the answer they think most people would give. Then reveal the finding from [Big cities do not pay top healthcare workers more](example_ability_sorting.html).
 - Ask what someone who expected a premium has learned. Finding no premium can be news when people expected one.
-- Return to this finding on March 16 when the class compares the predictions of the two theories.
+- Return to this finding on March 2 when the class compares the predictions of the two theories.
 :::
 
 # 2. A causal effect
@@ -247,7 +247,7 @@ Decks 11 and 12 cover three such strategies and the checks each one needs.
 ::: {.notes}
 - For a dated event, ask what would have happened to the affected group without the event. Deck 11 uses the Canada Line to show why the choice of comparison group matters.
 - For a boundary, ask what else changes there. Deck 12 estimates the jump at Ontario Street and checks whether comparable jumps appear at other streets.
-- Deck 09 introduces regression and deck 10 uses fixed effects to compare a home with itself. On February 4 each pair will draft its question, challenge, strategy and assumption in the deck 09 workshop. The boundary comparison returns in deck 12 on March 16.
+- Deck 09 introduces regression and deck 10 uses fixed effects to compare a home with itself. On February 4 each pair will draft its question, challenge, strategy and assumption in the deck 09 workshop. The boundary comparison returns in deck 12 on March 2.
 :::
 
 # Before you register

@@ -31,7 +31,7 @@ A strong question identifies something worth learning. Explain why its answer ma
 
 Bring a draft paragraph and one R figure to the [February 4 workshop](09_regression.html#/project-workshop). You will test the comparison with another pair before registering on February 5. You do not need a regression for registration.
 
-Decks 09 to 11 cover regression, fixed effects and difference in differences. If your question depends on a boundary or an instrument, you can consult [the boundary example](12_causal_designs.html) or [the optional voucher lottery](12_causal_designs.html#/instruments) early. We will discuss the boundary paper on March 16.
+Decks 09 to 11 cover regression, fixed effects and difference in differences. If your question depends on a boundary or an instrument, you can consult [the boundary example](12_causal_designs.html) or [the optional voucher lottery](12_causal_designs.html#/instruments) early. We will discuss the boundary paper on March 2.
 
 Build on earlier work and explain **what your project adds**. A meaningful extension might test a finding in a setting where there is reason to expect a different answer, distinguish competing explanations, check whether a pattern survives a measurement problem, or evaluate a forecast against a useful benchmark. A new place, period, or dataset should serve the question; the change alone does not establish a contribution. Repeating a published study for another city or a newer year is a useful first step, and an AI agent can do it from one sentence. Go on to ask why the answer differs in your setting, or what the study could not test.
 
@@ -40,6 +40,12 @@ Build on earlier work and explain **what your project adds**. A meaningful exten
 For **question registration**, submit one paragraph stating your question, why it is interesting, the contribution you intend to make, and a feasible data source and comparison. Identify the population or unit of observation and the relevant place and period. Add **one figure made from your data** with R, to show that the data can support the question; it does not need to answer the question. You are proposing a question, so you do not need to know the answer yet. Refine it as you learn what the data can support.
 
 **February 8–12.** The instructor will review the proposals and send brief written feedback to pairs facing a major obstacle, such as data that do not identify the places or years the comparison requires. Keep working on your analysis. You can raise concerns before the meeting.
+
+### Preparing for the project meeting
+
+In the [February 25 discussion](11_did.html#/did-papers), ask what could make a comparison misleading. On [March 2](12_causal_designs.html), ask which result would support a rival explanation. We will work from selected figures and tables in class. Reading the full papers is optional.
+
+You can use the [one-table checklist](13_table_traps.html#/a-checklist-for-one-table) and the [checklist for joins and pivots](14_join_traps.html#/a-checklist-for-two-tables) now to check your first result. Both are optional. If your meeting comes before March 2, bring the strongest objection you have so far.
 
 ### Meeting with the instructor, March 1–5
 

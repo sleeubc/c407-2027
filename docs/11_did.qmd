@@ -645,19 +645,23 @@ Prices rose **`r pct(effect)` more** within 800 m than 1.6–2 km away. What doe
 Ask pairs to defend their answer without looking at the code. The interval for the post-opening estimate includes zero. The placebo shows unequal growth before the line, and later changes in redevelopment rights could affect the gap.
 :::
 
-## Paper discussion on March 9 {#did-papers}
+## Paper discussion on February 25 {#did-papers}
 
-- [Asquith, Mast and Reed (2023)](https://doi.org/10.1162/rest_a_01055) study new apartment buildings.
-- [Ries and Somerville (2010)](https://doi.org/10.1162/REST_a_00038) study changes to school catchments in Vancouver.
+For each study, identify the affected homes, the comparison homes and the event date.
 
-For each paper, identify the affected homes, the comparison homes and the event date.
+- **New apartments.** What happened to rents nearby when a building opened? Why compare two sites where developers built at different times? [Asquith, Mast and Reed (2023), Figure 2](https://doi.org/10.1162/rest_a_01055)
+- **Vancouver school catchments.** Were prices already rising faster near Main Street before the catchments changed? [Ries and Somerville (2010), Figure 7](https://doi.org/10.1162/REST_a_00038)
 
 ::: {.key-point}
 In pairs, propose a placebo date or a check on earlier trends. What result would weaken your confidence in the comparison?
 :::
 
 ::: notes
-End the February 11 lecture before this slide. Reopen it on March 9. Compare the two cases after discussing each paper. Which changes could affect the comparison homes too?
+- Stop before this slide on February 11. Start here on February 25. Show the selected figures in class. Students can work from them without reading the papers in advance.
+- Take five minutes to recall the Canada Line placebo. Allow 20 minutes per study and 15 minutes for the pair exercise and discussion.
+- For apartments, show the comparison table first. Ask why a developer might pick a block with rising rents. In Figure 2, compare the paths before completion for the two comparison groups.
+- For schools, trace the Main corridor price index in Figure 7 up to 2000 before looking at the later years. Ask how an earlier trend changes the interpretation of a price gain after rezoning.
+- Close by asking each pair which check they could run on their own comparison before meeting the instructor.
 :::
 
 # Optional extensions to the Canada Line analysis {#did-extensions}

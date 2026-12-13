@@ -1,6 +1,6 @@
 ---
 title: "A boundary and a theory"
-subtitle: "COMM 407 · March 16 · The Value of W and big-city wages"
+subtitle: "COMM 407 · March 2 · The Value of W and big-city wages"
 author: "Sanghoon Lee"
 date: today
 date-format: "D MMMM YYYY"
@@ -131,7 +131,9 @@ Choose a finding that would make you change your mind about each explanation.
 :::
 
 ::: notes
-March 16. Allow 10 minutes for the boundary design, 20 for the West Side paper, 25 for the competing predictions and evidence, and five for the closing comparison. The appendix contains optional methods for projects.
+- March 2. Allow 10 minutes for the boundary design, 20 for the West Side paper, 25 for the competing predictions and evidence, and five for the closing comparison.
+- Recall the Vancouver school boundaries from February 25. What changes at Ontario Street today? Show the comparison streets in Larsen, Lee and Lee, Figure 3, and the wage premiums in Lee, Figure 1. Ask for predictions before showing each figure. Full papers are optional.
+- Pairs that have already met the instructor can apply the questions to their feedback. Other pairs can use them to prepare a question for the meeting.
 :::
 
 # Regression discontinuity
@@ -233,7 +235,7 @@ The West Side example does the second check: it repeats the comparison across ot
 
 ## Would another street show the same jump?
 
-Open [The Value of W](example_west_side.html). Find the estimates for other north–south streets.
+Predict the result, then compare [the estimates for other streets in *The Value of W*](example_west_side.html#/other-streets-show-smaller-price-gaps).
 
 1. If prices simply rise towards the west, what should happen at those streets?
 2. If the letter in the address matters, what is special about Ontario Street?
@@ -275,7 +277,7 @@ An effect says how much X changes Y. A theory says why.
 
 ## Which observation separates the two theories?
 
-Open the [healthcare example](example_ability_sorting.html). Before looking at the estimates, predict how the wage premium should change as an occupation’s average pay rises.
+How should the wage premium change as an occupation’s average pay rises? Make a prediction, then check the [healthcare example](example_ability_sorting.html#/the-better-an-occupation-pays-the-smaller-its-big-city-premium).
 
 - Compare pay **within** occupations across cities.
 - Then check which occupations are more common in larger cities.
@@ -691,6 +693,6 @@ Do not write code yet.
 
 ::: {.notes}
 - Most links need the UBC Library login from off campus.
-- The March 9 discussion covers Asquith, Mast and Reed. Deck 12 covers rent control in Diamond, McQuade and Qian and housing vouchers in Chetty, Hendren and Katz. The notes also discuss Gupta, Van Nieuwerburgh and Kontokosta, Ries and Somerville, Black, and Duranton and Turner. The remaining papers give pairs ideas for their homework and projects. Deck 08 links six of them.
+- On February 25 we compared the apartment study with the Vancouver school study. Deck 12 covers rent control in Diamond, McQuade and Qian and housing vouchers in Chetty, Hendren and Katz. The notes also discuss Gupta, Van Nieuwerburgh and Kontokosta, Ries and Somerville, Black, and Duranton and Turner. Pairs can use the remaining papers to find a comparison for their own project. Deck 08 links six of them.
 - The buildable land example draws on [Saiz (2010), The Geographic Determinants of Housing Supply](https://doi.org/10.1162/qjec.2010.125.3.1253), *Quarterly Journal of Economics*.
 :::
