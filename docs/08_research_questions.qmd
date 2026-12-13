@@ -97,7 +97,7 @@ A paper can contribute in three ways.
 
 1. **A new fact.** Document something that nobody had shown.
 2. **A causal effect.** Measure how much one thing changes another.
-3. **A new theory.** Propose an explanation and test it with data.
+3. **A new theory.** Propose an explanation and test a prediction that distinguishes it from a rival. [March 16 discussion](12_causal_designs.html)
 
 The answer changes what someone believes, how sure they are, or what they decide.
 
@@ -129,32 +129,7 @@ Write down your guess and the guess you think most people would make.
 ::: {.notes}
 - Ask students to write down their own prediction and the answer they think most people would give. Then reveal the finding from [Big cities do not pay top healthcare workers more](example_ability_sorting.html).
 - Ask what someone who expected a premium has learned. Finding no premium can be news when people expected one.
-- Keep the finding on the board. When we reach the two theories, ask which one could have predicted it.
-:::
-
-## A set of new facts can answer a question that matters
-
-- **Question:** Are young adults less likely to own a home than their parents were at the same age?
-- **Why it matters:** it shows whether a generation is being shut out of owning.
-
-::: {.small}
-1. **Answer.** Ownership among 25-to-39-year-olds fell from 55.9% in 1991 to 49.9% in 2021.
-2. **Robustness.** The denominator includes adults living with their parents. The usual rate leaves them out.
-3. **Generality.** Ownership fell in all eight large metropolitan areas.
-4. **Composition.** Those married with children own about as often as in 1991, but the share married with children fell from 46.6% to 26.6%.
-:::
-
-::: {.key-point}
-Why fewer are married with children is left open. Prices may be one reason.
-:::
-
-::: {.notes}
-- Mirdamadi and Gordon (2026), [Millennials in the Canadian housing market: An intergenerational comparison](https://www150.statcan.gc.ca/n1/pub/46-28-0001/2026001/article/00001-eng.htm), Housing Statistics in Canada. It compares 25-to-39-year-olds in the 1991, 2006 and 2021 censuses and leaves out non-permanent residents.
-- The measure: census tenure belongs to the household, so rates by age are usually given for primary household maintainers. The share of 25-to-39-year-olds who are maintainers fell from 48.9% in 1991 to 45.9% in 2021, so the usual rate describes a shrinking group. The article counts a person as an owner if they "live in an owned dwelling and they are not living in a census family with their parents". The adjusted rate was 56.2% in 2006.
-- Where it holds: the adjusted rate fell by 13.2% in Toronto and 13.3% in Vancouver, against 10.7% for Canada. These are relative declines, not percentage points. The article notes sizable decreases in Halifax and Winnipeg too. Living with parents rose most in Toronto (11.3% to 26.1%) and Vancouver (8.3% to 19.3%).
-- What it does not claim: it sets out affordability, later family formation and demographic change as perspectives. Footnote 5 says that later family formation may itself be related to affordability, and that separating the two "is beyond the scope of this article". A description can stop there.
-- Ask the class about the composition result. The article reports that married couples with children owned at nearly the same rate in 2021 (77.7%) as in 1991 (78.2%), while the share who are married with children fell from 46.6% to 26.6%. Is that evidence against affordability? Not by itself: who marries and has children may depend on prices.
-- The research project page links more examples of descriptive work.
+- Return to this finding on March 16 when the class compares the predictions of the two theories.
 :::
 
 # 2. A causal effect
@@ -261,8 +236,8 @@ Decks 11 and 12 cover three such strategies and the checks each one needs.
 ::: {.small}
 | Strategy | The comparison | Example | Deck |
 |-------------------|-------------------------------------|------------------------------------|--------|
-| **A dated event** | Changes in an affected group against changes in a comparison group | A station, a tower, or a tax that reached some places and not others | 10 |
-| **A line** | Homes just on either side | Ontario Street, a school catchment boundary | 11 |
+| **A dated event** | Changes in an affected group against changes in a comparison group | A station, a tower, or a tax that reached some places and not others | 11 |
+| **A line** | Homes just on either side | Ontario Street, a school catchment boundary | 12 |
 :::
 
 - **Ask of either:** what else changed on that date, or at that line? A new station often brings rezoning.
@@ -272,85 +247,10 @@ Decks 11 and 12 cover three such strategies and the checks each one needs.
 ::: {.notes}
 - For a dated event, ask what would have happened to the affected group without the event. Deck 11 uses the Canada Line to show why the choice of comparison group matters.
 - For a boundary, ask what else changes there. Deck 12 estimates the jump at Ontario Street and checks whether comparable jumps appear at other streets.
-- Deck 09 introduces regression and deck 10 uses fixed effects to compare a home with itself. Deck 12 ends with each pair stating its question, challenge, strategy and assumption.
-:::
-
-# 3. A new theory
-
-## A new theory is tested by what only it predicts
-
-::: {.small}
-An effect says how much X changes Y. A theory says why.
-
-1. Propose a new explanation for a known pattern.
-2. Derive what else must be true if it is right.
-3. Test a unique implication: one that competing theories do not predict.
-
-| | Productivity | Consumer city |
-|----------------------------|-------------------------------|-----------------------------------------|
-| Why is average pay higher in big cities? | Workers are more productive there and earn more. | High earners especially value the wider choice of goods and services, so they make up a larger share of the workforce. |
-| How does pay compare within an occupation? | Big cities pay more at every skill level. | The big-city pay premium shrinks as skill rises and can turn negative at the top. |
-:::
-
-::: {.key-point}
-**The test from section 1.** In US healthcare, [Lee (2010)](https://doi.org/10.1016/j.jue.2010.03.002) found that nurses earned more in big cities and dentists earned less.
-:::
-
-::: {.notes}
-- In the consumer city model, variety is a luxury. As income rises, people are willing to give up more pay for access to a wider choice of restaurants, shops and entertainment. For high earners, that can more than offset higher rents.
-- A city with more doctors per nurse can have higher average healthcare pay even if its doctors earn less than doctors in a smaller city. This change in the mix of workers is called ability sorting.
-- Both explanations can account for higher average pay. To tell them apart, compare nurses with nurses and dentists with dentists across cities. The paper uses each occupation's average pay as a measure of skill.
-- The [course example](example_ability_sorting.html) revisits the earlier finding with 2024 data and considers a competing explanation. Ask which observation would have favoured the productivity explanation.
-- The Value of W uses a similar test. If amenities explain the premium, should similar gaps appear at nearby streets where the address stays the same? The example finds smaller gaps there.
-- Another example comes from Lee and Lin (2018). If coasts and hills anchor high-income neighbourhoods, cities with more varied natural features should have more stable income rankings. Between 1970 and 1980, the average neighbourhood moved 9 percentile points in Los Angeles and 21 in flat Dallas.
+- Deck 09 introduces regression and deck 10 uses fixed effects to compare a home with itself. On February 4 each pair will draft its question, challenge, strategy and assumption in the deck 09 workshop. The boundary comparison returns in deck 12 on March 16.
 :::
 
 # Before you register
-
-## Read existing papers critically. Can you do better?
-
-Read two or three papers or reports on your question.
-
-1. **What does each paper show?** State the claim and the evidence behind it.
-2. **What else could explain the result?** Check whether the authors ruled it out.
-3. **Can you do better?** What comparison would tell the two explanations apart?
-
-::: {.small}
-Suppose a paper concludes that a new bike lane increased cycling because bike counts on that street doubled.
-
-- **Critique.** Did people make more bike trips, or did cyclists simply switch from parallel streets?
-- **Improvement.** Draw a line across the street and all parallel routes. Count bikes crossing that line before and after the lane opened. Did the total rise?
-:::
-
-::: {.notes}
-- Sketch three parallel streets and draw a line across them. Suppose daily bike counts on the street with the new lane rose from 100 to 200, while counts on the other two streets combined fell from 300 to 200. The total stayed at 400. Switching routes alone could explain the doubling.
-- These numbers are hypothetical. Recall the Burrard Bridge example in deck 07b. Even if total crossings rose, how would we separate the effect of the lane from the summer increase in cycling?
-- If the authors already dealt with the concern convincingly, give them credit. Look for a question their evidence leaves open.
-- An agent can suggest studies, but it can invent references or misdescribe real ones. Open every source and confirm that it supports the claim.
-- A change of city or year alone adds little. Ask what is different in this setting and why it might alter the answer.
-:::
-
-## Strategies you can borrow
-
-::: {.small}
-| Strategy | Papers | A version with the course data |
-|----------------------------|----------------------------|--------------------------------------------|
-| **Rings around an arrival**, before and after | [Linden and Rockoff](https://doi.org/10.1257/aer.98.3.1103); [Pope and Pope](https://doi.org/10.1016/j.jue.2014.10.004) | Sales near a new station, store, or tower, and slightly farther away |
-| **Two sides of a line** | [Black](https://academic.oup.com/qje/article/114/2/577/1844232); [the Value of W](example_west_side.html) | Sales on either side of a school catchment or a municipal boundary |
-| **A threshold in a rule** | [Kopczuk and Munroe](https://doi.org/10.1257/pol.20130361) | A histogram of sale prices around a price where a tax changes |
-| **A policy that covers some places** | [Somerville, Wang and Yang](https://doi.org/10.1016/j.jue.2019.103189) | Prices inside and outside the area a tax covers, before and after |
-:::
-
-::: {.warning}
-Borrow the comparison, then name its challenge. What else changed on that date, or at that line?
-:::
-
-::: {.notes}
-- `bca` has each sale's date, price, and coordinates, which is what the first three rows need. The student adds the address and date of the arrival, or a boundary file.
-- Decks 11 and 12 name these comparisons and show how to estimate and check them. The last slide of deck 12 has the full references.
-- TODO: Before suggesting a British Columbia price threshold, confirm which ones raise the whole tax bill at a single price (as the mansion tax does) and which only raise the rate on the amount above it.
-- Deck 11 uses the first comparison. Students compare price growth near future Canada Line stations with growth farther away.
-:::
 
 ## Quick check: which question would you register?
 
@@ -503,24 +403,99 @@ You submit one chart with your question.
 - Students do not need a partner for the project yet, but this is a good moment to find one: people with nearby topics tend to sit down together.
 :::
 
-## You register a question, not an answer
+## Register your question and check your progress
 
 ::: {.small}
 | When | What |
 |-------------------------|---------------------------------------------------------------------------|
 | Fri, Jan 29 | Your pair |
+| Thu, Feb 4 | Bring a draft paragraph and R figure to the [workshop](09_regression.html#/project-workshop) |
 | Fri, Feb 5 | Your question: one paragraph and one figure made from your data |
-| Week of Feb 8 | A 15-minute meeting with the instructor. Bring the strongest objection to your question |
+| Feb 8–12 | Written feedback for pairs facing a major feasibility problem |
+| Mar 1–5 | Meet the instructor for 15 minutes per pair after the midterm |
 :::
 
 The paragraph states your question, why it is interesting, what you intend to add, your data source and strategy, and the unit, place, and period.
 
 ::: {.key-point}
-Expect to refine the question as you learn what the data can support.
+For March, bring your revised question and strategy, one preliminary result, figure or table, your strongest objection and two specific questions.
 :::
 
 ::: {.notes}
-- Bring the paragraph, figure and strongest objection to the meeting. The figure should show that the comparison is feasible. The answer can wait.
+- Bring a draft paragraph and figure to the [February 4 workshop](09_regression.html#/project-workshop).
+- The February figure should show that the comparison is feasible. The answer can wait. Review the proposals February 8–12 and write to pairs facing a serious obstacle.
+- At the March meeting, ask what changed since registration, which result surprised them and what they want to check next. No new submission is due.
 - See the [research project page](research_project.html) for the requirements and grading criteria.
-- TODO: Confirm these dates against the research project page.
+:::
+
+# Optional reading for your project {#optional style="box-sizing: border-box;"}
+
+## A set of new facts can answer a question that matters
+
+- **Question:** Are young adults less likely to own a home than their parents were at the same age?
+- **Why it matters:** it shows whether a generation is being shut out of owning.
+
+::: {.small}
+1. **Answer.** Ownership among 25-to-39-year-olds fell from 55.9% in 1991 to 49.9% in 2021.
+2. **Robustness.** The denominator includes adults living with their parents. The usual rate leaves them out.
+3. **Generality.** Ownership fell in all eight large metropolitan areas.
+4. **Composition.** Those married with children own about as often as in 1991, but the share married with children fell from 46.6% to 26.6%.
+:::
+
+::: {.key-point}
+Why fewer are married with children is left open. Prices may be one reason.
+:::
+
+::: {.notes}
+- Mirdamadi and Gordon (2026), [Millennials in the Canadian housing market: An intergenerational comparison](https://www150.statcan.gc.ca/n1/pub/46-28-0001/2026001/article/00001-eng.htm), Housing Statistics in Canada. It compares 25-to-39-year-olds in the 1991, 2006 and 2021 censuses and leaves out non-permanent residents.
+- The measure: census tenure belongs to the household, so rates by age are usually given for primary household maintainers. The share of 25-to-39-year-olds who are maintainers fell from 48.9% in 1991 to 45.9% in 2021, so the usual rate describes a shrinking group. The article counts a person as an owner if they "live in an owned dwelling and they are not living in a census family with their parents". The adjusted rate was 56.2% in 2006.
+- Where it holds: the adjusted rate fell by 13.2% in Toronto and 13.3% in Vancouver, against 10.7% for Canada. These are relative declines, not percentage points. The article notes sizable decreases in Halifax and Winnipeg too. Living with parents rose most in Toronto (11.3% to 26.1%) and Vancouver (8.3% to 19.3%).
+- What it does not claim: it sets out affordability, later family formation and demographic change as perspectives. Footnote 5 says that later family formation may itself be related to affordability, and that separating the two "is beyond the scope of this article". A description can stop there.
+- Ask the class about the composition result. The article reports that married couples with children owned at nearly the same rate in 2021 (77.7%) as in 1991 (78.2%), while the share who are married with children fell from 46.6% to 26.6%. Is that evidence against affordability? Not by itself: who marries and has children may depend on prices.
+- The research project page links more examples of descriptive work.
+:::
+
+## Read existing papers critically. Can you do better?
+
+Read two or three papers or reports on your question.
+
+1. **What does each paper show?** State the claim and the evidence behind it.
+2. **What else could explain the result?** Check whether the authors ruled it out.
+3. **Can you do better?** What comparison would tell the two explanations apart?
+
+::: {.small}
+Suppose a paper concludes that a new bike lane increased cycling because bike counts on that street doubled.
+
+- **Critique.** Did people make more bike trips, or did cyclists simply switch from parallel streets?
+- **Improvement.** Draw a line across the street and all parallel routes. Count bikes crossing that line before and after the lane opened. Did the total rise?
+:::
+
+::: {.notes}
+- Sketch three parallel streets and draw a line across them. Suppose daily bike counts on the street with the new lane rose from 100 to 200, while counts on the other two streets combined fell from 300 to 200. The total stayed at 400. Switching routes alone could explain the doubling.
+- These numbers are hypothetical. Recall the Burrard Bridge example in deck 07b. Even if total crossings rose, how would we separate the effect of the lane from the summer increase in cycling?
+- If the authors already dealt with the concern convincingly, give them credit. Look for a question their evidence leaves open.
+- An agent can suggest studies, but it can invent references or misdescribe real ones. Open every source and confirm that it supports the claim.
+- A change of city or year alone adds little. Ask what is different in this setting and why it might alter the answer.
+:::
+
+## Strategies you can borrow
+
+::: {.small}
+| Strategy | Papers | A version with the course data |
+|----------------------------|----------------------------|--------------------------------------------|
+| **Rings around an arrival**, before and after | [Linden and Rockoff](https://doi.org/10.1257/aer.98.3.1103); [Pope and Pope](https://doi.org/10.1016/j.jue.2014.10.004) | Sales near a new station, store, or tower, and slightly farther away |
+| **Two sides of a line** | [Black](https://academic.oup.com/qje/article/114/2/577/1844232); [the Value of W](example_west_side.html) | Sales on either side of a school catchment or a municipal boundary |
+| **A threshold in a rule** | [Kopczuk and Munroe](https://doi.org/10.1257/pol.20130361) | A histogram of sale prices around a price where a tax changes |
+| **A policy that covers some places** | [Somerville, Wang and Yang](https://doi.org/10.1016/j.jue.2019.103189) | Prices inside and outside the area a tax covers, before and after |
+:::
+
+::: {.warning}
+Borrow the comparison, then name its challenge. What else changed on that date, or at that line?
+:::
+
+::: {.notes}
+- `bca` has each sale's date, price, and coordinates, which is what the first three rows need. The student adds the address and date of the arrival, or a boundary file.
+- Decks 11 and 12 name these comparisons and show how to estimate and check them. The last slide of deck 12 has the full references.
+- TODO: Before suggesting a British Columbia price threshold, confirm which ones raise the whole tax bill at a single price (as the mansion tax does) and which only raise the rate on the amount above it.
+- Deck 11 uses the first comparison. Students compare price growth near future Canada Line stations with growth farther away.
 :::

@@ -2,7 +2,7 @@
 title: "COMM 407: Research project"
 ---
 
-<!-- TODO: Confirm the pairing, registration, meeting and submission dates. The course was reordered on 2026-11-25 to cover data sources first (decks 04 to 07, ending January 26), then research questions (deck 08, January 28). Pairing moved to the day after deck 08; question registration and the meetings stay before the midterm break. Presentation dates follow the UBC 2026/27 calendar: Term 2 classes end Monday, April 12, 2027, so the last four Tuesday/Thursday classes are March 30 to April 8. -->
+<!-- The presentations occupy the last four classes of 2026W2. -->
 
 ## Task
 
@@ -18,15 +18,20 @@ You choose your tools and workflow. The requirements and evaluation criteria bel
 
 | Date | What happens |
 |---|---|
-| TODO: Friday, January 29, 2027, 11:59 PM | Register your pair. Students without a partner by then will be matched by the instructor. |
-| TODO: Friday, February 5, 2027, 11:59 PM | Register your pair's question and data source: one paragraph and one figure |
-| TODO: Week of February 8, 2027 | Meet the instructor about your question: 15 minutes per pair |
-| TODO: Thursday, March 25, 2027, 11:59 PM | Slides and code due, for everyone, whatever your presentation date |
+| Friday, January 29, 2027, 11:59 PM | Register your pair. Students without a partner by then will be matched by the instructor. |
+| Friday, February 5, 2027, 11:59 PM | Register your pair's question and data source: one paragraph and one figure |
+| February 8–12, 2027 | The instructor will contact pairs whose projects have a major feasibility problem. |
+| March 1–5, 2027 | Meet the instructor for 15 minutes per pair to discuss your preliminary analysis. |
+| Thursday, March 25, 2027, 11:59 PM | Slides and code due, for everyone, whatever your presentation date |
 | Tuesday, March 30; Thursday, April 1; Tuesday, April 6; and Thursday, April 8, 2027 | Presentations |
 
 ## Your research question and contribution
 
-A strong question identifies something worth learning. Explain why its answer matters, why the answer is not obvious, and what comparison or evidence would help resolve it. A broad topic such as “housing affordability” needs a more specific question. Decks 04 to 07 cover the main data sources, deck 08 covers research questions, and decks 09 to 12 cover regression, fixed effects and causal designs. Deck 12 ends with stating your strategy.
+A strong question identifies something worth learning. Explain why its answer matters, why the answer is not obvious, and what comparison or evidence would help resolve it. A broad topic such as “housing affordability” needs a more specific question. Use Decks 04 to 07 to find data and [Deck 08](08_research_questions.html) to refine the question.
+
+Bring a draft paragraph and one R figure to the [February 4 workshop](09_regression.html#/project-workshop). You will test the comparison with another pair before registering on February 5. You do not need a regression for registration.
+
+Decks 09 to 11 cover regression, fixed effects and difference in differences. If your question depends on a boundary or an instrument, you can consult [the boundary example](12_causal_designs.html) or [the optional voucher lottery](12_causal_designs.html#/instruments) early. We will discuss the boundary paper on March 16.
 
 Build on earlier work and explain **what your project adds**. A meaningful extension might test a finding in a setting where there is reason to expect a different answer, distinguish competing explanations, check whether a pattern survives a measurement problem, or evaluate a forecast against a useful benchmark. A new place, period, or dataset should serve the question; the change alone does not establish a contribution. Repeating a published study for another city or a newer year is a useful first step, and an AI agent can do it from one sentence. Go on to ask why the answer differs in your setting, or what the study could not test.
 
@@ -34,7 +39,18 @@ Build on earlier work and explain **what your project adds**. A meaningful exten
 
 For **question registration**, submit one paragraph stating your question, why it is interesting, the contribution you intend to make, and a feasible data source and comparison. Identify the population or unit of observation and the relevant place and period. Add **one figure made from your data** with R, to show that the data can support the question; it does not need to answer the question. You are proposing a question, so you do not need to know the answer yet. Refine it as you learn what the data can support.
 
-In the week after registration, each pair meets the instructor for 15 minutes to discuss the question, the data, and the comparison. Bring your paragraph, your figure, and the strongest objection to your question that you can think of.
+**February 8–12.** The instructor will review the proposals and send brief written feedback to pairs facing a major obstacle, such as data that do not identify the places or years the comparison requires. Keep working on your analysis. You can raise concerns before the meeting.
+
+### Meeting with the instructor, March 1–5
+
+After the midterm, each pair has 15 minutes to discuss its work in progress. Bring the following to the meeting.
+
+- Your current research question and strategy, including any changes since registration.
+- One preliminary result, figure or table from your analysis.
+- The strongest objection to your analysis.
+- Two specific questions you want help answering.
+
+For example, if your estimate changed after a join, show which observations you lost and ask which sample best answers your question. Both partners should be ready to explain the comparison. No separate submission is needed for the meeting.
 
 ## Your answer and key results
 

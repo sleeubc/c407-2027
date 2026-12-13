@@ -260,7 +260,7 @@ To R, `lon` and `lat` in `bca265.rds` are ordinary numbers until `st_as_sf()` tu
 ::: notes
 - `st_as_sf()` stops with an error if any row has `NA` in a coordinate column, so agents filter `!is.na(lon), !is.na(lat)` first and report how many rows were dropped.
 - Passing `remove = FALSE` keeps the original `lon` and `lat` columns alongside `geometry`.
-- Addresses are the only route where the coordinates themselves are made, not read, so they can be wrong without any error. The Geocoding section after CRS shows how.
+- Addresses are the only route where the coordinates themselves are made, not read, so they can be wrong without any error. The optional geocoding example shows how.
 - `data/skytrain_stations.rds` (previous slides) is an `sf` object saved by R; `read_rds()` brings it back with its geometry and CRS.
 - `data/Park_Inventory/` also holds the Shapefile version of Burnaby's parks (`Park_Inventory.shp` plus its companion files); GeoJSON is a single file and easier to share.
 :::
@@ -350,81 +350,6 @@ In VPD's 2026 file, **`r vpd_zero_n` rows** have `X = 0, Y = 0` (`Offence Agains
 - If you pass `crs = 4326` when building `sf` points from VPD's `X, Y`, R runs with no error and puts every crime at longitude ~492,000°.
 - Putting new points over a basemap or `local_areas` catches both traps in two seconds.
 :::
-
-# Geocoding {style="box-sizing: border-box;"}
-
-## Geocoding starts from a table of addresses
-
-```{r}
-#| label: geocode-before
-#| echo: true
-#| classes: data-preview
-#| render: !expr preview_print
-addresses <- tibble(address = c("2053 Main Mall, Vancouver, BC",
-                                "999 Canada Place, Vancouver, BC",
-                                "800 Robson St, Vancouver, BC"))
-
-addresses
-```
-
-One column of text, and no coordinates yet. Each address names the city and province; a later slide shows why.
-
-## Geocoding turns addresses into coordinates
-
-```{r}
-#| label: geocode
-#| echo: true
-#| classes: data-preview
-#| render: !expr preview_print
-library(tidygeocoder)
-
-places <- addresses |>
-  geocode(address, method = "arcgis", full_results = TRUE)
-
-places |> select(address, lat, long, arcgis_address, score)
-```
-
-`geocode()` adds `lat` and `long` columns, in degrees (EPSG:4326). `full_results = TRUE` also returns the address it matched and a match `score`.
-
-## Turn coordinates into points on a map
-
-```{r}
-#| label: points
-#| echo: true
-#| fig-height: 4.6
-library(tmap)
-
-places_sf <- st_as_sf(places, coords = c("long", "lat"), crs = 4326)
-
-# Show 1.5 km around the points, so they are not on the edge of the map
-area <- st_bbox(st_buffer(places_sf, 1500))
-
-tm_basemap("OpenStreetMap") +
-  tm_shape(places_sf, bbox = area) + tm_dots(fill = "red", size = 1)
-```
-
-## A perfect score can be the wrong place
-
-```{r}
-#| label: geocode-trap
-#| echo: true
-#| classes: data-preview
-#| render: !expr preview_print
-tibble(address = c("1000 Main St", "1000 Main St, Vancouver, BC")) |>
-  geocode(address, method = "arcgis", full_results = TRUE) |>
-  select(address, lat, long, city = attributes.City, score)
-```
-
-::: {.warning}
-Without a city, "1000 Main St" matched Dallas, Texas, with a score of 100. Always include the city and province, then map the points.
-:::
-
-## Google is more precise but needs a key
-
-- `method = "google"` reads `GOOGLEGEOCODE_API_KEY` from `.Renviron`.
-- You need a Google Cloud account with billing turned on.
-- Restrict the key to the Geocoding API and set a budget alert.
-- Comparing two methods is a good check: look into any address where they disagree.
 
 # Vector geoprocessing {style="box-sizing: border-box;"}
 
@@ -754,6 +679,139 @@ Pick **one** exercise, prompt your agent, and verify its row counts and CRS:
 - Give students 8–10 minutes.
 - In Exercise 1, Burnaby's `Park_Inventory.geojson` is in `EPSG:4326` and `cancensus` tracts are in `EPSG:4326`; both must be transformed to `EPSG:26910` before `st_intersection()` and `st_area()`. Also watch for Burnaby Mountain / Deer Lake / Central Park dominating tract park shares!
 :::
+
+## What counts as tree cover?
+
+A satellite map assigns one label to each 10 m cell. Across Vancouver’s 22 local areas, **36%** of the land falls in cells labelled tree cover. The City’s detailed canopy study reports about **25%** citywide.
+
+- A cell labelled tree cover can also contain roofs and driveways.
+- Including water in the denominator would change the share.
+- The 22 local areas leave out Stanley Park.
+
+::: {.key-point}
+Which differences would you check before comparing two neighbourhoods?
+:::
+
+::: notes
+Use five minutes for this check. The two measures cover different areas and use different resolutions. See the optional tree-cover analysis below for the map and Vancouver Park Board benchmark.
+:::
+
+# Putting spatial analysis together {style="box-sizing: border-box;"}
+
+## Six checks for every spatial analysis
+
+::: {.small .compact}
+1. **Map new points before analysing them.** Catches swapped `c("lat", "lon")`, wrong declared CRS (like VPD's UTM `X, Y`), and points outside every polygon (like the Stanley Park crimes in deck 06).
+2. **Project to metres before measuring.** Use `EPSG:26910` (UTM 10N) in BC before `st_buffer()`, `st_distance()`, or `st_area()`.
+3. **Compare row counts after every spatial join.** Overlapping polygons or buffers silently duplicate rows in `st_join()`.
+4. **Watch the edges.** Municipal open data stops at the city line (Burnaby/Richmond stations missing; Stanley Park outside the 22 local areas).
+5. **Check raster codes, denominators, and resolution.** Never average categorical codes; decide how to treat water/`NA` cells; compare against a published benchmark.
+6. **Spatial precision does not remove confounding.** The SkyTrain gaps still mix station access with submarket, unit size and new presale units.
+:::
+
+::: notes
+- Every single one of these six checks came directly from real bugs or traps we saw in decks 06 and 07!
+:::
+
+## Which spatial operation fits your question?
+
+::: {style="font-size: 0.74em"}
+| Question | Data pair | Operation in R |
+|:---|:---|:---|
+| Which neighbourhood or zone is each sale in? | Points + polygons | `st_join()` or `st_filter()` |
+| Which homes are within 500 m of transit, a park, or a school? | Points + points/lines | `st_transform(26910)` → `st_buffer()` → `st_union()` → `st_join()` |
+| How far is each home from the nearest amenity? | Points + points/lines | `st_nearest_feature()` + `st_distance(..., by_element = TRUE)` |
+| What share of a neighbourhood is zoned R1-1 or covered by parks? | Polygons + polygons | `st_intersection()` + `st_area()` |
+| What is the elevation or heat at each home sale? | Points + continuous raster | `terra::extract()` |
+| What share of each neighbourhood or tract is tree cover? | Polygons + categorical raster | `exactextractr::exact_extract(..., fun = "frac")` |
+:::
+
+::: notes
+- Together, decks 04–07 give students the full data toolkit for their COMM 407 research project: Census (04), StatCan & CMHC (05), Open Data (06), and Spatial & Raster Geoprocessing (07).
+:::
+
+# Optional project resources {#optional style="box-sizing: border-box;"}
+
+## Choose a spatial method
+
+Use the [geocoding example](#geocoding) to check an address match. The raster examples cover elevation, tree cover and surface temperature.
+
+For [optional home practice](#raster-practice), choose one raster exercise. Check the coordinate system and which cells or observations enter the calculation.
+
+# Geocoding {style="box-sizing: border-box;"}
+
+## Geocoding starts from a table of addresses
+
+```{r}
+#| label: geocode-before
+#| echo: true
+#| classes: data-preview
+#| render: !expr preview_print
+addresses <- tibble(address = c("2053 Main Mall, Vancouver, BC",
+                                "999 Canada Place, Vancouver, BC",
+                                "800 Robson St, Vancouver, BC"))
+
+addresses
+```
+
+One column of text, and no coordinates yet. Each address names the city and province; a later slide shows why.
+
+## Geocoding turns addresses into coordinates
+
+```{r}
+#| label: geocode
+#| echo: true
+#| classes: data-preview
+#| render: !expr preview_print
+library(tidygeocoder)
+
+places <- addresses |>
+  geocode(address, method = "arcgis", full_results = TRUE)
+
+places |> select(address, lat, long, arcgis_address, score)
+```
+
+`geocode()` adds `lat` and `long` columns, in degrees (EPSG:4326). `full_results = TRUE` also returns the address it matched and a match `score`.
+
+## Turn coordinates into points on a map
+
+```{r}
+#| label: points
+#| echo: true
+#| fig-height: 4.6
+library(tmap)
+
+places_sf <- st_as_sf(places, coords = c("long", "lat"), crs = 4326)
+
+# Show 1.5 km around the points, so they are not on the edge of the map
+area <- st_bbox(st_buffer(places_sf, 1500))
+
+tm_basemap("OpenStreetMap") +
+  tm_shape(places_sf, bbox = area) + tm_dots(fill = "red", size = 1)
+```
+
+## A perfect score can be the wrong place
+
+```{r}
+#| label: geocode-trap
+#| echo: true
+#| classes: data-preview
+#| render: !expr preview_print
+tibble(address = c("1000 Main St", "1000 Main St, Vancouver, BC")) |>
+  geocode(address, method = "arcgis", full_results = TRUE) |>
+  select(address, lat, long, city = attributes.City, score)
+```
+
+::: {.warning}
+Without a city, "1000 Main St" matched Dallas, Texas, with a score of 100. Always include the city and province, then map the points.
+:::
+
+## Google is more precise but needs a key
+
+- `method = "google"` reads `GOOGLEGEOCODE_API_KEY` from `.Renviron`.
+- You need a Google Cloud account with billing turned on.
+- Restrict the key to the Geocoding API and set a budget alert.
+- Comparing two methods is a good check: look into any address where they disagree.
 
 # Raster data {style="box-sizing: border-box;"}
 
@@ -1094,7 +1152,7 @@ Without masking water (`code == 80` in `vancouver_landcover_10m.tif`), **~16 °C
 - Notice two distinct lessons: (1) combining a categorical raster (`vancouver_landcover_10m.tif`) to mask a continuous raster (`vancouver_lst_30m_20260721.tif`) removes coastal water bias; (2) even on land only, Downtown (`37.9 °C`) stays cooler than inland Sunset (`45.1 °C`) at midday because of coastal sea breeze and tall building shadows—and Landsat measures **surface skin temperature**, not 2 m air temperature (for nighttime heat waves, use MODIS `MOD11A1`/`MOD11A2` at 1 km).
 :::
 
-## Practice - Raster geoprocessing with AI
+## Home practice with rasters {#raster-practice}
 
 Pick **one** exercise, prompt your agent, and check its denominator and CRS:
 
@@ -1105,41 +1163,7 @@ Pick **one** exercise, prompt your agent, and check its denominator and CRS:
 :::
 
 ::: notes
-- Give students 8–10 minutes.
+- Allow 10–15 minutes for one optional exercise.
 - Exercise 2 is a classic urban economics / environmental justice chart connecting Deck 04 (`cancensus` polygons + income) directly to Deck 07 (`terra` + `exactextractr` satellite land cover)!
 - Remind students: when extracting from a raster with `cancensus` tracts, keep water out of the denominator (`code 80`) and check whether Stanley Park's tract has missing income (`NA`).
-:::
-
-# Putting spatial analysis together {style="box-sizing: border-box;"}
-
-## Six checks for every spatial analysis
-
-::: {.small .compact}
-1. **Map new points before analysing them.** Catches swapped `c("lat", "lon")`, wrong declared CRS (like VPD's UTM `X, Y`), and points outside every polygon (like the Stanley Park crimes in deck 06).
-2. **Project to metres before measuring.** Use `EPSG:26910` (UTM 10N) in BC before `st_buffer()`, `st_distance()`, or `st_area()`.
-3. **Compare row counts after every spatial join.** Overlapping polygons or buffers silently duplicate rows in `st_join()`.
-4. **Watch the edges.** Municipal open data stops at the city line (Burnaby/Richmond stations missing; Stanley Park outside the 22 local areas).
-5. **Check raster codes, denominators, and resolution.** Never average categorical codes; decide how to treat water/`NA` cells; compare against a published benchmark.
-6. **Spatial precision does not remove confounding.** The SkyTrain gaps still mix station access with submarket, unit size and new presale units.
-:::
-
-::: notes
-- Every single one of these six checks came directly from real bugs or traps we saw in decks 06 and 07!
-:::
-
-## Which spatial operation fits your question?
-
-::: {style="font-size: 0.74em"}
-| Question | Data pair | Operation in R |
-|:---|:---|:---|
-| Which neighbourhood or zone is each sale in? | Points + polygons | `st_join()` or `st_filter()` |
-| Which homes are within 500 m of transit, a park, or a school? | Points + points/lines | `st_transform(26910)` → `st_buffer()` → `st_union()` → `st_join()` |
-| How far is each home from the nearest amenity? | Points + points/lines | `st_nearest_feature()` + `st_distance(..., by_element = TRUE)` |
-| What share of a neighbourhood is zoned R1-1 or covered by parks? | Polygons + polygons | `st_intersection()` + `st_area()` |
-| What is the elevation or heat at each home sale? | Points + continuous raster | `terra::extract()` |
-| What share of each neighbourhood or tract is tree cover? | Polygons + categorical raster | `exactextractr::exact_extract(..., fun = "frac")` |
-:::
-
-::: notes
-- Together, decks 04–07 give students the full data toolkit for their COMM 407 research project: Census (04), StatCan & CMHC (05), Open Data (06), and Spatial & Raster Geoprocessing (07).
 :::

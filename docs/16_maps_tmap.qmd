@@ -70,11 +70,11 @@ ct <- get_census(
   mutate(transit_pct = 100 * transit / total)
 ```
 
-- `geo_format = "sf"` returns tract boundaries with the data, as in the census deck.
-- `total` is all commuters; `transit` is those who commute mainly by public transit.
+- `geo_format = "sf"` returns the tract boundaries for the [map from Deck 04](04_census.html#/tract-map).
+- Which commuters enter the denominator? What if a tract has none?
 
 ::: {.notes}
-The 2021 Census was taken in May 2021, during the pandemic, so transit shares are lower than in 2016. Worth asking students why the census year matters here.
+Ask pairs to explain why an undefined share should look different from zero. The denominator counts all commuters in the measure. The numerator counts those who mainly use public transit. The 2021 Census was taken in May 2021, during the pandemic, so transit shares are lower than in 2016. Worth asking students why the census year matters here.
 :::
 
 ## A map starts with tm_shape()

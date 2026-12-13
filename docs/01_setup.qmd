@@ -29,11 +29,13 @@ execute:
   message: false
 ---
 
-## Update your operating system first
+## Before class on January 5
 
 At home, update your computer to the latest version of its operating system.
 
-Restart the computer after the update.
+Restart your computer. Then follow the next three slides to install R, Git and Positron.
+
+[Start here in class](#in-class-setup) to test R together. If an installation fails, bring the error message.
 
 ::: {.warning}
 An outdated system can produce mysterious errors that your classmates do not encounter.
@@ -87,7 +89,7 @@ Positron includes Quarto, which we use for all coursework. You do not need to in
 - Install Positron: https://positron.posit.co/install
 :::
 
-## Confirm that Positron can run R
+## Confirm that Positron can run R {#in-class-setup}
 
 Open Positron. In the **Interpreter picker** at the top right, select an R session.
 
@@ -240,12 +242,12 @@ set_cancensus_cache_path(tools::R_user_dir("cancensus", "cache"), install = TRUE
 Both `install = TRUE` calls write to the user-level `~/.Renviron`, keeping the API key outside `c407` and persisting across sessions. `tools::R_user_dir("cancensus", "cache")` picks the OS-standard local cache directory (avoiding OneDrive sync on Windows and keeping `c407` clean). Restarting R before checking confirms `~/.Renviron` loads on startup; `nzchar()` prints only `TRUE` or `FALSE`, so students can share their screen. If a student mistypes their key, rerun `set_cancensus_api_key(..., install = TRUE, overwrite = TRUE)`. If either check returns `FALSE` after restarting, make sure there is no `.Renviron` file inside `c407` overriding `~/.Renviron`. [cancensus setup guide](https://mountainmath.github.io/cancensus/articles/cancensus.html)
 :::
 
-## Install AI coding extensions in Positron
+## Set up one coding agent in Positron
 
 A coding agent reads your `c407` folder, writes code, and runs it.
 
 1. Open the **Extensions** view (`Ctrl+Shift+X` on Windows, `Cmd+Shift+X` on macOS).
-2. Search for and install the official extension(s):
+2. Check the publisher and install one of these extensions.
 
 | Extension | Publisher | Sign in with |
 |---|---|---|

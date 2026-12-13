@@ -586,13 +586,89 @@ if (params$answers) {
 ```
 
 ::: {.notes}
-- Ask students to predict the result before doing the arithmetic. Under parallel trends, with no treatment during these years, the expected relative change is zero.
+- Give pairs five minutes to predict the result, do the arithmetic and decide whether the placebo supports this comparison. Under parallel trends, with no treatment during these years, the expected relative change is zero.
 - Reset both indexes to a geometric mean of 100 in 1994–1996. The table uses the same houses and property fixed effects as the main comparison. We omit 1997 from the two averages.
 - Both groups lost value. The nearby group lost more, even though no train was running. This casts doubt on the control group's ability to predict nearby price changes. We chose a period with a visible swing in the graph, so treat this as a diagnostic. Other dates may give different results.
 - We estimate the interval using the annual interactions and their covariance matrix, clustering by house. Neighbourhood shocks could make the interval too narrow.
 :::
 
-## What if each station area has its own trend?
+## What else could explain the price gap?
+
+Suppose a buyer pays more for a house near a station. How much is the shorter trip worth? How much is the chance to build more homes on the lot worth?
+
+::: {.small}
+| Concern | What could happen? |
+|:---|:---|
+| **Redevelopment** | The [Cambie Corridor Plan](https://council.vancouver.ca/20180501/documents/regu20180501min.pdf#page=9) could make some lots more valuable to developers. |
+| **Anticipation** | Buyers could bid up prices years before trains start running. |
+| **Spillovers** | Buyers 1.8 km away could also gain access by taking a bus to the station. |
+| **Different trends** | Prices followed different paths even before the route decision. |
+:::
+
+::: {.key-point}
+How could we test the redevelopment explanation while keeping distance to the station similar?
+:::
+
+::: {.notes}
+- A house fixed effect absorbs a permanent advantage. A change in what a buyer can build on the lot can still change its price. The DID cannot separate the value of improved access from the value of that option.
+- Even if all houses in a neighbourhood benefit from a stronger market, changes in development rights may affect only the closest lots. Keep the focus on the 800 m comparison and its placebo here.
+- Ask for a prediction. If redevelopment rights matter, newly eligible lots should gain more than otherwise similar lots the same distance from the same station. Use the [2018 Council decision](https://council.vancouver.ca/20180501/documents/regu20180501min.pdf#page=9) and earlier rules to identify the change, then check whether those groups had similar trends beforehand.
+- The separate 2002–2009 period allows prices to respond during planning and construction. Expectations could have changed earlier too. If the control group also benefits, DID subtracts those gains.
+- For a project, name an alternative explanation, state its prediction and show evidence that could distinguish it from your preferred explanation. Describe what remains uncertain.
+:::
+
+## What to know from this deck
+
+:::: {.columns}
+::: {.column width="49%"}
+**Calculate a DID**
+
+- Identify the two groups and the before and after periods.
+- Compare their price growth and interpret the interaction coefficient.
+- Explain what property and year fixed effects remove.
+:::
+
+::: {.column width="49%"}
+**Defend the comparison**
+
+- State what would have happened without the line.
+- Check earlier price changes and try a placebo date for the same groups.
+- Give another explanation and say what evidence would distinguish it.
+:::
+::::
+
+::: {.key-point}
+Prices rose **`r pct(effect)` more** within 800 m than 1.6–2 km away. What does the 1997 placebo make you doubt about attributing the difference to the line?
+:::
+
+::: notes
+Ask pairs to defend their answer without looking at the code. The interval for the post-opening estimate includes zero. The placebo shows unequal growth before the line, and later changes in redevelopment rights could affect the gap.
+:::
+
+## Paper discussion on March 9 {#did-papers}
+
+- [Asquith, Mast and Reed (2023)](https://doi.org/10.1162/rest_a_01055) study new apartment buildings.
+- [Ries and Somerville (2010)](https://doi.org/10.1162/REST_a_00038) study changes to school catchments in Vancouver.
+
+For each paper, identify the affected homes, the comparison homes and the event date.
+
+::: {.key-point}
+In pairs, propose a placebo date or a check on earlier trends. What result would weaken your confidence in the comparison?
+:::
+
+::: notes
+End the February 11 lecture before this slide. Reopen it on March 9. Compare the two cases after discussing each paper. Which changes could affect the comparison homes too?
+:::
+
+# Optional extensions to the Canada Line analysis {#did-extensions}
+
+## Does distance change the answer?
+
+- [Compare houses within the same station area](#station-trends).
+- [Separate the closest houses from the rest](#distance-bands) and check their earlier trends.
+- [Use distance as a continuous measure](#continuous-treatment) and compare a straight line with a flexible curve.
+
+## What if each station area has its own trend? {#station-trends}
 
 ```{r}
 #| label: station-mix
@@ -653,7 +729,7 @@ station_estimates <- map_dbl(split(houses, houses$station), function(d) {
 - Both models cluster by property. Neighbours can share shocks, and the four station areas share a corridor. Four stations give little basis for conventional inference clustered by station. Treat the intervals with caution.
 :::
 
-## Does the 800 m average hide a difference?
+## Does the 800 m average hide a difference? {#distance-bands}
 
 Include the buffer. Keep houses whose nearest original Canada Line station is one of the four we study. Compare [distance bands](https://www.kylebutts.com/files/Rings.pdf) within each station area.
 
@@ -777,7 +853,7 @@ The **1997 placebo** compares the two shaded periods. We get **`r pct(closest_pl
 - Use 1994–1996 and 1998–2000 again. The wide interval includes substantial losses and gains. A placebo estimate consistent with zero gives little reassurance when it is this imprecise. A pre-trend check for all houses within 800 m cannot validate a different comparison.
 :::
 
-## DID with continuous treatment
+## DID with continuous treatment {#continuous-treatment}
 
 Houses 299 m and 301 m from a station fall into different bands. What if we use distance as a [continuous measure](https://www.nber.org/papers/w32117)?
 
@@ -891,54 +967,9 @@ The straight line is nearly flat. The flexible curve rises sharply **within 300 
 - Distance can also capture changes in redevelopment prospects. Comparing growth at different distances requires credible parallel trends, and a causal interpretation of the slope requires stronger assumptions. See [Callaway, Goodman-Bacon and Sant’Anna, Difference-in-Differences with a Continuous Treatment](https://www.nber.org/papers/w32117).
 :::
 
-## What else could explain the price gap?
+## How much of the difference is transit access?
 
-Suppose a buyer pays more for a house near a station. How much is the shorter trip worth? How much is the chance to build more homes on the lot worth?
-
-::: {.small}
-| Concern | What could happen? |
-|:---|:---|
-| **Redevelopment** | The [Cambie Corridor Plan](https://council.vancouver.ca/20180501/documents/regu20180501min.pdf#page=9) could make some lots more valuable to developers. |
-| **Anticipation** | Buyers could bid up prices years before trains start running. |
-| **Spillovers** | Buyers 1.8 km away could also gain access by taking a bus to the station. |
-| **Different trends** | Even within a station area, the 1997 placebo shows a gap for houses within 800 m. |
-:::
-
-::: {.key-point}
-How could we test the redevelopment explanation while keeping distance to the station similar?
-:::
-
-::: {.notes}
-- A house fixed effect absorbs a permanent advantage. A change in what a buyer can build on the lot can still change its price. The DID cannot separate the value of improved access from the value of that option.
-- Station-by-year fixed effects remove price changes shared across an area. If only the lots closest to the station gain development rights, that change still enters our estimate. The 800 m placebo raises concerns, and the separate 300 m placebo is too imprecise to rule them out.
-- Ask for a prediction. If redevelopment rights matter, newly eligible lots should gain more than otherwise similar lots the same distance from the same station. Use the [2018 Council decision](https://council.vancouver.ca/20180501/documents/regu20180501min.pdf#page=9) and earlier rules to identify the change, then check whether those groups had similar trends beforehand.
-- The separate 2002–2009 period allows prices to respond during planning and construction. Expectations could have changed earlier too. If the control group also benefits, DID subtracts those gains.
-- For a project, name an alternative explanation, state its prediction and show evidence that could distinguish it from your preferred explanation. Describe what remains uncertain.
-:::
-
-## What to know from this deck
-
-:::: {.columns}
-::: {.column width="49%"}
-**Calculate a DID**
-
-- Identify the two groups and the before and after periods.
-- Compare their price growth and interpret the interaction coefficient.
-- Explain what property and station-by-year fixed effects remove.
-:::
-
-::: {.column width="49%"}
-**Defend the comparison**
-
-- State what would have happened without the line.
-- Check earlier price changes and try a placebo date for the same groups.
-- Give another explanation and say what evidence would distinguish it.
-:::
-::::
-
-::: {.key-point}
 Within each station area, we compare houses **within 300 m** with those **1.6–2 km away**. How much of the estimated **`r pct(band_results$estimate[1])`** gain can we attribute to better transit access?
-:::
 
 ::: {.notes}
 - Ask students to explain the result without looking at the code. Repeat sales link years. Property effects account for permanent differences between houses. Station-by-year effects absorb changes common to each area. The estimate compares growth from 1990–2001 to 2010–2025.

@@ -345,32 +345,6 @@ map(set_names(cities), avg_2025) |> list_rbind(names_to = "city")
 Three cities in, two rows out. The UEL had `r sum(bca$juris_label == "University Endowment Lands" & year(bca$sale_date) == 2025)` sales in 2025, so `avg_2025()` returned `NULL`, and `list_rbind()` dropped it without a warning.
 :::
 
-## Try it: a loop that loses its results
-
-Predict what `label` holds, then run it.
-
-```{r}
-#| label: try-loop
-#| eval: false
-cities <- c("Burnaby", "Surrey", "Vancouver")
-for (city in cities) {
-  label <- paste("City of", city)
-}
-label
-```
-
-Why is there only one value? Rewrite it with `map_chr()` so that all three come back.
-
-::: {.fragment}
-```{r include=params$answers}
-#| label: try-loop-answer
-cities <- c("Burnaby", "Surrey", "Vancouver")
-map_chr(cities, \(city) paste("City of", city))
-```
-
-Each pass overwrote `label`. `map_chr()` returns one value per item.
-:::
-
 # across()
 
 ## across() repeats a function over columns
@@ -401,20 +375,6 @@ num_means |> select(PPSORT, WEIGHT, TotInc, Value)
 ::: {.warning}
 `where(is.numeric)` picked `r ncol(num_means)` columns, including `PPSORT` (a record ID) and the `88888888` codes in `TotInc` and `Value`. Check which columns a selector picks.
 :::
-
-## Reading a longer across()
-
-```{r}
-#| label: across-clean
-codes <- c(88888888, 99999999)
-pumf |>
-  filter(CMA == "Vancouver") |>
-  mutate(across(c(TotInc, Wages), \(x) if_else(x %in% codes, NA, x))) |>
-  summarise(across(c(TotInc, Wages),
-                   \(x) weighted.mean(x, WEIGHT, na.rm = TRUE)))
-```
-
-For each of `TotInc` and `Wages`: turn the codes into `NA`, then take the weighted mean.
 
 ## Predict the output
 
@@ -523,3 +483,45 @@ results <- map(set_names(placebo_streets), placebo) |>
 4. **Loops and map():** what do they repeat over, and where does each result go?
 5. **Counts:** how many items go in, and how many come out?
 6. **across():** which columns did the selector pick?
+
+# Optional practice with loops and across() {#optional}
+
+## Try it: a loop that loses its results
+
+Predict what `label` holds, then run it.
+
+```{r}
+#| label: try-loop
+#| eval: false
+cities <- c("Burnaby", "Surrey", "Vancouver")
+for (city in cities) {
+  label <- paste("City of", city)
+}
+label
+```
+
+Why is there only one value? Rewrite it with `map_chr()` so that all three come back.
+
+::: {.fragment}
+```{r include=params$answers}
+#| label: try-loop-answer
+cities <- c("Burnaby", "Surrey", "Vancouver")
+map_chr(cities, \(city) paste("City of", city))
+```
+
+Each pass overwrote `label`. `map_chr()` returns one value per item.
+:::
+
+## Reading a longer across()
+
+```{r}
+#| label: across-clean
+codes <- c(88888888, 99999999)
+pumf |>
+  filter(CMA == "Vancouver") |>
+  mutate(across(c(TotInc, Wages), \(x) if_else(x %in% codes, NA, x))) |>
+  summarise(across(c(TotInc, Wages),
+                   \(x) weighted.mean(x, WEIGHT, na.rm = TRUE)))
+```
+
+For each of `TotInc` and `Wages`: turn the codes into `NA`, then take the weighted mean.

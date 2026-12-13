@@ -21,6 +21,15 @@ format:
     hash: true
     link-external-newwindow: true
     include-after-body: c407_table_scroll.html
+    include-in-header:
+      text: |
+        <style>
+          .reveal .wrap-map-code pre code,
+          .reveal .wrap-map-code .hljs-ln-code {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+          }
+        </style>
 execute:
   echo: false
   error: false
@@ -189,7 +198,9 @@ Lines 6 and 10: each `get_cov_data()` call takes one technical identifier from t
 
 ## What `get_cov_data()` returns
 
-Each call returns a table with a `geometry` column at the right. Click `POLYGON` or `POINT` in the last column to see the coordinates.
+::: small
+In `geometry`, click `POLYGON` or `POINT` to see coordinates. What does each row represent?
+:::
 
 ::: panel-tabset
 ### Local areas
@@ -207,8 +218,8 @@ raw_preview(non_market_housing, "City of Vancouver non-market-housing", n = 20)
 ```
 :::
 
-::: fragment
-One row of `local_areas` is one local area. One row of `non_market_housing` is one housing project.
+::: {.fragment .small}
+Each row represents one local area or one housing project.
 :::
 
 ::: notes
@@ -294,7 +305,7 @@ The agent decided to size each point by the number of units in the project.
 #| code-line-numbers: "|2-4|5-6|7,9"
 #| fig-width: 10
 #| fig-height: 4.8
-#| out-width: "94%"
+#| out-width: "81%"
 #| fig-alt: "Map of Vancouver's 22 local areas in light grey with a circle for each non-market housing project, sized by its number of units and coloured by status. Circles are densest where Downtown meets Strathcona and in the West End, common across the east side, and rare in Shaughnessy, Dunbar-Southlands, Kerrisdale and Arbutus Ridge."
 # Projects without coordinates cannot be mapped, so they are left out here only
 tm_shape(local_areas) +
@@ -579,16 +590,13 @@ local_areas <- get_cov_data(dataset_id = "local-area-boundary", format = "geojso
 - Run 1 wrote `st_transform(st_crs(crime))`, which copies the coordinate system from the crime table.
 :::
 
-## The agent's code: the same two layers
+## Which incidents appear on the map? {.nostretch}
 
-::: {style="font-size: 0.72em"}
 ```{r}
 #| label: agent-crime-map
-#| echo: true
-#| output-location: slide
-#| code-line-numbers: "|6-8|9-10"
+#| echo: false
 #| fig-width: 7.6
-#| fig-height: 5.6
+#| fig-height: 5.2
 #| out-width: "62%"
 #| fig-alt: "Map of Vancouver's 22 local areas in light grey with a semi-transparent red dot for each located crime incident from January 1 to March 6, 2026. Dots are densest in Downtown and east along Hastings Street, line the main streets elsewhere, and are sparse on the west side. A few dots lie in Stanley Park, outside every local area."
 # Empty points (offences against a person, homicide) cannot be drawn, so this
@@ -606,18 +614,9 @@ tm_shape(local_areas, bbox = st_bbox(crime_sf)) +
     position = tm_pos_out("center", "bottom")
   )
 ```
-:::
 
-::: small
-The same two layers as the housing map: areas first (lines 6–8), points over them (lines 9–10). The agent said what the map leaves out in the comments, and again on the map itself.
-:::
-
-::: notes
-- Run 2's chunk `map-crime-points`, verbatim. The map is on the next slide.
-- The map draws `r count_label(sum(!st_is_empty(crime_sf)))` of the `r count_label(nrow(crime_sf))` incidents. The agent wrote: "Maps of `crime_sf` will show no violent crime."
-- On stacking, run 2 wrote: "Incidents on the same hundred block are drawn on top of each other; 7XX W Georgia St alone has 180." Run 1 counted 3,107 distinct points for the 5,383 located incidents.
-- Both runs found 10 points in Stanley Park, outside every local area. Run 2 widened the map so they are not cut off (`bbox =` on line 6).
-- Run 1 drew the same two layers with the same colour and a title built from the dates in the file.
+::: {.notes}
+Ask which incidents cannot appear. The map uses the same two layers as the housing example. The code is in the optional reference section.
 :::
 
 ## Check the map: what it leaves out
@@ -650,6 +649,104 @@ A map shows only the rows that have a location. Say what it leaves out, on the m
 - VPD's PDF (p. 4) says collisions and bike thefts have "no neighbourhood information", yet every row in the 2026 CSV has one. Check the file, not just the PDF.
 - Another trap documented on page 5 of the VPD PDF: `X NK_LOC ST` is VPD's default address for incidents with an unknown location, geolocated to `312 Main Street` (the old VPD headquarters).
 - Also note from the crime example presentation (`example_vancouver_crime.html`): VPD's multi-year `crimedata_csv_all_years.zip` snapshot was missing the entire year 2022—always count rows by year before plotting trends!
+:::
+
+## Four habits for open data in your project
+
+::: {.small .compact}
+1. **Save a dated snapshot in `data/`.** Live portals change or drop old years; record the source URL and download date in your `.qmd`.
+2. **Audit the raw file before plotting.** Check row counts by year and place, partial first/last periods, sentinel values (`0, 0`, `"OFFSET TO PROTECT PRIVACY"`), and non-target rows mixed in (like vehicle collisions).
+3. **Verify the documentation against the file.** Portal pages and PDFs go out of date or contradict themselves.
+4. **Check units and boundaries.** City of Vancouver ≠ Vancouver CMA; polygon counts ≠ land area; two agencies' neighbourhood names rarely match without checking.
+:::
+
+::: {.key-point}
+With statistical agencies, the main traps are denominators, weights, and periods. With open data, the main traps are **what was recorded, what was masked, and what changed since last year**.
+:::
+
+::: notes
+- These four habits map directly onto the checks in the student `AGENTS.md` and the "Credible analysis" and "Reproducibility" criteria on the research project page.
+- Remind students: if a portal is updated weekly (like VPD) or daily (like CoV), downloading fresh data the night before your presentation can change your numbers unless you freeze a copy in `data/`.
+:::
+
+## Practice - Audit an open dataset
+
+1. Pick one open data portal (e.g., BC Data Catalogue, Burnaby/Surrey Open Data, VPD GeoDASH, Inside Airbnb, or Toronto Open Data) and find a dataset that could fit a project question.
+2. Download a file into `data/` (or pull a small subset with an R package), and save its documentation or portal URL.
+3. Ask AI—*without analysing yet*—for:
+   - the row count, date range, and unit of observation;
+   - any missing, zero, or privacy-masked codes; and
+   - one thing the dataset **cannot** tell you.
+4. Check at least one of the agent's claims yourself against the portal page or raw rows.
+
+::: notes
+- About 10 minutes. Students who already have a project idea should use a real candidate dataset for question registration.
+- Push students on step 4: open the CSV or portal metadata and verify one count, one date, or one column definition directly.
+:::
+
+# Putting the sources together {style="box-sizing: border-box;"}
+
+## What each source counts—and leaves out
+
+::: {style="font-size: 0.72em"}
+| Data | Counts | Watch for |
+|:---|:---|:---|
+| **CoV zoning & housing** (`VancouvR`) | Current zoning polygons or non-market housing projects in City of Vancouver | Today only (no pre-2023 `RS-1`); rows ≠ land area; Stanley Park / Burrard Inlet outside the 22 local areas |
+| **CoV permits & licences** (`VancouvR`) | Issued permits or active licences | Permits ≠ completions; unlicensed activity missing; older years in separate archives |
+| **VPD GeoDASH** (CSV download) | Founded incidents reported to VPD ("All Offence") | Unreported crime missing; vehicle collisions mixed in; `X = Y = 0` hides violent crime; not StatCan UCR |
+| **OpenStreetMap & Inside Airbnb** | Volunteer features (`osmdata`) or scraped listings (`.csv.gz`) | Uneven coverage; listings ≠ bookings; ~150 m jitter |
+| **Satellite rasters** (`terra`) | Values on a regular pixel grid (elevation, land cover, heat, nightlights) | Pixel resolution ≠ ground survey (e.g., 10 m canopy vs. LiDAR); exclude water/`NA` cells when needed |
+:::
+
+::: notes
+- Every open dataset reflects the process that generated it: a bylaw map, a permitting desk, a police records system, volunteers, a scraper, or a satellite sensor.
+:::
+
+## Which source would you open first?
+
+::: smaller
+| What does your question need? | Where to start |
+|:---|:---|
+| Characteristics of people and households, by small area or microdata | **Census** (deck 04) |
+| Annual population growth, prices, housing starts, rents, vacancies | **StatCan & CMHC** (deck 05) |
+| Individual home sales, prices, floor area, and sale dates in Metro Van | **BC Assessment** (`data/bca265.rds`) |
+| Zoning, permits, non-market housing, parks, crime, transit, or amenities | **Municipal & civic open data** (deck 06) |
+| Elevation, tree canopy, urban heat, or nighttime lights anywhere on Earth | **Open satellite rasters** (decks 06 & 07) |
+:::
+
+::: fragment
+Today we mapped incidents as **points**. In [Deck 07](07_spatial_data.html) we will combine layers by **location** and measure distances to stations. Raster extraction is in the optional section.
+:::
+
+::: notes
+- Deck 07 brings back `bca265.rds`, CoV layers (`rapid-transit-stations`, `local-area-boundary`), Burnaby parks (`Park_Inventory.geojson`), VPD's UTM coordinates (`X, Y`), and adds raster data (elevation and tree cover).
+- Remind students to check the "Where to find data" table on the research project page as they narrow their project question.
+:::
+
+# Optional reference for project data {#optional style="box-sizing: border-box;"}
+
+## The agent's code: the same two layers
+
+::: {.wrap-map-code style="font-size: 0.72em"}
+```{r}
+#| label: agent-crime-map-code
+#| ref.label: agent-crime-map
+#| eval: false
+#| echo: true
+#| code-line-numbers: "|6-8|9-10"
+```
+:::
+
+::: small
+The same two layers as the housing map: areas first (lines 6–8), points over them (lines 9–10). The agent said what the map leaves out in the comments, and again on the map itself.
+:::
+
+::: notes
+- Run 2's chunk `map-crime-points`, verbatim. The map appears in the VPD example.
+- The map draws `r count_label(sum(!st_is_empty(crime_sf)))` of the `r count_label(nrow(crime_sf))` incidents. The agent wrote: "Maps of `crime_sf` will show no violent crime."
+- On stacking, run 2 wrote: "Incidents on the same hundred block are drawn on top of each other; 7XX W Georgia St alone has 180." Run 1 counted 3,107 distinct points for the 5,383 located incidents.
+- Both runs found 10 points in Stanley Park, outside every local area. Run 2 widened the map so they are not cut off (`bbox =` on line 6).
+- Run 1 drew the same two layers with the same colour and a title built from the dates in the file.
 :::
 
 # Beyond Vancouver {style="box-sizing: border-box;"}
@@ -823,76 +920,4 @@ Cloud-Optimized GeoTIFFs (COGs) let `terra::rast("/vsicurl/...")` download only 
 - Many students don't realize that global satellite rasters are free, open, and readable in two lines of R (`terra::rast()`).
 - Unlike municipal open data, global satellite rasters don't stop at city or national borders—so you can compare Vancouver, Burnaby, Surrey, Toronto, or Seoul on the exact same measurement grid!
 - Watch for resolution and measurement differences: a 10 m satellite pixel classifies "tree cover" differently from the City of Vancouver's sub-metre LiDAR canopy survey (deck 07 checks this directly).
-:::
-
-## Four habits for open data in your project
-
-::: {.small .compact}
-1. **Save a dated snapshot in `data/`.** Live portals change or drop old years; record the source URL and download date in your `.qmd`.
-2. **Audit the raw file before plotting.** Check row counts by year and place, partial first/last periods, sentinel values (`0, 0`, `"OFFSET TO PROTECT PRIVACY"`), and non-target rows mixed in (like vehicle collisions).
-3. **Verify the documentation against the file.** Portal pages and PDFs go out of date or contradict themselves.
-4. **Check units and boundaries.** City of Vancouver ≠ Vancouver CMA; polygon counts ≠ land area; two agencies' neighbourhood names rarely match without checking.
-:::
-
-::: {.key-point}
-With statistical agencies, the main traps are denominators, weights, and periods. With open data, the main traps are **what was recorded, what was masked, and what changed since last year**.
-:::
-
-::: notes
-- These four habits map directly onto the checks in the student `AGENTS.md` and the "Credible analysis" and "Reproducibility" criteria on the research project page.
-- Remind students: if a portal is updated weekly (like VPD) or daily (like CoV), downloading fresh data the night before your presentation can change your numbers unless you freeze a copy in `data/`.
-:::
-
-## Practice - Audit an open dataset
-
-1. Pick one portal from the last two slides (e.g., BC Data Catalogue, Burnaby/Surrey Open Data, VPD GeoDASH, Inside Airbnb, or Toronto Open Data) and find a dataset that could fit a project question.
-2. Download a file into `data/` (or pull a small subset with an R package), and save its documentation or portal URL.
-3. Ask AI—*without analysing yet*—for:
-   - the row count, date range, and unit of observation;
-   - any missing, zero, or privacy-masked codes; and
-   - one thing the dataset **cannot** tell you.
-4. Check at least one of the agent's claims yourself against the portal page or raw rows.
-
-::: notes
-- About 10 minutes. Students who already have a project idea should use a real candidate dataset for question registration.
-- Push students on step 4: open the CSV or portal metadata and verify one count, one date, or one column definition directly.
-:::
-
-# Putting the sources together {style="box-sizing: border-box;"}
-
-## What each source counts—and leaves out
-
-::: {style="font-size: 0.72em"}
-| Data | Counts | Watch for |
-|:---|:---|:---|
-| **CoV zoning & housing** (`VancouvR`) | Current zoning polygons or non-market housing projects in City of Vancouver | Today only (no pre-2023 `RS-1`); rows ≠ land area; Stanley Park / Burrard Inlet outside the 22 local areas |
-| **CoV permits & licences** (`VancouvR`) | Issued permits or active licences | Permits ≠ completions; unlicensed activity missing; older years in separate archives |
-| **VPD GeoDASH** (CSV download) | Founded incidents reported to VPD ("All Offence") | Unreported crime missing; vehicle collisions mixed in; `X = Y = 0` hides violent crime; not StatCan UCR |
-| **OpenStreetMap & Inside Airbnb** | Volunteer features (`osmdata`) or scraped listings (`.csv.gz`) | Uneven coverage; listings ≠ bookings; ~150 m jitter |
-| **Satellite rasters** (`terra`) | Values on a regular pixel grid (elevation, land cover, heat, nightlights) | Pixel resolution ≠ ground survey (e.g., 10 m canopy vs. LiDAR); exclude water/`NA` cells when needed |
-:::
-
-::: notes
-- Every open dataset reflects the process that generated it: a bylaw map, a permitting desk, a police records system, volunteers, a scraper, or a satellite sensor.
-:::
-
-## Which source would you open first?
-
-::: smaller
-| What does your question need? | Where to start |
-|:---|:---|
-| Characteristics of people and households, by small area or microdata | **Census** (deck 04) |
-| Annual population growth, prices, housing starts, rents, vacancies | **StatCan & CMHC** (deck 05) |
-| Individual home sales, prices, floor area, and sale dates in Metro Van | **BC Assessment** (`data/bca265.rds`) |
-| Zoning, permits, non-market housing, parks, crime, transit, or amenities | **Municipal & civic open data** (deck 06) |
-| Elevation, tree canopy, urban heat, or nighttime lights anywhere on Earth | **Open satellite rasters** (decks 06 & 07) |
-:::
-
-::: fragment
-Today we surveyed what open data exists and mapped VPD crimes as **points**. Next class (**deck 07**), we open up `sf`, coordinate systems, geoprocessing (spatial joins, buffers, distances), and raster extraction—so you can combine any layers by **location**.
-:::
-
-::: notes
-- Deck 07 brings back `bca265.rds`, CoV layers (`rapid-transit-stations`, `local-area-boundary`), Burnaby parks (`Park_Inventory.geojson`), VPD's UTM coordinates (`X, Y`), and adds raster data (elevation and tree cover).
-- Remind students to check the "Where to find data" table on the research project page as they narrow their project question.
 :::

@@ -1,6 +1,6 @@
 ---
 title: "Regression and omitted variables"
-subtitle: "COMM 407 · What a coefficient compares, and what controls can and cannot fix"
+subtitle: "COMM 407 · February 2 and 4 · From a bedroom coefficient to your project"
 author: "Sanghoon Lee"
 date: today
 date-format: "D MMMM YYYY"
@@ -58,7 +58,7 @@ Which answer would you want before hiring a contractor?
 ::: {.notes}
 - Put the class at the start of 2025. We will use 2024 sales to make predictions and 2025 sales to check them. The condo and proposed renovation are hypothetical.
 - Return to deck 08. The words we choose for a finding depend on the comparison we can defend. Today's sequence follows Angrist and Pischke, *Mostly Harmless Econometrics*, chapter 3.
-- Students predict, prompt, audit and explain in each "Try it". Get a prediction before anyone runs code.
+- February 2 covers the condo example through the floor-area model. [Continue on February 4](#regression-ii) with the house exercise and project workshop.
 :::
 
 # 1. Conditional expectation
@@ -499,6 +499,33 @@ The model drops **`r count_label(nrow(condo) - nobs(m1))` sales** with no record
 Ask students to find the missing-value message in the previous output. Compare the sale years or neighbourhoods of homes with and without recorded floor area.
 :::
 
+## Before the next class
+
+An owner wants to divide a living room to make a second bedroom. Why might the price difference between two existing condos give the owner the wrong advice?
+
+::: {.key-point}
+For February 4, bring your pair’s draft question and one figure made in R from your data. A rough figure is fine. We will use it to check whether the comparison is feasible.
+:::
+
+::: notes
+Stop here on February 2. Give students a moment to name an omitted feature that could affect the comparison. A pair still looking for data can bring the table it tried and explain where it got stuck.
+:::
+
+# Regression II and project workshop {#regression-ii}
+
+## Which sales are in the model?
+
+On February 2 we estimated the relationship between floor area and price for Vancouver condos and townhouses.
+
+- A 1% difference in floor area went with about a **`r round(coef(m1)[["log(floorarea)"]], 2)`%** difference in typical sale price.
+- The regression left out sales with missing floor area.
+
+Today we will check that comparison for houses, decide which controls belong in a model and test the comparison in your own project.
+
+::: notes
+Start here on February 4. Allow 15 minutes for the house model, 20 for controls and 25 for the pair workshop. Use the same sales file as last class.
+:::
+
 ## Try it with single-family homes
 
 Use City of Vancouver sales with `act_use_cat == "S/F Res"` in 2016–2025. Fit `feols(log(price) ~ log(floorarea))`.
@@ -564,7 +591,148 @@ The sign still flips on the **same sales**. Which row would you use to compare t
 - We have changed the period, property types and model. Compare the direction of the results with the 2024 dollar example. Neither exercise establishes the value of the partition.
 :::
 
-## Do townhouses sell for more than condos?
+# 6. Bad controls
+
+## When was the control determined?
+
+Did a new SkyTrain station raise nearby home prices? We want the **total effect**, including changes the station brought about.
+
+::: {.small}
+| Nearby shops | Why might they matter? | What to do |
+|---|---|---|
+| **Before the route was planned** | A busy shopping street could attract both a station and home buyers. | Consider controlling for the shops already there. |
+| **Opened because of the station** | Better access attracts shops. Buyers pay more to live near them. | Leave these shops out of the regression. |
+:::
+
+::: {.warning}
+A **bad control** can hide a part of the effect we want to measure. Holding the new shops fixed would block the gain from easier shopping.
+:::
+
+::: {.notes}
+- The first row describes a potential confounder. In the second, the shops transmit part of the effect. The technical term is a mediator.
+- Ask when the station could first have affected decisions. A developer could respond to an announcement years before trains start running. Timing helps us ask which way the causal arrow runs.
+- A baseline variable that predicts price can also improve precision. A current listing price or assessment may already reflect expected station benefits.
+:::
+
+## Can a control spoil a lottery?
+
+Imagine four streets. A lottery gives a station to one quiet street and one busy street. Each station brings five shops. In this example, **the station has no effect on prices**.
+
+| Street | Station | Shops after opening | Average home price |
+|:---|:---|---:|---:|
+| Quiet A | No  | 5 | $600,000 |
+| Quiet B | Yes | **10** | $600,000 |
+| Busy A  | No  | **10** | $800,000 |
+| Busy B  | Yes | 15 | $800,000 |
+
+Compare streets with and without a station. Now compare only streets with **ten shops**. What happened?
+
+::: {.notes}
+- Invented example. Average the street prices with equal weight. Unlike the previous example, the shops themselves have no effect on prices. This isolates the second danger of a bad control.
+- Ask which streets remain when we hold the number of shops fixed. The two streets with ten shops also supply the only within-group comparison if we include indicators for each shop count.
+:::
+
+## Holding shop count fixed selects different streets
+
+| Streets compared | With station | Without station | Gap |
+|:---|---:|---:|---:|
+| All four streets | $700,000 | $700,000 | $0 |
+| Only streets with ten shops | $600,000 | $800,000 | −$200,000 |
+
+- With a station, a **quiet** street reached ten shops.
+- Without a station, it took a **busy** street to reach ten shops.
+
+::: {.warning}
+This is **selection bias**. By holding shop count fixed, we selected a quiet street with a station and a busy street without one. That choice created the price gap.
+:::
+
+::: {.notes}
+- Return to the partition lottery. In both lotteries the original groups are comparable on average. Here the groups we keep depend on what happened after the lottery.
+- Ask what would have happened had we controlled for how busy each street was before assignment. The lottery gave one street of each kind a station, and prices are identical within each kind.
+- Both the station and prior activity determine the later shop count. Conditioning on that shared outcome can create an association between the two. The technical name is collider bias.
+- This example adapts the selection argument in Angrist and Pischke, *Mostly Harmless Econometrics*, section 3.2.3. Holding a mediator fixed also need not recover a direct causal effect.
+:::
+
+## Try it with SkyTrain
+
+**Did the new station raise prices for homes within 800 m?** Include any effect that came through redevelopment.
+
+1. **Predict** two controls you would add and one you would leave out.
+2. **Prompt** your agent for ten possible controls and a reason for each. No code.
+3. **Audit** each suggestion. When was it measured? Could plans for the station have changed it?
+4. **Explain** how one control could hide an effect or make the groups less comparable.
+
+```{asis, echo=params$answers}
+::: {.fragment}
+Consider **floor area before the plans were announced**. If the station led to larger homes, holding **floor area at sale** fixed would remove that part of the effect.
+:::
+
+::: {.notes}
+Ask a pair to defend its dates. Redevelopment can combine lots, replace older homes and change floor area. Current lot size and building age can therefore be consequences too. Deck 11 asks how to choose a comparison group.
+:::
+```
+
+## What to know from regression
+
+- Explain what the line predicts and check it on new sales.
+- Interpret a coefficient in dollars or percentages. Identify the observations the model left out.
+- Explain why controlling for floor area can change the sign of the bedroom coefficient.
+- Give one reason why adding a control could make a comparison worse.
+
+::: {.key-point}
+Which characteristics of a home could a renovation change? Which were already fixed when the owner made the decision?
+:::
+
+::: notes
+Use the examples on selection and effects operating through other variables. Deck 10 compares the same home across sales.
+:::
+
+# Project workshop {#project-workshop}
+
+## State your strategy in four sentences
+
+Use your own question. Write one sentence for each row.
+
+::: {.small}
+| | Example from the storefront survey |
+|---|---|
+| **Question** | Did vacancy fall among Vancouver storefronts surveyed every year? |
+| **Challenge** | Changes in survey coverage could explain the change in the overall rate. |
+| **Strategy** | Compare vacancy in 2021 and 2026 among the same storefronts, then compare the result with the full survey. |
+| **Assumption and check** | An ID must identify the same storefront over time. Check for duplicate IDs and address changes. |
+:::
+
+For a causal question, explain what would have happened without the change and why your comparison group is a credible guide.
+
+::: notes
+Allow five minutes. The example is a measurement check. A descriptive project can identify a coverage problem or a change in definitions. A forecast needs a comparison forecast and a period to test it on.
+:::
+
+## Can your figure support the comparison?
+
+1. **Show the figure to another pair (5 minutes).** Ask them to name the unit, place, period and comparison. Which of those can they read from the figure?
+2. **Exchange objections (10 minutes).** Each pair identifies the strongest reason the comparison could mislead and suggests a check with the available data.
+3. **Revise the paragraph (5 minutes).** Explain what you hope to add. Narrow the question if the data cannot support the original comparison.
+
+::: {.key-point}
+Register your question and data source by **Friday, February 5** with one paragraph and one figure made in R. [Project requirements](research_project.html)
+:::
+
+::: notes
+The four sentences are a drafting aid. Registration also needs the contribution, data source and population or unit, place and period. No separate workshop submission. A pair without a figure should identify the missing variable or observations and a feasible fallback.
+:::
+
+# Optional regression examples {#optional-regression}
+
+## Choose an example for your project
+
+- [Compare condos and townhouses](#more-controls) and see how the same sales look under different controls.
+- [Check precision](#clustered-errors) when sales in the same neighbourhood share a shock.
+- [Practise at home with lot size](#lot-practice). Predict the change in the coefficient, check which sales the models use and explain the comparison.
+
+These examples are optional. There is nothing to submit.
+
+## Do townhouses sell for more than condos? {#more-controls}
 
 ```{r}
 #| label: type-models
@@ -658,7 +826,7 @@ Is the layout now **as good as random**? Would neighbourhood fixed effects accou
 - Each coefficient needs its own causal argument. Even if bedroom assignment were as good as random given the controls, what would make that true for bathrooms?
 :::
 
-## How precise is the bathroom estimate?
+## How precise is the bathroom estimate? {#clustered-errors}
 
 Sales in a neighbourhood can share a shock, such as a school closure. Clustering allows their errors to move together.
 
@@ -691,7 +859,7 @@ The estimate stays the same. With clustering, the standard error grows and the p
 - At the 5% level we can no longer reject a zero coefficient. That does not establish that the true coefficient is zero.
 :::
 
-## Try it with lot size and neighbourhood
+## Home practice with lot size and neighbourhood {#lot-practice}
 
 Use the same single-family sales in the City of Vancouver, 2016–2025.
 
@@ -809,88 +977,7 @@ At a minimum, address obvious reasons why the treatment and $\varepsilon_i$ migh
 - If a plausible concern remains, describe the estimate as an association and explain the likely direction of bias. Could adding a control ever make the comparison worse?
 :::
 
-# 6. Bad controls
-
-## When was the control determined?
-
-Did a new SkyTrain station raise nearby home prices? We want the **total effect**, including changes the station brought about.
-
-::: {.small}
-| Nearby shops | Why might they matter? | What to do |
-|---|---|---|
-| **Before the route was planned** | A busy shopping street could attract both a station and home buyers. | Consider controlling for the shops already there. |
-| **Opened because of the station** | Better access attracts shops. Buyers pay more to live near them. | Leave these shops out of the regression. |
-:::
-
-::: {.warning}
-A **bad control** can hide a part of the effect we want to measure. Holding the new shops fixed would block the gain from easier shopping.
-:::
-
-::: {.notes}
-- The first row describes a potential confounder. In the second, the shops transmit part of the effect. The technical term is a mediator.
-- Ask when the station could first have affected decisions. A developer could respond to an announcement years before trains start running. Timing helps us ask which way the causal arrow runs.
-- A baseline variable that predicts price can also improve precision. A current listing price or assessment may already reflect expected station benefits.
-:::
-
-## Can a control spoil a lottery?
-
-Imagine four streets. A lottery gives a station to one quiet street and one busy street. Each station brings five shops. In this example, **the station has no effect on prices**.
-
-| Street | Station | Shops after opening | Average home price |
-|:---|:---|---:|---:|
-| Quiet A | No  | 5 | $600,000 |
-| Quiet B | Yes | **10** | $600,000 |
-| Busy A  | No  | **10** | $800,000 |
-| Busy B  | Yes | 15 | $800,000 |
-
-Compare streets with and without a station. Now compare only streets with **ten shops**. What happened?
-
-::: {.notes}
-- Invented example. Average the street prices with equal weight. Unlike the previous example, the shops themselves have no effect on prices. This isolates the second danger of a bad control.
-- Ask which streets remain when we hold the number of shops fixed. The two streets with ten shops also supply the only within-group comparison if we include indicators for each shop count.
-:::
-
-## Holding shop count fixed selects different streets
-
-| Streets compared | With station | Without station | Gap |
-|:---|---:|---:|---:|
-| All four streets | $700,000 | $700,000 | $0 |
-| Only streets with ten shops | $600,000 | $800,000 | −$200,000 |
-
-- With a station, a **quiet** street reached ten shops.
-- Without a station, it took a **busy** street to reach ten shops.
-
-::: {.warning}
-This is **selection bias**. By holding shop count fixed, we selected a quiet street with a station and a busy street without one. That choice created the price gap.
-:::
-
-::: {.notes}
-- Return to the partition lottery. In both lotteries the original groups are comparable on average. Here the groups we keep depend on what happened after the lottery.
-- Ask what would have happened had we controlled for how busy each street was before assignment. The lottery gave one street of each kind a station, and prices are identical within each kind.
-- Both the station and prior activity determine the later shop count. Conditioning on that shared outcome can create an association between the two. The technical name is collider bias.
-- This example adapts the selection argument in Angrist and Pischke, *Mostly Harmless Econometrics*, section 3.2.3. Holding a mediator fixed also need not recover a direct causal effect.
-:::
-
-## Try it with SkyTrain
-
-**Did the new station raise prices for homes within 800 m?** Include any effect that came through redevelopment.
-
-1. **Predict** two controls you would add and one you would leave out.
-2. **Prompt** your agent for ten possible controls and a reason for each. No code.
-3. **Audit** each suggestion. When was it measured? Could plans for the station have changed it?
-4. **Explain** how one control could hide an effect or make the groups less comparable.
-
-```{asis, echo=params$answers}
-::: {.fragment}
-Consider **floor area before the plans were announced**. If the station led to larger homes, holding **floor area at sale** fixed would remove that part of the effect.
-:::
-
-::: {.notes}
-Ask a pair to defend its dates. Redevelopment can combine lots, replace older homes and change floor area. Current lot size and building age can therefore be consequences too. Deck 11 asks how to choose a comparison group.
-:::
-```
-
-## What to know from this deck
+## Optional reference for reading model output
 
 :::: {.columns}
 ::: {.column width="36%"}

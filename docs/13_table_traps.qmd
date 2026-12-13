@@ -41,8 +41,8 @@ knitr::opts_chunk$set(comment = NA)
 
 - You learned `filter()`, `group_by()`, and `summarise()` in COMM 205 and reviewed them in DataCamp.
 - An agent can use the right syntax and still drop a sale or average the wrong rows. R gives no warning.
-- Today: nine traps in one table. Each starts with a small example you can type and run.
-- Then two rates where the arithmetic is right and what the number seems to say is wrong.
+- Work through eight traps in one table, then find the mistakes in a comparison of two years.
+- The [optional examples](#optional) cover factors and two rates that can mislead.
 
 ::: {.key-point}
 For every slide: read the code, predict the result, then run it. If you were wrong, find out why before you move on.
@@ -389,66 +389,6 @@ Follow the same units over time to separate real change from a change in what is
 From the City of Vancouver storefronts inventory, 2020–2026. A set of units observed in every year is called a balanced panel.
 :::
 
-# Categories
-
-## Trap 9: a factor is not a number
-
-::: {.small}
-```{r}
-#| label: factor-toy
-built <- factor(c("2021", "1995", "2021", "2008"))
-built
-mean(as.numeric(built))
-mean(as.numeric(as.character(built)))
-```
-:::
-
-A factor stores categories as numbered levels. `as.numeric()` returns each value's level number (1995 is 1, 2008 is 2, 2021 is 3), not the year.
-
-::: {.warning}
-Check a column's type with `class()` before any arithmetic. Census files store most columns as factors.
-:::
-
-::: {.notes}
-In the Census PUMF, an age group or an income bracket is a factor, so `as.numeric()` gives the bracket's position. The census deck shows the PUMF's columns.
-:::
-
-# Rates
-
-## A rate can fall because its base grew
-
-```{r}
-#| label: denominator
-downtown <- tribble(
-  ~period,   ~incidents, ~residents,
-  "2003–05", 11100,      37200,
-  "2023–25", 10100,      74100
-)
-downtown |> mutate(rate_per_1000 = 1000 * incidents / residents)
-```
-
-- Property crimes fell 9%; residents doubled; the rate fell 54%.
-- Most of the fall in Downtown's rate comes from the denominator.
-
-::: {.notes}
-- These two slides apply to every project, including the ones that make no causal claim. The agent's code runs, the arithmetic is right, and the number still misleads.
-- Rounded annual averages from an analysis of Vancouver Police Department open data and census populations. Residents are also the wrong base for Downtown, where workers and visitors far outnumber residents. Always report the count alongside the rate.
-:::
-
-## Small counts swing rates
-
-- Shaughnessy's location quotient for automotive storefronts is 4.6: almost five times the city share.
-- It rests on three businesses out of 37.
-- One closure would cut it by a third.
-
-::: {.key-point}
-Report the count beside every rate, share, or ratio. Treat results from a handful of cases as anecdotes.
-:::
-
-::: {.notes}
-A location quotient is an area's share of a category divided by the city's share of the same category.
-:::
-
 # Practice
 
 ## Practice: find what is wrong
@@ -508,9 +448,67 @@ Still left out: the sales with no floor area, and the mix of homes within each t
 | An average over time | Did the mix of units change? |
 | A sample over time | Are the same units in every period? |
 | A rate, share, or ratio | The count behind it; did the base change? |
+| Arithmetic on a column | Check for a factor with `class()` |
 :::
-| Arithmetic on a column | `class()`: is it a factor? |
 
 ::: {.key-point}
 Ask your agent to report these checks with its answer. Then read them.
+:::
+
+# Optional examples on factors and rates {#optional}
+
+## What happens when you convert a factor to a number?
+
+::: {.small}
+```{r}
+#| label: factor-toy
+built <- factor(c("2021", "1995", "2021", "2008"))
+built
+mean(as.numeric(built))
+mean(as.numeric(as.character(built)))
+```
+:::
+
+A factor stores categories as numbered levels. `as.numeric()` returns each value's level number (1995 is 1, 2008 is 2, 2021 is 3), not the year.
+
+::: {.warning}
+Check a column's type with `class()` before any arithmetic. Census files store most columns as factors.
+:::
+
+::: {.notes}
+In the Census PUMF, an age group or an income bracket is a factor, so `as.numeric()` gives the bracket's position. The census deck shows the PUMF's columns.
+:::
+
+## A rate can fall because its base grew
+
+```{r}
+#| label: denominator
+downtown <- tribble(
+  ~period,   ~incidents, ~residents,
+  "2003–05", 11100,      37200,
+  "2023–25", 10100,      74100
+)
+downtown |> mutate(rate_per_1000 = 1000 * incidents / residents)
+```
+
+- Property crimes fell 9%; residents doubled; the rate fell 54%.
+- Most of the fall in Downtown's rate comes from the denominator.
+
+::: {.notes}
+- These two slides apply to every project, including the ones that make no causal claim. The agent's code runs, the arithmetic is right, and the number still misleads.
+- Rounded annual averages from an analysis of Vancouver Police Department open data and census populations. Residents are also the wrong base for Downtown, where workers and visitors far outnumber residents. Always report the count alongside the rate.
+:::
+
+## Small counts swing rates
+
+- Shaughnessy's location quotient for automotive storefronts is 4.6: almost five times the city share.
+- It rests on three businesses out of 37.
+- One closure would cut it by a third.
+
+::: {.key-point}
+Report the count beside every rate, share, or ratio. Treat results from a handful of cases as anecdotes.
+:::
+
+::: {.notes}
+A location quotient is an area's share of a category divided by the city's share of the same category.
 :::

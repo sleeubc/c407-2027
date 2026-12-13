@@ -41,7 +41,7 @@ knitr::opts_chunk$set(comment = NA, fig.width = 9, fig.height = 3.6)
 
 - DataCamp showed what each join keeps and how a pivot reshapes a table.
 - The traps come afterwards: rows that doubled, rows that vanished, and gaps where a value should be. None gives an error.
-- Today: six traps across tables, each with a small example you can type and run, then one real case.
+- Try five traps across tables, then work through a repeat sale. The [second pivot example](#optional) is optional.
 
 ::: {.key-point}
 Count the rows before and after every join and every pivot, and explain any change.
@@ -116,53 +116,6 @@ No warning, but eight rows with gaps: `n_sales` also decides the rows. Keep only
 - Two values for the same cell, such as two rows for strata in 2025, are a different problem. R warns, and the cells become lists (`<list>`). Find them with `count(sale_year, act_use_cat) |> filter(n > 1)`.
 :::
 
-## Trap 2: a pivot turns column names into text
-
-::: {.small}
-```{r}
-#| label: renters-w
-renters_w <- tibble(city = c("Vancouver", "Surrey"),
-                    `2001` = c(56, 26), `2006` = c(52, 25), `2016` = c(53, 28), `2021` = c(55, 31))
-```
-:::
-
-:::: {.columns .small}
-::: {.column width="52%"}
-```{r}
-#| label: renters
-#| fig-show: hide
-renters <- renters_w |>
-  pivot_longer(cols = -city, names_to = "year",
-               values_to = "renter_pct")
-ggplot(renters, aes(year, renter_pct,
-                    colour = city)) +
-  geom_point()
-```
-:::
-
-::: {.column width="46%"}
-```{r}
-#| label: renters-plot
-#| echo: false
-#| fig-width: 4.4
-#| fig-height: 2.8
-ggplot(renters, aes(year, renter_pct, colour = city)) +
-  geom_point()
-```
-:::
-::::
-
-What is wrong with this chart?
-
-::: {.fragment}
-The years are evenly spaced, so 2006 sits as close to 2016 as to 2001. `names_to` makes `year` text, and ggplot spaces text as categories. Add `mutate(year = as.numeric(year))` after the pivot.
-:::
-
-::: {.notes}
-- The renter shares are made up. 2011 is missing on purpose: the 2011 long-form census was the voluntary National Household Survey, which analysts often leave out.
-- With `geom_line()` instead of `geom_point()`, the chart is empty, with the message "Each group consists of only one observation": text on the x-axis makes each year its own group.
-:::
-
 # Joins
 
 ## Two tables that share a column
@@ -197,7 +150,7 @@ area_info
 
 A **join** adds the columns of one table to another, matching rows by a **key**: here `neigh`. `skytrain` says whether the local area has a SkyTrain station.
 
-## Trap 3: a left join leaves NA; an inner join drops rows
+## Trap 2: a left join leaves NA; an inner join drops rows
 
 :::: {.columns .small}
 ::: {.column width="49%"}
@@ -223,7 +176,7 @@ Dunbar-Southlands is not in `area_info`. The left join keeps sale 4 with `NA`; t
 After the inner join, an average price covers three sales, not four. After the left join, `mean(skytrain)` is `NA`.
 :::
 
-## Trap 4: a duplicate key adds rows
+## Trap 3: a duplicate key adds rows
 
 :::: {.columns .small}
 ::: {.column width="56%"}
@@ -256,7 +209,26 @@ stations |>
 
 Oakridge has two stations, so its sale matched twice. Any average or count over the joined rows now counts it twice. `join_by()` names both key columns, the left table's first. DataCamp writes the same key as `by = c("neigh" = "geo_local_area")`.
 
-## Trap 5: R checks the keys only if you ask
+## Who matches whom in household 2643?
+
+The [Census example](04_census.html#/partner-keys) has two couples in one household. We kept only the four partners and gave them letters.
+
+| Person | Household ID (`HH_ID`) | Census family ID (`CF_ID`) |
+|---|---|---|
+| A and B | 2643 | 264311 |
+| C and D | 2643 | 264312 |
+
+In pairs, match A to everyone else with the same household ID. Exclude A. Which matches are wrong? What key would fix the problem?
+
+::: {.fragment .key-point}
+A matches B, C and D. Only B is A’s partner. After filtering to partners, join on `CF_ID` and exclude self-matches.
+:::
+
+::: notes
+Allow five minutes. Ask how many matches each person should have. Ask why the filter matters when a couple has children in the same census family.
+:::
+
+## Trap 4: R checks the keys only if you ask
 
 ```{r}
 #| label: relationship
@@ -294,7 +266,7 @@ sales |>
 Two rows, both sale 2. Kitsilano and Dunbar-Southlands have no station, so the inner join drops three sales. Oakridge has two stations, so sale 2 appears twice.
 :::
 
-## Trap 6: unmatched rows stay hidden until you look
+## Trap 5: unmatched rows stay hidden until you look
 
 ```{r}
 #| label: anti
@@ -489,4 +461,53 @@ All sales: strata prices rose `r pct(all_g[["Strata Res"]])`%, single-family `r 
 
 ::: {.key-point}
 Ask your agent to report the row count before and after each join. Then read it.
+:::
+
+# Optional pivot practice {#optional}
+
+## A pivot turns column names into text
+
+::: {.small}
+```{r}
+#| label: renters-w
+renters_w <- tibble(city = c("Vancouver", "Surrey"),
+                    `2001` = c(56, 26), `2006` = c(52, 25), `2016` = c(53, 28), `2021` = c(55, 31))
+```
+:::
+
+:::: {.columns .small}
+::: {.column width="52%"}
+```{r}
+#| label: renters
+#| fig-show: hide
+renters <- renters_w |>
+  pivot_longer(cols = -city, names_to = "year",
+               values_to = "renter_pct")
+ggplot(renters, aes(year, renter_pct,
+                    colour = city)) +
+  geom_point()
+```
+:::
+
+::: {.column width="46%"}
+```{r}
+#| label: renters-plot
+#| echo: false
+#| fig-width: 4.4
+#| fig-height: 2.8
+ggplot(renters, aes(year, renter_pct, colour = city)) +
+  geom_point()
+```
+:::
+::::
+
+What is wrong with this chart?
+
+::: {.fragment}
+The years are evenly spaced, so 2006 sits as close to 2016 as to 2001. `names_to` makes `year` text, and ggplot spaces text as categories. Add `mutate(year = as.numeric(year))` after the pivot.
+:::
+
+::: {.notes}
+- The renter shares are made up. 2011 is missing on purpose: the 2011 long-form census was the voluntary National Household Survey, which analysts often leave out.
+- With `geom_line()` instead of `geom_point()`, the chart is empty, with the message "Each group consists of only one observation": text on the x-axis makes each year its own group.
 :::

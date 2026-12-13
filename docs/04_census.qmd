@@ -546,363 +546,26 @@ transit_by_province |>
 ::: notes
 - Run 2's chunk `tbl-transit-share-province`, verbatim, without its `tbl-cap` option. The prompt asked only to calculate the shares; the agent chose to show them as a table.
 - Ten rows, sorted from the highest share to the lowest, as `arrange(desc(transit_share))` on the previous slide left them.
-- `mutate()` turns the proportion into a percent with one decimal, for display only. `transit_by_province` itself keeps the proportion, which the bar chart on the next slide uses.
+- `mutate()` turns the proportion into a percent with one decimal, for display only. `transit_by_province` itself keeps the proportion, which the optional bar chart uses.
 - `knitr::kable()` prints a data frame as a formatted table: `col.names` renames the columns, `big.mark` adds the commas, and `align` right-aligns the three number columns.
 - Run 1 printed the same ten rows with `kable()` too.
 :::
 
-## Follow-up: a bar chart
-
-In the same chat, we asked:
-
-::: small
-```text
-Make a bar chart of the transit share by province.
-```
-:::
-
-::: small
-```{r}
-#| label: agent-transit-chart
-#| echo: true
-#| eval: false
-#| code-line-numbers: "|1|3|4"
-transit_by_province |>
-  # Order bars from highest to lowest share
-  ggplot(aes(x = transit_share, y = fct_reorder(province, transit_share))) +
-  geom_col(fill = "#257de0", width = 0.7) +
-  scale_x_continuous(
-    labels = scales::label_percent(),
-    expand = expansion(mult = c(0, 0.05))
-  ) +
-  labs(x = "Share of commuters using public transit", y = NULL) +
-  theme_minimal() +
-  theme(
-    panel.grid.major.y = element_blank(),
-    panel.grid.minor = element_blank()
-  )
-```
-:::
-
-::: notes
-- Tested on 2026-12-09 by resuming the same two sessions (Claude Code 2.1.337, Sonnet 5.5, high effort, the same approvals). The prompt is exactly as shown. The code is run 2's chunk `fig-transit-share-province`, verbatim, without its `fig-cap`, `fig-width` and `fig-height` options.
-- Line 1: the chart starts from the table the agent had already made. "The transit share" needed no explanation in the same chat. Line 3 puts the share on the x-axis and orders the provinces by it. Line 4, `geom_col()`, is "bar chart".
-- Unasked: horizontal bars, percent labels on the axis, one colour, and no horizontal grid lines. The agent explained two of them: "the bars start at 0%, so their lengths can be compared directly" and "all bars use one colour because colour carries no information here."
-- Neither run asked a question. Run 1 wrote almost the same chart, with the same colour, axis and theme. Its table still had the abbreviations, so it removed them inside the chart code.
-- Deck 15 covers ggplot2.
-:::
-
----
-
-```{r}
-#| label: agent-transit-chart-render
-#| ref.label: agent-transit-chart
-#| fig-width: 7
-#| fig-height: 4
-#| out-width: "88%"
-```
-
-::: notes
-- The chart from the code on the previous slide, rendered in this deck.
-- The agent's reading: the provinces fall into tiers. British Columbia, Quebec and Ontario are close together at about 9%. Manitoba and Alberta follow at about 5.7%, and the rest are at about 4% or below.
-- Provinces are large. The next prompt asks for the same counts for much smaller places.
-:::
-
-## Follow-up: census tracts in Vancouver CMA
-
-Still in the same chat:
-
-::: small
-```text
-Download the same characteristics for census tracts in Vancouver CMA.
-```
-:::
-
-::: small
-```{r}
-#| label: agent-tract-data
-#| echo: true
-#| output: false
-#| code-line-numbers: "|5-6|7-10"
-# Same two variables as the provincial table, for the 2021 census tracts in the
-# Vancouver CMA (CMA code 59933)
-commute_vancouver_ct <- get_census(
-  dataset = "CA21",
-  regions = list(CMA = "59933"),
-  level = "CT",
-  vectors = c(
-    commuters = "v_CA21_7632",
-    transit_commuters = "v_CA21_7644"
-  )
-)
-```
-:::
-
-Two arguments change (lines 5–6): the region is now Vancouver CMA, and the level is census tracts. "The same characteristics" are the same two codes (lines 7–10).
-
-::: notes
-- Tested on 2026-12-09 in the same two sessions, after the bar chart. The prompt is exactly as shown. The code is run 2's chunk `import-commute-vancouver-ct`, verbatim, as it stood after this prompt.
-- The agent found the CMA's code, 59933, itself. `cancensus` lists the codes in `list_census_regions("CA21")`.
-- Neither run asked a question, and both downloaded the same 535 tracts. Run 2 did only the download and said so: "there are no shares, chart or map for the tracts yet." Run 1 added `geo_format = "sf"` unasked, to have the boundaries ready for a map, and kept five columns under new names.
-- Both runs added the tract counts up and compared them with the CMA's own totals: 978,505 commuters against 978,560, a gap they put down to rounding and to withheld tracts.
-:::
-
-## Check the data it downloaded
-
-Run the agent's code, then open the table with `View(commute_vancouver_ct)`:
-
-1. How many rows are there, and what is one row?
-2. Which column identifies a tract? Does any column tell you where the tract is?
-3. Sort by `commuters`. What do the smallest tracts look like?
-4. Tract `9330050.03` has one of the highest transit shares. Where in the region is it?
-
-::: notes
-- Give students a few minutes. The next slide is the answer.
-- In `View()`, click a column header to sort.
-- Question 4 cannot be answered from the table. That is the point of the next prompt.
-:::
-
-## The tracts it downloaded
-
-::: smaller
-```{r}
-#| label: agent-tract-download
-#| echo: true
-#| classes: data-preview
-#| render: !expr preview_print
-head(commute_vancouver_ct, 8)
-```
-:::
-
-::: fragment
-The first 8 of `r nrow(commute_vancouver_ct)` rows, one per census tract. `GeoUID` identifies a tract, but it is only a number, and `Region Name` repeats it. `r sum(is.na(commute_vancouver_ct$commuters))` tracts have no counts. To see where a tract is, we need a map.
-:::
-
-::: notes
-- The first columns are the same as in the province download. `CSD_UID` is the code of the tract's municipality and `CMA_UID` is 59933 in every row, but neither says where inside the municipality the tract is.
-- Tract `9330050.03` is in Mount Pleasant, around Main Street and Broadway. Nothing in its row says so.
-- Sorted by `commuters`, the table starts with tracts of 15 to 75 commuters, and the tracts without counts are `NA`. Run 2 reported both: "6 tracts have no commuting counts" and "8 more tracts have fewer than 100 commuters (15 to 75). Their shares would be very noisy, and 7 of them have zero transit commuters."
-:::
-
-## Follow-up: map the tracts
-
-::: small
-```text
-Show the transit share of these tracts on a map. Use a UTM projection.
-```
-:::
-
-This time the agent stopped. "Before I draw the map, two choices affect what it shows":
-
-::: small
-1. **Tracts with very few commuters.** Eight tracts have 15 to 75 commuters, and seven of them show a 0% share. Show every tract that has data, or grey out tracts with fewer than 100 commuters?
-2. **Colour classes.** Quintiles, fixed round breaks, or a continuous colour scale?
-:::
-
-::: fragment
-We replied:
-
-::: small
-```text
-Show every tract that has data, and grey out only the six missing ones. Use
-fixed round breaks.
-```
-:::
-:::
-
-::: notes
-- Tested on 2026-12-09 in the same two sessions, after the tract download. The prompt and the reply are exactly as shown, and both runs got the same reply. The quotation is from run 2; the two numbered questions are a summary of its options.
-- Both runs stopped with the same two questions. The student `AGENTS.md` tells the agent to stop when a choice could change the results. Both recommended greying out tracts with fewer than 100 commuters. Run 2 recommended quintiles and run 1 fixed breaks.
-- Our reply keeps every published number on the map. A grey tract then means one thing only: Statistics Canada published no count. The cost is that seven tiny tracts are drawn at 0% from very few people, and the agent said so under its map.
-- Fixed round breaks keep the legend readable, and a colour means the same share on any map that uses them. Deck 16 covers classification.
-- Both runs chose UTM zone 10N (EPSG:26910) themselves and said so before drawing.
-:::
-
-## The agent's code: add the boundaries
-
-::: small
-```{r}
-#| label: agent-tract-boundaries
-#| echo: true
-#| output: false
-#| code-line-numbers: "|11-12"
-# Same two variables as the provincial table, for the 2021 census tracts in the
-# Vancouver CMA (CMA code 59933)
-commute_vancouver_ct <- get_census(
-  dataset = "CA21",
-  regions = list(CMA = "59933"),
-  level = "CT",
-  vectors = c(
-    commuters = "v_CA21_7632",
-    transit_commuters = "v_CA21_7644"
-  ),
-  # Download tract boundaries too, as an sf object, for mapping
-  geo_format = "sf"
-)
-```
-:::
-
-The agent went back to its download and added one argument. `geo_format = "sf"` returns the same `r nrow(commute_vancouver_ct)` rows with one more column, `geometry`: the boundary of each tract.
-
-::: notes
-- Run 2's chunk `import-commute-vancouver-ct` after the map prompt, verbatim. The agent edited its earlier chunk instead of downloading twice, and listed the edit in its reply under "Changes to existing chunks". It also added `library(sf)` and `library(tmap)` to its setup chunk.
-- An `sf` object is a table with a geometry column. Deck 15 covers spatial data.
-- Run 1 already had the boundaries from the previous prompt.
-:::
-
-## The agent's code: project, then divide
-
-::: small
-```{r}
-#| label: agent-tract-share
-#| echo: true
-#| output: false
-#| code-line-numbers: "|1-2|5-6|9|12-14"
-library(sf)
-library(tmap)
-
-transit_vancouver_ct <- commute_vancouver_ct |>
-  # UTM zone 10N (NAD83), the standard UTM zone for Vancouver
-  st_transform(crs = 26910) |>
-  # Every tract is kept, including those with very few commuters. The 6 tracts
-  # with suppressed counts get an NA share and are shown as "No data".
-  mutate(transit_share = transit_commuters / commuters) |>
-  select(GeoUID, CSD_UID, commuters, transit_commuters, transit_share)
-
-# Fixed map classes: 0-5%, 5-10%, 10-20%, 20-30%, and 30% or more.
-# The top break (50%) is above the highest tract share.
-share_breaks <- c(0, 0.05, 0.10, 0.20, 0.30, 0.50)
-```
-:::
-
-::: notes
-- Lines 1–2 are the two lines the agent added to its setup chunk. The rest is run 2's chunk `transit-share-vancouver-ct`, verbatim.
-- Lines 5–6 are "use a UTM projection". `st_transform()` from `sf` redraws the boundaries in UTM zone 10N, whose central line, 123°W, runs through Vancouver, so north points straight up. In BC Albers, the province-wide projection, the region is drawn slightly tilted.
-- Line 9 is the same share as for the provinces. A tract without counts gets `NA`, not 0.
-- Lines 12–14 are "fixed round breaks" from our reply. The agent chose the five classes.
-- Run 1 used the same projection and breaks at 5, 10, 15, 20 and 30%.
-:::
-
-## The agent's code: the map
-
-::: small
-```{r}
-#| label: agent-tract-map
-#| echo: true
-#| eval: false
-#| code-line-numbers: "|1-3|4-5|7-9|11-12"
-tm_shape(transit_vancouver_ct) +
-  tm_polygons(
-    fill = "transit_share",
-    fill.scale = tm_scale_intervals(
-      breaks = share_breaks,
-      labels = c("0–5%", "5–10%", "10–20%", "20–30%", "30% or more"),
-      values = "brewer.blues",
-      value.na = "grey80",
-      label.na = "No data"
-    ),
-    fill.legend = tm_legend(title = "Transit share\nof commuters"),
-    col = "white",
-    lwd = 0.2
-  ) +
-  tm_layout(frame = FALSE)
-```
-:::
-
-::: notes
-- Run 2's chunk `fig-map-transit-share-vancouver-ct`, verbatim, without its `fig-cap`, `fig-width` and `fig-height` options.
-- Lines 1–3 fill each tract by its share. Lines 4–5 sort the shares into the classes set on the previous slide.
-- Lines 7–9: a darker blue is a higher share, and the six tracts without counts are grey, labelled "No data". This is "grey out only the six missing ones" from our reply.
-- Lines 11–12 draw thin white tract outlines.
-- Deck 16 covers `tmap`.
-:::
-
----
+## {#tract-map .nostretch}
 
 ```{r}
 #| label: agent-tract-map-render
-#| ref.label: agent-tract-map
+#| ref.label: [agent-tract-boundaries, agent-tract-share, agent-tract-map]
 #| fig-width: 8.5
 #| fig-height: 5.6
 #| out-width: "100%"
 ```
 
 ::: notes
-- The map from the code on the previous slide, rendered in this deck.
+- Use the same numerator and denominator for each Vancouver CMA tract. The optional walkthrough below has the code. We build a tract map in deck 16.
 - The darkest tracts run from downtown Vancouver along the SkyTrain lines to Burnaby, New Westminster and north Surrey. Run 2 counted the tracts at 20% or more: 137, of which 77 are in the City of Vancouver, 20 in Burnaby, 11 in New Westminster and 18 in Surrey. It added: "These places line up with SkyTrain, but the map doesn't test whether SkyTrain is the reason."
 - The agent's own caution: "the large rural tracts on the edge take up most of the map but have few commuters. Low shares therefore look more common than they are among people."
-- Before the next slide, point to the grey "No data" tracts and ask: why would a tract have no data?
-:::
-
-## Check: which tracts are missing?
-
-```{r}
-#| label: missing-tracts
-#| include: false
-# The agent did not download municipal boundaries, so we do.
-vancouver_municipalities <- cancensus::get_census(
-  "CA21", regions = list(CMA = "59933"), level = "CSD", geo_format = "sf", quiet = TRUE
-) |>
-  st_transform(26910)
-vancouver_tracts <- st_transform(commute_vancouver_ct, 26910)
-missing_tracts <- vancouver_tracts |>
-  filter(is.na(commuters)) |>
-  st_point_on_surface() |>
-  st_join(select(vancouver_municipalities, place = name), join = st_within) |>
-  st_drop_geometry()
-stopifnot(nrow(missing_tracts) == 6)
-smallest_with_data <- vancouver_tracts |>
-  st_drop_geometry() |>
-  filter(!is.na(commuters)) |>
-  slice_min(Population, n = 1, with_ties = FALSE)
-```
-
-The agent wrote: "6 tracts have no commuting counts. Five have populations of 0 to 26." It did not say where they are. We joined them to the municipal boundaries:
-
-::: smaller
-```{r}
-#| label: missing-tract-table
-missing_tracts |>
-  transmute(Tract = GeoUID, `Municipality or reserve` = place,
-            Residents = if_else(is.na(Population), "Not published", as.character(Population))) |>
-  preview_table()
-```
-:::
-
-::: fragment
-All six are almost empty: `r sum(missing_tracts$Population <= 26, na.rm = TRUE)` have 26 residents or fewer, and one has no published population. Statistics Canada withholds most Census Profile data for areas this small, to protect confidentiality.
-:::
-
-::: notes
-- Five of the six tracts are First Nations reserves (IRI in the census subdivision name). The sixth is in the City of Coquitlam.
-- The smallest tract with data has `r count_label(smallest_with_data$Population)` residents.
-- The quotation is from run 2's reply to the download prompt. Of the sixth tract it wrote: "also missing its population, possibly because it wasn't fully enumerated; I haven't confirmed that." Run 1 wrote: "Each has 26 or fewer residents, or no population reported." Neither run said where the tracts are.
-- Both runs kept the tracts as `NA` rather than 0. A 0 would draw them as the lowest class and claim that no one there takes transit.
-- Ask students how they would check a claim like this: here, by joining the missing tracts to municipal boundaries, which we downloaded with `level = "CSD"`.
-:::
-
-## Practice - Browse the Census Profile
-
-1. Open the Census Profile for **Canada**. Find three characteristics for your project question. Copy each label exactly, and note the **Total** row above it: who is counted, and 100% data or 25% sample?
-2. **Add a geography**: your census tract. Which values are rounded, and which are blank?
-3. Ask AI to map one of your characteristics by census tract in Vancouver CMA. Run `label_vectors()` on the data it downloaded, and compare each label with the one you copied.
-
-```{r}
-#| label: transit-practice
-#| include: false
-tract_at_home <- cancensus::get_census(
-  "CA21", regions = list(CMA = "59933"), level = "CT",
-  vectors = c(employed = "v_CA21_7602", at_home = "v_CA21_7605", commuters = "v_CA21_7632"),
-  labels = "short", quiet = TRUE
-) |>
-  mutate(share = at_home / employed, wrong_share = at_home / commuters)
-```
-
-::: notes
-- Question 1: point students to the themes first. A housing project usually needs Housing, Type of dwelling, Families and households, and Income. If the Total row says 25% sample data, the characteristic comes from the long form.
-- Question 2: the comparison of Canada and one tract shows the same rows with smaller, rounded numbers. A blank cell is withheld, not zero.
-- Question 3: the agent's label must match the copied label, and its denominator must be the Total row above it. Example: worked at home is `v_CA21_7605`; its total is `v_CA21_7602`, the top of the place-of-work table, not the commuting total. Across Vancouver CMA tracts the share ranges from `r share_label(min(tract_at_home$share, na.rm = TRUE))` to `r share_label(max(tract_at_home$share, na.rm = TRUE))` (median `r share_label(median(tract_at_home$share, na.rm = TRUE))`). Dividing by the commuting total gives shares above 100% in `r sum(tract_at_home$wrong_share > 1, na.rm = TRUE)` tracts, because people who worked at home are not in that table.
-- Extension: repeat the province shares for 2016. The codes differ (`v_CA16_5792`, `v_CA16_5801`). Ontario led in 2016 at `r share_label(share_2016("Ontario"))`; in 2021 British Columbia leads.
+- Ask why a grey tract might have no data. Small counts may be suppressed. The appendix locates these tracts.
 :::
 
 # Individual PUMF {style="box-sizing: border-box;"}
@@ -926,7 +589,7 @@ empty_nesters <- ind |>
 ```
 
 ::: notes
-The Census Profile reports age, family status, tenure, dwelling type and bedrooms as separate counts for each place. The individual PUMF records all five on each person's row. Keep only primary household maintainers (`PRIHM`). Each household has exactly one, so summing `WEIGHT` counts households and does not count both partners. About `r count_label(round(sum(empty_nesters$WEIGHT)))` households fit the description (`r count_label(nrow(empty_nesters))` sampled). `CFSTAT` shows only whether children live at home now, so it also includes couples who never had children. The age filter applies to the primary maintainer, not the partner. After the column lookup, a follow-up asks what their houses are worth. Students return to these couples in the practice slide at the end of this section.
+The Census Profile reports age, family status, tenure, dwelling type and bedrooms as separate counts for each place. The individual PUMF records all five on each person's row. Keep only primary household maintainers (`PRIHM`). Each household has exactly one, so summing `WEIGHT` counts households and does not count both partners. About `r count_label(round(sum(empty_nesters$WEIGHT)))` households fit the description (`r count_label(nrow(empty_nesters))` sampled). `CFSTAT` shows only whether children live at home now, so it also includes couples who never had children. The age filter applies to the primary maintainer, not the partner. The optional section on house values returns to these couples for a follow-up and practice.
 :::
 
 ---
@@ -971,7 +634,7 @@ The sum of `WEIGHT` matches the Census Profile count of persons in private house
 
 ## Find the columns in the user guide
 
-**Chapter 1, Record layout** (pages 6–9 of the PDF guide beside the RDS) lists every column in the file by topic. 
+**Chapter 1, Record layout** (pages 6–9 of the PDF guide beside the RDS) lists every column in the file by topic.
 
 Which columns answer the opening question?
 
@@ -1187,6 +850,434 @@ knitr::kable(example_members)
 - `PRIHM` is not perfect either: "aged 55–74" then describes only the maintainer. Ask students which definition a developer would choose and why.
 :::
 
+## Practice - Find three mistakes
+
+Suppose an AI returned this code for the request: *Compare the average total income of owners and renters in the Vancouver CMA, and show the population of each group.* It runs. Find three mistakes.
+
+::: small
+```{r}
+#| label: three-mistakes
+#| echo: true
+#| classes: data-preview
+#| render: !expr preview_print
+pumf_ind |>
+  filter(CMA == "Vancouver") |>
+  group_by(Tenur) |>
+  summarise(avg_income = mean(TotInc), population = n())
+```
+:::
+
+::: notes
+- Adapted from the former census deck (14). The code is written for the exercise, not taken from a tested agent run, so the slide says "suppose".
+- Give students a minute with the output before the answer. Each mistake shows in the table: a third group, averages near $17 million, and populations in the tens of thousands for a metro area of about 2.6 million people.
+:::
+
+## Answer - Find three mistakes
+
+::: small
+```{r}
+#| label: three-mistakes-answer
+#| echo: true
+#| classes: data-preview
+#| render: !expr preview_print
+pumf_ind |>
+  # 1. Drop the "Not available" group
+  filter(CMA == "Vancouver", Tenur != "Not available") |>
+  # 2. Turn missing-value codes into NA
+  mutate(TotInc = if_else(TotInc %in% c(88888888, 99999999), NA, TotInc)) |>
+  group_by(Tenur) |>
+  # 3. Count people with WEIGHT, not records
+  summarise(avg_income = weighted.mean(TotInc, WEIGHT, na.rm = TRUE),
+            population = sum(WEIGHT))
+```
+:::
+
+::: notes
+- Mistake 1: "Not available" is a category in the RDS, not `NA`, so `group_by()` keeps it as a third group.
+- Mistake 2: `88888888` and `99999999` are codes, not incomes. Averaged as dollars, they push the means into the millions. The guide lists them in the `TotInc` entry; the "`WEIGHT`" slide's notes show that some adults carry `99999999` too.
+- Mistake 3: `n()` counts sampled rows. Each row stands for about 37 people, so `sum(WEIGHT)` counts people, and `weighted.mean()` uses the same weights for the average.
+- The corrected averages are for people aged 15 and over with an income reported. Owner here means a person living in an owned home, not the owner of record.
+- Use the guide and the weighting example: look up each column in the guide, find the special codes, and use the weights.
+:::
+
+## Which source would you open first?
+
+| What does your question require? | Where to start |
+|------------------------------------|------------------------------------|
+| A published measure for a place, such as renter share by tract | **Census Profile** or a published cross-tabulation that matches your groups. |
+| A combination of characteristics on one person's record | **Individual PUMF.** Use `WEIGHT`. For household attributes, one primary maintainer can represent each household. |
+| Information about two or more people in the same home | **Hierarchical PUMF.** Link the members, classify the household, then weight it once. |
+
+The Profile provides small-area detail. The PUMFs identify selected CMAs and grouped areas. A project about **Vancouver census tracts** needs a source that identifies tracts.
+
+::: notes
+The two PUMFs also differ in which variables they publish. If only the hierarchical file contains the variable you need, use it even for a question about one record. Start with the most direct source that matches the unit, geography and definition. Ask students to name all three for a project they might like to pursue.
+:::
+
+## Census files in your course folder
+
+| In `c407/data/` | Individual                 | Hierarchical                |
+|-----------------|----------------------------|-----------------------------|
+| 2016            | `2016_census_pumf_ind.rds` | `2016_census_pumf_hier.rds` |
+| 2021            | `2021_census_pumf_ind.rds` | `2021_census_pumf_hier.rds` |
+
+The **PDF guides** beside the PUMFs define each variable and its special codes. For Census Profile counts and maps, ask the AI to download them with `cancensus`, then check the level, region and characteristics in its code.
+
+# Optional practice and reference {#optional style="box-sizing: border-box;"}
+
+## Choose a Census question to practise at home
+
+Choose one task if it fits your project. Nothing is due.
+
+- [Map a Census Profile characteristic](#profile-practice) and check the label and denominator.
+- [Study empty nesters](#empty-nesters-practice) and check how many households the records represent.
+- [Compare partners’ education](#partners-practice) and check how the two records for a couple are linked.
+
+The following examples include the code for the tract map. In [deck 16](16_maps_tmap.html) we will build a map from the same commuting counts.
+
+# Census Profile charts and maps {style="box-sizing: border-box;"}
+
+## Follow-up: a bar chart
+
+In the same chat, we asked:
+
+::: small
+```text
+Make a bar chart of the transit share by province.
+```
+:::
+
+::: small
+```{r}
+#| label: agent-transit-chart
+#| echo: true
+#| eval: false
+#| code-line-numbers: "|1|3|4"
+transit_by_province |>
+  # Order bars from highest to lowest share
+  ggplot(aes(x = transit_share, y = fct_reorder(province, transit_share))) +
+  geom_col(fill = "#257de0", width = 0.7) +
+  scale_x_continuous(
+    labels = scales::label_percent(),
+    expand = expansion(mult = c(0, 0.05))
+  ) +
+  labs(x = "Share of commuters using public transit", y = NULL) +
+  theme_minimal() +
+  theme(
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank()
+  )
+```
+:::
+
+::: notes
+- Tested on 2026-12-09 by resuming the same two sessions (Claude Code 2.1.337, Sonnet 5.5, high effort, the same approvals). The prompt is exactly as shown. The code is run 2's chunk `fig-transit-share-province`, verbatim, without its `fig-cap`, `fig-width` and `fig-height` options.
+- Line 1: the chart starts from the table the agent had already made. "The transit share" needed no explanation in the same chat. Line 3 puts the share on the x-axis and orders the provinces by it. Line 4, `geom_col()`, is "bar chart".
+- Unasked: horizontal bars, percent labels on the axis, one colour, and no horizontal grid lines. The agent explained two of them: "the bars start at 0%, so their lengths can be compared directly" and "all bars use one colour because colour carries no information here."
+- Neither run asked a question. Run 1 wrote almost the same chart, with the same colour, axis and theme. Its table still had the abbreviations, so it removed them inside the chart code.
+- Deck 15 covers ggplot2.
+:::
+
+---
+
+```{r}
+#| label: agent-transit-chart-render
+#| ref.label: agent-transit-chart
+#| fig-width: 7
+#| fig-height: 4
+#| out-width: "88%"
+```
+
+::: notes
+- The chart from the code on the previous slide, rendered in this deck.
+- The agent's reading: the provinces fall into tiers. British Columbia, Quebec and Ontario are close together at about 9%. Manitoba and Alberta follow at about 5.7%, and the rest are at about 4% or below.
+- Provinces are large. The next prompt asks for the same counts for much smaller places.
+:::
+
+## Follow-up: census tracts in Vancouver CMA
+
+Still in the same chat:
+
+::: small
+```text
+Download the same characteristics for census tracts in Vancouver CMA.
+```
+:::
+
+::: small
+```{r}
+#| label: agent-tract-data
+#| echo: true
+#| output: false
+#| code-line-numbers: "|5-6|7-10"
+# Same two variables as the provincial table, for the 2021 census tracts in the
+# Vancouver CMA (CMA code 59933)
+commute_vancouver_ct <- get_census(
+  dataset = "CA21",
+  regions = list(CMA = "59933"),
+  level = "CT",
+  vectors = c(
+    commuters = "v_CA21_7632",
+    transit_commuters = "v_CA21_7644"
+  )
+)
+```
+:::
+
+Two arguments change (lines 5–6): the region is now Vancouver CMA, and the level is census tracts. "The same characteristics" are the same two codes (lines 7–10).
+
+::: notes
+- Tested on 2026-12-09 in the same two sessions, after the bar chart. The prompt is exactly as shown. The code is run 2's chunk `import-commute-vancouver-ct`, verbatim, as it stood after this prompt.
+- The agent found the CMA's code, 59933, itself. `cancensus` lists the codes in `list_census_regions("CA21")`.
+- Neither run asked a question, and both downloaded the same 535 tracts. Run 2 did only the download and said so: "there are no shares, chart or map for the tracts yet." Run 1 added `geo_format = "sf"` unasked, to have the boundaries ready for a map, and kept five columns under new names.
+- Both runs added the tract counts up and compared them with the CMA's own totals: 978,505 commuters against 978,560, a gap they put down to rounding and to withheld tracts.
+:::
+
+## Check the data it downloaded
+
+Run the agent's code, then open the table with `View(commute_vancouver_ct)`:
+
+1. How many rows are there, and what is one row?
+2. Which column identifies a tract? Does any column tell you where the tract is?
+3. Sort by `commuters`. What do the smallest tracts look like?
+4. Tract `9330050.03` has one of the highest transit shares. Where in the region is it?
+
+::: notes
+- Give students a few minutes. The next slide is the answer.
+- In `View()`, click a column header to sort.
+- Question 4 cannot be answered from the table. That is the point of the next prompt.
+:::
+
+## The tracts it downloaded
+
+::: smaller
+```{r}
+#| label: agent-tract-download
+#| echo: true
+#| classes: data-preview
+#| render: !expr preview_print
+head(commute_vancouver_ct, 8)
+```
+:::
+
+::: fragment
+The first 8 of `r nrow(commute_vancouver_ct)` rows, one per census tract. `GeoUID` identifies a tract, but it is only a number, and `Region Name` repeats it. `r sum(is.na(commute_vancouver_ct$commuters))` tracts have no counts. To see where a tract is, we need a map.
+:::
+
+::: notes
+- The first columns are the same as in the province download. `CSD_UID` is the code of the tract's municipality and `CMA_UID` is 59933 in every row, but neither says where inside the municipality the tract is.
+- Tract `9330050.03` is in Mount Pleasant, around Main Street and Broadway. Nothing in its row says so.
+- Sorted by `commuters`, the table starts with tracts of 15 to 75 commuters, and the tracts without counts are `NA`. Run 2 reported both: "6 tracts have no commuting counts" and "8 more tracts have fewer than 100 commuters (15 to 75). Their shares would be very noisy, and 7 of them have zero transit commuters."
+:::
+
+## Follow-up: map the tracts
+
+::: small
+```text
+Show the transit share of these tracts on a map. Use a UTM projection.
+```
+:::
+
+This time the agent stopped. "Before I draw the map, two choices affect what it shows":
+
+::: small
+1. **Tracts with very few commuters.** Eight tracts have 15 to 75 commuters, and seven of them show a 0% share. Show every tract that has data, or grey out tracts with fewer than 100 commuters?
+2. **Colour classes.** Quintiles, fixed round breaks, or a continuous colour scale?
+:::
+
+::: fragment
+We replied:
+
+::: small
+```text
+Show every tract that has data, and grey out only the six missing ones. Use
+fixed round breaks.
+```
+:::
+:::
+
+::: notes
+- Tested on 2026-12-09 in the same two sessions, after the tract download. The prompt and the reply are exactly as shown, and both runs got the same reply. The quotation is from run 2; the two numbered questions are a summary of its options.
+- Both runs stopped with the same two questions. The student `AGENTS.md` tells the agent to stop when a choice could change the results. Both recommended greying out tracts with fewer than 100 commuters. Run 2 recommended quintiles and run 1 fixed breaks.
+- Our reply keeps every published number on the map. A grey tract then means one thing only: Statistics Canada published no count. The cost is that seven tiny tracts are drawn at 0% from very few people, and the agent said so under its map.
+- Fixed round breaks keep the legend readable, and a colour means the same share on any map that uses them. Deck 16 covers classification.
+- Both runs chose UTM zone 10N (EPSG:26910) themselves and said so before drawing.
+:::
+
+## The agent's code: add the boundaries
+
+::: small
+```{r}
+#| label: agent-tract-boundaries
+#| echo: true
+#| output: false
+#| code-line-numbers: "|11-12"
+# Same two variables as the provincial table, for the 2021 census tracts in the
+# Vancouver CMA (CMA code 59933)
+commute_vancouver_ct <- get_census(
+  dataset = "CA21",
+  regions = list(CMA = "59933"),
+  level = "CT",
+  vectors = c(
+    commuters = "v_CA21_7632",
+    transit_commuters = "v_CA21_7644"
+  ),
+  # Download tract boundaries too, as an sf object, for mapping
+  geo_format = "sf"
+)
+```
+:::
+
+The agent went back to its download and added one argument. `geo_format = "sf"` returns the same `r nrow(commute_vancouver_ct)` rows with one more column, `geometry`: the boundary of each tract.
+
+::: notes
+- Run 2's chunk `import-commute-vancouver-ct` after the map prompt, verbatim. The agent edited its earlier chunk instead of downloading twice, and listed the edit in its reply under "Changes to existing chunks". It also added `library(sf)` and `library(tmap)` to its setup chunk.
+- An `sf` object is a table with a geometry column. Deck 07 covers spatial data.
+- Run 1 already had the boundaries from the previous prompt.
+:::
+
+## The agent's code: project, then divide
+
+::: small
+```{r}
+#| label: agent-tract-share
+#| echo: true
+#| output: false
+#| code-line-numbers: "|1-2|5-6|9|12-14"
+library(sf)
+library(tmap)
+
+transit_vancouver_ct <- commute_vancouver_ct |>
+  # UTM zone 10N (NAD83), the standard UTM zone for Vancouver
+  st_transform(crs = 26910) |>
+  # Every tract is kept, including those with very few commuters. The 6 tracts
+  # with suppressed counts get an NA share and are shown as "No data".
+  mutate(transit_share = transit_commuters / commuters) |>
+  select(GeoUID, CSD_UID, commuters, transit_commuters, transit_share)
+
+# Fixed map classes: 0-5%, 5-10%, 10-20%, 20-30%, and 30% or more.
+# The top break (50%) is above the highest tract share.
+share_breaks <- c(0, 0.05, 0.10, 0.20, 0.30, 0.50)
+```
+:::
+
+::: notes
+- Lines 1–2 are the two lines the agent added to its setup chunk. The rest is run 2's chunk `transit-share-vancouver-ct`, verbatim.
+- Lines 5–6 are "use a UTM projection". `st_transform()` from `sf` redraws the boundaries in UTM zone 10N, whose central line, 123°W, runs through Vancouver, so north points straight up. In BC Albers, the province-wide projection, the region is drawn slightly tilted.
+- Line 9 is the same share as for the provinces. A tract without counts gets `NA`, not 0.
+- Lines 12–14 are "fixed round breaks" from our reply. The agent chose the five classes.
+- Run 1 used the same projection and breaks at 5, 10, 15, 20 and 30%.
+:::
+
+## The agent's code: the map
+
+::: small
+```{r}
+#| label: agent-tract-map
+#| echo: true
+#| eval: false
+#| code-line-numbers: "|1-3|4-5|7-9|11-12"
+tm_shape(transit_vancouver_ct) +
+  tm_polygons(
+    fill = "transit_share",
+    fill.scale = tm_scale_intervals(
+      breaks = share_breaks,
+      labels = c("0–5%", "5–10%", "10–20%", "20–30%", "30% or more"),
+      values = "brewer.blues",
+      value.na = "grey80",
+      label.na = "No data"
+    ),
+    fill.legend = tm_legend(title = "Transit share\nof commuters"),
+    col = "white",
+    lwd = 0.2
+  ) +
+  tm_layout(frame = FALSE)
+```
+:::
+
+::: notes
+- Run 2's chunk `fig-map-transit-share-vancouver-ct`, verbatim, without its `fig-cap`, `fig-width` and `fig-height` options.
+- Lines 1–3 fill each tract by its share. Lines 4–5 sort the shares into the classes set on the previous slide.
+- Lines 7–9: a darker blue is a higher share, and the six tracts without counts are grey, labelled "No data". This is "grey out only the six missing ones" from our reply.
+- Lines 11–12 draw thin white tract outlines.
+- Deck 16 covers `tmap`.
+:::
+
+## Check: which tracts are missing?
+
+[Return to the transit map](#tract-map) to find the grey tracts.
+
+```{r}
+#| label: missing-tracts
+#| include: false
+# The agent did not download municipal boundaries, so we do.
+vancouver_municipalities <- cancensus::get_census(
+  "CA21", regions = list(CMA = "59933"), level = "CSD", geo_format = "sf", quiet = TRUE
+) |>
+  st_transform(26910)
+vancouver_tracts <- st_transform(commute_vancouver_ct, 26910)
+missing_tracts <- vancouver_tracts |>
+  filter(is.na(commuters)) |>
+  st_point_on_surface() |>
+  st_join(select(vancouver_municipalities, place = name), join = st_within) |>
+  st_drop_geometry()
+stopifnot(nrow(missing_tracts) == 6)
+smallest_with_data <- vancouver_tracts |>
+  st_drop_geometry() |>
+  filter(!is.na(commuters)) |>
+  slice_min(Population, n = 1, with_ties = FALSE)
+```
+
+The agent wrote: "6 tracts have no commuting counts. Five have populations of 0 to 26." It did not say where they are. We joined them to the municipal boundaries:
+
+::: smaller
+```{r}
+#| label: missing-tract-table
+missing_tracts |>
+  transmute(Tract = GeoUID, `Municipality or reserve` = place,
+            Residents = if_else(is.na(Population), "Not published", as.character(Population))) |>
+  preview_table()
+```
+:::
+
+::: fragment
+All six are almost empty: `r sum(missing_tracts$Population <= 26, na.rm = TRUE)` have 26 residents or fewer, and one has no published population. Statistics Canada withholds most Census Profile data for areas this small, to protect confidentiality.
+:::
+
+::: notes
+- Five of the six tracts are First Nations reserves (IRI in the census subdivision name). The sixth is in the City of Coquitlam.
+- The smallest tract with data has `r count_label(smallest_with_data$Population)` residents.
+- The quotation is from run 2's reply to the download prompt. Of the sixth tract it wrote: "also missing its population, possibly because it wasn't fully enumerated; I haven't confirmed that." Run 1 wrote: "Each has 26 or fewer residents, or no population reported." Neither run said where the tracts are.
+- Both runs kept the tracts as `NA` rather than 0. A 0 would draw them as the lowest class and claim that no one there takes transit.
+- Ask students how they would check a claim like this: here, by joining the missing tracts to municipal boundaries, which we downloaded with `level = "CSD"`.
+:::
+
+## Home practice with the Census Profile {#profile-practice}
+
+1. Open the Census Profile for **Canada**. Find three characteristics for your project question. Copy each label exactly, and note the **Total** row above it: who is counted, and 100% data or 25% sample?
+2. **Add a geography**: your census tract. Which values are rounded, and which are blank?
+3. Ask AI to map one of your characteristics by census tract in Vancouver CMA. Run `label_vectors()` on the data it downloaded, and compare each label with the one you copied.
+
+```{r}
+#| label: transit-practice
+#| include: false
+tract_at_home <- cancensus::get_census(
+  "CA21", regions = list(CMA = "59933"), level = "CT",
+  vectors = c(employed = "v_CA21_7602", at_home = "v_CA21_7605", commuters = "v_CA21_7632"),
+  labels = "short", quiet = TRUE
+) |>
+  mutate(share = at_home / employed, wrong_share = at_home / commuters)
+```
+
+::: notes
+- Question 1: point students to the themes first. A housing project usually needs Housing, Type of dwelling, Families and households, and Income. If the Total row says 25% sample data, the characteristic comes from the long form.
+- Question 2: the comparison of Canada and one tract shows the same rows with smaller, rounded numbers. A blank cell is withheld, not zero.
+- Question 3: the agent's label must match the copied label, and its denominator must be the Total row above it. Example: worked at home is `v_CA21_7605`; its total is `v_CA21_7602`, the top of the place-of-work table, not the commuting total. Across Vancouver CMA tracts the share ranges from `r share_label(min(tract_at_home$share, na.rm = TRUE))` to `r share_label(max(tract_at_home$share, na.rm = TRUE))` (median `r share_label(median(tract_at_home$share, na.rm = TRUE))`). Dividing by the commuting total gives shares above 100% in `r sum(tract_at_home$wrong_share > 1, na.rm = TRUE)` tracts, because people who worked at home are not in that table.
+- Extension: repeat the province shares for 2016. The codes differ (`v_CA16_5792`, `v_CA16_5801`). Ontario led in 2016 at `r share_label(share_2016("Ontario"))`; in 2021 British Columbia leads.
+:::
+
+# House values and empty nesters {style="box-sizing: border-box;"}
+
 ## Follow-up: house value
 
 In the same chat, we asked:
@@ -1274,57 +1365,7 @@ millions <- scales::label_dollar(scale = 1e-6, accuracy = 0.1, suffix = " millio
 - The median stays put as long as fewer than half the houses sit at the cap. The weighted and unweighted medians match because every Vancouver CMA row has the same `WEIGHT`: weights vary only by province. `median(Value)` would give the same answer here, but the weighted version keeps the habit from the `WEIGHT` slide.
 :::
 
-## Practice - Find three mistakes
-
-Suppose an AI returned this code for the request: *Compare the average total income of owners and renters in the Vancouver CMA, and show the population of each group.* It runs. Find three mistakes.
-
-::: small
-```{r}
-#| label: three-mistakes
-#| echo: true
-#| classes: data-preview
-#| render: !expr preview_print
-pumf_ind |>
-  filter(CMA == "Vancouver") |>
-  group_by(Tenur) |>
-  summarise(avg_income = mean(TotInc), population = n())
-```
-:::
-
-::: notes
-- Adapted from the former census deck (14). The code is written for the exercise, not taken from a tested agent run, so the slide says "suppose".
-- Give students a minute with the output before the answer. Each mistake shows in the table: a third group, averages near $17 million, and populations in the tens of thousands for a metro area of about 2.6 million people.
-:::
-
-## Answer - Find three mistakes
-
-::: small
-```{r}
-#| label: three-mistakes-answer
-#| echo: true
-#| classes: data-preview
-#| render: !expr preview_print
-pumf_ind |>
-  # 1. Drop the "Not available" group
-  filter(CMA == "Vancouver", Tenur != "Not available") |>
-  # 2. Turn missing-value codes into NA
-  mutate(TotInc = if_else(TotInc %in% c(88888888, 99999999), NA, TotInc)) |>
-  group_by(Tenur) |>
-  # 3. Count people with WEIGHT, not records
-  summarise(avg_income = weighted.mean(TotInc, WEIGHT, na.rm = TRUE),
-            population = sum(WEIGHT))
-```
-:::
-
-::: notes
-- Mistake 1: "Not available" is a category in the RDS, not `NA`, so `group_by()` keeps it as a third group.
-- Mistake 2: `88888888` and `99999999` are codes, not incomes. Averaged as dollars, they push the means into the millions. The guide lists them in the `TotInc` entry; the "`WEIGHT`" slide's notes show that some adults carry `99999999` too.
-- Mistake 3: `n()` counts sampled rows. Each row stands for about 37 people, so `sum(WEIGHT)` counts people, and `weighted.mean()` uses the same weights for the average.
-- The corrected averages are for people aged 15 and over with an income reported. Owner here means a person living in an owned home, not the owner of record.
-- Every check comes from the deck's earlier slides: look up each column in the guide, find the special codes, and use the weights.
-:::
-
-## Practice - Empty nesters
+## Home practice on empty nesters {#empty-nesters-practice}
 
 Return to the developer's question from the start of this section. Use the 2021 individual PUMF for Vancouver CMA and count **households**, not people.
 
@@ -1634,7 +1675,7 @@ Lines 3–4 are "both partners are aged 25–54" from the prompt: the person's a
 - Run 2 reported the rows left after each step: 12,221 partners in Vancouver, 12,200 after pairing, 5,920 with both aged 25–54, and 5,348 after the missing values.
 :::
 
-## Link partners with `CF_ID`, not `HH_ID`
+## Link partners with `CF_ID`, not `HH_ID` {#partner-keys}
 
 ```{r}
 #| label: two-couple-home
@@ -1805,7 +1846,7 @@ The agent wrote: "Among people with high school or less, 25% of men+ have a part
 - For housing: graduate couples put two graduate earners in one household, while many graduate women+ live with a partner without a degree.
 :::
 
-## Practice - Partners' education
+## Home practice on partners’ education {#partners-practice}
 
 Return to the opening question. Use the hierarchical PUMF and count each couple once.
 
@@ -1994,26 +2035,3 @@ Ask what a source counts before you ask what it shows.
 - CMHC withholds its least reliable survey estimates. Deck 05 maps the census tracts where a rent is published.
 - Decks 05 and 06 each end with a table of what their sources count and leave out.
 :::
-
-## Which source would you open first?
-
-| What does your question require? | Where to start |
-|------------------------------------|------------------------------------|
-| A published measure for a place, such as renter share by tract | **Census Profile** or a published cross-tabulation that matches your groups. |
-| A combination of characteristics on one person's record | **Individual PUMF.** Use `WEIGHT`. For household attributes, one primary maintainer can represent each household. |
-| Information about two or more people in the same home | **Hierarchical PUMF.** Link the members, classify the household, then weight it once. |
-
-The Profile provides small-area detail. The PUMFs identify selected CMAs and grouped areas. A project about **Vancouver census tracts** needs a source that identifies tracts.
-
-::: notes
-The two PUMFs also differ in which variables they publish. If only the hierarchical file contains the variable you need, use it even for a question about one record. Start with the most direct source that matches the unit, geography and definition. Ask students to name all three for a project they might like to pursue.
-:::
-
-## Census files in your course folder
-
-| In `c407/data/` | Individual                 | Hierarchical                |
-|-----------------|----------------------------|-----------------------------|
-| 2016            | `2016_census_pumf_ind.rds` | `2016_census_pumf_hier.rds` |
-| 2021            | `2021_census_pumf_ind.rds` | `2021_census_pumf_hier.rds` |
-
-The **PDF guides** beside the PUMFs define each variable and its special codes. For Census Profile counts and maps, ask the AI to download them with `cancensus`, then check the level, region and characteristics in its code.

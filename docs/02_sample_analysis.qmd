@@ -419,6 +419,82 @@ Your document still starts with the tidyverse startup messages.
 - `message: false` under `execute:` in the YAML does not hide these messages: `message` is not one of Quarto's `execute` options, so Quarto ignores it. Set it in the chunk.
 :::
 
+# Paths
+
+## The working directory is R's starting point
+
+Your `data` chunk reads `"data/bca265.rds"`. R looks for it from the **working directory**, the folder R uses when it reads or writes a file:
+
+```{r}
+#| label: getwd
+getwd()
+```
+
+When you open the **c407** folder in Positron, it becomes the working directory.
+
+::: {.notes}
+- Positron workspaces: https://positron.posit.co/migrate-rstudio-rproj.html
+:::
+
+## R looks only in the working directory
+
+Run this in the **Console**:
+
+```{r}
+#| label: path-fail
+bca <- read_rds("bca265.rds")
+```
+
+It fails because the file is inside the **data** folder, not directly in `c407`.
+
+::: {.notes}
+Experiment in the Console, not in the document: an error in a chunk stops the render.
+:::
+
+## A relative path starts from c407
+
+Your `data` chunk names the folder too:
+
+```{r}
+#| label: path-ok
+#| eval: false
+bca <- read_rds("data/bca265.rds")
+```
+
+::: {.path-line}
+`c407` → `data` → `bca265.rds`
+:::
+
+## Paths start from c407, not from scripts
+
+Your `.qmd` file is in `scripts/`. By default, Quarto renders a document from its own folder, where `data/bca265.rds` does not exist. `_quarto.yml` tells Quarto to run code from the `c407` folder instead:
+
+```yaml
+project:
+  execute-dir: project
+```
+
+::: {.key-point}
+In every document, paths start from `c407`, whether you run a chunk or render the whole file.
+:::
+
+::: {.notes}
+- Without this setting, running a chunk would still work, because the R session starts in `c407`, but rendering would fail, because it starts in `scripts/`. That is the "works when I run it but fails when I render" case from the rendering section.
+- A `.qmd` outside the course folder follows the default. Do not fix it with `../data/` or `setwd()`; add the same setting to that project's `_quarto.yml`.
+:::
+
+## Relative paths keep working when the folder moves
+
+- Use `/` between folders: `data/bca265.rds`.
+- Relative paths are shorter than full paths such as `/Users/you/Downloads/c407/data/bca265.rds`.
+- They keep working when the whole `c407` folder moves to another place or computer.
+
+::: {.key-point}
+Never use `setwd()` or full paths in course documents.
+:::
+
+# Optional report formats and figure export {#optional}
+
 ## Let R write the numbers in your text
 
 ```{r}
@@ -492,80 +568,6 @@ format:
 
 ::: {.key-point}
 A PDF is static: use static maps (`tmap_mode("plot")`) and simple, narrow tables.
-:::
-
-# Paths
-
-## The working directory is R's starting point
-
-Your `data` chunk reads `"data/bca265.rds"`. R looks for it from the **working directory**, the folder R uses when it reads or writes a file:
-
-```{r}
-#| label: getwd
-getwd()
-```
-
-When you open the **c407** folder in Positron, it becomes the working directory.
-
-::: {.notes}
-- Positron workspaces: https://positron.posit.co/migrate-rstudio-rproj.html
-:::
-
-## R looks only in the working directory
-
-Run this in the **Console**:
-
-```{r}
-#| label: path-fail
-bca <- read_rds("bca265.rds")
-```
-
-It fails because the file is inside the **data** folder, not directly in `c407`.
-
-::: {.notes}
-Experiment in the Console, not in the document: an error in a chunk stops the render.
-:::
-
-## A relative path starts from c407
-
-Your `data` chunk names the folder too:
-
-```{r}
-#| label: path-ok
-#| eval: false
-bca <- read_rds("data/bca265.rds")
-```
-
-::: {.path-line}
-`c407` → `data` → `bca265.rds`
-:::
-
-## Paths start from c407, not from scripts
-
-Your `.qmd` file is in `scripts/`. By default, Quarto renders a document from its own folder, where `data/bca265.rds` does not exist. `_quarto.yml` tells Quarto to run code from the `c407` folder instead:
-
-```yaml
-project:
-  execute-dir: project
-```
-
-::: {.key-point}
-In every document, paths start from `c407`, whether you run a chunk or render the whole file.
-:::
-
-::: {.notes}
-- Without this setting, running a chunk would still work, because the R session starts in `c407`, but rendering would fail, because it starts in `scripts/`. That is the "works when I run it but fails when I render" case from the rendering section.
-- A `.qmd` outside the course folder follows the default. Do not fix it with `../data/` or `setwd()`; add the same setting to that project's `_quarto.yml`.
-:::
-
-## Relative paths keep working when the folder moves
-
-- Use `/` between folders: `data/bca265.rds`.
-- Relative paths are shorter than full paths such as `/Users/you/Downloads/c407/data/bca265.rds`.
-- They keep working when the whole `c407` folder moves to another place or computer.
-
-::: {.key-point}
-Never use `setwd()` or full paths in course documents.
 :::
 
 ## Save a figure to use outside Quarto

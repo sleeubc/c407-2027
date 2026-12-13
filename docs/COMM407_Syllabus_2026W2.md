@@ -18,7 +18,7 @@ format:
     keep-typ: false
 ---
 
-<!-- TODO: Updated from the 2025W2 syllabus on 2026-11-29. Still to confirm: sections, class times and room; grade weights; the GenAI rule for DataCamp; the midterm room; the cost of a coding agent's plan; how long presentation recordings are kept; and the research project dates that research_project.md also marks TODO. The Sauder and UBC policy sections are copied unchanged from the 2025W2 template; check them against the 2026W2 template. -->
+<!-- TODO: Updated from the 2025W2 syllabus on 2026-11-29. Still to confirm: sections, class times and room; grade weights; the GenAI rule for DataCamp; the midterm room; the cost of a coding agent's plan; and how long presentation recordings are kept. The Sauder and UBC policy sections are copied unchanged from the 2025W2 template; check them against the 2026W2 template. -->
 
 ## Course information
 
@@ -96,8 +96,8 @@ TODO: Confirm the weights. The research project here takes the 30% that the indi
 
 - **Participation (10%):** Based on attendance, adherence to deadlines, and quality of contributions. Engagement on Piazza is encouraged. Misuse of iClicker (e.g., polling outside class) will be considered an academic misconduct.
 - **DataCamp assignments (10%):** Four assignments, with twelve chapters in total, due Sun Jan 17, Jan 31, Feb 14, and Mar 14. Grades will be given based on the number of completed chapters. See the [DataCamp assignments page](DataCamp.html) for the chapters.
-- **Research project (30%):** In pairs, develop an original research question about real estate, urban economics, or urban public policy, and answer it with your own analysis in R. Register your pair by Fri Jan 29 and your question, with one figure, by Fri Feb 5; each pair then meets the instructor for 15 minutes in the week of Feb 8. Slides (PDF) and code (a Quarto `.qmd` that renders) are due Thu Mar 25, 11:59 pm. Presentations are on Mar 30, Apr 1, Apr 6, and Apr 8: 10 minutes plus 5 minutes of questions, including at least one question about your code. Story and evidence are graded for the pair; defence and delivery for each member. Presentations are video-recorded for grading only. GenAI permitted with attribution. See the [research project page](research_project.html) for the requirements and criteria. TODO: confirm the registration, meeting and submission dates.
-- **Midterm exam (20%):** Mon Feb 22, 7 pm, TODO: room. No class on Tue Feb 23. Lockdown browser required. GenAI prohibited.
+- **Research project (30%):** In pairs, develop an original research question about real estate, urban economics, or urban public policy, and answer it with your own analysis in R. Register your pair by Fri Jan 29 and your question with one figure by Fri Feb 5. The instructor will send brief written feedback Feb 8–12 to pairs facing major feasibility problems. Each pair meets the instructor for 15 minutes Mar 1–5 to discuss preliminary results. Slides (PDF) and code (a Quarto `.qmd` that renders) are due Thu Mar 25, 11:59 pm. Presentations are on Mar 30, Apr 1, Apr 6, and Apr 8: 10 minutes plus 5 minutes of questions, including at least one question about your code. Story and evidence are graded for the pair; defence and delivery for each member. Presentations are video-recorded for grading only. GenAI permitted with attribution. See the [research project page](research_project.html) for the requirements and criteria.
+- **Midterm exam (20%):** Mon Feb 22, 7 pm, TODO: room. No class on Tue Feb 23. Review the in-class material through Deck 11 and DataCamp 1–3. Optional sections and March paper discussions add no midterm topics. Lockdown browser required. GenAI prohibited.
 - **Final exam (30%):** Scheduled during the formal exam period, Apr 16–27 (date TBA). Lockdown browser required. GenAI prohibited.
 
 ## Learning materials
@@ -112,7 +112,7 @@ Required:
 - DataCamp subscription (<https://www.datacamp.com/>)
 - The course folder, `c407.zip`, on Canvas. It holds the course datasets, including BC Assessment sales and the Census PUMF, which are licensed for this course only.
 
-The R packages are installed in the first class: tidyverse, rmarkdown, ggrepel, sf, tmap, maptiles, cancensus, cansim, cmhc, VancouvR, tidygeocoder, fixest, modelsummary, and matrixStats.
+Before January 5, follow the first four steps in [Deck 01](01_setup.html) to update your operating system and install R, Git and Positron. In class we will test R and install the course packages, tidyverse, rmarkdown, ggrepel, sf, tmap, maptiles, cancensus, cansim, cmhc, VancouvR, tidygeocoder, fixest, modelsummary, and matrixStats.
 
 Estimated cost of required materials: TODO. R, Positron, Git, and CensusMapper are free; the cost depends on the coding agent's plan.
 
@@ -210,7 +210,7 @@ UBC's Point Grey Campus is located on the traditional, ancestral, and unceded te
 
 ## Course schedule
 
-This schedule is tentative and subject to change with class consultation.
+This schedule is tentative and subject to change with class consultation. Optional sections at the ends of decks are ungraded. There is nothing to submit for them.
 
 | Class | Topic | Due |
 |------|----------------|----------|
@@ -222,22 +222,22 @@ This schedule is tentative and subject to change with class consultation.
 | Thu, Jan 21 | 06: Open data | |
 | Tue, Jan 26 | 07: Spatial data and geoprocessing | |
 | Thu, Jan 28 | 08: Research questions | Fri, Jan 29: register your pair. Sun, Jan 31: DataCamp 2 |
-| Tue, Feb 2 | 09: Regression and omitted variables | |
-| Thu, Feb 4 | 10: Fixed effects and repeat sales | Fri, Feb 5: register your question, with one figure |
-| Tue, Feb 9 | 11: Difference in differences | Week of Feb 8: 15-minute pair meetings with the instructor |
-| Thu, Feb 11 | 12: Regression discontinuity and instrumental variables | Sun, Feb 14: DataCamp 3 |
+| Tue, Feb 2 | 09: Regression I and omitted variables | |
+| Thu, Feb 4 | 09: Regression II and project workshop | Fri, Feb 5: register your question, with one figure |
+| Tue, Feb 9 | 10: Fixed effects and repeat sales | Feb 8–12: written feedback for pairs with major feasibility issues |
+| Thu, Feb 11 | 11: Difference in differences | Sun, Feb 14: DataCamp 3 |
 | Tue, Feb 16 | No class (midterm break) | |
 | Thu, Feb 18 | No class (midterm break) | |
 | Tue, Feb 23 | No class (in place of the midterm exam on Mon, Feb 22) | Mon, Feb 22, 7 pm: midterm exam |
 | Thu, Feb 25 | 13: Traps in one table | |
-| Tue, Mar 2 | 14: Traps across tables | |
+| Tue, Mar 2 | 14: Traps across tables | Mar 1–5: 15-minute project meetings, one per pair |
 | Thu, Mar 4 | 15: ggplot2 | |
 | Tue, Mar 9 | Papers: difference in differences. Asquith, Mast and Reed (2023); Ries and Somerville (2010) | |
 | Thu, Mar 11 | 16: Maps with tmap | Sun, Mar 14: DataCamp 4 |
-| Tue, Mar 16 | Papers: a boundary and a theory. Larsen, Lee and Lee (2026); Lee (2010) | |
+| Tue, Mar 16 | 12: A boundary and a theory. Larsen, Lee and Lee (2026); Lee (2010) | |
 | Thu, Mar 18 | 17: Functions and loops | |
-| Tue, Mar 23 | No class (in place of the pair meetings in the week of Feb 8) | |
-| Thu, Mar 25 | No class (in place of the pair meetings in the week of Feb 8) | Thu, Mar 25, 11:59 pm: research project slides and code |
+| Tue, Mar 23 | No class (in place of the March 1–5 pair meetings) | |
+| Thu, Mar 25 | No class (in place of the March 1–5 pair meetings) | Thu, Mar 25, 11:59 pm: research project slides and code |
 | Tue, Mar 30 | Research project presentations, day 1 | |
 | Thu, Apr 1 | Research project presentations, day 2 | |
 | Tue, Apr 6 | Research project presentations, day 3 | |

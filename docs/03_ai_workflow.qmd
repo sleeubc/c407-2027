@@ -80,7 +80,7 @@ execute:
 
 ## Video demo: housing supply by municipality
 
-[**Watch the workflow on Kaltura**](https://learning.media.ubc.ca/media/t/0_7qi7ierz) · 2× speed · 26:57 · no audio
+In class, [watch **01:04–11:44**](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=64) at 1×. The [full video](https://learning.media.ubc.ca/media/t/0_7qi7ierz) runs 26:57 with no audio. [Later examples](#optional) are optional.
 
 | | Read the result | Download the source |
 |---|---|---|
@@ -94,7 +94,7 @@ To rerun the example, put all three `.qmd` files in your `c407/scripts/` folder.
 
 ::: {.notes}
 - Open Kaltura in its own tab before class and narrate the recording. Its 2× playback is already built into the uploaded file; leave the player at 1× for the times in this deck.
-- The next three slides are a reference log of prompts and AI choices with clickable timestamps, not a second presentation to read over the video.
+- Pause at 11:44 to discuss the denominator. The next slide links to the choices in the excerpt. The optional guide at the end covers maps, reports and presentations.
 - The companion report and slides source scripts/housing_supply.qmd, so preserve that folder structure when rerunning. Their setup loads tidyverse, cmhc, ggrepel, cancensus, sf, and tmap through the analysis. The course project uses execute-dir: project. CensusMapper access is introduced later in the course; no new API setup is needed for today's independent exercise.
 :::
 
@@ -115,38 +115,6 @@ To rerun the example, put all three `.qmd` files in your `c407/scripts/` folder.
 ::: {.notes}
 Times link to the uploaded 2× recording; leave the player at 1×. Blue text reproduces submitted prompts (line breaks combined where needed); red text reproduces menu choices. Times are accurate to approximately two seconds. At 11:44, an annual-completion sentence was typed and then deleted before submission; only the submitted wording is shown.
 :::
-
-## 13:00–20:48 · Map and annual rate {.prompt-timeline}
-
-| Time | Who | Prompt or choice |
-|---|---|---|
-| [13:00](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=780) | Prompt | [The figure looks good, but the legend is not necessary because we have labels on the plot.]{.p-user} |
-| [14:08](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=848) | Prompt | [I want to see if there is a spatial pattern. Can you show the cumulative new construction percentage on a map? We do not have to limit to major municipalities.]{.p-user} |
-| [14:18](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=858) | AI asks | Metro Vancouver A (869 km², mostly mountains; 40% from UBC)? [→ Grey, with a note (Recommended)]{.p-choice} |
-| [14:26](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=866) | AI asks | First Nations reserves (grouped by CMHC, ~37% combined)? [→ Grey, 'grouped by CMHC' (Recommended)]{.p-choice} |
-| [14:30](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=870) | AI asks | Colour classes (2%–40%; Vancouver 18%, North Vancouver 21%)? [→ Every 10 points (Recommended)]{.p-choice} |
-| [15:42](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=942) | Prompt | [The legend covers some of Richmond.]{.p-user} |
-| [17:26](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1046) | Prompt | [I would like to see annual completion level, not cumulative one. Can you generate the plot for the major municipalities?]{.p-user} |
-| [17:28](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1048) | AI asks | Annual denominator (fixed 2016 vs. updated stock: 2016 + earlier completions)? [→ Updated stock (Recommended)]{.p-choice} |
-| [20:16](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1216) | Prompt | [in the map the legend wastes too much space. can you move the legend to the left of Richmond? Make sure that it will not cover any land.]{.p-user} |
-| [20:48](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1248) | Prompt | [The map is a bit slanted.]{.p-user} |
-
-::: {.notes}
-- 14:18–14:30 summarize the AI's menu questions (geography, rounded shares, and class breaks: under 10%, 10–20%, 20–30%, 30%+). For First Nations reserves, CMHC reports them as one aggregate, so individual reserves lack separate counts in this dataset (not zero completions).
-- At 17:28, for Langley in 2025 a fixed 2016 stock gives 4.5% vs. 3.4% with updated stock. The updated stock is an estimate and does not subtract demolitions; avoid the AI's label "a true annual growth rate."
-:::
-
-## 21:36–25:10 · Report, table, and slides {.prompt-timeline}
-
-| Time | Who | Prompt or choice |
-|---|---|---|
-| [21:36](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1296) | Prompt | [Generate a pdf report based on our analysis.]{.p-user} |
-| [23:32](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1412) | Prompt | [The annual graph shows interesting pattern. The municipality with highest level of new completion changes across years. Mention it in the quarto document and the pdf report.]{.p-user} |
-| [24:00](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1440) | Prompt | [Can you add a table at the end, that shows the cumulative new construction share by municipality?]{.p-user} |
-| [24:04](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1444) | AI asks | Report already ends with Table 1; which table at the end? [→ Total share, analysis only]{.p-choice} |
-| [25:06](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1506) | Prompt | [Can you generate slides based on the report?]{.p-user} |
-| [25:10](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1510) | AI asks | Which tool should make the slides? (With README's 3 backup slides) [→ Quarto slides (Recommended)]{.p-choice} |
-
 
 # Try it yourself
 
@@ -236,16 +204,51 @@ A resale price gain ignores realtor commissions, Property Transfer Tax, renovati
 - Also remind students to ask the agent to review its own interpretation for unsupported causal claims (e.g., we cannot separate the effect of BC's 2025 flipping tax from higher interest rates and a softer condo market using a simple trend).
 :::
 
-## Bring your analysis to the next class
+## Bring your work in progress to the next class
+
+This is ungraded practice. If you get stuck, bring the unfinished file and explain what you tried. There is nothing to submit.
 
 - `scripts/home_flipping.qmd` and its rendered HTML
 - Your main chart (or map) and the definitions you chose with the agent
 - Your manual check of one resold property and one data caveat you caught
 - One follow-up prompt you used, what it changed, and a note on AI assistance
 
-Bring **one question you would investigate next**. Lectures 04–07 show what data could answer it, and Lecture 08 will turn it into a research question.
+Bring **one question you would investigate next**. Decks 04–07 help you find data, and Deck 08 helps you refine the question.
 
 ::: {.notes}
 - Practice only, not graded. Students may bring an unfinished analysis if they can explain where they got stuck and what they tried.
 - The 2025 flipping-tax vs. interest-rate ambiguity is a natural bridge into Lecture 08 (research questions) and Lectures 09 to 12 (regression, fixed effects and causal designs).
 :::
+
+# Optional video guide {#optional}
+
+## 13:00–20:48 · Map and annual rate {.prompt-timeline}
+
+| Time | Who | Prompt or choice |
+|---|---|---|
+| [13:00](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=780) | Prompt | [The figure looks good, but the legend is not necessary because we have labels on the plot.]{.p-user} |
+| [14:08](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=848) | Prompt | [I want to see if there is a spatial pattern. Can you show the cumulative new construction percentage on a map? We do not have to limit to major municipalities.]{.p-user} |
+| [14:18](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=858) | AI asks | Metro Vancouver A (869 km², mostly mountains; 40% from UBC)? [→ Grey, with a note (Recommended)]{.p-choice} |
+| [14:26](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=866) | AI asks | First Nations reserves (grouped by CMHC, ~37% combined)? [→ Grey, 'grouped by CMHC' (Recommended)]{.p-choice} |
+| [14:30](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=870) | AI asks | Colour classes (2%–40%; Vancouver 18%, North Vancouver 21%)? [→ Every 10 points (Recommended)]{.p-choice} |
+| [15:42](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=942) | Prompt | [The legend covers some of Richmond.]{.p-user} |
+| [17:26](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1046) | Prompt | [I would like to see annual completion level, not cumulative one. Can you generate the plot for the major municipalities?]{.p-user} |
+| [17:28](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1048) | AI asks | Annual denominator (fixed 2016 vs. updated stock: 2016 + earlier completions)? [→ Updated stock (Recommended)]{.p-choice} |
+| [20:16](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1216) | Prompt | [in the map the legend wastes too much space. can you move the legend to the left of Richmond? Make sure that it will not cover any land.]{.p-user} |
+| [20:48](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1248) | Prompt | [The map is a bit slanted.]{.p-user} |
+
+::: {.notes}
+- 14:18–14:30 summarize the AI's menu questions (geography, rounded shares, and class breaks: under 10%, 10–20%, 20–30%, 30%+). For First Nations reserves, CMHC reports them as one aggregate, so individual reserves lack separate counts in this dataset (not zero completions).
+- At 17:28, for Langley in 2025 a fixed 2016 stock gives 4.5% vs. 3.4% with updated stock. The updated stock is an estimate and does not subtract demolitions; avoid the AI's label "a true annual growth rate."
+:::
+
+## 21:36–25:10 · Report, table, and slides {.prompt-timeline}
+
+| Time | Who | Prompt or choice |
+|---|---|---|
+| [21:36](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1296) | Prompt | [Generate a pdf report based on our analysis.]{.p-user} |
+| [23:32](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1412) | Prompt | [The annual graph shows interesting pattern. The municipality with highest level of new completion changes across years. Mention it in the quarto document and the pdf report.]{.p-user} |
+| [24:00](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1440) | Prompt | [Can you add a table at the end, that shows the cumulative new construction share by municipality?]{.p-user} |
+| [24:04](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1444) | AI asks | Report already ends with Table 1; which table at the end? [→ Total share, analysis only]{.p-choice} |
+| [25:06](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1506) | Prompt | [Can you generate slides based on the report?]{.p-user} |
+| [25:10](https://learning.media.ubc.ca/media/t/0_7qi7ierz?st=1510) | AI asks | Which tool should make the slides? (With README's 3 backup slides) [→ Quarto slides (Recommended)]{.p-choice} |

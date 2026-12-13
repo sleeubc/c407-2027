@@ -1,6 +1,6 @@
 ---
-title: "Regression discontinuity and instrumental variables"
-subtitle: "COMM 407 · Choosing and defending a causal design for your project"
+title: "A boundary and a theory"
+subtitle: "COMM 407 · March 16 · The Value of W and big-city wages"
 author: "Sanghoon Lee"
 date: today
 date-format: "D MMMM YYYY"
@@ -120,14 +120,18 @@ west_fit <- feols(log(price) ~ west + log(lotsize) + log(floorarea) + age |
 west_pct <- round(100 * (exp(coef(west_fit)[["westTRUE"]]) - 1))
 ```
 
-## Three designs, one question
+## Two ways to test an explanation
 
-- Deck 11: a difference in differences uses a comparison group's change as the stand-in for what would have happened otherwise.
-- Today: two more designs, a **discontinuity** and an **instrument**, each with the regression that runs it.
-- Then: the strategy for your own question, in four sentences.
+**Larsen, Lee and Lee (2026).** How much is a West address worth in Vancouver? Look for a price jump where the letter in the address changes.
+
+**Lee (2010).** Why do big cities pay more on average? Compare the predictions of two theories for workers in different occupations.
 
 ::: {.key-point}
-Every design answers the same question: why should we believe the two groups differ only in the cause?
+Choose a finding that would make you change your mind about each explanation.
+:::
+
+::: notes
+March 16. Allow 10 minutes for the boundary design, 20 for the West Side paper, 25 for the competing predictions and evidence, and five for the closing comparison. The appendix contains optional methods for projects.
 :::
 
 # Regression discontinuity
@@ -157,7 +161,7 @@ ggplot(rd, aes(distance, outcome, colour = side)) +
 ```
 
 - A rule switches on at a cut-off: a date, a boundary, a price, a score.
-- Units just on either side are alike in everything except the rule. A jump at the cut-off is the rule's effect.
+- If the outcome would otherwise vary smoothly at the cut-off, the jump estimates the local effect of the rule.
 
 ::: {.notes}
 - The chart uses made-up data to show the idea: the outcome changes smoothly with distance, except for a jump of 15 at the cut-off.
@@ -196,20 +200,122 @@ rd_fit <- feols(log(price) ~ west + log(lotsize) + log(floorarea) + age |
 coeftable(rd_fit)[, 1:2] |> round(4)
 ```
 
-- `abs(dist) < 150` keeps sales within 150 m of Ontario Street: the **band**. A narrower band compares more similar homes and has fewer of them.
+- `abs(dist) < 150` keeps sales within 150 m of Ontario Street. A narrower **band** leaves fewer sales.
 - `westTRUE` is the jump at the street: about `r west_pct`% for homes just west of it.
 - The other terms compare homes of the same size and age, in the same census tract and quarter.
 :::
 
 ::: {.key-point}
-A discontinuity is a regression on the cases near the cut-off, with one term for the side.
+What else might change abruptly at Ontario Street?
 :::
 
 ::: {.notes}
 - `sales` here is the West Side example's sample: single-family sales in the City of Vancouver, 2001–2025, with `dist`, the distance to Ontario Street in metres, negative on the west side. A hidden chunk builds it as the example presentation does.
+- The design assumes other influences on price change smoothly at the boundary. A narrower band cannot fix a second change at the same street.
 - `ew_street` keeps homes on east–west streets, whose addresses carry "E" or "W".
 - Published discontinuity studies also let the outcome slope with distance on each side. The band is called a bandwidth.
 :::
+
+## What can break a discontinuity
+
+- **Sorting.** People choose their side. A developer can time a building to finish after the date. Buyers who care about a West address pay to be on that side.
+- **Another rule at the same cut-off.** School catchments, zoning, and police districts often follow the same street.
+- **Too few cases near the cut-off.** Widening the band adds cases that are less alike.
+- **A local answer.** The estimate describes units near the cut-off, not all units.
+
+::: {.key-point}
+Check that nothing else jumps at the cut-off: lot size, age, or the number of sales. Then try cut-offs where no rule changes.
+:::
+
+::: {.notes}
+The West Side example does the second check: it repeats the comparison across other north–south streets, where addresses do not change, and finds smaller gaps.
+:::
+
+## Would another street show the same jump?
+
+Open [The Value of W](example_west_side.html). Find the estimates for other north–south streets.
+
+1. If prices simply rise towards the west, what should happen at those streets?
+2. If the letter in the address matters, what is special about Ontario Street?
+3. Name a different feature that could also change at Ontario Street. How could we check it?
+
+::: notes
+Give pairs time to predict before revealing the comparison streets. The course example re-estimates the comparison with course data. Distinguish those results from the estimates reported in the paper.
+:::
+
+# Why do big cities pay more?
+
+## A new theory is tested by what only it predicts
+
+::: {.small}
+An effect says how much X changes Y. A theory says why.
+
+1. Propose a new explanation for a known pattern.
+2. Derive what else must be true if it is right.
+3. Test a unique implication: one that competing theories do not predict.
+
+| | Productivity | Consumer city |
+|----------------------------|-------------------------------|-----------------------------------------|
+| Why is average pay higher in big cities? | Workers are more productive there and earn more. | High earners especially value the wider choice of goods and services, so they make up a larger share of the workforce. |
+| How does pay compare within an occupation? | Big cities pay more at every skill level. | The big-city pay premium shrinks as skill rises and can turn negative at the top. |
+:::
+
+::: {.key-point}
+**The test.** In US healthcare, [Lee (2010)](https://doi.org/10.1016/j.jue.2010.03.002) found that nurses earned more in big cities and dentists earned less.
+:::
+
+::: {.notes}
+- In the consumer city model, variety is a luxury. As income rises, people are willing to give up more pay for access to a wider choice of restaurants, shops and entertainment. For high earners, that can more than offset higher rents.
+- A city with more doctors per nurse can have higher average healthcare pay even if its doctors earn less than doctors in a smaller city. This change in the mix of workers is called ability sorting.
+- Both explanations can account for higher average pay. To tell them apart, compare nurses with nurses and dentists with dentists across cities. The paper uses each occupation's average pay as a measure of skill.
+- The [course example](example_ability_sorting.html) revisits the earlier finding with 2024 data and considers a competing explanation. Ask which observation would have favoured the productivity explanation.
+- The Value of W uses a similar test. If amenities explain the premium, should similar gaps appear at nearby streets where the address stays the same? The example finds smaller gaps there.
+- Another example comes from Lee and Lin (2018). If coasts and hills anchor high-income neighbourhoods, cities with more varied natural features should have more stable income rankings. Between 1970 and 1980, the average neighbourhood moved 9 percentile points in Los Angeles and 21 in flat Dallas.
+:::
+
+## Which observation separates the two theories?
+
+Open the [healthcare example](example_ability_sorting.html). Before looking at the estimates, predict how the wage premium should change as an occupation’s average pay rises.
+
+- Compare pay **within** occupations across cities.
+- Then check which occupations are more common in larger cities.
+
+::: {.key-point}
+Why could the average wage rise even if some occupations pay less in larger cities?
+:::
+
+::: notes
+The course example uses 2024 data. Distinguish it from Lee (2010). Ask whether greater skill growth in large cities might also explain the evidence and how the results for older workers bear on that explanation.
+:::
+
+## What evidence would change your mind?
+
+In pairs, choose one of today’s papers.
+
+1. State the proposed explanation and its strongest rival.
+2. Identify the comparison that helps distinguish them.
+3. Give a result that would favour the rival.
+
+Now do the same for your project. If the evidence leaves both explanations open, explain that limit in your presentation.
+
+::: notes
+Reserve five minutes. A boundary comparison needs other determinants of price to vary smoothly at the boundary. A theory gains support from predictions that its rivals do not share.
+:::
+
+# Optional methods for projects {#optional-methods}
+
+## Choose a method to explore
+
+- [Other cut-offs](#other-cutoffs) include a rent control rule and the timing of a tax.
+- [Instrumental variables](#instruments) use the example of a housing voucher lottery.
+- [Compare three designs](#compare-designs) or [review the four sentences](#your-strategy) from the February workshop.
+- [Find a paper](#the-papers) with a similar strategy.
+
+Use these examples if they help answer your project question. No extra submission is required.
+
+## Other cut-offs {#other-cutoffs}
+
+A cut-off can be a construction year or a date. Ask whether anyone could choose which side to be on and whether an unrelated pattern might also appear at that date.
 
 ## What does rent control do?
 
@@ -228,22 +334,7 @@ The line is a construction year, fixed long before the 1994 vote, so no owner co
 ::: {.notes}
 - The comparison group is small multi-family buildings built from 1980 to 1990.
 - The paper follows both tenants and landlords. That is how it shows a policy helping the people it covers and still working against its own goal.
-- With Ontario's rule, a developer can time a building to finish after the date. The next slide calls this sorting.
-:::
-
-## What can break a discontinuity
-
-- **Sorting.** People choose their side. A developer can time a building to finish after the date. Buyers who care about a West address pay to be on that side.
-- **Another rule at the same cut-off.** School catchments, zoning, and police districts often follow the same street.
-- **Too few cases near the cut-off.** Widening the band adds cases that are less alike.
-- **A local answer.** The estimate describes units near the cut-off, not all units.
-
-::: {.key-point}
-Check that nothing else jumps at the cut-off: lot size, age, or the number of sales. Then try cut-offs where no rule changes.
-:::
-
-::: {.notes}
-The West Side example does the second check: it repeats the comparison across other north–south streets, where addresses do not change, and finds smaller gaps.
+- With Ontario's rule, a developer can time a building to finish after the date. This is an example of sorting at a cut-off.
 :::
 
 ## Try it: is the spike at the cut-off?
@@ -480,7 +571,7 @@ A study uses the share of land near a city that is water or too steep to build o
 Typical objections to condition 2: water and mountains are views and beaches that buyers pay for; coastal cities have different industries and incomes; scarce land attracts different residents. Each is a second route to prices.
 :::
 
-# Choosing among the three
+# Choosing among the three {#compare-designs}
 
 ## Three designs side by side
 
@@ -534,7 +625,7 @@ If you cannot finish the third sentence, you do not have a causal design yet.
 - Compare houses within walking distance of the four study stations with houses 1.6–2 km away. Controls must also be at least 1.6 km from every other original Canada Line station. The 1997 placebo compares 1994–1996 with 1998–2000. Prices in the closer group fell more over that period.
 - The same four things are what to look for in a paper. The abstract and the introduction usually state them, so students can find them without reading an equation.
 - A pair that cannot finish the third sentence should describe instead of claiming a cause. Deck 08 shows which words a description can use, and step 4 of the practice on the next slide says what to do.
-- These four sentences belong in the talk, beside the alternative-explanation slide from deck 11.
+- Return to the four sentences from the February 4 workshop. This example uses the DID and placebo from deck 11.
 :::
 
 ## Practice: a referee for your strategy
@@ -557,52 +648,9 @@ Do not write code yet.
 
 ::: {.notes}
 - About 15 minutes. TODO: The prompt is untested.
-- The three reasons in step 2 are from deck 09.
+- The three reasons in step 2 are from deck 09. This optional critique uses your registered question.
 - Step 4 is a good outcome, not a failure. A careful description is a stronger project than a causal claim with a weak design.
-- For homework, each pair can pick one paper from the last slide and write its four sentences from the abstract and introduction.
-:::
-
-## What to know from this deck
-
-:::: {.columns}
-::: {.column width="34%"}
-**Know**<br>*Explain it without help*
-
-::: {.small}
-- A cut-off and what it compares
-- Which term gives the jump
-- Voucher offer versus use
-- Why we check relevance and argue for exclusion
-- The four sentences: question, challenge, strategy, assumption
-:::
-:::
-
-::: {.column width="34%"}
-**Recognize**<br>*Say what it shows*
-
-::: {.small}
-- A band around a cut-off
-- A placebo cut-off
-- Sorting around a cut-off
-- `y ~ controls | fe | cause ~ instrument`
-- Which of the three designs a study uses
-:::
-:::
-
-::: {.column width="28%"}
-**Look up**<br>*When you meet it*
-
-::: {.small}
-- Bandwidths
-- Two-stage least squares
-- First-stage F statistics
-- The papers on the last slide
-:::
-:::
-::::
-
-::: {.key-point}
-For any causal claim, name the comparison, the assumption behind it, and the check that tests it.
+- For optional practice, a pair can pick one paper from the last slide and write its four sentences from the abstract and introduction.
 :::
 
 ## The papers
@@ -643,6 +691,6 @@ For any causal claim, name the comparison, the assumption behind it, and the che
 
 ::: {.notes}
 - Most links need the UBC Library login from off campus.
-- Deck 11 presents Asquith, Mast and Reed. Deck 12 covers rent control in Diamond, McQuade and Qian and housing vouchers in Chetty, Hendren and Katz. The notes also discuss Gupta, Van Nieuwerburgh and Kontokosta, Ries and Somerville, Black, and Duranton and Turner. The remaining papers give pairs ideas for their homework and projects. Deck 08 links six of them.
+- The March 9 discussion covers Asquith, Mast and Reed. Deck 12 covers rent control in Diamond, McQuade and Qian and housing vouchers in Chetty, Hendren and Katz. The notes also discuss Gupta, Van Nieuwerburgh and Kontokosta, Ries and Somerville, Black, and Duranton and Turner. The remaining papers give pairs ideas for their homework and projects. Deck 08 links six of them.
 - The buildable land example draws on [Saiz (2010), The Geographic Determinants of Housing Supply](https://doi.org/10.1162/qjec.2010.125.3.1253), *Quarterly Journal of Economics*.
 :::

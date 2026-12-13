@@ -415,6 +415,22 @@ ggplot(van17, aes(floorarea, price_m)) +
 
 Left: `limits` dropped `r format(sum(van17$floorarea > 2000, na.rm = TRUE), big.mark = ",")` homes over 2,000 sq ft **before** fitting. Right: `coord_cartesian()` only zooms. `van17` holds the City of Vancouver's 2017 sales.
 
+## Which chart would you show a buyer?
+
+A buyer wants to see homes up to 2,000 sq ft. They want a line that describes **all** Vancouver sales in 2017.
+
+1. With a partner, choose one of the two charts on the previous slide.
+2. Name the line of code that determines which homes enter the fit.
+3. How would your choice change if the buyer wanted the fit to use only smaller homes?
+
+::: {.fragment .key-point}
+Choose the right chart for all sales. It fits the line before zooming. For a fit restricted to smaller homes, filter the data first and label the sample.
+:::
+
+::: notes
+Give pairs a few minutes. Ask what happens to a 2,500 sq ft sale in each chart. If time allows, apply the same question to a chart from a student project.
+:::
+
 ## Bars start at zero
 
 ::: {.small}

@@ -136,11 +136,11 @@ Both are free and need no API key. In R, `cansim` reads StatCan's tables and `cm
 ## Browse the Data page
 
 :::: columns
-::: {.column width="62%"}
+::: {.column width="53%"}
 ![](images/05_statcan_data_page.png){fig-alt="Statistics Canada's Data page: filters for keyword, census, and subject on the left, with subjects such as Government, Health, Labour, and Population and demography; 6,527 tables on the right, the newest first, starting with daily foreign exchange rates, table 33-10-0036-01."}
 :::
 
-::: {.column width="36%"}
+::: {.column width="45%"}
 ::: small
 On [statcan.gc.ca](https://www.statcan.gc.ca/en/start), click [**Data**](https://www150.statcan.gc.ca/n1/en/type/data). Narrow the list by:
 
@@ -229,7 +229,7 @@ nhpi_cma <- nhpi_raw |>
 ```
 :::
 
-Line 7 downloads the table. Line 13 is "by CMA" and "since 2000". Lines 14–20 keep five columns and rename them.
+Line 7 downloads the table. Line 13 filters it. Lines 14–20 keep and rename five columns.
 
 ::: notes
 - Run 2's setup chunk and its chunk `download-nhpi`, verbatim.
@@ -336,13 +336,13 @@ Line 3 is "the total (house and land) index". Lines 4–9 are the four CMAs, spe
 - Neither run asked a question. Run 1 wrote the same filter, with the four CMA names stored in a vector first.
 :::
 
----
+## Which city’s index rose the most since 2000? {#nhpi-chart .nostretch}
 
 ```{r}
 #| label: agent-nhpi-chart
 #| fig-width: 8
-#| fig-height: 5
-#| out-width: "92%"
+#| fig-height: 4.45
+#| out-width: "69%"
 # Run 2's chunk `plot-nhpi-four`, verbatim.
 # Fixed colour per city (blue, orange, aqua, yellow)
 city_colours <- c(
@@ -429,19 +429,6 @@ Run 1 wrote under the same chart: "Montréal rose the most." Its own number for 
 - Run 1's sentence is from the text it wrote under its chart in `scripts/nhpi.qmd`. Its reply repeated it: "**Montréal** grew 181% from January 2000 to October 2026, the most of the four." It never computed Calgary's growth. Run 2 computed all four and listed Calgary first.
 :::
 
-## Practice - Browse Statistics Canada
-
-1. On [Statistics Canada's Data page](https://www150.statcan.gc.ca/n1/en/type/data), find a table for your project question. Note its **number**, **geography**, and **frequency**.
-2. Ask AI to download it with `cansim` for one place and show you the rows for one period. Which categories are totals of others?
-3. Ask AI for the table's footnotes. Which periods are preliminary? Compare one value with the table's page.
-
-::: notes
-- Question 1: point students to the subjects first: Population and demography, Housing, Construction, Prices. A housing project usually needs a population or price table for the same CMA and period.
-- Question 2: totals sit in the same column as their parts, as with "Total (house and land)" in the NHPI, or "Total - gender" and "All ages" in the population tables.
-- Question 3: the footnotes are the documentation; an agent reads them with `get_cansim_table_notes()`. The agent's value must match the table's page on the StatCan site for the same place, period, and categories. If it does not, ask which filters it used.
-- Extension: ask the agent to rebase the four NHPI lines to January 2000 = 100. Both runs offered this. The lines then start together, and the gaps show growth since 2000.
-:::
-
 # CMHC {style="box-sizing: border-box;"}
 
 ## Browse CMHC's portal
@@ -487,118 +474,6 @@ Each survey reports Canada, provinces, and CMAs, and inside CMAs: survey zones, 
 - The portal also republishes census tables, such as core housing need, for the same areas.
 - `cmhc::list_cmhc_tables()` lists every survey, series, dimension, and breakdown the package can download. The portal shows the same tables and downloads them as CSV files.
 - Survey zones and neighbourhoods are CMHC's own areas. Census tracts are the census deck's tracts, so CMHC data can be joined to census data by `GeoUID`.
-:::
-
-## Purpose-built rentals are a minority of rentals
-
-```{r}
-#| label: rental-coverage
-#| include: false
-universe <- cmhc::get_cmhc("Rms", "Rental Universe", "Bedroom Type", "Historical Time Periods",
-                           geo_uid = "59933") |>
-  filter(`Bedroom Type` == "Total") |>
-  transmute(year = lubridate::year(Date), units = Value)
-units_in <- function(y) universe$units[universe$year == y]
-condo_rentals <- cmhc::get_cmhc("Srms", "Rental Condo Universe", "Structure Size",
-                                "Historical Time Periods", geo_uid = "59933") |>
-  filter(`Structure Size` == "Total") |>
-  transmute(year = lubridate::year(Date), units = Value)
-other_rentals <- cmhc::get_cmhc("Srms", "Other Seconary Rental Universe", "Dwelling Type",
-                                "Historical Time Periods", geo_uid = "59933") |>
-  filter(`Dwelling Type` == "Total", !is.na(Value)) |>
-  transmute(year = lubridate::year(Date), units = Value)
-last_other <- slice_max(other_rentals, year, n = 1)
-renters_2021 <- cancensus::get_census("CA21", regions = list(CMA = "59933"),
-                                      vectors = c(renters = "v_CA21_4239"),
-                                      labels = "short", quiet = TRUE)$renters
-```
-
-| Vancouver CMA, 2021 | Units or households |
-|:-------------------------------------------------|-------------:|
-| Renter households (2021 Census) | `r count_label(renters_2021)` |
-| Purpose-built rental units (Rental Market Survey) | `r count_label(units_in(2021))` |
-| Condos rented out by their owners (Secondary Rental Market Survey) | `r count_label(condo_rentals$units[condo_rentals$year == 2021])` |
-
-The Rental Market Survey's rents and vacancy rates describe **purpose-built rentals only**, about `r pct(units_in(2021) / renters_2021)` of renter households.
-
-::: notes
-- The rest rent houses, duplexes, and basement or laneway suites. The Secondary Rental Market Survey estimated these "other secondary rentals" until `r last_other$year`, when it counted `r count_label(last_other$units)` in Vancouver CMA, and has published none since. (The `cmhc` package spells the series "Other Seconary Rental Universe".)
-- The purpose-built stock barely changed for 25 years: `r count_label(units_in(1990))` units in 1990, `r count_label(units_in(2016))` in 2016. By 2025 it reached `r count_label(units_in(2025))`, as the rental starts in the agent section below were completed.
-- A census household is one dwelling, so renter households and rental units can be compared, apart from vacant units.
-:::
-
-## Down to census tracts, where rentals exist
-
-```{r}
-#| label: tract-coverage
-#| include: false
-tract_rent <- cmhc::get_cmhc("Rms", "Average Rent", "Bedroom Type", "Census Tracts",
-                             geo_uid = "59933", year = 2025) |>
-  filter(`Bedroom Type` == "Total") |>
-  select(GeoUID, rent = Value)
-tract_units <- cmhc::get_cmhc("Rms", "Rental Universe", "Bedroom Type", "Census Tracts",
-                              geo_uid = "59933", year = 2025) |>
-  filter(`Bedroom Type` == "Total") |>
-  select(GeoUID, units = Value)
-stopifnot("933NA" %in% tract_units$GeoUID)  # the CMA total, listed with the tracts
-map_crs <- 3857  # Web Mercator keeps true north vertical across the CMA.
-coverage_levels <- c("Average rent published", "Rentals, rent not published", "No purpose-built rentals")
-tracts <- cancensus::get_census("CA21", regions = list(CMA = "59933"), level = "CT",
-                                geo_format = "sf", quiet = TRUE) |>
-  select(GeoUID) |>
-  left_join(tract_units, by = "GeoUID", relationship = "one-to-one") |>
-  left_join(tract_rent, by = "GeoUID", relationship = "one-to-one") |>
-  mutate(coverage = factor(case_when(
-    !is.na(rent) ~ coverage_levels[1],
-    !is.na(units) ~ coverage_levels[2],
-    .default = coverage_levels[3]
-  ), levels = coverage_levels)) |>
-  st_transform(map_crs)
-municipalities <- cancensus::get_census("CA21", regions = list(CMA = "59933"), level = "CSD",
-                                        geo_format = "sf", quiet = TRUE) |>
-  st_transform(map_crs)
-n_coverage <- table(tracts$coverage)
-units_published <- sum(tracts$units[!is.na(tracts$rent)])
-cma_units <- tract_units$units[tract_units$GeoUID == "933NA"]
-```
-
-:::: columns
-::: {.column width="62%"}
-```{r}
-#| label: tract-coverage-map
-#| fig-width: 6
-#| fig-height: 4.6
-#| out-width: "100%"
-#| fig-alt: "Census tracts of Vancouver CMA coloured by whether CMHC publishes a 2025 average rent: teal tracts cluster in the West End, downtown, Kitsilano, Burnaby, and New Westminster; most suburban tracts have no purpose-built rentals."
-tm_shape(tracts) +
-  tm_polygons(fill = "coverage",
-              fill.scale = tm_scale_categorical(values = c("#10788a", "#a9bcc1", "#f3f7f7")),
-              fill.legend = tm_legend(title = "", position = tm_pos_in("left", "bottom")),
-              col = "white", lwd = 0.3) +
-  tm_shape(municipalities) +
-  tm_borders(col = "grey25", lwd = 0.6) +
-  tm_layout(frame = FALSE)
-```
-:::
-
-::: {.column width="36%"}
-::: small
-Average rent, all bedroom types, October 2025:
-
-- **`r n_coverage[[1]]`** tracts have a published rent.
-- **`r n_coverage[[2]]`** have rentals, but too few units or too weak a sample to publish.
-- **`r n_coverage[[3]]`** have no purpose-built rentals at all.
-
-The published tracts hold `r pct(units_published / cma_units)` of the CMA's purpose-built units.
-:::
-:::
-::::
-
-::: notes
-- The map joins CMHC's tract table to the 2021 census tract boundaries by `GeoUID`, as in deck 04.
-- One row of CMHC's tract table, `933NA`, is the whole CMA: `r count_label(cma_units)` units. Summing the `units` column without dropping it counts every unit twice.
-- `Quality` grades each published value from Excellent to "Fair (Use with Caution)". Withheld values come back as `NA`.
-- A map of CMHC rents by tract can colour only the teal tracts. An agent asked for one should say how many tracts it left blank, and why.
 :::
 
 ## Who a new home is built for
@@ -813,6 +688,218 @@ Here the top grew: rental starts rose from about `r count_label(round(starts_in(
 - Toronto shows the other case. Its rental share also reached about 35% in 2025, but mainly because condo starts collapsed (practice).
 :::
 
+# Putting the sources together {style="box-sizing: border-box;"}
+
+## Practice - Why did vacancies jump in 2025?
+
+```{r}
+#| label: vacancy-practice
+#| include: false
+completions <- cmhc::get_cmhc("Scss", "Completions", "Dwelling Type", "Historical Time Periods",
+                              geo_uid = "59933", frequency = "Annual") |>
+  filter(`Dwelling Type` == "All") |>
+  transmute(year = lubridate::year(Date), completions = Value)
+completed_in <- function(y) completions$completions[completions$year == y]
+stopifnot(completed_in(2025) == max(completions$completions))  # "a record" in the notes
+vacancy <- cmhc::get_cmhc("Rms", "Vacancy Rate", "Bedroom Type", "Historical Time Periods",
+                          geo_uid = "59933") |>
+  filter(`Bedroom Type` == "Total") |>
+  transmute(year = lubridate::year(Date), rate = Value)
+vacancy_in <- function(y) vacancy$rate[vacancy$year == y]
+earlier_high <- vacancy |> filter(year < 2025) |> slice_max(rate, n = 1)
+```
+
+In October 2025, the vacancy rate of purpose-built rentals in Vancouver CMA rose to **`r vacancy_in(2025)`%**, from `r vacancy_in(2024)`% a year earlier. The highest rate since 1990 before that was `r earlier_high$rate`% in `r earlier_high$year`.
+
+Ask AI to put these in one table, by year since 2015:
+
+1. Population growth in Vancouver CMA (StatCan)
+2. Housing completions in Vancouver CMA (CMHC)
+
+What changed between 2024 and 2025? Ask AI what period each number covers.
+
+::: notes
+- Answer: the population grew by `r count_label(growth_to(2024))` from July 2023 to July 2024, and by `r count_label(growth_to(2025))` from July 2024 to July 2025. Completions reached a record `r count_label(completed_in(2025))` in 2025, against `r count_label(completed_in(2024))` in 2024. Fewer new residents met more new homes.
+- Periods differ: population estimates run July to June, completions are calendar years, and the vacancy rate is measured each October. A careful table says which is which.
+- The fall in non-permanent residents (`r count_label(component_value("Net non-permanent residents", "2024/2025"))`) followed federal caps on study permits and temporary workers. The data show the timing; they do not prove the cause.
+- New residents per completed home: about `r round(growth_to(2023) / completed_in(2023), 1)` in 2023, `r round(growth_to(2025) / completed_in(2025), 1)` in 2025.
+:::
+
+## What each source counts
+
+::: smaller
+| Data | Counts | Watch for |
+|:---|:---|:---|
+| Population estimates | People on July 1, on 2021 boundaries for every year | Estimates, revised each year. The latest year is preliminary |
+| New Housing Price Index | Builders' prices for comparable new houses, December 2016 = 100 | An index: compare growth, not levels. Three indexes share one column |
+| CMHC starts in StatCan table 34-10-0156-01 | Units started, seasonally adjusted at **annual rates** | Each month is a yearly pace: do not add months |
+| CMHC Rental Market Survey | Purpose-built rentals in buildings of 3+ units, each October | Leaves out condos, houses, and suites rented by their owners |
+:::
+
+::: {.key-point}
+An agent can find and download a table. Whether the table counts what your question needs is your call.
+:::
+
+::: notes
+- Population estimates start from the last census and add births, deaths, and migration. They also adjust for people the census missed, so the 2021 estimate is higher than the census count.
+- CMHC's own monthly starts (`survey = "Scss"`) are counts that can be added up. StatCan's table 34-10-0156-01 republishes them as annual rates.
+:::
+
+## Which source would you open first?
+
+::: smaller
+| What does your question need? | Where to start |
+|------------------------------------|------------------------------------|
+| How many people live in a place, and where they came from, year by year | **StatCan** population estimates and components of growth |
+| Consumer prices, rents paid, new-home prices, mortgage rates | **StatCan** price indexes |
+| New homes started or completed, by type or intended market | **CMHC** Starts and Completions Survey |
+| Rents and vacancies in purpose-built rentals, by area | **CMHC** Rental Market Survey |
+| Characteristics of people and households, by small area | **Census** (deck 04) |
+| Resale activity: sales, listings, benchmark prices | **CREA** and the local real estate board's monthly reports |
+:::
+
+Pick the source whose unit, place, and period match your question. Then let the AI find the table, and check what it counts.
+
+::: notes
+- Ask students to name a source, a place, and a period for a project they might like to pursue.
+- Individual home sales are in neither source: the course's BC Assessment file, `bca265.rds`, has one row per sale.
+:::
+
+# Optional home practice {#optional style="box-sizing: border-box;"}
+
+## Choose one question to investigate
+
+- [Which Statistics Canada table fits your project?](#statcan-practice)
+- [Do rental starts or rents tell the same story elsewhere?](#cmhc-practice)
+- [Is the number of unsold homes a record?](#unsold-practice)
+
+Check the source, the period and what the count leaves out. The remaining slides include worked examples and an extra headline exercise. Nothing is due.
+
+## Find a Statistics Canada table {#statcan-practice}
+
+1. On [Statistics Canada's Data page](https://www150.statcan.gc.ca/n1/en/type/data), find a table for your project question. Note its **number**, **geography**, and **frequency**.
+2. Ask AI to download it with `cansim` for one place and show you the rows for one period. Which categories are totals of others?
+3. Ask AI for the table's footnotes. Which periods are preliminary? Compare one value with the table's page.
+
+::: notes
+- Question 1: point students to the subjects first: Population and demography, Housing, Construction, Prices. A housing project usually needs a population or price table for the same CMA and period.
+- Question 2: totals sit in the same column as their parts, as with "Total (house and land)" in the NHPI, or "Total - gender" and "All ages" in the population tables.
+- Question 3: the footnotes are the documentation; an agent reads them with `get_cansim_table_notes()`. The agent's value must match the table's page on the StatCan site for the same place, period, and categories. If it does not, ask which filters it used.
+- Extension: ask the agent to rebase the four NHPI lines to January 2000 = 100. Both runs offered this. The lines then start together, and the gaps show growth since 2000.
+:::
+
+## Purpose-built rentals are a minority of rentals
+
+```{r}
+#| label: rental-coverage
+#| include: false
+universe <- cmhc::get_cmhc("Rms", "Rental Universe", "Bedroom Type", "Historical Time Periods",
+                           geo_uid = "59933") |>
+  filter(`Bedroom Type` == "Total") |>
+  transmute(year = lubridate::year(Date), units = Value)
+units_in <- function(y) universe$units[universe$year == y]
+condo_rentals <- cmhc::get_cmhc("Srms", "Rental Condo Universe", "Structure Size",
+                                "Historical Time Periods", geo_uid = "59933") |>
+  filter(`Structure Size` == "Total") |>
+  transmute(year = lubridate::year(Date), units = Value)
+other_rentals <- cmhc::get_cmhc("Srms", "Other Seconary Rental Universe", "Dwelling Type",
+                                "Historical Time Periods", geo_uid = "59933") |>
+  filter(`Dwelling Type` == "Total", !is.na(Value)) |>
+  transmute(year = lubridate::year(Date), units = Value)
+last_other <- slice_max(other_rentals, year, n = 1)
+renters_2021 <- cancensus::get_census("CA21", regions = list(CMA = "59933"),
+                                      vectors = c(renters = "v_CA21_4239"),
+                                      labels = "short", quiet = TRUE)$renters
+```
+
+| Vancouver CMA, 2021 | Units or households |
+|:-------------------------------------------------|-------------:|
+| Renter households (2021 Census) | `r count_label(renters_2021)` |
+| Purpose-built rental units (Rental Market Survey) | `r count_label(units_in(2021))` |
+| Condos rented out by their owners (Secondary Rental Market Survey) | `r count_label(condo_rentals$units[condo_rentals$year == 2021])` |
+
+The Rental Market Survey's rents and vacancy rates describe **purpose-built rentals only**, about `r pct(units_in(2021) / renters_2021)` of renter households.
+
+::: notes
+- The rest rent houses, duplexes, and basement or laneway suites. The Secondary Rental Market Survey estimated these "other secondary rentals" until `r last_other$year`, when it counted `r count_label(last_other$units)` in Vancouver CMA, and has published none since. (The `cmhc` package spells the series "Other Seconary Rental Universe".)
+- The purpose-built stock barely changed for 25 years: `r count_label(units_in(1990))` units in 1990, `r count_label(units_in(2016))` in 2016. By 2025 it reached `r count_label(units_in(2025))`, as the rental starts in the agent section below were completed.
+- A census household is one dwelling, so renter households and rental units can be compared, apart from vacant units.
+:::
+
+## Down to census tracts, where rentals exist
+
+```{r}
+#| label: tract-coverage
+#| include: false
+tract_rent <- cmhc::get_cmhc("Rms", "Average Rent", "Bedroom Type", "Census Tracts",
+                             geo_uid = "59933", year = 2025) |>
+  filter(`Bedroom Type` == "Total") |>
+  select(GeoUID, rent = Value)
+tract_units <- cmhc::get_cmhc("Rms", "Rental Universe", "Bedroom Type", "Census Tracts",
+                              geo_uid = "59933", year = 2025) |>
+  filter(`Bedroom Type` == "Total") |>
+  select(GeoUID, units = Value)
+stopifnot("933NA" %in% tract_units$GeoUID)  # the CMA total, listed with the tracts
+map_crs <- 3857  # Web Mercator keeps true north vertical across the CMA.
+coverage_levels <- c("Average rent published", "Rentals, rent not published", "No purpose-built rentals")
+tracts <- cancensus::get_census("CA21", regions = list(CMA = "59933"), level = "CT",
+                                geo_format = "sf", quiet = TRUE) |>
+  select(GeoUID) |>
+  left_join(tract_units, by = "GeoUID", relationship = "one-to-one") |>
+  left_join(tract_rent, by = "GeoUID", relationship = "one-to-one") |>
+  mutate(coverage = factor(case_when(
+    !is.na(rent) ~ coverage_levels[1],
+    !is.na(units) ~ coverage_levels[2],
+    .default = coverage_levels[3]
+  ), levels = coverage_levels)) |>
+  st_transform(map_crs)
+municipalities <- cancensus::get_census("CA21", regions = list(CMA = "59933"), level = "CSD",
+                                        geo_format = "sf", quiet = TRUE) |>
+  st_transform(map_crs)
+n_coverage <- table(tracts$coverage)
+units_published <- sum(tracts$units[!is.na(tracts$rent)])
+cma_units <- tract_units$units[tract_units$GeoUID == "933NA"]
+```
+
+:::: columns
+::: {.column width="62%"}
+```{r}
+#| label: tract-coverage-map
+#| fig-width: 6
+#| fig-height: 4.6
+#| out-width: "100%"
+#| fig-alt: "Census tracts of Vancouver CMA coloured by whether CMHC publishes a 2025 average rent: teal tracts cluster in the West End, downtown, Kitsilano, Burnaby, and New Westminster; most suburban tracts have no purpose-built rentals."
+tm_shape(tracts) +
+  tm_polygons(fill = "coverage",
+              fill.scale = tm_scale_categorical(values = c("#10788a", "#a9bcc1", "#f3f7f7")),
+              fill.legend = tm_legend(title = "", position = tm_pos_in("left", "bottom")),
+              col = "white", lwd = 0.3) +
+  tm_shape(municipalities) +
+  tm_borders(col = "grey25", lwd = 0.6) +
+  tm_layout(frame = FALSE)
+```
+:::
+
+::: {.column width="36%"}
+::: small
+Average rent, all bedroom types, October 2025:
+
+- **`r n_coverage[[1]]`** tracts have a published rent.
+- **`r n_coverage[[2]]`** have rentals, but too few units or too weak a sample to publish.
+- **`r n_coverage[[3]]`** have no purpose-built rentals at all.
+
+The published tracts hold `r pct(units_published / cma_units)` of the CMA's purpose-built units.
+:::
+:::
+::::
+
+::: notes
+- The map joins CMHC's tract table to the 2021 census tract boundaries by `GeoUID`, as in deck 04.
+- One row of CMHC's tract table, `933NA`, is the whole CMA: `r count_label(cma_units)` units. Summing the `units` column without dropping it counts every unit twice.
+- `Quality` grades each published value from Excellent to "Fair (Use with Caution)". Withheld values come back as `NA`.
+- A map of CMHC rents by tract can colour only the teal tracts. An agent asked for one should say how many tracts it left blank, and why.
+:::
+
 ## Follow-up: rents in newer buildings
 
 In the same chat, we asked:
@@ -907,7 +994,7 @@ rents_by_bedroom |>
 - StatCan's experimental table 46-10-0092-01 compares asking rents for vacant units with rents paid by all tenants.
 :::
 
-## Practice - CMHC
+## Compare rental starts or rents {#cmhc-practice}
 
 1. Calculate the rental share of starts for **Toronto** and **Calgary**. In 2025, did their shares rise for the same reason as Vancouver's?
 2. Do renters pay more in a **condo** than in a purpose-built rental? Compare 2025 average rents in Vancouver CMA from the Secondary Rental Market Survey and the Rental Market Survey.
@@ -936,43 +1023,6 @@ purpose_rent <- rents_by_construction |>
 ::: notes
 - Question 1: Toronto's rental share was `r pct(other_in("Toronto", 2025, "Rental") / other_in("Toronto", 2025, "All"))` in 2025, but its condo starts fell from `r count_label(other_in("Toronto", 2023, "Condo"))` in 2023 to `r count_label(other_in("Toronto", 2025, "Condo"))`: the bottom shrank. Calgary's was `r pct(other_in("Calgary", 2025, "Rental") / other_in("Calgary", 2025, "All"))`, with rental starts up from `r count_label(other_in("Calgary", 2020, "Rental"))` in 2020 to `r count_label(other_in("Calgary", 2025, "Rental"))`: the top grew, as in Vancouver. Toronto's code is `35535`, Calgary's `48825`.
 - Question 2: `r dollars(condo_rent)` a month for condos against `r dollars(purpose_rent)` for all purpose-built units and `r dollars(era_rent("2000 or Later"))` for those built in 2000 or later. Condos are newer on average, and their tenants may have moved in more recently. The condo survey has a `Quality` column too.
-:::
-
-# Putting the sources together {style="box-sizing: border-box;"}
-
-## Practice - Why did vacancies jump in 2025?
-
-```{r}
-#| label: vacancy-practice
-#| include: false
-completions <- cmhc::get_cmhc("Scss", "Completions", "Dwelling Type", "Historical Time Periods",
-                              geo_uid = "59933", frequency = "Annual") |>
-  filter(`Dwelling Type` == "All") |>
-  transmute(year = lubridate::year(Date), completions = Value)
-completed_in <- function(y) completions$completions[completions$year == y]
-stopifnot(completed_in(2025) == max(completions$completions))  # "a record" in the notes
-vacancy <- cmhc::get_cmhc("Rms", "Vacancy Rate", "Bedroom Type", "Historical Time Periods",
-                          geo_uid = "59933") |>
-  filter(`Bedroom Type` == "Total") |>
-  transmute(year = lubridate::year(Date), rate = Value)
-vacancy_in <- function(y) vacancy$rate[vacancy$year == y]
-earlier_high <- vacancy |> filter(year < 2025) |> slice_max(rate, n = 1)
-```
-
-In October 2025, the vacancy rate of purpose-built rentals in Vancouver CMA rose to **`r vacancy_in(2025)`%**, from `r vacancy_in(2024)`% a year earlier. The highest rate since 1990 before that was `r earlier_high$rate`% in `r earlier_high$year`.
-
-Ask AI to put these in one table, by year since 2015:
-
-1. Population growth in Vancouver CMA (StatCan)
-2. Housing completions in Vancouver CMA (CMHC)
-
-What changed between 2024 and 2025? Ask AI what period each number covers.
-
-::: notes
-- Answer: the population grew by `r count_label(growth_to(2024))` from July 2023 to July 2024, and by `r count_label(growth_to(2025))` from July 2024 to July 2025. Completions reached a record `r count_label(completed_in(2025))` in 2025, against `r count_label(completed_in(2024))` in 2024. Fewer new residents met more new homes.
-- Periods differ: population estimates run July to June, completions are calendar years, and the vacancy rate is measured each October. A careful table says which is which.
-- The fall in non-permanent residents (`r count_label(component_value("Net non-permanent residents", "2024/2025"))`) followed federal caps on study permits and temporary workers. The data show the timing; they do not prove the cause.
-- New residents per completed home: about `r round(growth_to(2023) / completed_in(2023), 1)` in 2023, `r round(growth_to(2025) / completed_in(2025), 1)` in 2025.
 :::
 
 ## Housing numbers in the news
@@ -1079,7 +1129,7 @@ Before comparing two numbers, ask what each one counts.
 - Starts are another pair: the monthly headline is an annual rate, as on the slide near the end.
 :::
 
-## Try it: are unsold new homes at a record?
+## Are unsold new homes at a record? {#unsold-practice}
 
 **Data:** CMHC's Starts and Completions Survey, Vancouver CMA, monthly since 1990. **Unabsorbed inventory** is the number of new homes that are completed but not yet sold.
 
@@ -1144,48 +1194,8 @@ Pick one number from a housing story published in the past month.
 4. **Explain:** in one sentence, what does the number leave out?
 
 ::: notes
-- Do this in pairs, and have two or three pairs report.
+- If used in class, have pairs work together and ask two or three to report.
 - A worked example is row 1 of the earlier slide. The number is Rennie's, for the end of June 2026, and it cannot be downloaded. The nearest published series is CMHC's unabsorbed apartments, which leaves out every unit not yet completed.
 - When a number cannot be reproduced, the answer is the nearest published series and how it differs.
 - Common finds: a story gives a monthly change without saying whether it is seasonally adjusted, or uses "Vancouver" for the city, the real estate board's area, and the CMA.
-:::
-
-## What each source counts
-
-::: smaller
-| Data | Counts | Watch for |
-|:---|:---|:---|
-| Population estimates | People on July 1, on 2021 boundaries for every year | Estimates, revised each year. The latest year is preliminary |
-| New Housing Price Index | Builders' prices for comparable new houses, December 2016 = 100 | An index: compare growth, not levels. Three indexes share one column |
-| CMHC starts in StatCan table 34-10-0156-01 | Units started, seasonally adjusted at **annual rates** | Each month is a yearly pace: do not add months |
-| CMHC Rental Market Survey | Purpose-built rentals in buildings of 3+ units, each October | Leaves out condos, houses, and suites rented by their owners |
-:::
-
-::: {.key-point}
-An agent can find and download a table. Whether the table counts what your question needs is your call.
-:::
-
-::: notes
-- Population estimates start from the last census and add births, deaths, and migration. They also adjust for people the census missed, so the 2021 estimate is higher than the census count.
-- CMHC's own monthly starts (`survey = "Scss"`) are counts that can be added up. StatCan's table 34-10-0156-01 republishes them as annual rates.
-:::
-
-## Which source would you open first?
-
-::: smaller
-| What does your question need? | Where to start |
-|------------------------------------|------------------------------------|
-| How many people live in a place, and where they came from, year by year | **StatCan** population estimates and components of growth |
-| Consumer prices, rents paid, new-home prices, mortgage rates | **StatCan** price indexes |
-| New homes started or completed, by type or intended market | **CMHC** Starts and Completions Survey |
-| Rents and vacancies in purpose-built rentals, by area | **CMHC** Rental Market Survey |
-| Characteristics of people and households, by small area | **Census** (deck 04) |
-| Resale activity: sales, listings, benchmark prices | **CREA** and the local real estate board's monthly reports |
-:::
-
-Pick the source whose unit, place, and period match your question. Then let the AI find the table, and check what it counts.
-
-::: notes
-- Ask students to name a source, a place, and a period for a project they might like to pursue.
-- Individual home sales are in neither source: the course's BC Assessment file, `bca265.rds`, has one row per sale.
 :::
