@@ -593,7 +593,7 @@ area_sales <- located[obs(place), ]
 
 `fixef(place)$name` gives each area's effect. Subtract **Marpole's** effect before converting to percentages. What if Kitsilano were the reference?
 
-`obs(place)` identifies the **`r count_label(nrow(area_sales))` sales** used in the map and ranking chart.
+`obs(place)` identifies the **`r count_label(nrow(area_sales))` sales** used in both maps and the ranking chart.
 
 ::: {.notes}
 - `r count_label(nrow(located) - nobs(place))` records lack a required field. The fitted model uses `r count_label(nobs(place))` sales. Age is sale year minus year built. The formula allows the same year effects across areas.
@@ -609,7 +609,9 @@ area_means <- area_sales |>
   mutate(unadjusted = 100 * (price / price[name == ref_area] - 1),
          adjusted = unname(premium[name]),
          unadjusted_rank = min_rank(desc(unadjusted)),
-         adjusted_rank = min_rank(desc(adjusted)))
+         adjusted_rank = min_rank(desc(adjusted)),
+         # Rank 1 is the highest price, so moving from 12th to 3rd gains 9 places.
+         places_gained = unadjusted_rank - adjusted_rank)
 map_areas <- areas |>
   left_join(area_means, by = "name", relationship = "one-to-one")
 stopifnot(sum(map_areas$sales) == nobs(place),
@@ -687,19 +689,13 @@ For comparable condos, **Killarney ranks last**, `r round(-killarney$adjusted, 1
 #| fig-width: 12.6
 #| fig-height: 7
 #| fig-alt: "Unadjusted and adjusted price ranks and gaps relative to Marpole for all 22 Vancouver local areas, 2016–2025. Downtown rises from 10th to second as its gap narrows from 30.5% to 19.7%. Kitsilano rises from 12th to third. Kerrisdale drops from first to fourth. West End ranks first after adjustment. Killarney falls from 16th to last."
-# Rank 1 is the most expensive, so a smaller rank number means a rise.
-rank_colours <- c(Higher = "#00766e", Same = "#586575", Lower = "#b44d27")
 rank_data <- area_means |>
-  mutate(direction = case_when(
-           adjusted_rank < unadjusted_rank ~ "Higher",
-           adjusted_rank > unadjusted_rank ~ "Lower",
-           .default = "Same"),
-         featured = name %in% c("Downtown", "Kitsilano", "Kerrisdale",
+  mutate(featured = name %in% c("Downtown", "Kitsilano", "Kerrisdale",
                                 "West End", "Killarney", ref_area),
-         name_colour = unname(rank_colours[direction]),
-         line = if_else(featured, name_colour, "#b9cbd4"),
+         line = case_when(name == "Downtown" ~ "#714299",
+                          featured ~ "#0b486b", .default = "#b9cbd4"),
          weight = if_else(featured, "bold", "plain")) |>
-  arrange(featured)
+  arrange(featured, name == "Downtown")
 
 ggplot(rank_data) +
   annotate("segment", x = 0, xend = 100, y = 0, yend = 0,
@@ -707,22 +703,20 @@ ggplot(rank_data) +
   annotate("text", x = c(0, 27.5, 33, 67, 72.5, 100), y = -1,
            label = c("Unadjusted", "vs Marpole", "Rank", "Rank", "Adjusted", "vs Marpole"),
            hjust = c(0, 1, 1, 0, 0, 1), size = 5.6, fontface = "bold", colour = "#0b486b") +
-  annotate("text", x = c(41, 50, 59), y = -1, label = names(rank_colours),
-           colour = unname(rank_colours), size = 5.1, fontface = "bold") +
   geom_segment(aes(34.5, unadjusted_rank, xend = 65.5, yend = adjusted_rank,
                    colour = line, linewidth = featured)) +
   geom_point(aes(34.5, unadjusted_rank, colour = line, size = featured)) +
   geom_point(aes(65.5, adjusted_rank, colour = line, size = featured)) +
-  geom_text(aes(0, unadjusted_rank, label = name, colour = name_colour, fontface = weight),
-            hjust = 0, size = 5.4) +
+  geom_text(aes(0, unadjusted_rank, label = name, fontface = weight),
+            colour = "#344955", hjust = 0, size = 5.4) +
   geom_text(aes(27.5, unadjusted_rank, label = gap_label(unadjusted), fontface = weight),
             colour = "#344955", hjust = 1, size = 5.4) +
   geom_text(aes(33, unadjusted_rank, label = unadjusted_rank, fontface = weight),
             colour = "#344955", hjust = 1, size = 5.4) +
   geom_text(aes(67, adjusted_rank, label = adjusted_rank, fontface = weight),
             colour = "#344955", hjust = 0, size = 5.4) +
-  geom_text(aes(72.5, adjusted_rank, label = name, colour = name_colour, fontface = weight),
-            hjust = 0, size = 5.4) +
+  geom_text(aes(72.5, adjusted_rank, label = name, fontface = weight),
+            colour = "#344955", hjust = 0, size = 5.4) +
   geom_text(aes(100, adjusted_rank, label = gap_label(adjusted), fontface = weight),
             colour = "#344955", hjust = 1, size = 5.4) +
   scale_colour_identity() +
@@ -734,12 +728,64 @@ ggplot(rank_data) +
 ```
 
 ::: {.notes}
-- The name colours show how each area's rank changes after adjustment. Teal means higher, orange means lower and grey means unchanged. The six bold lines highlight examples to follow.
-- Follow Downtown's teal line. How can its rank rise from `r ordinal(downtown$unadjusted_rank)` to `r ordinal(downtown$adjusted_rank)` while its premium over Marpole falls from `r gap_label(downtown$unadjusted)` to `r gap_label(downtown$adjusted)`? Its rank depends on what happens to the other areas too.
+- Follow Downtown's purple line. How can its rank rise from `r ordinal(downtown$unadjusted_rank)` to `r ordinal(downtown$adjusted_rank)` while its premium over Marpole falls from `r gap_label(downtown$unadjusted)` to `r gap_label(downtown$adjusted)`? Its rank depends on what happens to the other areas too.
 - How can Kitsilano climb nine places when its premium rises by only `r round(kitsilano$adjusted - kitsilano$unadjusted, 1)` percentage points? Look at Kerrisdale. Its gap shrinks from `r gap_label(kerrisdale$unadjusted)` to `r gap_label(kerrisdale$adjusted)`. Eight other areas also drop below Kitsilano.
 - Read from left to right. Both columns use the same `r count_label(nrow(area_sales))` Vancouver condo sales from 2016–2025. Rank 1 means the highest price. On the left, divide each area's geometric mean price by Marpole's and subtract one. On the right, compare area fixed effects as on the preceding map.
 - Killarney ranks `r ordinal(killarney$unadjusted_rank)` by average sale price and `r ordinal(killarney$adjusted_rank)` after adjustment. Geometric mean floor area was `r count_label(killarney$sqft)` sq ft in Killarney and `r count_label(marpole$sqft)` in Marpole. Size is one of several differences the model accounts for.
 - Marpole's gap stays at zero while its rank changes. Ask what would happen to the ranks if we used another reference area.
+:::
+
+## How does adjustment change condo price rankings?
+
+```{r}
+#| label: rank-change-map
+#| echo: false
+#| fig-width: 10.8
+#| fig-height: 4.85
+#| fig-alt: "Change in Vancouver condo price rank after adjustment. The largest gains cluster around False Creek. Kitsilano gains nine places, Downtown eight, and Fairview and Mount Pleasant six each. Oakridge and Killarney each fall six places."
+change_labels <- map_areas |>
+  mutate(places = if_else(places_gained == 0, "0",
+                          str_replace(sprintf("%+d", places_gained), "-", "−")),
+         label = case_when(
+           name == "Mount Pleasant" ~ paste("Mt Pleasant", places, sep = "\n"),
+           name %in% c("Kitsilano", "Downtown", "Fairview", "Kerrisdale",
+                       "Oakridge", ref_area, "Killarney") ~ paste(name, places, sep = "\n"),
+           .default = places)) |>
+  st_centroid()
+
+# Nudge the two labels nearest the boundaries in metres (UTM zone 10).
+xy <- st_coordinates(change_labels)
+dt <- which(change_labels$name == "Downtown")
+mp <- which(change_labels$name == "Mount Pleasant")
+st_geometry(change_labels)[[dt]] <- st_point(xy[dt, ] + c(205, -450))
+st_geometry(change_labels)[[mp]] <- st_point(xy[mp, ] + c(0, -130))
+
+tm_shape(map_areas) +
+  tm_polygons(fill = "places_gained", col = "white", lwd = 1.6,
+              fill.scale = tm_scale_intervals(
+                style = "fixed", midpoint = NA,
+                breaks = c(-Inf, -5.5, -2.5, -0.5, 0.5, 2.5, 5.5, Inf),
+                values = c("#963e20", "#dc875d", "#f6ccb0", "#eeeee9",
+                           "#b6e0e6", "#69afc8", "#0b486b"),
+                labels = c("Down 6 or more", "Down 3–5", "Down 1–2", "No change",
+                           "Up 1–2", "Up 3–5", "Up 6 or more")),
+              fill.legend = tm_legend(title = "Change in rank", reverse = TRUE,
+                                      title.size = 1.15, title.fontface = "bold",
+                                      text.size = 1.05, frame = FALSE)) +
+  tm_shape(filter(change_labels, abs(places_gained) < 6)) +
+  tm_text("label", col = "#17252f", size = 0.9, fontface = "bold") +
+  tm_shape(filter(change_labels, abs(places_gained) >= 6)) +
+  tm_text("label", col = "white", size = 0.9, fontface = "bold") +
+  tm_layout(frame = FALSE, legend.position = tm_pos_out("right", "center"))
+```
+
+Kitsilano moves from **`r ordinal(kitsilano$unadjusted_rank)` to `r ordinal(kitsilano$adjusted_rank)`**, a gain of **`r kitsilano$places_gained` places**. Where do the largest gains cluster?
+
+::: {.notes}
+- Subtract the adjusted rank from the unadjusted rank. A positive number means the area ranks closer to the top after adjustment. Both rankings use the same `r count_label(nrow(area_sales))` sales from 2016–2025. Can we infer that prices rose faster in the blue areas? No, we are comparing two ways of ranking the same sales.
+- The four largest gains cluster around False Creek. Kitsilano gains nine places, Downtown eight, and Fairview and Mount Pleasant six each. Oakridge and Killarney have the largest drops at six places each.
+- Would switching the reference from Marpole to Kitsilano change any colours? Both rankings stay the same because changing the reference preserves the order of prices.
+- Source is the BC Assessment course file and City of Vancouver local areas.
 :::
 
 # Who changes groups?
