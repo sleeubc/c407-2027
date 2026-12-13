@@ -313,11 +313,43 @@ Two conditions:
 
 ::: {.notes}
 - The land example is Saiz (2010), "The Geographic Determinants of Housing Supply", Quarterly Journal of Economics.
-- The first condition is called relevance, and the second the exclusion restriction. The estimation method is two-stage least squares; students do not need it.
+- The first condition is called relevance, and the second the exclusion restriction.
 - A second example: Duranton and Turner (2011) ask whether new roads reduce congestion. Cities build roads where traffic is heavy, so the paper uses three old maps that predict where US highways are today: routes of exploration from 1835 to 1850, the railways of 1898, and a 1947 plan for the interstate network. Driving rises one for one with highway capacity: new roads fill up. Ask students for a second route. Railways went to the big cities of 1898, which are often big cities with traffic now; the paper answers by holding historical population and geography fixed.
 :::
 
+## How does building more homes affect prices?
+
+**Ordinary regression.** Rising demand can push up both `new_homes` and `price`.
+
+```r
+log(price) ~ new_homes + income + population | region
+```
+
+**First stage.** Use `buildable_land` to predict how many homes each city builds.
+
+```r
+new_homes ~ buildable_land + income + population | region
+```
+
+**Second stage.** Use that prediction, `fit_new_homes`, in the price regression.
+
+```r
+log(price) ~ fit_new_homes + income + population | region
+```
+
+::: {.key-point}
+With income, population and region held fixed, differences in predicted construction come from differences in buildable land.
+:::
+
+::: {.notes}
+Compare the first and last formulas. The outcome and controls stay the same. The first stage gives us a prediction for each city, and that prediction takes the place of the actual number of new homes in the price regression.
+
+These formulas illustrate the two stages. Use the single `feols()` call on the next slide to get the correct standard errors.
+:::
+
 ## An instrument in a regression
+
+**For reading only.** Imagine a dataset called `cities` with one row per city.
 
 ```{r}
 #| label: iv-formula
@@ -327,16 +359,18 @@ feols(log(price) ~ income + population | region |
       data = cities)
 ```
 
-- fixest puts the instrument after a second `|`: read `new_homes ~ buildable_land` as "use only the part of building that buildable land explains".
-- The method is called two-stage least squares. The **first stage** is the regression of the cause on the instrument, and it checks condition 1.
-- Nothing in the output checks condition 2.
+- `feols()` runs both stages in one call. This is **two-stage least squares**.
+- Write `new_homes` only after the second `|`. `feols()` uses `buildable_land` to predict it and puts the prediction in the price regression.
+- Look for **`fit_new_homes`** in the output. Its coefficient estimates how much one more new home changes `log(price)` if the instrument is valid.
 
 ::: {.warning}
-This code is for reading only. It is not run: `cities` is not a course dataset, and none of the example presentations uses an instrument.
+The first stage checks whether buildable land predicts construction. Can it rule out other ways that land might affect prices?
 :::
 
 ::: {.notes}
-Papers report the first stage as an F statistic. A small one means the instrument barely moves the cause, and the estimate is unreliable.
+- The first stage checks condition 1. A low F statistic for the instrument warns that it may be a weak predictor of construction. The output cannot establish condition 2.
+- None of the example presentations uses an instrument.
+- [The `feols()` documentation](https://lrberge.github.io/fixest/reference/feols.html#instrumental-variables) explains the formula and the `fit_` prefix.
 :::
 
 ## Instruments are easy to propose and hard to defend
