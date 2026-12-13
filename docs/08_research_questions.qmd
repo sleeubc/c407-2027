@@ -349,7 +349,7 @@ Borrow the comparison, then name its challenge. What else changed on that date, 
 - `bca` has each sale's date, price, and coordinates, which is what the first three rows need. The student adds the address and date of the arrival, or a boundary file.
 - Decks 11 and 12 name these comparisons and show how to estimate and check them. The last slide of deck 12 has the full references.
 - TODO: Before suggesting a British Columbia price threshold, confirm which ones raise the whole tax bill at a single price (as the mansion tax does) and which only raise the rate on the amount above it.
-- Deck 11's Empty Homes Tax quick check is a policy that covers some places.
+- Deck 11 uses the first comparison. Students compare price growth near future Canada Line stations with growth farther away.
 :::
 
 ## Quick check: which question would you register?

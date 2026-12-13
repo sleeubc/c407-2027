@@ -410,9 +410,9 @@ A regression with control variables (deck 09) is a fourth approach: it compares 
 | | Template | Example: the Canada Line |
 |---|------|--------|
 | **Question** | Did X change Y? | Did the Canada Line raise house prices near its stations? |
-| **Challenge** | The obvious comparison is …. It fails because …. | Near against far fails: homes near the stations cost more before the line existed. |
-| **Strategy** | We compare … with …. One was affected because …. | We compare price changes within 800 m of four stations with changes 1.6–2 km away. The buffer reduces the chance that both groups benefit. |
-| **Assumption** | This is fair if …. We check it by …. | Fair if the two groups would have moved together. We check the gap in the years before. |
+| **Challenge** | The obvious comparison is …. It fails because …. | A price gap after opening could reflect differences that existed before the line. |
+| **Strategy** | We compare … with …. One was affected because …. | We compare price growth from 1990–2001 to 2010–2025 within 800 m of a station and 1.6–2 km away. |
+| **Assumption** | This is fair if …. We check it by …. | Without the line, both groups would have grown at the same rate. The 1997 placebo casts doubt on that assumption. |
 :::
 
 ::: {.key-point}
@@ -420,7 +420,8 @@ If you cannot finish the third sentence, you do not have a causal design yet.
 :::
 
 ::: {.notes}
-- In deck 11 we compare 2000–2004 with 2010–2014. Controls must also be at least 1.6 km from every other Canada Line station that opened in 2009.
+- [Deck 11](11_did.html) compares 1990–2001 with 2010–2025 and reports 2002–2009 separately. Repeat sales through June 2026 link the price indexes. Only complete years enter the period averages.
+- Compare houses within walking distance of the four study stations with houses 1.6–2 km away. Controls must also be at least 1.6 km from every other original Canada Line station. The 1997 placebo compares 1994–1996 with 1998–2000. Prices in the closer group fell more over that period.
 - The same four things are what to look for in a paper. The abstract and the introduction usually state them, so students can find them without reading an equation.
 - A pair that cannot finish the third sentence should describe instead of claiming a cause. Deck 08 shows which words a description can use, and step 4 of the practice on the next slide says what to do.
 - These four sentences belong in the talk, beside the alternative-explanation slide from deck 11.
