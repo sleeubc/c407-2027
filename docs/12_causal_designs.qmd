@@ -411,7 +411,7 @@ A regression with control variables (deck 09) is a fourth approach: it compares 
 |---|------|--------|
 | **Question** | Did X change Y? | Did the Canada Line raise house prices near its stations? |
 | **Challenge** | The obvious comparison is …. It fails because …. | Near against far fails: homes near the stations cost more before the line existed. |
-| **Strategy** | We compare … with …. One was affected because …. | Price changes within 800 m of a station against 800 m to 2 km, before and after the line. Only the first group gained a station within walking distance. |
+| **Strategy** | We compare … with …. One was affected because …. | We compare price changes within 800 m of four stations with changes 1.6–2 km away. The buffer reduces the chance that both groups benefit. |
 | **Assumption** | This is fair if …. We check it by …. | Fair if the two groups would have moved together. We check the gap in the years before. |
 :::
 
@@ -420,7 +420,7 @@ If you cannot finish the third sentence, you do not have a causal design yet.
 :::
 
 ::: {.notes}
-- The filled column is the Canada Line example from deck 11.
+- In deck 11 we compare 2000–2004 with 2010–2014. Controls must also be at least 1.6 km from every other Canada Line station that opened in 2009.
 - The same four things are what to look for in a paper. The abstract and the introduction usually state them, so students can find them without reading an equation.
 - A pair that cannot finish the third sentence should describe instead of claiming a cause. Deck 08 shows which words a description can use, and step 4 of the practice on the next slide says what to do.
 - These four sentences belong in the talk, beside the alternative-explanation slide from deck 11.
