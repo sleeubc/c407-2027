@@ -788,90 +788,114 @@ Kitsilano moves from **`r ordinal(kitsilano$unadjusted_rank)` to `r ordinal(kits
 - Source is the BC Assessment course file and City of Vancouver local areas.
 :::
 
-# Who changes groups?
+## Why didn't we use condo fixed effects for the map?
 
-## Do big cities pay more?
+Our model puts condo prices in Kitsilano **`r round(kitsilano$adjusted, 1)`% above Marpole's** after adjusting for condo characteristics and sale year. Could better views explain part of the gap?
 
-Do workers earn more because they work in a big city, or do people with high earning potential tend to work there?
+With repeat sales, we could give each condo its own fixed effect. That would account for a view that stays the same between sales. What else would it absorb?
+
+::: {.key-point}
+Which condo sold first in Marpole and then in Kitsilano?
+:::
+
+::: {.fragment}
+**None.** The neighbourhood stays fixed too. We cannot separate its premium from the condo's own fixed effect.
+:::
+
+::: {.notes}
+- The map compares different condos, adjusting for floor area, bedrooms, bathrooms, age and sale year. A view is one possible reason for a remaining price gap.
+- Ask what happens when we subtract the first log price from the second. Both the view and the neighbourhood drop out. Even ten sales of the same unit would leave us with the same problem.
+- An unidentified premium could be large or small. We need a way to observe the same unit in two places. What if we follow a person instead?
+:::
+
+## Can we estimate a city wage premium?
+
+Vancouver could have higher average wages simply because it attracts high earners. What can we learn by following the same workers over time?
 
 $$
 \log w_{it} = \alpha_i + \delta_t + \gamma_{\mathrm{city}(i,t)} + \varepsilon_{it}
 $$
 
-- A **worker fixed effect** captures persistent differences in earning power.
-- A **year fixed effect** captures common wage growth.
-- A **city fixed effect** measures the adjusted wage premium for a city.
+- The **worker fixed effect** captures persistent differences in earning power.
+- The **year fixed effect** captures wage growth common to all workers.
+- The **city fixed effect** measures the wage premium relative to a reference city.
 
 ::: {.key-point}
-Which workers let us compare two cities?
+A repeat sale connects two years. **A worker who moves connects two cities.**
 :::
 
 ::: {.notes}
-A city premium requires workers who connect cities by moving, directly or through other cities. Workers who stay still help estimate common year effects. The [ability sorting presentation](example_ability_sorting.html) uses a cross-section. This is a different design we could use with a worker panel.
+- Read the city subscript aloud. It records where worker i works in year t. A worker can change cities, so subtracting two log wages can leave a difference between city effects.
+- Ask what happens if everyone stays in one city throughout the sample. Each worker's fixed effect absorbs the city effect, just as each condo's fixed effect absorbed its neighbourhood.
+- Movers can connect cities directly or through other cities. We also need to distinguish moves from common year effects. For instance, if everyone made the same move in the same year, we could not separate the two.
+- The [ability sorting example](example_ability_sorting.html) uses a cross-section. This design requires data that follow workers over time. The individual census PUMF does not link people across censuses.
 :::
 
-## A mover and a stayer
+## What do we learn from a mover and a stayer?
 
-Suppose we follow two workers who start in Kelowna.
+Suppose Jo stays in Kelowna and Sam moves to Vancouver.
 
 | Worker | 2023 hourly wage | 2024 hourly wage | Growth |
-|---|---|---|---:|
-| Jo | Kelowna, $25 | Kelowna, $26 | 4% |
-| Sam | Kelowna, $30 | Vancouver, $33 | 10% |
+|:---|:---|:---|---:|
+| Jo | Kelowna, \$25 | Kelowna, \$26 | 4% |
+| Sam | Kelowna, \$30 | Vancouver, \$33 | 10% |
 
-How much did Sam gain beyond the common wage increase?
+If Sam got the same percentage raise as Jo, what would Sam earn in 2024?
 
-::: {.fragment}
-**About 5.8%** because $1.10 / 1.04 - 1 \approx 0.058$. What if Sam moved for a promotion?
-:::
-
-::: {.notes}
-- Invented wages. In logs the comparison is the difference in the log wage changes. The promotion is a time-varying change specific to Sam. The worker effect cannot remove it.
-- The individual census PUMF does not link the same worker across censuses. We would need a longitudinal data source to estimate this model.
-:::
-
-## The Canada Line and nearby house prices
-
-Return to repeat sales. Add a variable that switches on after the line opens for homes within 800 m of a station.
-
-$$
-\log P_{it} = \alpha_i + \delta_t
-  + \beta (\mathrm{Near}_i \times \mathrm{Post}_t) + \varepsilon_{it}
-$$
-
-| Variable | What happens with property and year effects? |
-|---|---|
-| Near a station | The property effect absorbs this constant difference. |
-| After opening | The year effects absorb this common change. |
-| Near × After | Only nearby homes switch from 0 to 1. |
-
-::: {.notes}
-- Define near as within 800 m of a station site, measured the same way before and after. Use full calendar years before and after, excluding the opening year. Here the outcome is a house price.
-- In the repeat-sales index, time effects described the common change. With the interaction, the comparison group anchors the change and the extra coefficient measures differential appreciation.
-:::
-
-## What does the extra change tell us?
-
-For [the houses matched in deck 11](11_did.html#/what-if-we-follow-the-same-houses), `near` marks the location and `post` marks a sale after the line opened.
-
-```{r}
-#| label: did-preview
-#| eval: false
-matched <- matched |>
-  mutate(near_post = as.integer(near & post))
-
-feols(log(price) ~ near_post | folioid + year, data = matched)
-```
-
-The coefficient measures how much more log prices changed near stations than farther away, comparing repeat sales.
+:::: {.fragment}
+At 4% growth, Sam would earn **\$31.20** an hour. Sam's actual wage of \$33 is **5.8% higher**.
 
 ::: {.key-point}
-Would those prices have moved together without the line? Deck 11 checks the evidence for **parallel trends**.
+What if Sam moved for a promotion? Would the worker fixed effect account for it?
+:::
+::::
+
+::: {.notes}
+- These wages are hypothetical. Jo's wage change gives us the common year effect in this example. Sam's move gives us the comparison between cities. Sam already earned more than Jo in 2023, so comparing their 2024 wages alone would be misleading.
+- Multiply 30 by 1.04 to get 31.20. The difference in growth rates is six percentage points. The estimated Vancouver premium is $33/31.20 - 1 = 1.10/1.04 - 1 \approx 5.8\%$. This is the difference in log wage changes converted back to a percentage.
+- A promotion changes Sam's earning power at the time of the move. A worker fixed effect absorbs only the part that stays constant. What could change for a house that stays at the same address?
+:::
+
+## What if a station opens near a house?
+
+Sam moved. A house stays put, but a station can open nearby. At each of two sales, does the house have an **open Canada Line station within 800 m**?
+
+| House | Distance to station site | Before opening | After opening |
+|:---|---:|:---:|:---:|
+| A | 1,600 m | No | No |
+| B | 400 m | No | **Yes** |
+
+The **property fixed effects** absorb the distance to the station site. The **year fixed effects** absorb market changes common to both houses.
+
+::: {.key-point}
+Which house plays Sam's role? Which plays Jo's? What should we compare?
 :::
 
 ::: {.notes}
-- Deck 11 constructs the sample, matches houses with one sale in each period and runs this model. It first uses two periods for an exact comparison with the four averages, then allows a separate effect for each calendar year.
-- A zoning change concentrated near the stations could also move the gap. Fixed effects alone do not decide what caused it.
+- These are hypothetical houses. Assume they sell in the same two years. Measure distance to the same station site at both sales, even before the station opens.
+- House B is like Sam because its access changes. House A is like Jo because it gives us a comparison over the same years. Compare the percentage changes in the two sale prices.
+- A house stays put while its surroundings can change. Proximity to an open station changes for B alone, so neither property nor year effects can absorb that change on their own or together.
+:::
+
+## Did the Canada Line cause the extra gain?
+
+Use the same calculation as for Sam and Jo with these **hypothetical sale prices**.
+
+| House | Before opening | After opening | Growth |
+|:---|---:|---:|---:|
+| A (1,600 m away) | \$500,000 | \$520,000 | 4% |
+| B (400 m away) | \$600,000 | \$660,000 | 10% |
+
+At A's growth rate, B would have sold for **\$624,000**. Its sale price was **5.8% higher**. How would a kitchen renovation at B resemble Sam's promotion?
+
+::: {.key-point}
+Would the two prices have grown at the same rate without the line? [Deck 11](11_did.html) examines this **parallel trends** assumption.
+:::
+
+::: {.notes}
+- Use the same calculation as for Sam. Divide 660,000 by 624,000 and subtract one. The result measures how much B's price exceeded the benchmark. These figures are for practice. Deck 11 uses actual Vancouver sales.
+- The kitchen renovation plays the role of Sam's promotion. Property effects account for permanent differences between the houses. They cannot tell us how much of B's gain came from the kitchen.
+- With many houses, ask whether the two groups would have had the same average change in log prices without the line. A change in zoning concentrated near stations could also change that gap.
 :::
 
 ## What to know from this deck
@@ -882,8 +906,9 @@ Would those prices have moved together without the line? Deck 11 checks the evid
 
 ::: {.small}
 - Which sales connect years
-- Why a constant characteristic drops out
-- Why an index can fall while an average rises
+- Why the average can rise while the index falls
+- Why a condo's neighbourhood drops out
+- How movers connect cities
 :::
 :::
 
@@ -894,7 +919,7 @@ Would those prices have moved together without the line? Deck 11 checks the evid
 - `| folioid + yr`
 - `i(yr, ref = 2016)`
 - `exp(b24 - b23) - 1`
-- A location premium
+- An adjusted location premium
 :::
 :::
 
@@ -910,5 +935,10 @@ Would those prices have moved together without the line? Deck 11 checks the evid
 ::::
 
 ::: {.key-point}
-After adding fixed effects, what variation is left to estimate the coefficient?
+Suppose **every house** in our sample gained a nearby station in the same year. Could we separate the station effect from the year effect?
+:::
+
+::: {.notes}
+- No. Access would change in exactly the same way for all houses, so the year effects would absorb the change. Ask which comparison we lost when we removed houses like A.
+- Return to the question for any fixed effects regression. After accounting for the fixed effects, what variation remains to estimate the coefficient? Then ask what else might explain the pattern.
 :::
