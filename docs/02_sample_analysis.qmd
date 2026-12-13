@@ -129,7 +129,9 @@ format: html
 #| label: setup
 library(tidyverse)
 ```
+````
 
+````markdown
 ```{{r}}
 #| label: data
 metro <- c(200, 216, 220, 221, 224, 225, 236,
@@ -137,10 +139,12 @@ metro <- c(200, 216, 220, 221, 224, 225, 236,
            320, 321, 326, 328, 403, 501, 504,
            537, 631, 736, 739, 743, 744, 745)
 bca <- read_rds("data/bca265.rds") |>
-  filter(juris_id %in% metro, year(sale_date) >= 2000)
+  mutate(sale_year = year(sale_date)) |>
+  filter(juris_id %in% metro, sale_year >= 2000)
 avg_price <- bca |>
-  group_by(sale_year = year(sale_date)) |>
-  summarise(avg_price = mean(price, na.rm = TRUE))
+  summarise(avg_price = mean(price, na.rm = TRUE),
+            .by = sale_year) |>
+  arrange(sale_year)
 ```
 ````
 :::
@@ -166,14 +170,14 @@ avg_price_plot
 | Type `<-` | `Alt/Option + -` |
 | Run a statement | `Ctrl/Command + Enter` |
 | Run a chunk | `Ctrl/Command + Shift + Enter` |
+
+Try running one statement, then a whole chunk.
 :::
 ::::
 
-You do not need to understand the code yet. Type it, and run it with the keys in the table.
-
 ::: {.notes}
 - Use the screened `bca265.rds`. See `data/bca265_notes.md` for the sample definition.
-- Say: `group_by()`, `summarise()`, and `ggplot()` come back in the DataCamp assignments and in decks 13 and 15. Today, type and run the code, and read the results.
+- Students can run the document before they understand every line. Inspect `avg_price` together before comparing the two ways to group sales by year.
 - Run a statement: `library(tidyverse)`. `Enter` makes a new line; `Ctrl/Command + Enter` sends the statement to the Console. A chunk can also run with **Run Cell** above it.
 - The `data` chunk prints nothing: `<-` stores each result as an object, `bca` and `avg_price` (the next slide shows how to inspect them).
 :::
@@ -210,6 +214,29 @@ Inspect objects in **Session → Variables** or the **Console**, not inside your
 - Sorting or filtering in the Data Explorer is only for looking — it does not modify `bca`.
 - `View()` does nothing when a document renders, so keep it in the Console.
 - These objects live only in your current R session: restarting R clears them, and rendering starts fresh (next section).
+:::
+
+## From COMM 205 and DataCamp to COMM 407
+
+You learned the style on the left in COMM 205. DataCamp uses it too. An agent may use both styles in the same script.
+
+::: {.small}
+| COMM 205 and DataCamp | COMM 407 | What to know |
+|---|---|---|
+| `%>%` | `|>` | Both pipes pass the result to the next step. |
+| `summarize()` | `summarise()` | Two spellings of the same function. |
+| `group_by(sale_year) %>% summarize(...)` | `summarise(...,`<br>`.by = sale_year)` | `.by` groups rows for just this step. |
+| `group_by(sale_year) %>% mutate(...) %>% ungroup()` | `mutate(..., .by = sale_year)` | With `.by`, you can skip `ungroup()`. |
+:::
+
+::: {.key-point}
+In your `data` chunk, `.by = sale_year` gives you one average price per year. `arrange(sale_year)` puts the years in order.
+:::
+
+::: {.notes}
+- Ask what `summarise()` would return without `.by = sale_year`. It would give one average across all sales in `bca`.
+- Point out that `mutate()` creates the `sale_year` column before `summarise()` uses it. In deck 13, students will compare the order of the rows and check which groups carry over to the next step.
+- The DataCamp assignments page lists more examples, including the two ways to specify join keys in deck 14.
 :::
 
 # Render a report
@@ -254,9 +281,7 @@ Render often. A document that renders from scratch is reproducible.
 TODO: Confirm that the `quarto` command is available in Positron's Terminal without a separate installation.
 :::
 
-## A Quarto document mixes text and code
-
-Type the text between your `data` and `plot` chunks, blank lines included, and render again:
+## Add text between the `data` and `plot` chunks
 
 :::: {.columns style="font-size: 0.7em"}
 ::: {.column width="48%"}
@@ -270,7 +295,9 @@ format: html
 #| label: setup
 library(tidyverse)
 ```
+````
 
+````markdown
 ```{{r}}
 #| label: data
 metro <- c(200, 216, 220, 221, 224, 225, 236,
@@ -278,10 +305,12 @@ metro <- c(200, 216, 220, 221, 224, 225, 236,
            320, 321, 326, 328, 403, 501, 504,
            537, 631, 736, 739, 743, 744, 745)
 bca <- read_rds("data/bca265.rds") |>
-  filter(juris_id %in% metro, year(sale_date) >= 2000)
+  mutate(sale_year = year(sale_date)) |>
+  filter(juris_id %in% metro, sale_year >= 2000)
 avg_price <- bca |>
-  group_by(sale_year = year(sale_date)) |>
-  summarise(avg_price = mean(price, na.rm = TRUE))
+  summarise(avg_price = mean(price, na.rm = TRUE),
+            .by = sale_year) |>
+  arrange(sale_year)
 ```
 ````
 :::
@@ -311,6 +340,8 @@ avg_price_plot <- ggplot(avg_price,
 avg_price_plot
 ```
 ````
+
+Keep the blank lines and render again.
 :::
 ::::
 
@@ -398,11 +429,13 @@ metro <- c(200, 216, 220, 221, 224, 225, 236,
            320, 321, 326, 328, 403, 501, 504,
            537, 631, 736, 739, 743, 744, 745)
 bca <- read_rds("data/bca265.rds") |>
-  filter(juris_id %in% metro, year(sale_date) >= 2000)
+  mutate(sale_year = year(sale_date)) |>
+  filter(juris_id %in% metro, sale_year >= 2000)
 # Yearly averages for the speaker notes
 avg_price <- bca |>
-  group_by(sale_year = year(sale_date)) |>
-  summarise(avg_price = mean(price, na.rm = TRUE))
+  summarise(avg_price = mean(price, na.rm = TRUE),
+            .by = sale_year) |>
+  arrange(sale_year)
 avg_in <- function(yr) {
   scales::label_dollar(accuracy = 0.01, scale = 1e-6, suffix = " million")(
     avg_price$avg_price[avg_price$sale_year == yr]

@@ -37,10 +37,10 @@ execute:
 knitr::opts_chunk$set(comment = NA)
 ```
 
-## DataCamp taught the verbs. This class is about wrong answers.
+## When the code runs but the answer is wrong
 
-- An agent writes `filter()`, `group_by()`, and `summarise()` without mistakes in the syntax.
-- The mistakes that matter give no error. The code runs, and the number is wrong.
+- You learned `filter()`, `group_by()`, and `summarise()` in COMM 205 and reviewed them in DataCamp.
+- An agent can use the right syntax and still drop a sale or average the wrong rows. R gives no warning.
 - Today: nine traps in one table. Each starts with a small example you can type and run.
 - Then two rates where the arithmetic is right and what the number seems to say is wrong.
 
@@ -72,28 +72,9 @@ homes
 
 Type this into your `.qmd` and run it. There are six sales, and the price of sale 5 is missing.
 
-## DataCamp's code and this course's code
-
-::: {.small}
-| DataCamp writes | This course writes | What to know |
-|---|---|---|
-| `%>%` | `|>` | Both are the pipe |
-| `group_by(type) %>% summarize(...)` | `summarise(..., .by = type)` | `.by` groups for one step only |
-| `group_by(type) %>% mutate(...) %>% ungroup()` | `mutate(..., .by = type)` | `.by` needs no `ungroup()` |
-| `summarize()` | `summarise()` | Two spellings of one function |
-:::
-
-::: {.key-point}
-Agents write both styles, sometimes in one script. Read each pair as the same code.
-:::
-
-::: {.notes}
-- `|>` is part of R since version 4.1; `%>%` comes from the magrittr package, which the tidyverse loads. `.by` arrived in dplyr 1.1 in 2023, after the DataCamp courses were written.
-- Deck 14 adds one more pair: `by = c("a" = "b")` in DataCamp, `join_by(a == b)` here.
-- The DataCamp assignments page lists all the pairs.
-:::
-
 ## Try both styles
+
+Count sales by type. Why do the two results start with different rows?
 
 :::: {.columns .small}
 ::: {.column width="49%"}
@@ -114,7 +95,15 @@ homes |>
 :::
 ::::
 
-The same counts. Two differences: `group_by()` sorts the groups, so Condo comes first, while `.by` keeps the order in which the types appear. With two grouping columns, `group_by()` also leaves the result grouped (Trap 5).
+Both give three sales of each type. `group_by()` sorts the groups, so Condo comes first. `.by` keeps the order in which the types first appear in `homes`, so House comes first.
+
+::: {.key-point}
+In deck 02, we used `arrange(sale_year)` so `tail(4)` would show the four latest years.
+:::
+
+::: {.notes}
+Ask what happens if we group by both type and year. Trap 5 shows how the choice affects the next calculation.
+:::
 
 # Missing values
 
@@ -243,7 +232,11 @@ yearly |>
 ::::
 
 ::: {.key-point}
-`yearly` is still grouped by `type`, so the shares sum to 1 within each type. Add `.groups = "drop"` to `summarise()`, or call `ungroup()`.
+`yearly` is still grouped by `type`, so the shares sum to 1 within each type. To use one total for all four rows, replace `group_by(type, year)` with `.by = c(type, year)` inside `summarise()`.
+:::
+
+::: {.notes}
+Point to `Groups: type [2]` in the output. With `group_by()`, you can also add `.groups = "drop"` to `summarise()` or call `ungroup()` before `mutate()`.
 :::
 
 ## Trap 6: lag() depends on the order of the rows

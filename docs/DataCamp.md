@@ -47,7 +47,7 @@ Do the chapters in the order listed.
 
 ## How the course's code differs from DataCamp's
 
-DataCamp's courses were written a few years ago, so some of their code looks different from the code in the course decks and from what an agent writes today. Each pair below does the same thing. You need to read both.
+DataCamp uses the `%>%` pipe and `group_by()` you learned in COMM 205. In COMM 407, you’ll also see `|>` and `.by`. An agent may use either style, so practise reading both.
 
 | DataCamp may write | The course decks write | What to know |
 |---|---|---|
@@ -58,4 +58,4 @@ DataCamp's courses were written a few years ago, so some of their code looks dif
 | `left_join(stations, by = c("neigh" = "geo_local_area"))` | `left_join(stations, by = join_by(neigh == geo_local_area))` | Both name the key column in each table, the left table's first. |
 | `map(x, ~ mean(.x))` | `map(x, \(v) mean(v))` | Two ways to write a short function inside `map()`. |
 
-Deck 13 shows the first three with an example you can run.
+[Deck 02](02_sample_analysis.html#/from-comm-205-and-datacamp-to-comm-407) introduces both styles using average sale prices by year. In [deck 13](13_table_traps.html#/try-both-styles), you’ll see how grouping affects row order and the next calculation.
