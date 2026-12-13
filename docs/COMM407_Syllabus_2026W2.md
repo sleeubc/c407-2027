@@ -225,7 +225,7 @@ This schedule is tentative and subject to change with class consultation.
 | Tue, Feb 2 | 09: Regression and omitted variables | |
 | Thu, Feb 4 | 10: Fixed effects and repeat sales | Fri, Feb 5: register your question, with one figure |
 | Tue, Feb 9 | 11: Difference in differences | Week of Feb 8: 15-minute pair meetings with the instructor |
-| Thu, Feb 11 | 12: Discontinuities and instruments | Sun, Feb 14: DataCamp 3 |
+| Thu, Feb 11 | 12: Regression discontinuity and instrumental variables | Sun, Feb 14: DataCamp 3 |
 | Tue, Feb 16 | No class (midterm break) | |
 | Thu, Feb 18 | No class (midterm break) | |
 | Tue, Feb 23 | No class (in place of the midterm exam on Mon, Feb 22) | Mon, Feb 22, 7 pm: midterm exam |

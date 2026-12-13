@@ -1,6 +1,6 @@
 ---
-title: "Discontinuities and instruments"
-subtitle: "COMM 407 · Cut-offs, instruments, and a strategy for your own question"
+title: "Regression discontinuity and instrumental variables"
+subtitle: "COMM 407 · Choosing and defending a causal design for your project"
 author: "Sanghoon Lee"
 date: today
 date-format: "D MMMM YYYY"
@@ -23,6 +23,11 @@ format:
     hash: true
     link-external-newwindow: true
     code-line-numbers: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal #title-slide h1.title { max-width: none; text-wrap: balance; }
+        </style>
 execute:
   eval: true
   echo: true
@@ -292,103 +297,174 @@ bca |>
 Before you read a jump at a cut-off, try cut-offs where no rule changes.
 :::
 
-# Instruments
+# Instrumental variables {#instruments}
 
-## An instrument moves the cause, and nothing else
+## A housing voucher lottery
 
-**Does building more housing lower prices?** Cities that build a lot are often cities where demand is rising, so building and prices rise together.
+**Does moving with a housing voucher raise children's earnings as adults?**
 
-An **instrument** is a third thing that changes how much gets built and has no other route to prices.
+Two cities each hold a lottery. Only winners get a voucher to help pay rent on a new home. Some cannot find a landlord who will accept it.
 
-::: {.center}
-**instrument → cause → outcome**
+- **What is the effect of an offer?** Compare children in winning and losing families within each city. Keep every winner, even those who never move.
+- **What is the effect of using a voucher?** Users and non-users may differ. Parents with time to search for a home may also have more time to help with schoolwork.
+
+::: {.key-point}
+How can we use the random offer to learn the effect of moving with a voucher?
 :::
-
-- A well-known example: the share of land near a city that is water or too steep to build on.
-
-Two conditions:
-
-1. **It moves the cause.** Cities with less buildable land build less. Data can check this.
-2. **It has no other route to the outcome.** No data can check this. You argue it.
 
 ::: {.notes}
-- The land example is Saiz (2010), "The Geographic Determinants of Housing Supply", Quarterly Journal of Economics.
-- The first condition is called relevance, and the second the exclusion restriction.
-- A second example: Duranton and Turner (2011) ask whether new roads reduce congestion. Cities build roads where traffic is heavy, so the paper uses three old maps that predict where US highways are today: routes of exploration from 1835 to 1850, the railways of 1898, and a 1947 plan for the interstate network. Driving rises one for one with highway capacity: new roads fill up. Ask students for a second route. Railways went to the big cities of 1898, which are often big cities with traffic now; the paper answers by holding historical population and geography fixed.
+- This is a hypothetical lottery. Follow one child per family. Ask where a winner who could not find a home belongs in the first comparison. Dropping that family would undo the random assignment.
+- The first comparison estimates the intention-to-treat effect. The second question is harder because families select into voucher use. The Moving to Opportunity experiment later in this section illustrates both questions.
 :::
 
-## How does building more homes affect prices?
+## Winning the lottery as an instrument
 
-**Ordinary regression.** Rising demand can push up both `new_homes` and `price`.
+An **instrument** changes the cause and has no other route to the outcome. Here, the random draw makes winners and losers comparable within each city.
 
-```r
-log(price) ~ new_homes + income + population | region
+| Role | What we observe | Variable |
+|---|---|---|
+| Instrument | Family wins the lottery | `won` (0 or 1) |
+| Cause | Family uses the voucher | `used_voucher` (0 or 1) |
+| Outcome | Child's earnings as an adult | `earnings` (dollars per year) |
+
+1. **Relevance.** Winning must increase voucher use. We can check this in the data.
+2. **Exclusion.** Winning must affect earnings only through voucher use. We have to defend this assumption.
+
+::: {.notes}
+- Random assignment provides independence. We still need relevance and the exclusion restriction. Ask whether winning could matter to a family that never uses the voucher. For example, winners might get advice that helps them find a different home on their own.
+- Only winners can use this particular voucher, so winning cannot make anyone less likely to use it. This gives us monotonicity. Assume one family's offer does not affect another child's earnings. The estimate applies to families who would use the voucher if offered one. See [Imbens and Angrist (1994)](https://doi.org/10.2307/2951620).
+:::
+
+## What if only half the winners use the voucher?
+
+**Made-up data.** Each city has 100 winners and 100 losers. We follow one child per family.
+
+```{r}
+#| label: voucher-lottery
+#| echo: false
+# A balanced classroom example. Families able to move have higher earnings
+# even without the voucher. The lottery groups have the same mix in each city.
+children <- crossing(city = c("A", "B"), won = 0:1, can_move = 0:1,
+                     offset = seq(-4900, 4900, by = 200)) |>
+  mutate(used_voucher = won * can_move,
+         earnings = 36000 + 2000 * (city == "B") + offset +
+           6000 * can_move + 3000 * used_voucher) |>
+  select(city, won, used_voucher, earnings)
+
+children |>
+  summarise(Families = n(), use = mean(used_voucher), pay = mean(earnings),
+            .by = won) |>
+  arrange(desc(won)) |>
+  transmute(`Lottery result` = if_else(won == 1, "Won", "Lost"), Families,
+            `Voucher use` = scales::percent(use, accuracy = 1),
+            `Mean annual earnings` = scales::dollar(pay)) |>
+  knitr::kable(align = "lrrr")
 ```
 
-**First stage.** Use `buildable_land` to predict how many homes each city builds.
+- **Effect of the offer.** Children of winners earn \$1,500 more per year on average.
+- **Change in voucher use.** In each city, winning raises use by 50 percentage points.
+
+::: {.key-point}
+If the offer works only through voucher use, half the winners account for the whole gain. For their children, the estimated gain is **\$1,500 ÷ 0.50 = \$3,000 per year**.
+:::
+
+::: {.notes}
+- Ask why we divide by 0.50. Picture 100 winners. Their children gain a total of \$150,000 per year relative to 100 losers. If the 50 families who never use the voucher gain nothing from the offer, the other 50 account for the full \$150,000.
+- This ratio is the Wald estimate for a binary instrument. Both cities have the same share of winners and the same first stage, so the pooled comparison here agrees with the regression including city fixed effects. The [Moving to Opportunity study](https://doi.org/10.1257/aer.20150572) has a more complex design.
+:::
+
+## Voucher use in two stages
+
+**Ordinary regression.** Comparing users with non-users gives \$46,000 − \$39,000 = \$7,000.
 
 ```r
-new_homes ~ buildable_land + income + population | region
+earnings ~ used_voucher | city
 ```
 
-**Second stage.** Use that prediction, `fit_new_homes`, in the price regression.
+**First stage.** Predict voucher use from the lottery result within each city.
 
 ```r
-log(price) ~ fit_new_homes + income + population | region
+used_voucher ~ won | city
+```
+
+**Second stage.** Use the prediction in place of actual voucher use. The slope is \$3,000.
+
+```r
+earnings ~ fit_used_voucher | city
 ```
 
 ::: {.key-point}
-With income, population and region held fixed, differences in predicted construction come from differences in buildable land.
+The prediction is **0.50 for every winner** and **0 for every loser**. Even a winner who never moved stays in the winning group.
 :::
 
 ::: {.notes}
-Compare the first and last formulas. The outcome and controls stay the same. The first stage gives us a prediction for each city, and that prediction takes the place of the actual number of new homes in the price regression.
-
-These formulas illustrate the two stages. Use the single `feols()` call on the next slide to get the correct standard errors.
+- The ordinary regression compares users with all non-users within each city. The made-up data give families able to move an earnings advantage even without the voucher. Of the \$7,000 gap, \$4,000 comes from selection and \$3,000 from voucher use.
+- Compare the first and last formulas. A 0.50 difference in predicted use corresponds to a \$1,500 earnings difference. The slope is \$3,000 per unit of predicted use. Use the single `feols()` call on the next slide for valid IV standard errors.
 :::
 
-## An instrument in a regression
-
-**For reading only.** Imagine a dataset called `cities` with one row per city.
+## Two-stage least squares in `feols()` {#an-instrument-in-a-regression}
 
 ```{r}
 #| label: iv-formula
-#| eval: false
-feols(log(price) ~ income + population | region |
-        new_homes ~ buildable_land,
-      data = cities)
+voucher_fit <- feols(earnings ~ 1 | city | used_voucher ~ won,
+                    data = children)
+coef(voucher_fit)
 ```
 
-- `feols()` runs both stages in one call. This is **two-stage least squares**.
-- Write `new_homes` only after the second `|`. `feols()` uses `buildable_land` to predict it and puts the prediction in the price regression.
-- Look for **`fit_new_homes`** in the output. Its coefficient estimates how much one more new home changes `log(price)` if the instrument is valid.
+- `city` keeps comparisons within each city. The `1` means there are no other controls.
+- Write `used_voucher` only after the second `|`. `feols()` predicts voucher use from `won` and puts that prediction in the earnings regression.
 
-::: {.warning}
-The first stage checks whether buildable land predicts construction. Can it rule out other ways that land might affect prices?
+::: {.key-point}
+**`fit_used_voucher`** gives the same **\$3,000 per year** we got by hand for children whose families use the voucher because they won.
 :::
 
 ::: {.notes}
-- The first stage checks condition 1. A low F statistic for the instrument warns that it may be a weak predictor of construction. The output cannot establish condition 2.
-- None of the example presentations uses an instrument.
-- [The `feols()` documentation](https://lrberge.github.io/fixest/reference/feols.html#instrumental-variables) explains the formula and the `fit_` prefix.
+- A hidden chunk builds `children` for this example. The course folder does not contain a lottery dataset. To see the first stage, run `summary(voucher_fit, stage = 1)`. A low F statistic for the instrument warns that it may be a weak predictor of voucher use. The output cannot establish exclusion.
+- [The `feols()` documentation](https://lrberge.github.io/fixest/reference/feols.html#instrumental-variables) explains the `1`, the IV formula and the `fit_` prefix.
 :::
 
-## Instruments are easy to propose and hard to defend
+## The Moving to Opportunity experiment
 
-**What is the DGP here?** If two cities built the same number of homes, how could mountains and water still affect house prices?
+::: {.small}
+[Chetty, Hendren and Katz (2016)](https://doi.org/10.1257/aer.20150572), *American Economic Review*
+:::
 
-Mountains and water limit construction. Buyers may also pay more for views and beach access. That gives geography a second route to prices.
+The US program offered randomly selected families a voucher to move to a lower-poverty neighbourhood. Among children **under 13 at the draw**, about half of those in the experimental group moved with the voucher.
+
+| Estimated effect | Annual earnings as adults |
+|---|---:|
+| **Offer** for all children in the offer group | +\$1,624 |
+| **Move** for children whose families used the voucher | +\$3,477 |
 
 ::: {.warning}
-An agent will suggest an instrument for almost any question and write the code in a minute. The code cannot tell you whether the second condition holds.
+Winners also received housing advice. If that advice raised children's earnings even when a family never used the voucher, which estimate would you question?
+:::
+
+::: {.notes}
+- The second estimate needs exclusion. If advice alone affected earnings, we could still estimate the effect of the whole offer by random assignment. We could no longer attribute that effect entirely to moving with the voucher.
+- [Chetty, Hendren and Katz (2016)](https://pubs.aeaweb.org/doi/pdfplus/10.1257/aer.20150572), sections I–III, Table 2, panel A, and Table 3, panel A, columns 2 and 4. The authors measure annual individual earnings at age 24 or older in 2008–2012. These estimates concern children under 13 at random assignment. Results differ for older children.
+- The study included an experimental voucher group, a regular Section 8 voucher group and a control group. The authors used both assignment indicators as instruments, adjusted for site and assignment probabilities, and clustered standard errors by family. The published estimates come from those regressions. The 48% take-up rate in Table 2 uses a different sample structure from the child-year earnings analysis.
+:::
+
+## Is buildable land a good instrument?
+
+**Does building more housing lower prices?** Rising demand can push up both construction and prices. Suppose we use the share of land covered by water or too steep to build on as an instrument for new construction.
+
+- **Relevance.** Do cities with less buildable land build fewer homes? We can check.
+- **Exclusion.** If two cities built the same number of homes, could mountains and water still affect prices?
+
+::: {.fragment}
+Buyers may pay more for views and beach access. That gives geography a second route to prices.
 :::
 
 ::: {.key-point}
-In this course: recognize an instrument when you read one, and ask about its second condition. Use one in your project only if you can defend that condition in a sentence a sceptic would accept.
+Use an instrument in your project only if you can explain why it gives you a fair comparison and defend the exclusion restriction.
 :::
 
 ::: {.notes}
-Recall the data-generating process from deck 09. Ask what determines how many homes developers build and what determines buyers' willingness to pay. If geography affects demand through amenities, the exclusion restriction is in doubt even when geography predicts construction well.
+- Recall the data-generating process from deck 09. Unlike the lottery, geography does not come with random assignment. Ask whether cities also differ in unmeasured demand. A strong first stage cannot settle either concern.
+- [Saiz (2010)](https://doi.org/10.1162/qjec.2010.125.3.1253) measures geographic constraints on development. The proposed price regression here is a classroom example.
+- Duranton and Turner (2011) ask whether new roads reduce congestion. They use old exploration routes, the railways of 1898 and a 1947 interstate plan to predict highway capacity. Could these routes also predict current demand for travel? The authors control for historical population and geography.
 :::
 
 ## Try it: referee an instrument
@@ -413,7 +489,7 @@ Typical objections to condition 2: water and mountains are views and beaches tha
 |---|---|---|---|
 | **Difference in differences** | An affected group and a comparison group, before and after | The groups would have moved together | The years before; a placebo year |
 | **Discontinuity** | Many cases close to a cut-off | Nothing else changes at the cut-off | Other characteristics at the cut-off; placebo cut-offs |
-| **Instrument** | A third variable that shifts the cause | It has no other route to the outcome | Only the first condition can be tested |
+| **Instrument** | A variable that shifts the cause | It is as good as random and has no other route to the outcome | Does winning increase voucher use? |
 :::
 
 ::: {.key-point}
@@ -428,12 +504,12 @@ A regression with control variables (deck 09) is a fourth approach: it compares 
 
 1. Rents in Ontario buildings first occupied just after 15 November 2018, against buildings first occupied just before.
 2. Strata prices near the Evergreen Extension stations against prices elsewhere in Coquitlam, before and after December 2016.
-3. Using each city's share of unbuildable land to study how construction affects prices.
+3. Using a lottery win to estimate how moving with a housing voucher affects children's future earnings.
 
 ::: {.fragment}
 1. A discontinuity: the cut-off is a date.
 2. A difference in differences: two groups, before and after.
-3. An instrument: land moves construction.
+3. An instrument. Winning the lottery changes the chance of using a voucher.
 :::
 
 # Your strategy
@@ -494,8 +570,9 @@ Do not write code yet.
 
 ::: {.small}
 - A cut-off and what it compares
-- Which term in a discontinuity regression is the jump
-- An instrument's two conditions, and which one data can check
+- Which term gives the jump
+- Voucher offer versus use
+- Why we check relevance and argue for exclusion
 - The four sentences: question, challenge, strategy, assumption
 :::
 :::
@@ -566,6 +643,6 @@ For any causal claim, name the comparison, the assumption behind it, and the che
 
 ::: {.notes}
 - Most links need the UBC Library login from off campus.
-- The slides of decks 11 and 12 present Asquith, Mast and Reed, and Diamond, McQuade and Qian. The notes describe Chetty, Hendren and Katz; Gupta, Van Nieuwerburgh and Kontokosta; Ries and Somerville; Black; and Duranton and Turner. The rest are for the homework and for pairs looking for a strategy to borrow. Deck 08's "Strategies you can borrow" slide links six of them.
-- The instrument example, not in the list: Saiz (2010), "The Geographic Determinants of Housing Supply", *Quarterly Journal of Economics*.
+- Deck 11 presents Asquith, Mast and Reed. Deck 12 covers rent control in Diamond, McQuade and Qian and housing vouchers in Chetty, Hendren and Katz. The notes also discuss Gupta, Van Nieuwerburgh and Kontokosta, Ries and Somerville, Black, and Duranton and Turner. The remaining papers give pairs ideas for their homework and projects. Deck 08 links six of them.
+- The buildable land example draws on [Saiz (2010), The Geographic Determinants of Housing Supply](https://doi.org/10.1162/qjec.2010.125.3.1253), *Quarterly Journal of Economics*.
 :::
