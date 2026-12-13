@@ -170,11 +170,12 @@ ggplot(pre, aes(-years_ago, price, colour = arm)) +
         panel.spacing = unit(22, "pt"), axis.text.x = element_text(size = 12.5))
 ```
 
-Both examples end at the **same two prices** before opening. In which case would you trust the control group's growth rate more?
+Both examples end at the **same two prices** before opening. Which [pre-existing trend](https://www.jonathandroth.com/assets/files/DiD_Review_Paper.pdf) makes the control group more convincing?
 
 ::: {.notes}
 - These are hypothetical pre-existing trends. On the left, both groups grow at 4% a year. On the right, the treated houses are already gaining faster. Even with no station, their prices might continue to pull ahead.
 - Earlier parallel trends make the assumption more plausible. They cannot prove what would have happened later. Ask whether buyers could have reacted to plans before construction.
+- For a review of parallel trends and how to assess them, see [Roth, Sant’Anna, Bilinski and Poe (2023)](https://www.jonathandroth.com/assets/files/DiD_Review_Paper.pdf).
 :::
 
 
@@ -238,14 +239,15 @@ tm_shape(land, bbox = view) +
 :::
 
 ::: {.column width="56%"}
-**Did houses near the four blue stations gain more value when the line opened?**
+**Did prices rise more near the blue stations?**
 
-- **April 2002** — Vancouver City Council backs the Cambie route, subject to conditions.
-- **December 2004** — TransLink approves the project.
-- **August 2009** — Trains start running.
+- [**April 2002**](https://council.vancouver.ca/020423/regmin.htm) — City Council backs the Cambie route, subject to conditions.
+- [**December 2004**](https://www.boardoftrade.com/files/sounding-board/2009/sb-sept09/sb-sept2009-pp1-16web.pdf#page=3) — TransLink approves the project.
+- [**August 2009**](https://buzzer.translink.ca/2009/08/details-of-the-canada-line-opening-day-festivities/) — Trains start running.
+- [**May 2018**](https://council.vancouver.ca/20180501/documents/regu20180501min.pdf#page=9) — Council approves Phase 3 of the Cambie Corridor Plan.
 
 ::: {.key-point}
-When might buyers first have been willing to pay more to live near a station?
+When might buyers first have paid a premium?
 :::
 :::
 ::::
@@ -253,7 +255,7 @@ When might buyers first have been willing to pay more to live near a station?
 ::: {.notes}
 - [Vancouver City Council, April 23, 2002](https://council.vancouver.ca/020423/regmin.htm) supported the Cambie route subject to conditions. [The Vancouver Board of Trade timeline, p. 3](https://www.boardoftrade.com/files/sounding-board/2009/sb-sept09/sb-sept2009-pp1-16web.pdf#page=3) dates official TransLink approval to December 1, 2004. [TransLink](https://buzzer.translink.ca/2009/08/details-of-the-canada-line-opening-day-festivities/) opened the line on August 17, 2009.
 - The four stations are King Edward, Oakridge–41st Avenue, Langara–49th Avenue and Marine Drive. We use the 16 original stations. The course's TransLink GTFS file also contains Capstan, which opened later. The base map uses Statistics Canada's 2021 dissemination areas.
-- An opening has a precise date. Expectations can move prices years earlier.
+- An opening has a precise date. Expectations can move prices years earlier. [Council approved Phase 3 of the Cambie Corridor Plan on May 1, 2018](https://council.vancouver.ca/20180501/documents/regu20180501min.pdf#page=9). The years after opening also capture changes in redevelopment prospects.
 :::
 
 ## Treatment and control groups
@@ -283,7 +285,7 @@ tm_shape(city, bbox = st_bbox(study_area)) +
 :::
 
 ::: {.column width="56%"}
-Measure straight-line distance to the closest of the four stations.
+Measure straight-line distance to the closest of the four [TransLink stations](https://www.translink.ca/about-us/doing-business-with-translink/app-developer-resources/gtfs/gtfs-data).
 
 - **Treatment (blue)** covers houses within 800 m.
 - **Control (orange)** covers houses 1.6–2 km away and at least 1.6 km from every other original Canada Line station.
@@ -295,9 +297,9 @@ Why skip the 800 m in between? A buyer 900 m away might also walk to the train.
 ::::
 
 ::: {.notes}
-- All sales are in the City of Vancouver. Station locations come from the course TransLink data. The map uses the Vancouver boundary from Statistics Canada's 2021 dissemination areas.
+- All sales are in the City of Vancouver. We use [TransLink’s GTFS data](https://www.translink.ca/about-us/doing-business-with-translink/app-developer-resources/gtfs/gtfs-data) for the transit lines and stations on both maps and [Statistics Canada’s 2021 dissemination areas](https://www150.statcan.gc.ca/n1/pub/92-160-g/92-160-g2021002-eng.htm) for the boundaries.
 - We use the location of the future station even for sales before opening. The band definitions stay fixed. In the data, the inner band is less than 800 m and the outer band is at least 1,600 m and less than 2,000 m.
-- The buffer reduces possible spillovers. Taking controls from farther away can introduce neighbourhoods with different price trends.
+- The buffer reduces possible spillovers. Taking controls from farther away can introduce neighbourhoods with different price trends. For a related application to new stations in London, see [Gibbons and Machin (2005)](https://www.sciencedirect.com/science/article/pii/S0094119004001020).
 :::
 
 ```{r}
@@ -307,33 +309,41 @@ distance_to <- function(homes, stops) {
   nearest <- stops[st_nearest_feature(homes, stops), ]
   as.numeric(st_distance(homes, nearest, by_element = TRUE))
 }
+# Keep the full sales history, including the incomplete final year.
 sales <- read_rds("data/bca265.rds") |>
   filter(juris_label == "City of Vancouver", act_use %in% c(0, 32),
          price > 100000, !is.na(folioid), !is.na(lon), !is.na(lat),
-         between(year(sale_date), 1990, 2025)) |>
+         !is.na(sale_date)) |>
   transmute(folioid, year = year(sale_date), price, lon, lat) |>
   st_as_sf(coords = c("lon", "lat"), crs = 4326) |> st_transform(26910)
 within_two <- sales |>
   mutate(distance = distance_to(sales, stations)) |> filter(distance < 2000)
-eligible <- within_two |>
+all_bands <- within_two |>
   mutate(near = as.integer(distance < 800), closest = distance_to(within_two, canada)) |>
-  filter(near == 1 | closest >= 1600) |> st_drop_geometry()
+  st_drop_geometry()
+eligible <- all_bands |> filter(near == 1 | closest >= 1600)
 houses <- eligible |> filter(n_distinct(year) >= 2, .by = folioid)
 stopifnot(all((eligible |> summarise(bands = n_distinct(near), .by = folioid))$bands == 1))
 count_fmt <- function(n) scales::comma(n, accuracy = 1)
 pct <- function(x) sprintf("%+.1f%%", 100 * expm1(x))
 
-# The two windows define the comparison. All years contribute to the indexes.
-before <- 2000:2004
-after <- 2010:2014
-years <- 1990:2025
+# Compare complete years before Council backed the route and after service began.
+# Estimate the intervening years separately. Partial 2026 still links repeat sales.
+years <- seq(min(houses$year), max(houses$year))
+before <- 1990:2001
+transition <- 2002:2009
+after <- 2010:2025
+full_years <- c(before, transition, after)
+stopifnot(setequal(years, c(full_years, 2026L)))
 index <- function(d) {
-  m <- feols(log(price) ~ i(year, ref = 2004) | folioid, data = d)
+  m <- feols(log(price) ~ i(year, ref = 2001) | folioid, data = d)
   b <- coef(m)
+  observed <- sort(unique(d$year))
   stopifnot(nobs(m) == nrow(d),
-            identical(names(b), paste0("year::", setdiff(years, 2004))))
-  series <- tibble(year = years, log_index = 0)
-  series$log_index[years != 2004] <- unname(b)
+            all(full_years %in% observed),
+            identical(names(b), paste0("year::", setdiff(observed, 2001))))
+  series <- tibble(year = observed, log_index = 0)
+  series$log_index[observed != 2001] <- unname(b)
   series |>
     mutate(log_index = log_index - mean(log_index[year %in% before]),
            value = 100 * exp(log_index))
@@ -344,7 +354,7 @@ paths <- bind_rows(Treatment = index(filter(houses, near == 1)),
 
 ## Repeat sales of single-detached houses
 
-We follow Vancouver houses that sold in **at least two different years** between 1990 and 2025. We include houses with and without suites.
+We use [BC Assessment](https://www.bcassessment.ca/Files/Misc/UserGuide/Tables/dataadv1.pdf#page=1) sales from **January 1990 through June 2026**. We include houses with and without suites that sold in **at least two different years**.
 
 ```{r}
 #| label: house-counts
@@ -357,17 +367,18 @@ houses |>
   knitr::kable(align = "llrr")
 ```
 
-One house sells in **2002 and 2007**. Another in the same group sells in **2007 and 2012**. Which year connects them?
+One house sells in **2001 and 2007**. Another in the same group sells in **2007 and 2012**. Which year connects them?
 
 ::: {.key-point}
-The shared sale year **2007** links 2002 to 2012. Each house contributes its own price change, even though neither sold at both ends.
+The shared sale year **2007** links 2001 to 2012. Each house contributes its own price change, even though neither sold at both ends.
 :::
 
 ::: {.notes}
 - Source is the course BC Assessment file. We combine [actual use codes 000 and 032](https://www.bcassessment.ca/Files/Misc/UserGuide/Tables/dataadv1.pdf#page=1) before counting repeat sales. Keep City of Vancouver sales above $100,000 with a property ID and coordinates. Duplexes and vacant lots are excluded.
 - Count distinct property IDs, then count sales. The same property can sell more than twice. A property ID can survive renovations or rebuilding.
 - Both groups contain these overlapping pairs of sale years. A house only needs sales in two different years. Two sales in the same calendar year alone cannot connect annual prices.
-- For each distance group separately, estimate `feols(log(price) ~ i(year, ref = 2004) | folioid)`. Overlapping repeat sales link years, as in Deck 10. The annual averages of transaction prices would still vary with the mix of sellers.
+- The course file `bca265.rds` ends on June 17, 2026. The last year contributes `r sum(houses$year == 2026)` sales here. These transactions help link prices across years. Only complete years enter the graphs and period averages.
+- For each distance group separately, estimate `feols(log(price) ~ i(year, ref = 2001) | folioid)`. Overlapping repeat sales link years, as in Deck 10. The annual averages of transaction prices would still vary with the mix of sellers. For the original repeat-sales approach see [Bailey, Muth and Nourse (1963)](https://www.jstor.org/stable/2283324).
 :::
 
 
@@ -377,34 +388,37 @@ The shared sale year **2007** links 2002 to 2012. Each house contributes its own
 #| label: price-trends
 #| fig-width: 11.5
 #| fig-height: 4.45
-#| fig-alt: "The two repeat-sales indexes move closely together in 2010–2014. The treatment index pulls ahead in the mid-2010s."
+#| fig-alt: "The indexes start close together. The nearby group lags in the mid-2000s and generally leads after 2015. The shaded periods cover 1990–2001 and 2010–2025."
 near_far <- function(data, highlight = FALSE) {
   ggplot(data, aes(year, value, colour = arm)) +
     plot_style +
     (if (highlight) list(
-      annotate("rect", xmin = c(1999.5, 2009.5), xmax = c(2004.5, 2014.5),
-               ymin = 70, ymax = 850, fill = "#e1edf3"),
-      geom_vline(xintercept = 2009, colour = muted, linewidth = 0.65, linetype = "32")
+      annotate("rect", xmin = c(min(before), min(after)) - 0.5,
+               xmax = c(max(before), max(after)) + 0.5,
+               ymin = 70, ymax = 1100, fill = "#e1edf3")
     )) +
     geom_line(linewidth = 1.24) +
     guides(colour = guide_legend(override.aes = list(linewidth = 1.7)))
 }
-near_far(paths, highlight = TRUE) +
-  annotate("text", x = c(2002, 2012), y = 766, label = c("2000–04", "2010–14"),
-           colour = ink, fontface = "bold", size = 5.3) +
-  annotate("text", x = 2008.55, y = 580, label = "2009\nLine opens",
-           colour = muted, hjust = 1, lineheight = 0.95, size = 4.9) +
-  scale_x_continuous(breaks = seq(1990, 2025, 5), expand = expansion(mult = 0.025)) +
-  scale_y_log10(breaks = c(100, 200, 400, 800), limits = c(70, 850)) +
+near_far(filter(paths, year %in% full_years), highlight = TRUE) +
+  annotate("text", x = c(mean(before), mean(transition), mean(after)), y = 912,
+           label = c("Before  ·  1990–2001", "2002–2009", "After  ·  2010–2025"),
+           colour = ink, fontface = "bold", size = 5.6) +
+  annotate("text", x = mean(transition), y = 707, label = "Transition",
+           colour = muted, size = 5) +
+  scale_x_continuous(breaks = seq(1990, 2025, 5), expand = expansion(mult = 0.008)) +
+  scale_y_log10(breaks = c(100, 200, 400, 800), limits = c(70, 1100),
+                expand = expansion(mult = 0.005)) +
   labs(y = "Repeat-sales index (log scale)")
 ```
 
-Each index averages **100 in 2000–2004**. Both use property fixed effects. Which group gained more by **2010–2014**, the first five full years after opening?
+Both [repeat-sales indexes](https://www.jstor.org/stable/2283324) use **property fixed effects** and average **100 in 1990–2001**. Why treat **2002–2009** as a separate period?
 
 ::: {.notes}
 - Each step up the vertical axis doubles the price. Prices are nominal. The two indexes have the same base by construction, so this chart cannot tell us which group had more expensive houses.
-- For each group subtract the average year coefficient in 2000–2004, including zero for the omitted year. Exponentiate and multiply by 100. The geometric mean of the index is 100 over the baseline.
-- The two groups gain almost equally in the first five full years after opening. The near index pulls ahead later. Buyers may already have anticipated the line in our baseline. The shaded windows bracket construction and omit the opening year.
+- For each group subtract the average year coefficient in 1990–2001, including zero for the omitted year. Exponentiate and multiply by 100. The geometric mean of the index is 100 over the baseline.
+- Use all 12 full years before Council backed the Cambie route and all 16 full years after service began. The 8 years from 2002 to 2009 capture planning, construction and part of the first year of service. Buyers might have anticipated the line even before 2002.
+- All repeat sales through June 2026 help estimate the two paths. The graph ends in 2025 because 2026 is incomplete.
 :::
 
 ## Before the route decision
@@ -413,24 +427,24 @@ Each index averages **100 in 2000–2004**. Both use property fixed effects. Whi
 #| label: house-pre-trends
 #| fig-width: 11.5
 #| fig-height: 4.15
-#| fig-alt: "The treatment index is above the control index in 1996, falls below it in 1998 and nearly matches it in 2001."
-near_far(filter(paths, year <= 2001)) +
+#| fig-alt: "The nearby index is 123 versus 115 in 1996, then falls below the control index in 1998."
+near_far(filter(paths, year %in% before)) +
   geom_point(size = 2.9) +
   scale_x_continuous(breaks = 1990:2001, expand = expansion(mult = 0.025)) +
-  scale_y_log10(breaks = seq(80, 120, 10), limits = c(74, 124)) +
+  scale_y_log10(breaks = seq(80, 120, 10), limits = c(76, 128)) +
   labs(y = "Repeat-sales index (log scale)")
 ```
 
 These are the same indexes through **2001**. Both groups rise and fall together for much of the 1990s. What happened to the gap between **1996 and 1998**?
 
 ::: {.notes}
-- In 1996 the near index was about 116 and the farther index about 105. By 1998 the near index had fallen below the farther index. Ask how the result could change if we chose just one of those years as our baseline.
+- In 1996 the near index was about 123 and the farther index about 115. By 1998 the near index had fallen below the farther index. Ask how the result could change if we chose just one of those years as our baseline.
 - The matching heights of the two curves matter less than the similarity of their changes. A price gap that keeps widening before treatment would be especially worrying. This graph offers evidence about earlier changes only.
 :::
 
 ## DID with property fixed effects
 
-Use all **`r count_fmt(nrow(houses))` sales of `r count_fmt(n_distinct(houses$folioid))` houses** from the chart. Estimate a separate gap between the groups for each year.
+Use all **`r count_fmt(nrow(houses))` sales of `r count_fmt(n_distinct(houses$folioid))` houses** through June 2026. Estimate a separate gap between groups for each year.
 
 $$
 \log P_{it} = \alpha_i + \lambda_t + \delta_t \, Near_i + \varepsilon_{it}
@@ -439,22 +453,22 @@ $$
 ```{r}
 #| label: house-did
 #| echo: true
-did <- feols(log(price) ~ i(year, near, ref = 2004) | folioid + year,
+did <- feols(log(price) ~ i(year, near, ref = 2001) | folioid + year,
              data = houses, vcov = ~folioid)
 ```
 
 - $\alpha_i$ accounts for permanent differences between houses.
 - $\lambda_t$ tracks the control group's price changes.
-- $\delta_t$ measures how much more or less log prices changed near stations since 2004.
+- $\delta_t$ measures how much more or less log prices changed near stations since 2001.
 
 ::: {.key-point}
-For the DID, take the average $\delta_t$ in **2010–2014** and subtract its average in **2000–2004**.
+For the DID, take the average $\delta_t$ in **2010–2025** and subtract its average in **1990–2001**.
 :::
 
 ::: {.notes}
 - In the two-period example, the interaction gave us one extra change. Here we let the change differ every year. `near` is 1 within 800 m and 0 for controls. The property effects absorb each house's fixed distance group.
-- Set the 2004 interaction to zero and include that zero in the five-year average. Changing the reference year shifts both averages equally and leaves their difference unchanged.
-- We estimate the annual gaps with the entire 1990–2025 sample. The two shaded periods tell us which gaps to average. Repeat sales in intervening years also link the price paths.
+- Set the 2001 interaction to zero and include that zero in the 12-year average. Changing the reference year shifts both averages equally and leaves their difference unchanged.
+- We estimate the annual gaps with the entire sample from January 1990 through June 2026. We report the 2002–2009 change separately and give each full year in a period equal weight. This keeps a partial year from counting as a full year.
 - We cluster standard errors by property. Neighbouring houses can share shocks too, so the intervals may understate uncertainty.
 :::
 
@@ -462,16 +476,26 @@ For the DID, take the average $\delta_t$ in **2010–2014** and subtract its ave
 
 ```{r}
 #| label: results
-# Contrast the annual interactions, including the omitted year's zero in the base.
+# Equal weights within each period, including the omitted year's zero in the base.
 b <- coef(did)
-yrs <- setdiff(years, 2004)
+yrs <- setdiff(years, 2001)
 stopifnot(nrow(houses) == nobs(did),
           identical(names(b), paste0("year::", yrs, ":near")))
-w <- (yrs %in% after) / length(after) - (yrs %in% before) / length(before)
-effect <- sum(w * b)
-se_did <- sqrt(drop(t(w) %*% vcov(did) %*% w))
-n_houses <- n_distinct(houses$folioid)
-ci <- effect + qt(c(0.025, 0.975), df = n_houses - 1) * se_did
+weights_vs_before <- function(period) {
+  (yrs %in% period) / length(period) - (yrs %in% before) / length(before)
+}
+w <- weights_vs_before(after)
+
+# Each row of weights compares periods using the full clustered covariance matrix.
+contrast <- function(model, weights, data) {
+  stopifnot(nobs(model) == nrow(data), ncol(weights) == length(coef(model)))
+  critical <- qt(0.975, df = n_distinct(data$folioid) - 1)
+  estimate <- drop(weights %*% coef(model))
+  err <- sqrt(rowSums((weights %*% vcov(model)) * weights))
+  tibble(estimate, low = estimate - critical * err, high = estimate + critical * err)
+}
+results <- contrast(did, rbind(weights_vs_before(transition), w), houses)
+effect <- results$estimate[2]
 
 # Check every plotted gap against the corresponding annual interaction.
 gap <- paths |>
@@ -480,27 +504,26 @@ gap <- paths |>
   arrange(year) |>
   mutate(extra = Treatment - Control)
 annual <- numeric(length(years))
-annual[years != 2004] <- unname(b)
+annual[years != 2001] <- unname(b)
 stopifnot(all(gap$year == years),
           max(abs(gap$extra - (annual - mean(annual[years %in% before])))) < 1e-6)
 
 # Use geometric means so the ratio of growth factors matches the log DID.
-levels_by_group <- paths |>
-  summarise(base = 100 * exp(mean(log_index[year %in% before])),
-            later = 100 * exp(mean(log_index[year %in% after])), .by = arm) |>
-  arrange(desc(arm))
-growth <- with(levels_by_group, later / base)
-stopifnot(identical(levels_by_group$arm, c("Treatment", "Control")),
-          all(abs(levels_by_group$base - 100) < 1e-6),
-          abs(log(growth[1] / growth[2]) - effect) < 1e-6)
-later_index <- sprintf("%.2f", levels_by_group$later)
-levels_by_group |>
-  transmute(Group = c("Treatment · Within 800 m", "Control · 1.6–2 km"),
-            `2000–2004` = sprintf("%.2f", base), `2010–2014` = later_index) |>
-  knitr::kable(align = "lrr")
+periods <- list(before, transition, after)
+near_index <- map_dbl(periods, ~100 * exp(mean(gap$Treatment[gap$year %in% .x])))
+far_index <- map_dbl(periods, ~100 * exp(mean(gap$Control[gap$year %in% .x])))
+stopifnot(abs(near_index[1] - 100) < 1e-6, abs(far_index[1] - 100) < 1e-6,
+          max(abs(log(near_index / far_index) - c(0, results$estimate))) < 1e-6)
+later_index <- sprintf("%.2f", c(near_index[3], far_index[3]))
+tibble(Period = c("1990–2001", "2002–2009", "2010–2025"),
+       `Within 800 m` = sprintf("%.2f", near_index),
+       `1.6–2 km` = sprintf("%.2f", far_index),
+       `DID vs. 1990–2001` = c("Reference", pct(results$estimate)),
+       `95% interval` = c("—", paste(pct(results$low), "to", pct(results$high)))) |>
+  knitr::kable(align = "lrrrr")
 ```
 
-Both price indexes averaged **100** before opening. Divide their averages for the first five full years after opening to compare growth.
+Both indexes average **100 in 1990–2001**. To compare growth, divide their averages for the **16 full years after opening**.
 
 $$
 \text{DID} \approx \frac{`r later_index[1]`}{`r later_index[2]`} - 1
@@ -508,11 +531,203 @@ $$
 $$
 
 ::: {.key-point}
-Prices rose at **almost the same rate** in both groups. The 95% confidence interval for the relative change runs from **`r pct(ci[1])` to `r pct(ci[2])`**.
+The interval for **2010–2025** includes zero. Both transit access and redevelopment prospects could have affected prices.
 :::
 
 ::: {.notes}
-- The chart and regression use `r count_fmt(nrow(houses))` sales of `r count_fmt(n_distinct(houses$folioid[houses$near == 1]))` treated houses and `r count_fmt(n_distinct(houses$folioid[houses$near == 0]))` control houses. Each index has a geometric mean of 100 in 2000–2004.
+- The chart and regression use `r count_fmt(nrow(houses))` sales of `r count_fmt(n_distinct(houses$folioid[houses$near == 1]))` treated houses and `r count_fmt(n_distinct(houses$folioid[houses$near == 0]))` control houses. Each index has a geometric mean of 100 in 1990–2001.
 - Average the annual log gaps within each period, subtract the earlier average from the later one, then apply `100 * expm1(difference)`. This gives the same answer as dividing the geometric means shown on the slide and subtracting one. Use equal weights for years and the full covariance matrix of the annual interactions for the interval, clustering by property.
-- The interval includes zero. The data are consistent with a modest gain or loss relative to the control group. Buyers may already have anticipated service in 2000–2004, and redevelopment opportunities could also have changed relative prices.
+- Nearby prices rose more slowly during planning and construction. The 2002–2009 row measures this relative change against the same 1990–2001 baseline. The last row also uses that baseline, so its DID includes any changes that persisted from the transition years.
+- The longer post-opening period includes [Phase 3 of the Cambie Corridor Plan](https://council.vancouver.ca/20180501/documents/regu20180501min.pdf#page=9). Property fixed effects remove permanent differences between houses. They cannot separate improved access from changes in redevelopment value or other local shocks.
+:::
+
+## Does the 800 m average hide a difference?
+
+Include the buffer. Keep houses whose nearest original Canada Line station is one of the four we study.
+
+```{r}
+#| label: by-distance
+# Use one sample for the bands, linear model and spline. The nearest study
+# station must also be the nearest station on the original line.
+distance_sales <- all_bands |>
+  filter(dplyr::near(distance, closest)) |>
+  filter(n_distinct(year) >= 2, .by = folioid) |>
+  mutate(band = cut(distance, c(0, 300, 800, 1200, 1600, 2000),
+                    labels = FALSE, right = FALSE))
+properties <- distinct(distance_sales, folioid, distance, band)
+stopifnot(!anyNA(properties$band), nrow(properties) == n_distinct(properties$folioid))
+
+# The fifth (outermost) band is the omitted group. Use the same period
+# weights for all three distance models.
+band_fit <- feols(
+  log(price) ~ i(year, i.band, ref = 2001, ref2 = 5) | folioid + year,
+  data = distance_sales, vcov = ~folioid)
+band_names <- paste0("year::", rep(yrs, each = 4), ":band::", rep(1:4, times = length(yrs)))
+band_weights <- kronecker(matrix(w, nrow = 1), diag(4))
+# No repeat sale occurred in the closest band in partial 2026. Match by name
+# and require every interaction with a nonzero weight to be estimable.
+colnames(band_weights) <- band_names
+missing_terms <- setdiff(band_names, names(coef(band_fit)))
+stopifnot(all(band_weights[, missing_terms, drop = FALSE] == 0))
+band_weights <- band_weights[, names(coef(band_fit)), drop = FALSE]
+band_results <- contrast(band_fit, band_weights, distance_sales)
+inner_difference <- contrast(band_fit, band_weights[1, , drop = FALSE] -
+                                        band_weights[2, , drop = FALSE], distance_sales)
+band_counts <- properties |> count(band) |> arrange(band)
+tibble(Distance = c("0–300 m", "300–800 m", "800–1,200 m", "1,200–1,600 m", "1,600–2,000 m"),
+       Houses = count_fmt(band_counts$n),
+       DID = c(pct(band_results$estimate), "Reference"),
+       `95% interval` = c(paste(pct(band_results$low), "to", pct(band_results$high)), "—")) |>
+  knitr::kable(align = "lrrr")
+```
+
+For these **`r count_fmt(nrow(properties))` houses**, compare each [band](https://www.kylebutts.com/files/Rings.pdf) with **1.6–2 km** from **1990–2001 to 2010–2025**.
+
+::: {.key-point}
+The largest estimate is within 300 m. Does it fall steadily with distance?
+:::
+
+::: {.notes}
+- The earlier estimate pooled everyone within 800 m. Here we allow price growth to differ across five distance bands. We keep the same rules for house type and repeat sales, and include the former 800–1,600 m buffer.
+- We use `r count_fmt(nrow(distance_sales))` sales of `r count_fmt(nrow(properties))` houses for all three distance models. Requiring the closest original station to be a study station changes the outer group from `r count_fmt(n_distinct(houses$folioid[houses$near == 0]))` to `r count_fmt(band_counts$n[5])` houses. The table is a new comparison, so its rows need not average to the original DID.
+- Interact each band with year, omitting 2001 and the outermost band. Include property and year fixed effects. Average the annual coefficients over each period and subtract as before. Standard errors are clustered by property.
+- The file contains `r sum(distance_sales$year == 2026)` repeat sales in these bands in partial 2026, with none within 300 m. These sales help estimate the paths in the other bands. We average only complete years and never impute a change for the missing cell.
+- The intervals for 0–300 m and 800–1,200 m exclude zero. Comparing the first two bands directly gives `r pct(inner_difference$estimate)` with a 95% interval of `r pct(inner_difference$low)` to `r pct(inner_difference$high)`. We made several comparisons. The intervals apply to each one individually.
+- Each comparison requires parallel trends. If buyers in the outer band also gain access, we measure relative gains. See [Butts, Difference-in-Differences with Geocoded Microdata](https://www.kylebutts.com/files/Rings.pdf).
+:::
+
+## DID with continuous treatment
+
+Houses 299 m and 301 m from a station fall into different bands. What if we use distance as a [continuous measure](https://www.nber.org/papers/w32117)?
+
+```{r}
+#| label: proximity
+#| echo: true
+distance_sales <- distance_sales |>
+  mutate(closer = (2000 - distance) / 100)
+
+linear <- feols(log(price) ~ i(year, closer, ref = 2001) | folioid + year,
+                data = distance_sales, vcov = ~folioid)
+```
+
+```{r}
+#| label: linear-contrast
+#| include: false
+stopifnot(identical(names(coef(linear)), paste0("year::", yrs, ":closer")))
+slope <- contrast(linear, matrix(w, nrow = 1), distance_sales)
+pct2 <- function(x) sprintf("%+.2f%%", 100 * expm1(x))
+```
+
+- `closer` increases by one for every 100 m closer to the station.
+- From 1990–2001 to 2010–2025, the estimate is **`r pct2(slope$estimate)` per 100 m closer**. The 95% interval runs from `r pct2(slope$low)` to `r pct2(slope$high)`.
+
+::: {.key-point}
+Would 100 m closer matter as much at 1,800 m as at 300 m?
+:::
+
+::: {.notes}
+- Use the same `r count_fmt(nrow(properties))` houses and all repeat sales through June 2026 as in the distance bands. We measure straight-line distance in metres. For example, a house 300 m away has a score of 17 and one 200 m away has a score of 18.
+- We have replaced the 0 or 1 indicator with a continuous measure of proximity. Property fixed effects absorb its level. The annual interactions allow the slope to vary over time.
+- Take the average slope in 2010–2025 minus the average in 1990–2001. The model imposes the same change in log price growth for every 100 m step. Using 2,000 m to define the score shifts the origin and leaves the slope unchanged.
+- Ask whether the value of a shorter walk depends on the length of the walk. We can relax the constant slope assumption using a smooth curve.
+:::
+
+## How far does the price difference extend?
+
+```{r}
+#| label: distance-curve
+#| fig-width: 12
+#| fig-height: 4.65
+#| fig-alt: "Relative to 1,800 m, the flexible curve rises sharply inside 300 m and shows a smaller peak near 850 m. Intervals widen close to stations, where few houses sold more than once."
+# Fit a natural cubic spline, allowing the whole distance profile to vary by year.
+basis <- splines::ns(distance_sales$distance, knots = c(400, 800, 1200, 1600),
+                     Boundary.knots = c(0, 2000))
+terms_by_distance <- paste0("s", seq_len(ncol(basis)))
+basis_data <- as_tibble(basis, .name_repair = "minimal")
+names(basis_data) <- terms_by_distance
+spline_fit <- feols(
+  log(price) ~ i(year, s1, ref = 2001) + i(year, s2, ref = 2001) +
+    i(year, s3, ref = 2001) + i(year, s4, ref = 2001) + i(year, s5, ref = 2001) |
+    folioid + year,
+  data = bind_cols(distance_sales, basis_data), vcov = ~folioid)
+spline_names <- unlist(lapply(terms_by_distance, function(x) paste0("year::", yrs, ":", x)))
+stopifnot(identical(names(coef(spline_fit)), spline_names))
+
+# Compare predicted changes at each distance to the middle of the old control band.
+ref_m <- 1800
+grid_m <- seq(100, 2000, 10)
+difference <- sweep(predict(basis, grid_m), 2, drop(predict(basis, ref_m)), "-")
+curve <- contrast(spline_fit, kronecker(difference, matrix(w, nrow = 1)), distance_sales) |>
+  mutate(m = grid_m, linear = slope$estimate * (ref_m - m) / 100)
+support <- properties |> count(m = floor(distance / 100) * 100 + 50)
+stopifnot(all(abs(unlist(filter(curve, m == ref_m) |> select(-m))) < 1e-9),
+          sum(support$n) == nrow(properties))
+shared <- list(
+  scale_x_continuous(breaks = seq(0, 2000, 200), limits = c(0, 2000),
+                     labels = scales::label_comma(), expand = expansion(mult = 0.015)),
+  theme_minimal(base_size = 15),
+  theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
+        panel.grid.major.y = element_line(colour = "#dce6eb", linewidth = 0.5),
+        axis.text = element_text(colour = muted, size = 13), axis.title = element_blank(),
+        plot.title = element_text(size = 14, face = "bold", colour = ink),
+        plot.margin = margin(3, 12, 0, 6))
+)
+profile_plot <- ggplot(curve, aes(m, expm1(estimate))) +
+  shared +
+  geom_ribbon(aes(ymin = expm1(low), ymax = expm1(high)), fill = "#cde3f6") +
+  geom_hline(yintercept = 0, colour = "#7691a3", linewidth = 0.55) +
+  geom_vline(xintercept = ref_m, linetype = 3, colour = muted) +
+  geom_line(aes(y = expm1(linear)), colour = rust, linewidth = 1.05, linetype = "32") +
+  geom_line(colour = blue, linewidth = 1.2) +
+  geom_point(data = filter(curve, m == ref_m), size = 2.8, colour = ink) +
+  annotate("segment", x = 505, xend = 620, y = 0.49, yend = 0.49, colour = blue, linewidth = 1.2) +
+  annotate("segment", x = 505, xend = 620, y = 0.36, yend = 0.36,
+           colour = rust, linewidth = 1.05, linetype = "32") +
+  annotate("text", x = 650, y = c(0.49, 0.36), hjust = 0, size = 5,
+           label = c("Flexible curve with 95% intervals", "Constant slope in log prices"),
+           colour = c(blue, rust)) +
+  annotate("text", x = ref_m - 32, y = 0.21, label = "1,800 m", hjust = 1,
+           size = 4.8, colour = ink) +
+  scale_y_continuous(breaks = seq(0, 0.6, 0.2), labels = scales::label_percent(accuracy = 1)) +
+  labs(title = "Price growth relative to 1,800 m, from 1990–2001 to 2010–2025") +
+  theme(axis.text.x = element_blank())
+counts_plot <- ggplot(support, aes(m, n)) +
+  shared +
+  geom_col(width = 88, fill = "#819baa") +
+  geom_text(aes(label = n), vjust = -0.45, colour = ink, size = 4.1) +
+  scale_y_continuous(breaks = NULL, expand = expansion(mult = c(0, 0.48))) +
+  labs(title = "Houses by distance to the nearest station (metres)")
+patchwork::wrap_plots(profile_plot, counts_plot, ncol = 1, heights = c(3, 1))
+```
+
+The steepest change is **within 300 m**. Only **`r sum(properties$distance < 200)` houses** are within 200 m, so estimates close to the station are less precise.
+
+::: {.notes}
+- Both lines use property and year fixed effects and compare the same periods. We now use the fitted change at 1,800 m, the midpoint of the outer band, as the reference. Each curve equals zero there by construction. This does not establish that a station has no effect at that distance.
+- The dashed line imposes one slope for the change in log price with distance. The solid line uses a natural cubic spline with knots at 400, 800, 1,200 and 1,600 m. Interact each spline term with year, then compare the two period averages relative to the reference distance.
+- For example, at 200 m the fitted difference is `r pct(curve$estimate[curve$m == 200])` relative to 1,800 m. The first table averaged over all houses within 300 m and used the entire outer band as its comparison. Those two estimates answer different questions.
+- The shaded intervals are pointwise and cluster by property. Each bar counts distinct repeat-sale houses in a 100 m band. Only `r sum(properties$distance < 100)` houses are closer than 100 m, so we start the curves at 100 m. The data do not establish a precise cutoff.
+- Distance can also capture changes in redevelopment prospects. Comparing growth at different distances requires credible parallel trends, and a causal interpretation of the slope requires stronger assumptions. See [Callaway, Goodman-Bacon and Sant’Anna, Difference-in-Differences with a Continuous Treatment](https://www.nber.org/papers/w32117).
+:::
+
+## References
+
+::: {.small}
+**Methods and a rail example**
+
+- Roth, Sant’Anna, Bilinski and Poe (2023). [What’s Trending in Difference-in-Differences?](https://www.jonathandroth.com/assets/files/DiD_Review_Paper.pdf)
+- Bailey, Muth and Nourse (1963). [A Regression Method for Real Estate Price Index Construction](https://www.jstor.org/stable/2283324).
+- Gibbons and Machin (2005). [Valuing Rail Access Using Transport Innovations](https://www.sciencedirect.com/science/article/pii/S0094119004001020).
+- Butts (2021). [Difference-in-Differences with Geocoded Microdata](https://www.kylebutts.com/files/Rings.pdf).
+- Callaway, Goodman-Bacon and Sant’Anna (2024). [Difference-in-Differences with a Continuous Treatment](https://www.nber.org/papers/w32117).
+
+**Vancouver data and timeline**
+
+- BC Assessment, `bca265.rds`, January 1990–June 2026 ([actual use codes 000 and 032](https://www.bcassessment.ca/Files/Misc/UserGuide/Tables/dataadv1.pdf#page=1)).
+- [TransLink routes and stations](https://www.translink.ca/about-us/doing-business-with-translink/app-developer-resources/gtfs/gtfs-data) and [Statistics Canada’s 2021 census boundaries](https://www150.statcan.gc.ca/n1/pub/92-160-g/92-160-g2021002-eng.htm).
+- [Cambie route (2002)](https://council.vancouver.ca/020423/regmin.htm), [project approval (2004)](https://www.boardoftrade.com/files/sounding-board/2009/sb-sept09/sb-sept2009-pp1-16web.pdf#page=3), [opening (2009)](https://buzzer.translink.ca/2009/08/details-of-the-canada-line-opening-day-festivities/) and [Cambie Corridor Plan, Phase 3 (2018)](https://council.vancouver.ca/20180501/documents/regu20180501min.pdf#page=9).
+:::
+
+::: {.notes}
+- The Vancouver estimates come from the course data. The papers explain the methods or illustrate a related application. Gibbons and Machin study London. Our flexible curve uses a natural cubic spline and illustrates how a single slope can mask variation with distance.
 :::
