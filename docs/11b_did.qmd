@@ -1,0 +1,518 @@
+---
+title: "Difference in differences"
+subtitle: "COMM 407 · 11b · SkyTrain and detached house prices"
+author: "Sanghoon Lee"
+date: today
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [simple, c407_revealjs.scss]
+    slide-number: c/t
+    transition: fade
+    background-transition: fade
+    center: false
+    width: 1280
+    height: 720
+    margin: 0.08
+    navigation-mode: linear
+    controls: true
+    progress: true
+    history: false
+    hash: true
+    link-external-newwindow: true
+    code-line-numbers: false
+execute:
+  echo: false
+  error: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+suppressPackageStartupMessages({
+  library(tidyverse)
+  library(sf)
+  library(tmap)
+  library(fixest)
+})
+tmap_mode("plot")
+blue <- "#1266b2"
+rust <- "#ac4814"
+ink <- "#0b486b"
+muted <- "#455f70"
+group_colours <- c(Treatment = blue, Control = rust)
+plot_style <- list(
+  theme_minimal(base_size = 17),
+  theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
+        panel.grid.major.y = element_line(colour = "#dce6eb", linewidth = 0.5),
+        axis.text = element_text(colour = muted, size = 14),
+        axis.title.y = element_text(colour = muted, size = 15, margin = margin(r = 10)),
+        axis.title.x = element_blank(), legend.title = element_blank(),
+        legend.position = "top", legend.text = element_text(size = 15, colour = ink),
+        legend.margin = margin(0, 0, 0, 0), legend.key.width = unit(1.1, "cm"),
+        plot.margin = margin(6, 12, 5, 6)),
+  scale_colour_manual(values = group_colours, breaks = names(group_colours))
+)
+```
+
+## What is difference-in-differences (DID)?
+
+A station opens near house B. Recall the **hypothetical prices** from Deck 10.
+
+| House | Before | After | Growth |
+|:---|---:|---:|---:|
+| **B** · Treatment, 400 m away | \$600,000 | \$660,000 | 10% |
+| **A** · Control, 1,600 m away | \$500,000 | \$520,000 | 4% |
+
+**DID compares two changes.** We use A's price growth to estimate how much B would have sold for without the station.
+
+::: {.key-point}
+At A's growth rate, what would B have sold for? How much higher was its actual price?
+:::
+
+::: {.notes}
+- Ask for the prediction first. At 4% growth, house B would sell for $624,000. Its actual price is $36,000 higher.
+- The outcome determines the units. The two growth rates differ by six percentage points. With log prices, DID compares the growth factors. We will express that estimate as a percentage of B's predicted price.
+- The two houses illustrate the calculation. In the application we compare groups of houses.
+:::
+
+## The parallel trends assumption {.nostretch}
+
+```{r}
+#| label: parallel-trends
+#| fig-width: 11.6
+#| fig-height: 4.15
+#| fig-align: center
+#| fig-alt: "House A rises from $500,000 to $520,000. A dashed line parallel to A's path gives a predicted price of $624,000 for B, whose actual price is $660,000."
+two_houses <- tibble(time = c(0, 1, 0, 1), price = c(600, 660, 500, 520),
+                     arm = rep(c("Treatment", "Control"), each = 2))
+ggplot(two_houses, aes(time, price, colour = arm)) +
+  plot_style +
+  annotate("segment", x = 0, xend = 1, y = 600, yend = 624,
+           colour = blue, linewidth = 1.15, linetype = "42") +
+  geom_line(linewidth = 1.45) +
+  geom_point(size = 3.8) +
+  annotate("point", x = 1, y = 624, colour = blue, fill = "white",
+           size = 3.7, stroke = 1.2, shape = 21) +
+  annotate("text", x = -0.035, y = c(600, 500), label = c("B   $600k", "A   $500k"),
+           hjust = 1, size = 6.3, fontface = "bold", colour = c(blue, rust)) +
+  annotate("segment", x = 1.045, xend = 1.045, y = 624, yend = 660,
+           colour = ink, linewidth = 0.8,
+           arrow = grid::arrow(ends = "both", length = unit(2.7, "mm"))) +
+  annotate("text", x = 1.09, y = c(660, 624, 520),
+           label = c("$660k   Observed", "$624k   Predicted", "$520k   Observed"),
+           hjust = 0, size = 5.9, colour = c(blue, blue, rust)) +
+  annotate("text", x = 1.09, y = sqrt(624 * 660), label = "DID = 5.8%",
+           hjust = 0, size = 5.5, colour = ink, fontface = "bold") +
+  scale_x_continuous(limits = c(-0.3, 1.67), breaks = 0:1, labels = c("Before", "After"),
+                     expand = expansion(mult = 0)) +
+  scale_y_log10(limits = c(485, 681), breaks = NULL) +
+  labs(y = "Price (log scale)") +
+  theme(legend.position = "none", axis.text.x = element_text(size = 16, face = "bold"))
+```
+
+Without the station, we assume B would have matched A’s **4%** growth. B sold for **5.8% more** than the dashed line predicts ($660/624 - 1$).
+
+::: {.notes}
+- The vertical distance is a difference in log prices. Equal percentage changes appear as parallel lines because the price axis is logarithmic.
+- The dashed line is the counterfactual. We can never observe B's price in the same year both with and without the station. A renovation at B could also explain the extra gain.
+:::
+
+## The DID regression
+
+$T_i$ marks treated houses and $Post_t$ marks sales after opening. Each indicator takes the value 1 when its condition holds and 0 otherwise.
+
+$$
+\log P_{it} = \alpha + \beta T_i + \gamma Post_t
+  + \delta (T_i \times Post_t) + \varepsilon_{it}
+$$
+
+| Group | Before | After | Change in log price |
+|:---|:---:|:---:|:---:|
+| Treatment | $\alpha + \beta$ | $\alpha + \beta + \gamma + \delta$ | $\gamma + \delta$ |
+| Control | $\alpha$ | $\alpha + \gamma$ | $\gamma$ |
+
+::: {.key-point}
+Subtract the control group's change from the treatment group's change. That leaves **$\delta$**, the interaction coefficient. For our houses, $\hat\delta = 0.0561$, so $e^{\hat\delta} - 1 = 5.8\%$.
+:::
+
+::: {.notes}
+- The table contains fitted log prices. The intercept is the control group's initial log price. The starting gap is beta and the common change is gamma.
+- With the two houses, $\delta = \log(660/600) - \log(520/500) = 0.0561$. Convert the log estimate back to a percentage using $100(e^\delta - 1)$. That gives 5.8%, just as in the graph.
+- In R, `log(price) ~ treated * post` includes the two indicators and their interaction. Use 0 and 1 for the indicators.
+:::
+
+## Were prices already moving apart?
+
+```{r}
+#| label: before-patterns
+#| fig-width: 11.6
+#| fig-height: 4.1
+#| fig-alt: "Two hypothetical histories before opening. The gap between log prices stays constant on the left and widens on the right. Both panels end at the same two prices."
+pre <- expand_grid(panel = c("Steady gap", "Widening gap"),
+                   arm = c("Treatment", "Control"), years_ago = 4:1) |>
+  mutate(price = case_when(arm == "Control" ~ 500 / 1.04^(years_ago - 1),
+                           panel == "Steady gap" ~ 600 / 1.04^(years_ago - 1),
+                           TRUE ~ 600 / 1.085^(years_ago - 1)))
+ggplot(pre, aes(-years_ago, price, colour = arm)) +
+  plot_style + geom_line(linewidth = 1.25) + geom_point(size = 3.1) +
+  facet_wrap(~panel) +
+  scale_y_log10(breaks = c(450, 500, 550, 600), labels = scales::label_dollar(suffix = "k", accuracy = 1),
+                limits = c(425, 620)) +
+  scale_x_continuous(breaks = -4:-1, labels = c("4 years", "3 years", "2 years", "1 year"),
+                     expand = expansion(mult = 0.11)) +
+  labs(y = "Price (log scale)") +
+  labs(x = "Time before opening") +
+  theme(axis.title.x = element_text(size = 14, colour = muted, margin = margin(t = 5)),
+        strip.text = element_text(size = 16, colour = ink, face = "bold"),
+        panel.spacing = unit(22, "pt"), axis.text.x = element_text(size = 12.5))
+```
+
+Both examples end at the **same two prices** before opening. In which case would you trust the control group's growth rate more?
+
+::: {.notes}
+- These are hypothetical pre-existing trends. On the left, both groups grow at 4% a year. On the right, the treated houses are already gaining faster. Even with no station, their prices might continue to pull ahead.
+- Earlier parallel trends make the assumption more plausible. They cannot prove what would have happened later. Ask whether buyers could have reacted to plans before construction.
+:::
+
+
+```{r}
+#| label: geography
+#| include: false
+# Project before measuring straight-line distances in metres.
+canada <- read_rds("data/skytrain_stations.rds") |>
+  filter(str_detect(lines, "Canada Line"), station != "Capstan Station") |>
+  st_transform(26910)
+route <- read_rds("data/skytrain_lines.rds") |>
+  filter(line == "Canada Line") |> st_transform(26910)
+stations <- canada |>
+  filter(station %in% c("King Edward Station", "Oakridge-41st Avenue Station",
+                        "Langara-49th Avenue Station", "Marine Drive Station")) |>
+  mutate(label = str_remove(station, "(-[0-9]+[a-z]+ Avenue)? Station$"))
+stopifnot(nrow(canada) == 16, nrow(stations) == 4, nrow(route) == 1)
+districts <- read_rds("data/spatial_access_da_vancouver.rds") |>
+  select(CSDUID) |> st_transform(26910)
+city <- districts |> filter(CSDUID == "5915022") |> st_union()
+view <- st_bbox(c(xmin = 485100, ymin = 5445050, xmax = 496650, ymax = 5460350),
+                crs = st_crs(canada))
+land <- districts[st_intersects(districts, st_as_sfc(view), sparse = FALSE)[,1], ] |>
+  st_union()
+shift_labels <- function(x, dx, dy) {
+  st_geometry(x) <- st_geometry(x) + c(dx, dy)
+  st_crs(x) <- st_crs(canada)
+  x
+}
+terminals <- canada |>
+  filter(station %in% c("Waterfront Station", "YVR-Airport Station", "Richmond-Brighouse Station")) |>
+  mutate(label = recode(station, "Waterfront Station" = "Waterfront",
+                         "YVR-Airport Station" = "YVR", "Richmond-Brighouse Station" = "Richmond"))
+```
+
+## SkyTrain’s Canada Line
+
+:::: {.columns}
+::: {.column width="42%"}
+```{r}
+#| label: line-map
+#| fig-width: 4.9
+#| fig-height: 5.25
+#| fig-align: center
+#| fig-alt: "The Canada Line runs from Waterfront to Richmond and YVR. Four highlighted Vancouver stations run south from King Edward to Marine Drive."
+tm_shape(land, bbox = view) +
+  tm_polygons(fill = "#f4f6f4", col = "#afc3ce") +
+  tm_shape(route) + tm_lines(col = "#007c9f", lwd = 3) +
+  tm_shape(canada) + tm_dots(fill = "#174458", size = 0.38) +
+  tm_shape(stations) + tm_dots(fill = blue, col = "white", size = 0.65, lwd = 1.5) +
+  tm_shape(shift_labels(stations, 460, 0)) +
+  tm_text("label", size = 0.87, fontface = "bold", col = blue,
+          options = opt_tm_text(just = "left")) +
+  tm_shape(shift_labels(filter(terminals, label == "Waterfront"), 350, 0)) +
+  tm_text("label", size = 0.8, col = ink, options = opt_tm_text(just = "left")) +
+  tm_shape(shift_labels(filter(terminals, label != "Waterfront"), 0, -560)) +
+  tm_text("label", size = 0.8, col = ink,
+          options = opt_tm_text(halo = TRUE, halo.col = "white", halo.width = 0.15)) +
+  tm_layout(frame = FALSE, bg.color = "#dceef6")
+```
+:::
+
+::: {.column width="56%"}
+**Did houses near the four blue stations gain more value when the line opened?**
+
+- **April 2002** — Vancouver City Council backs the Cambie route, subject to conditions.
+- **December 2004** — TransLink approves the project.
+- **August 2009** — Trains start running.
+
+::: {.key-point}
+When might buyers first have been willing to pay more to live near a station?
+:::
+:::
+::::
+
+::: {.notes}
+- [Vancouver City Council, April 23, 2002](https://council.vancouver.ca/020423/regmin.htm) supported the Cambie route subject to conditions. [The Vancouver Board of Trade timeline, p. 3](https://www.boardoftrade.com/files/sounding-board/2009/sb-sept09/sb-sept2009-pp1-16web.pdf#page=3) dates official TransLink approval to December 1, 2004. [TransLink](https://buzzer.translink.ca/2009/08/details-of-the-canada-line-opening-day-festivities/) opened the line on August 17, 2009.
+- The four stations are King Edward, Oakridge–41st Avenue, Langara–49th Avenue and Marine Drive. We use the 16 original stations. The course's TransLink GTFS file also contains Capstan, which opened later. The base map uses Statistics Canada's 2021 dissemination areas.
+- An opening has a precise date. Expectations can move prices years earlier.
+:::
+
+## Treatment and control groups
+
+:::: {.columns}
+::: {.column width="42%"}
+```{r}
+#| label: study-bands
+#| fig-width: 4.9
+#| fig-height: 5.25
+#| fig-align: center
+#| fig-alt: "Blue areas within 800 metres of the four stations and orange areas 1.6 to 2 kilometres away. White space between the groups is excluded."
+study_area <- st_intersection(city, st_union(st_buffer(stations, 2000)))
+near_zone <- st_intersection(city, st_union(st_buffer(stations, 800)))
+far_zone <- st_difference(study_area, st_union(st_buffer(canada, 1600)))
+tm_shape(city, bbox = st_bbox(study_area)) +
+  tm_polygons(fill = "white", col = "#afc3ce") +
+  tm_shape(far_zone) + tm_polygons(fill = "#f7c391", col = rust) +
+  tm_shape(near_zone) + tm_polygons(fill = "#c5def8", col = blue) +
+  tm_shape(route) + tm_lines(col = "#6296ba", lwd = 1.5) +
+  tm_shape(stations) + tm_dots(fill = ink, col = "white", size = 0.57) +
+  tm_shape(shift_labels(stations, 0, -242)) +
+  tm_text("label", size = 0.84, fontface = "bold", col = ink,
+          options = opt_tm_text(halo = TRUE, halo.col = "#c5def8", halo.width = 0.15)) +
+  tm_layout(frame = FALSE, bg.color = "#dceef6")
+```
+:::
+
+::: {.column width="56%"}
+Measure straight-line distance to the closest of the four stations.
+
+- **Treatment (blue)** covers houses within 800 m.
+- **Control (orange)** covers houses 1.6–2 km away and at least 1.6 km from every other original Canada Line station.
+
+::: {.key-point}
+Why skip the 800 m in between? A buyer 900 m away might also walk to the train.
+:::
+:::
+::::
+
+::: {.notes}
+- All sales are in the City of Vancouver. Station locations come from the course TransLink data. The map uses the Vancouver boundary from Statistics Canada's 2021 dissemination areas.
+- We use the location of the future station even for sales before opening. The band definitions stay fixed. In the data, the inner band is less than 800 m and the outer band is at least 1,600 m and less than 2,000 m.
+- The buffer reduces possible spillovers. Taking controls from farther away can introduce neighbourhoods with different price trends.
+:::
+
+```{r}
+#| label: sales
+#| include: false
+distance_to <- function(homes, stops) {
+  nearest <- stops[st_nearest_feature(homes, stops), ]
+  as.numeric(st_distance(homes, nearest, by_element = TRUE))
+}
+sales <- read_rds("data/bca265.rds") |>
+  filter(juris_label == "City of Vancouver", act_use %in% c(0, 32),
+         price > 100000, !is.na(folioid), !is.na(lon), !is.na(lat),
+         between(year(sale_date), 1990, 2025)) |>
+  transmute(folioid, year = year(sale_date), price, lon, lat) |>
+  st_as_sf(coords = c("lon", "lat"), crs = 4326) |> st_transform(26910)
+within_two <- sales |>
+  mutate(distance = distance_to(sales, stations)) |> filter(distance < 2000)
+eligible <- within_two |>
+  mutate(near = as.integer(distance < 800), closest = distance_to(within_two, canada)) |>
+  filter(near == 1 | closest >= 1600) |> st_drop_geometry()
+houses <- eligible |> filter(n_distinct(year) >= 2, .by = folioid)
+stopifnot(all((eligible |> summarise(bands = n_distinct(near), .by = folioid))$bands == 1))
+count_fmt <- function(n) scales::comma(n, accuracy = 1)
+pct <- function(x) sprintf("%+.1f%%", 100 * expm1(x))
+
+# The two windows define the comparison. All years contribute to the indexes.
+before <- 2000:2004
+after <- 2010:2014
+years <- 1990:2025
+index <- function(d) {
+  m <- feols(log(price) ~ i(year, ref = 2004) | folioid, data = d)
+  b <- coef(m)
+  stopifnot(nobs(m) == nrow(d),
+            identical(names(b), paste0("year::", setdiff(years, 2004))))
+  series <- tibble(year = years, log_index = 0)
+  series$log_index[years != 2004] <- unname(b)
+  series |>
+    mutate(log_index = log_index - mean(log_index[year %in% before]),
+           value = 100 * exp(log_index))
+}
+paths <- bind_rows(Treatment = index(filter(houses, near == 1)),
+                   Control = index(filter(houses, near == 0)), .id = "arm")
+```
+
+## Repeat sales of single-detached houses
+
+We follow Vancouver houses that sold in **at least two different years** between 1990 and 2025. We include houses with and without suites.
+
+```{r}
+#| label: house-counts
+houses |>
+  summarise(Houses = n_distinct(folioid), Sales = n(), .by = near) |>
+  arrange(desc(near)) |>
+  transmute(Group = if_else(near == 1, "Treatment", "Control"),
+            Distance = if_else(near == 1, "Within 800 m", "1.6–2 km"),
+            Houses = count_fmt(Houses), Sales = count_fmt(Sales)) |>
+  knitr::kable(align = "llrr")
+```
+
+One house sells in **2002 and 2007**. Another in the same group sells in **2007 and 2012**. Which year connects them?
+
+::: {.key-point}
+The shared sale year **2007** links 2002 to 2012. Each house contributes its own price change, even though neither sold at both ends.
+:::
+
+::: {.notes}
+- Source is the course BC Assessment file. We combine [actual use codes 000 and 032](https://www.bcassessment.ca/Files/Misc/UserGuide/Tables/dataadv1.pdf#page=1) before counting repeat sales. Keep City of Vancouver sales above $100,000 with a property ID and coordinates. Duplexes and vacant lots are excluded.
+- Count distinct property IDs, then count sales. The same property can sell more than twice. A property ID can survive renovations or rebuilding.
+- Both groups contain these overlapping pairs of sale years. A house only needs sales in two different years. Two sales in the same calendar year alone cannot connect annual prices.
+- For each distance group separately, estimate `feols(log(price) ~ i(year, ref = 2004) | folioid)`. Overlapping repeat sales link years, as in Deck 10. The annual averages of transaction prices would still vary with the mix of sellers.
+:::
+
+
+## How did prices near and far change?
+
+```{r}
+#| label: price-trends
+#| fig-width: 11.5
+#| fig-height: 4.45
+#| fig-alt: "The two repeat-sales indexes move closely together in 2010–2014. The treatment index pulls ahead in the mid-2010s."
+near_far <- function(data, highlight = FALSE) {
+  ggplot(data, aes(year, value, colour = arm)) +
+    plot_style +
+    (if (highlight) list(
+      annotate("rect", xmin = c(1999.5, 2009.5), xmax = c(2004.5, 2014.5),
+               ymin = 70, ymax = 850, fill = "#e1edf3"),
+      geom_vline(xintercept = 2009, colour = muted, linewidth = 0.65, linetype = "32")
+    )) +
+    geom_line(linewidth = 1.24) +
+    guides(colour = guide_legend(override.aes = list(linewidth = 1.7)))
+}
+near_far(paths, highlight = TRUE) +
+  annotate("text", x = c(2002, 2012), y = 766, label = c("2000–04", "2010–14"),
+           colour = ink, fontface = "bold", size = 5.3) +
+  annotate("text", x = 2008.55, y = 580, label = "2009\nLine opens",
+           colour = muted, hjust = 1, lineheight = 0.95, size = 4.9) +
+  scale_x_continuous(breaks = seq(1990, 2025, 5), expand = expansion(mult = 0.025)) +
+  scale_y_log10(breaks = c(100, 200, 400, 800), limits = c(70, 850)) +
+  labs(y = "Repeat-sales index (log scale)")
+```
+
+Each index averages **100 in 2000–2004**. Both use property fixed effects. Which group gained more by **2010–2014**, the first five full years after opening?
+
+::: {.notes}
+- Each step up the vertical axis doubles the price. Prices are nominal. The two indexes have the same base by construction, so this chart cannot tell us which group had more expensive houses.
+- For each group subtract the average year coefficient in 2000–2004, including zero for the omitted year. Exponentiate and multiply by 100. The geometric mean of the index is 100 over the baseline.
+- The two groups gain almost equally in the first five full years after opening. The near index pulls ahead later. Buyers may already have anticipated the line in our baseline. The shaded windows bracket construction and omit the opening year.
+:::
+
+## Before the route decision
+
+```{r}
+#| label: house-pre-trends
+#| fig-width: 11.5
+#| fig-height: 4.15
+#| fig-alt: "The treatment index is above the control index in 1996, falls below it in 1998 and nearly matches it in 2001."
+near_far(filter(paths, year <= 2001)) +
+  geom_point(size = 2.9) +
+  scale_x_continuous(breaks = 1990:2001, expand = expansion(mult = 0.025)) +
+  scale_y_log10(breaks = seq(80, 120, 10), limits = c(74, 124)) +
+  labs(y = "Repeat-sales index (log scale)")
+```
+
+These are the same indexes through **2001**. Both groups rise and fall together for much of the 1990s. What happened to the gap between **1996 and 1998**?
+
+::: {.notes}
+- In 1996 the near index was about 116 and the farther index about 105. By 1998 the near index had fallen below the farther index. Ask how the result could change if we chose just one of those years as our baseline.
+- The matching heights of the two curves matter less than the similarity of their changes. A price gap that keeps widening before treatment would be especially worrying. This graph offers evidence about earlier changes only.
+:::
+
+## DID with property fixed effects
+
+Use all **`r count_fmt(nrow(houses))` sales of `r count_fmt(n_distinct(houses$folioid))` houses** from the chart. Estimate a separate gap between the groups for each year.
+
+$$
+\log P_{it} = \alpha_i + \lambda_t + \delta_t \, Near_i + \varepsilon_{it}
+$$
+
+```{r}
+#| label: house-did
+#| echo: true
+did <- feols(log(price) ~ i(year, near, ref = 2004) | folioid + year,
+             data = houses, vcov = ~folioid)
+```
+
+- $\alpha_i$ accounts for permanent differences between houses.
+- $\lambda_t$ tracks the control group's price changes.
+- $\delta_t$ measures how much more or less log prices changed near stations since 2004.
+
+::: {.key-point}
+For the DID, take the average $\delta_t$ in **2010–2014** and subtract its average in **2000–2004**.
+:::
+
+::: {.notes}
+- In the two-period example, the interaction gave us one extra change. Here we let the change differ every year. `near` is 1 within 800 m and 0 for controls. The property effects absorb each house's fixed distance group.
+- Set the 2004 interaction to zero and include that zero in the five-year average. Changing the reference year shifts both averages equally and leaves their difference unchanged.
+- We estimate the annual gaps with the entire 1990–2025 sample. The two shaded periods tell us which gaps to average. Repeat sales in intervening years also link the price paths.
+- We cluster standard errors by property. Neighbouring houses can share shocks too, so the intervals may understate uncertainty.
+:::
+
+## Did prices rise more near stations?
+
+```{r}
+#| label: results
+# Contrast the annual interactions, including the omitted year's zero in the base.
+b <- coef(did)
+yrs <- setdiff(years, 2004)
+stopifnot(nrow(houses) == nobs(did),
+          identical(names(b), paste0("year::", yrs, ":near")))
+w <- (yrs %in% after) / length(after) - (yrs %in% before) / length(before)
+effect <- sum(w * b)
+se_did <- sqrt(drop(t(w) %*% vcov(did) %*% w))
+n_houses <- n_distinct(houses$folioid)
+ci <- effect + qt(c(0.025, 0.975), df = n_houses - 1) * se_did
+
+# Check every plotted gap against the corresponding annual interaction.
+gap <- paths |>
+  select(year, arm, log_index) |>
+  pivot_wider(names_from = arm, values_from = log_index) |>
+  arrange(year) |>
+  mutate(extra = Treatment - Control)
+annual <- numeric(length(years))
+annual[years != 2004] <- unname(b)
+stopifnot(all(gap$year == years),
+          max(abs(gap$extra - (annual - mean(annual[years %in% before])))) < 1e-6)
+
+# Use geometric means so the ratio of growth factors matches the log DID.
+levels_by_group <- paths |>
+  summarise(base = 100 * exp(mean(log_index[year %in% before])),
+            later = 100 * exp(mean(log_index[year %in% after])), .by = arm) |>
+  arrange(desc(arm))
+growth <- with(levels_by_group, later / base)
+stopifnot(identical(levels_by_group$arm, c("Treatment", "Control")),
+          all(abs(levels_by_group$base - 100) < 1e-6),
+          abs(log(growth[1] / growth[2]) - effect) < 1e-6)
+later_index <- sprintf("%.2f", levels_by_group$later)
+levels_by_group |>
+  transmute(Group = c("Treatment · Within 800 m", "Control · 1.6–2 km"),
+            `2000–2004` = sprintf("%.2f", base), `2010–2014` = later_index) |>
+  knitr::kable(align = "lrr")
+```
+
+Both price indexes averaged **100** before opening. Divide their averages for the first five full years after opening to compare growth.
+
+$$
+\text{DID} \approx \frac{`r later_index[1]`}{`r later_index[2]`} - 1
+\approx `r sprintf("%+.1f", 100 * expm1(effect))`\%
+$$
+
+::: {.key-point}
+Prices rose at **almost the same rate** in both groups. The 95% confidence interval for the relative change runs from **`r pct(ci[1])` to `r pct(ci[2])`**.
+:::
+
+::: {.notes}
+- The chart and regression use `r count_fmt(nrow(houses))` sales of `r count_fmt(n_distinct(houses$folioid[houses$near == 1]))` treated houses and `r count_fmt(n_distinct(houses$folioid[houses$near == 0]))` control houses. Each index has a geometric mean of 100 in 2000–2004.
+- Average the annual log gaps within each period, subtract the earlier average from the later one, then apply `100 * expm1(difference)`. This gives the same answer as dividing the geometric means shown on the slide and subtracting one. Use equal weights for years and the full covariance matrix of the annual interactions for the interval, clustering by property.
+- The interval includes zero. The data are consistent with a modest gain or loss relative to the control group. Buyers may already have anticipated service in 2000–2004, and redevelopment opportunities could also have changed relative prices.
+:::
