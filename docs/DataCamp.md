@@ -2,9 +2,12 @@
 title: "COMM 407: DataCamp assignments"
 ---
 
-<!-- TODO: Chapters and dates as agreed on 2026-11-29. The purpose is to teach the skills needed to read code that AI writes. The chapters were ranked by how often agents write that code and whether its mistakes are silent; the three lowest (Introduction to R 5 Data frames and 6 Lists, Intermediate R 2 Loops) were cut. The order follows prerequisites: vectors before dplyr, joins 1 before joins 2, ggplot2 before the dplyr case study that draws charts. The instructor asked for four chapters in each of the first two assignments. ggplot2 is only chapter 1 because chart errors are visible. The class schedule is changing, so check the due dates against it. Still to confirm: the due time, how students join the class on DataCamp, and the GenAI rule for DataCamp (also TODO in the syllabus). Chapter titles were checked against the DataCamp course pages on 2026-11-29. -->
+<!-- Chapters and dates as agreed on 2026-11-29. The purpose is to teach the skills needed to read code that AI writes. The chapters were ranked by how often agents write that code and whether its mistakes are silent; the three lowest (Introduction to R 5 Data frames and 6 Lists, Intermediate R 2 Loops) were cut. The order follows prerequisites: vectors before dplyr, joins 1 before joins 2, ggplot2 before the dplyr case study that draws charts. The instructor asked for four chapters in each of the first two assignments. ggplot2 is only chapter 1 because chart errors are visible. Chapter titles were checked against the DataCamp course pages on 2026-11-29.
+TODO: Confirm the due time and how students join the class on DataCamp. -->
 
 The DataCamp assignments are worth 10% of your grade. Their purpose is to teach you the R you need to read the code an AI agent writes. They review what you learned in COMM 205 (vectors, dplyr, and joins) and add pivots, ggplot2, dates, factors, and functions. There are four assignments, with twelve chapters in total, and each chapter takes about an hour. The first three are due before the midterm exam and the last one after it.
+
+**DataCamp access is free for students in this course.** You do not need to buy a subscription.
 
 ## Due dates
 
@@ -14,6 +17,12 @@ The DataCamp assignments are worth 10% of your grade. Their purpose is to teach 
 | 2 | Sunday, January 31, 2027 | Joins, pivots, ggplot2, and grouped calculations |
 | 3 | Sunday, February 14, 2027 | Dates and factors |
 | 4 | Sunday, March 14, 2027 | Functions and `map()` |
+
+## Using GenAI
+
+GenAI is **permitted with attribution**. For each assignment where you use GenAI, keep a brief note of which tools you used and how. Share it with the instructor on request.
+
+For example, “For Assignment 2, I used Claude to explain why a left join produced more rows than the original table.”
 
 ## Chapters
 
