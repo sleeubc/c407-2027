@@ -112,7 +112,7 @@ Required:
 - Access to a paid plan for one AI coding agent in Positron, such as Codex (OpenAI), Claude Code (Anthropic), or Google Antigravity. Free tiers have usage limits that are too low for the coursework.
 - A free CensusMapper API key (<https://censusmapper.ca/>)
 - [DataCamp](https://www.datacamp.com/) access for the four assignments, provided free through DataCamp Classrooms
-- The course folder, `c407.zip`, on Canvas. It holds the course datasets, including BC Assessment sales and the Census PUMF, which are licensed for this course only.
+- The course folder, `c407.zip`, on Canvas. It includes BC Assessment sales data and the Census PUMF for use in COMM 407 only.
 
 Before January 5, follow the first four steps in [Deck 01](01_setup.html) to update your operating system and install R, Git and Positron. In class we will test R and install the course packages, tidyverse, rmarkdown, ggrepel, sf, tmap, maptiles, cancensus, cansim, cmhc, VancouvR, tidygeocoder, fixest, modelsummary, and matrixStats.
 
@@ -135,6 +135,13 @@ https://pricelatitude.com/ai-pricing/claude/canada?billing=month&plan=Pro&store=
 https://deals.smartcanucks.ca/deals/googlecom-google-ai-pro-student-plan-680mo-for-up-to-4-years -->
 
 Additional materials recommended but not required: *R for Data Science* (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel & Garrett Grolemund (free online: <https://r4ds.hadley.nz/>)
+
+### BC Assessment data
+
+Use the BC Assessment sales file (`data/bca265.rds`) only for COMM 407. UBC Abacus restricts [Data Advice](https://hdl.handle.net/11272.1/AB2/NXRVP9) and [Residential Inventory](https://hdl.handle.net/11272.1/AB2/WV3PO5) to **non-profit academic research by authorized users**. Do not use the data commercially or share any part of the file with third parties.
+
+- **Protect the records.** Follow [BC Assessment’s security requirements](https://info.bcassessment.ca/Shared%20Documents/Schedule-Security-Requirements.pdf). Keep the file encrypted and out of Git. Do not send records to external AI services through prompts, file uploads, or code output. You can use made-up rows to get help with code.
+- **Report your findings.** Cite BC Assessment as the data source and identify the analysis and conclusions as your own. If you publish academic research, send a copy to [BC Assessment’s Manager, Property Information](mailto:propertyinfo@bcassessment.ca). Obtain BC Assessment’s written permission before publishing any data extracts.
 
 ## No distribution of recordings
 
