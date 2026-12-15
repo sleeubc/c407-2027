@@ -1,0 +1,291 @@
+---
+title: "Where Is the Vancouver Region Adding Housing?"
+subtitle: "New home completions by municipality, Vancouver CMA, 2016–2025"
+author: "Sanghoon Lee"
+date: today
+date-format: long
+format:
+  revealjs:
+    width: 1280
+    height: 720
+    slide-number: true
+    embed-resources: true
+    include-in-header:
+      text: |
+        <style>
+          .big-number { font-size: 2.6em; font-weight: 700; line-height: 1.1; }
+          .muted { color: #555555; }
+          .reveal h2 { font-size: 1.4em; }
+        </style>
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+library(sf)
+library(tmap)
+
+tmap_mode("plot") # static maps, so they also print to PDF
+```
+
+```{r}
+#| label: run-analysis
+#| include: false
+
+# Run all R code from the analysis document, so these slides use exactly the
+# same data, numbers and figures. knitr::purl() copies the code chunks of a
+# .qmd file into a temporary .R script, and source() runs that script.
+# Both documents have a chunk called "setup", so allow repeated chunk labels.
+options(knitr.duplicate.label = "allow")
+analysis_script <- knitr::purl(
+  "scripts/housing_supply.qmd",
+  output = tempfile(fileext = ".R"),
+  quiet = TRUE
+)
+source(analysis_script, local = knitr::knit_global())
+```
+
+```{r}
+#| label: helpers-for-slides
+#| include: false
+
+# Total completions 2016–2025 in one municipality, e.g. "56,891".
+total_for <- function(place) {
+  municipal_totals |>
+    filter(municipality == place) |>
+    pull(total) |>
+    scales::comma()
+}
+
+# Share of all CMA completions 2016–2025 from a set of municipalities, e.g. "56%".
+cma_share_of <- function(places) {
+  share_pct <- sum(municipal_totals$share_of_cma_pct[municipal_totals$municipality %in% places])
+  scales::percent(share_pct / 100, accuracy = 1)
+}
+
+# Number of years in which Vancouver had the lowest annual rate of the seven.
+vancouver_lowest_years <- major_stock_growth |>
+  slice_min(completion_rate, n = 1, by = year) |>
+  filter(municipality == "Vancouver") |>
+  nrow()
+
+n_years <- n_distinct(major_stock_growth$year)
+```
+
+## The question
+
+Which municipalities add the most new homes, **in total** and **relative to
+the housing they already have**?
+
+- **New homes:** CMHC housing completions by municipality, 2016–2025
+- **Existing housing:** private dwellings in the 2016 Census
+- The two Langleys (City and Township) and the two North Vancouvers (City and
+  District) are each combined into one area
+
+::: notes
+A completion is a newly built home that is ready to be lived in. Each city is
+largely surrounded by the district of the same name, so each pair is treated
+as one community. Metro Vancouver A (mostly UBC) and CMHC's single entry for
+First Nations reserves are kept as separate areas.
+:::
+
+## Three cities built `r cma_share_of(c("Vancouver", "Surrey", "Burnaby"))` of all new homes
+
+::: {.big-number}
+`r scales::comma(sum(municipal_totals$total))`
+:::
+
+[new homes completed in the Vancouver CMA, 2016–2025]{.muted}
+
+<br>
+
+| Vancouver | Surrey | Burnaby |
+|:---------:|:------:|:-------:|
+| `r total_for("Vancouver")` | `r total_for("Surrey")` | `r total_for("Burnaby")` |
+
+::: notes
+The balance is shifting: Vancouver and Richmond completed fewer homes in
+2021–2025 than in 2016–2020, while Surrey, Burnaby, Coquitlam and Langley each
+completed more.
+:::
+
+## Relative to its size, Vancouver grows slowest
+
+```{r}
+#| label: annual-rate-chart
+#| fig-width: 8
+#| fig-height: 4.3
+#| out-width: 100%
+#| fig-align: center
+
+completion_rate_plot + labs(title = NULL)
+```
+
+::: notes
+Vancouver had the lowest annual rate of the seven in
+`r vancouver_lowest_years` of `r n_years` years. Over the whole period, its
+completions equal `r stock_share_in("Vancouver")` of its 2016 stock, against
+`r stock_share_in("Langley")` in Langley, `r stock_share_in("Coquitlam")` in
+Coquitlam and `r stock_share_in("Burnaby")` in Burnaby. The seven are the
+municipalities with the most completions; together they account for
+`r cma_share_of(major_municipalities)` of all completions.
+:::
+
+## The leader changed in `r leader_changes` of `r nrow(annual_leaders) - 1` years
+
+:::: {.columns}
+
+::: {.column width="55%"}
+```{r}
+#| label: annual-leaders-table
+
+# Show the ten years as two side-by-side halves, so the table fits the slide.
+first_half <- filter(annual_leaders, year <= 2020)
+second_half <- filter(annual_leaders, year > 2020)
+
+tibble(
+  year_1 = first_half$year,
+  leader_1 = first_half$municipality,
+  year_2 = second_half$year,
+  leader_2 = second_half$municipality
+) |>
+  knitr::kable(col.names = c("Year", "Leader", "Year", "Leader"))
+```
+:::
+
+::: {.column width="45%"}
+- Vancouver was lowest in `r vancouver_lowest_years` of `r n_years` years,
+  but the top rotated among `r n_distinct(annual_leaders$municipality)`
+  municipalities
+- Possible reason: completions arrive in lumps when large apartment projects
+  finish
+- So a one-year ranking says more about **project timing** than about who
+  builds the most
+:::
+
+::::
+
+::: notes
+Seven major municipalities only. Including small municipalities would likely
+make the top rotate even more, because one building is a large share of a
+small stock.
+:::
+
+## Growth is fastest in a band of suburbs
+
+```{r}
+#| label: stock-growth-map
+#| fig-width: 8
+#| fig-height: 4.4
+#| out-width: 100%
+
+# A slide version of the map: the legend sits beside the map, and the labels
+# are larger and include each area's share, so they can be read on a screen.
+# It uses the same data and colour classes as the map in the analysis.
+slide_labels <- labelled_areas |>
+  mutate(
+    label = if_else(
+      is.na(map_share),
+      municipality,
+      paste(municipality, scales::percent(map_share, accuracy = 1))
+    )
+  )
+
+tm_shape(map_data) +
+  tm_polygons(
+    fill = "map_share",
+    fill.scale = stock_share_scale,
+    fill.legend = tm_legend(
+      title = "Homes completed\n2016–2025, as % of\n2016 dwellings",
+      position = tm_pos_out("right", "center"),
+      frame = FALSE
+    ),
+    col = "white",
+    lwd = 0.5
+  ) +
+  tm_shape(slide_labels) +
+  tm_labels("label", size = 0.7, bgcol = "white", bgcol_alpha = 0.7) +
+  tm_credits(
+    "Grey: Metro Vancouver A (mostly UBC) and First Nations reserves (reported only as a group).",
+    size = 0.6,
+    position = tm_pos_out("center", "bottom")
+  ) +
+  # Margins inside the map frame (bottom, left, top, right), so labels at the
+  # edges, such as Bowen Island and Maple Ridge, are not cut off.
+  tm_layout(frame = FALSE, inner.margins = c(0.02, 0.12, 0.02, 0.12))
+```
+
+::: notes
+Grey areas: Metro Vancouver A, whose new homes are mostly at UBC but whose
+area is mostly mountains, and First Nations reserves, which CMHC reports only
+as one group.
+:::
+
+## Possible reason: where land is open to building
+
+- **Redevelopment near SkyTrain:** Burnaby, Coquitlam
+- **Undeveloped land:** Langley
+- **Hemmed in:** farmland in Delta and Pitt Meadows; mountains and sea in
+  West Vancouver and Lions Bay
+- If this holds, distance from downtown matters less than land availability
+
+[Not tested here: it would need transit station and protected farmland data.]{.muted}
+
+## Caveats
+
+- **Gross, not net:** demolitions are not subtracted, so places with many
+  teardowns look as if they grew more
+- **Single years are lumpy:** compare totals over several years
+- **Boundaries:** CMHC switched from 2016 to 2021 census boundaries in 2021;
+  boundary changes were not checked
+
+::: notes
+The 2016 Census counted dwellings in May 2016, so homes completed in
+January–May 2016 are counted in both the stock and the completions, which
+slightly overstates growth.
+:::
+
+## Takeaways
+
+- A few large municipalities build most new homes
+- Relative to their size, suburbs from Burnaby to Langley grow fastest;
+  Vancouver grows most slowly of the seven largest builders
+- The annual leader keeps changing, so judge supply over several years
+
+## Backup: Sources
+
+- **Housing completions:** CMHC, Starts and Completions Survey, by census
+  subdivision, 2016–2025; accessed with the `cmhc` R package
+- **Dwellings and boundaries:** Statistics Canada, 2016 Census of Population;
+  accessed with the `cancensus` R package (CensusMapper)
+- **Code:** all figures, tables and numbers come from
+  `scripts/housing_supply.qmd`
+
+## Backup: Decision log {.smaller}
+
+| Decision | Choice | Reason |
+|:---------|:-----------------|:---------------------|
+| Supply measure | CMHC completions, 2016–2025 | New homes ready to live in; 2025 is the last full year |
+| Same-name areas | Langleys and North Vancouvers combined | Each city is largely surrounded by its district |
+| Major municipalities | Seven with most completions | `r cma_share_of(major_municipalities)` of all completions; lines stay readable |
+| Size adjustment | ÷ 2016 Census dwellings | Homes per home; not affected by household size |
+| Annual rate | ÷ (2016 stock + earlier completions) | A true annual growth rate |
+| Map | Metro Vancouver A and reserves grey | Its growth is mostly UBC; CMHC groups reserves |
+
+## Backup: Use of AI
+
+- This project used **Claude Code** (Anthropic's AI coding assistant) in
+  VS Code
+- Claude wrote the R code, the commentary, the PDF report and these slides,
+  following my instructions
+- For each analytical choice, Claude proposed options with trade-offs and I
+  made the decision (see the decision log)
+- All numbers on these slides are computed in R from the data, not typed
+
+<!-- TODO: Add what you checked yourself (for example, row counts, the CMA total against CMHC's published figure, and the rendered figures) before submitting. -->

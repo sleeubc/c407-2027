@@ -1,0 +1,2458 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="09_regression_files/libs/clipboard/clipboard.min.js"></script>
+<script src="09_regression_files/libs/quarto-html/tabby.min.js"></script>
+<script src="09_regression_files/libs/quarto-html/popper.min.js"></script>
+<script src="09_regression_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="09_regression_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="09_regression_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="09_regression_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.32">
+
+  <meta name="author" content="Sanghoon Lee">
+  <meta name="dcterms.date" content="2026-12-14">
+  <title>Regression and omitted variables</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="09_regression_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="09_regression_files/libs/revealjs/dist/reveal.css">
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="09_regression_files/libs/revealjs/dist/theme/quarto-134f6eaa1d4eeef9483d3188a21470cc.css">
+  <link href="09_regression_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="09_regression_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="09_regression_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="09_regression_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Regression and omitted variables</h1>
+  <p class="subtitle">COMM 407 · February 2 and 4 · From a bedroom coefficient to your project</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Sanghoon Lee 
+</div>
+</div>
+</div>
+
+  <p class="date">14 December 2026</p>
+</section>
+<section id="what-is-a-second-bedroom-worth" class="slide level2">
+<h2>What is a second bedroom worth?</h2>
+<p>It is January 2025. You own an 800-square-foot, one-bedroom condo in Vancouver. You could turn part of the living room into a second bedroom.</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>What do you want to know?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Description</strong></td>
+<td>What did two-bedroom condos sell for on average last year?</td>
+</tr>
+<tr class="even">
+<td><strong>Prediction</strong></td>
+<td>What price would you predict for an 800-square-foot two-bedroom condo this year?</td>
+</tr>
+<tr class="odd">
+<td><strong>Causality</strong></td>
+<td>How much would the renovation change the sale price of <strong>your condo</strong>?</td>
+</tr>
+</tbody>
+</table>
+<div class="key-point">
+<p>Which answer would you want before hiring a contractor?</p>
+</div>
+<aside class="notes">
+<ul>
+<li>Put the class at the start of 2025. We will use 2024 sales to make predictions and 2025 sales to check them. The condo and proposed renovation are hypothetical.</li>
+<li>Return to deck 08. The words we choose for a finding depend on the comparison we can defend. Today’s sequence follows Angrist and Pischke, <em>Mostly Harmless Econometrics</em>, chapter 3.</li>
+<li>February 2 covers the condo example through the floor-area model. <a href="#/regression-ii">Continue on February 4</a> with the house exercise and project workshop.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section>
+<section id="conditional-expectation" class="title-slide slide level1 center">
+<h1>1. Conditional expectation</h1>
+
+</section>
+<section id="two-packages" class="slide level2">
+<h2>Two packages</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"fixest"</span>, <span class="st">"modelsummary"</span>))  <span class="co"># once, in the Console</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fixest)        <span class="co"># estimate regressions</span></span>
+<span id="cb2-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(modelsummary)  <span class="co"># build regression tables</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="vancouver-condos-and-townhouses-20162025" class="slide level2">
+<h2>Vancouver condos and townhouses, 2016–2025</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb3-2"><a href="" aria-hidden="true" tabindex="-1"></a>bca <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data/bca265.rds"</span>)</span>
+<span id="cb3-3"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="" aria-hidden="true" tabindex="-1"></a>condo <span class="ot">&lt;-</span> bca <span class="sc">|&gt;</span></span>
+<span id="cb3-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(juris_label <span class="sc">==</span> <span class="st">"City of Vancouver"</span>, act_use <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">30</span>, <span class="dv">39</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb3-6"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sale_year =</span> <span class="fu">year</span>(sale_date),</span>
+<span id="cb3-7"><a href="" aria-hidden="true" tabindex="-1"></a>         <span class="at">age =</span> sale_year <span class="sc">-</span> year_built,</span>
+<span id="cb3-8"><a href="" aria-hidden="true" tabindex="-1"></a>         <span class="at">type =</span> <span class="fu">if_else</span>(act_use <span class="sc">==</span> <span class="dv">39</span>, <span class="st">"Townhouse"</span>, <span class="st">"Condo"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb3-9"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">between</span>(sale_year, <span class="dv">2016</span>, <span class="dv">2025</span>))</span>
+<span id="cb3-10"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(condo)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 78009</code></pre>
+</div>
+</div>
+<p>Codes 30 and 39 identify condos and strata row houses. We start with <strong>2024 condos</strong>.</p>
+<div class="small">
+<p>The course dataset excludes documented bulk purchases and incorrectly linked transactions. See <code>data/bca265_notes.md</code> for details.</p>
+</div>
+</section>
+<section id="what-did-two-bedroom-condos-sell-for" class="slide level2">
+<h2>What did two-bedroom condos sell for?</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="" aria-hidden="true" tabindex="-1"></a>sales24 <span class="ot">&lt;-</span> condo <span class="sc">|&gt;</span> <span class="fu">filter</span>(type <span class="sc">==</span> <span class="st">"Condo"</span>, sale_year <span class="sc">==</span> <span class="dv">2024</span>)</span>
+<span id="cb5-2"><a href="" aria-hidden="true" tabindex="-1"></a>by_bed <span class="ot">&lt;-</span> sales24 <span class="sc">|&gt;</span></span>
+<span id="cb5-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">sales =</span> <span class="fu">n</span>(), <span class="at">average =</span> <span class="fu">mean</span>(price), <span class="at">.by =</span> bedrooms)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Bedrooms</th>
+<th style="text-align: right;">Sales</th>
+<th style="text-align: right;">Average price</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">232</td>
+<td style="text-align: right;">$545,041</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2,247</td>
+<td style="text-align: right;">$694,965</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2,299</td>
+<td style="text-align: right;">$1,187,173</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">391</td>
+<td style="text-align: right;">$2,125,543</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">$3,624,065</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>We estimate the <strong>conditional expectation</strong> <code>E[price | bedrooms = 2]</code> by averaging just the two-bedroom sales. The result is <strong>$1,187,173</strong>.</p>
+<aside class="notes">
+<ul>
+<li>Ask which sales belong in the average. Each row represents a sale. A studio has zero bedrooms. The file has a price, floor area and bedroom count for every condo sale in this city and year.</li>
+<li>Write E[price | bedrooms = 2] and read the bar as “given”. Each group average estimates one value of the conditional expectation function, or CEF. We are averaging dollars here.</li>
+<li>Angrist and Pischke, <em>Mostly Harmless Econometrics</em>, section 3.1.1.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="regression" class="title-slide slide level1 center">
+<h1>2. Regression</h1>
+
+</section>
+<section id="how-close-does-a-straight-line-come" class="slide level2">
+<h2>How close does a straight line come?</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="" aria-hidden="true" tabindex="-1"></a>rooms <span class="ot">&lt;-</span> <span class="fu">feols</span>(price <span class="sc">~</span> bedrooms, <span class="at">data =</span> sales24)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+
+<img data-src="09_regression_files/figure-revealjs/line-and-means-1.png" width="1056" class="r-stretch"><p>The dots estimate the <strong>conditional expectation function</strong>. The line approximates it by minimizing squared errors across individual sales. Which groups get the most weight?</p>
+<aside class="notes">
+<ul>
+<li>Each sale counts equally. The one- and two-bedroom groups account for 88% of the sample. Fitting a line to the five averages with equal weights would give a different answer.</li>
+<li>Population least squares gives the best linear prediction under squared error. It also gives the best linear approximation to the conditional expectation function. The line matches that function exactly when the function is linear. A separate indicator for each bedroom count can reproduce the group means in our sample.</li>
+<li>Angrist and Pischke, <em>Mostly Harmless Econometrics</em>, section 3.1.2, theorems 3.1.4–3.1.6.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="what-does-the-bedroom-coefficient-tell-us" class="slide level2">
+<h2>What does the bedroom coefficient tell us?</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(rooms) <span class="sc">|&gt;</span> <span class="fu">round</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>(Intercept)    bedrooms 
+     140396      567103 </code></pre>
+</div>
+</div>
+<p>The line starts at <strong>$140,396</strong> for a studio. Each extra bedroom adds <strong>$567,103</strong> to the fitted price.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Two bedrooms</th>
+<th style="text-align: right;">Price</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Average of the sales</td>
+<td style="text-align: right;">$1,187,173</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Prediction from the line</td>
+<td style="text-align: right;">$1,274,602</td>
+</tr>
+</tbody>
+</table>
+<div class="key-point">
+<p>The line imposes the same dollar step from one to two bedrooms as from two to three. The group averages can take different steps.</p>
+</div>
+<aside class="notes">
+<p>Ask students to compute the fitted price by adding twice the slope to the intercept. The formula describes differences in predictions. We have made no claim about the value of a renovation.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="prediction" class="title-slide slide level1 center">
+<h1>3. Prediction</h1>
+
+</section>
+<section id="how-much-for-two-bedrooms-in-800-square-feet" class="slide level2">
+<h2>How much for two bedrooms in 800 square feet?</h2>
+<p>Use the 2024 sales to predict the price of a <strong>two-bedroom</strong> condo in 2025.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="" aria-hidden="true" tabindex="-1"></a>rooms_size <span class="ot">&lt;-</span> <span class="fu">feols</span>(price <span class="sc">~</span> bedrooms <span class="sc">+</span> floorarea, <span class="at">data =</span> sales24)</span>
+<span id="cb9-2"><a href="" aria-hidden="true" tabindex="-1"></a>unit <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">bedrooms =</span> <span class="dv">2</span>, <span class="at">floorarea =</span> <span class="dv">800</span>)</span>
+<span id="cb9-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(rooms, <span class="at">newdata =</span> unit) <span class="sc">|&gt;</span> <span class="fu">round</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1274602</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(rooms_size, <span class="at">newdata =</span> unit) <span class="sc">|&gt;</span> <span class="fu">round</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 837823</code></pre>
+</div>
+</div>
+<p>The first model gives every two-bedroom condo the same prediction. The second uses its floor area too.</p>
+<div class="key-point">
+<p>Which model would you trust more? How could we check?</p>
+</div>
+<aside class="notes">
+<ul>
+<li>A hedonic model uses a home’s characteristics to predict its price. The additional information here is floor area, measured in square feet.</li>
+<li>The first prediction is the fitted price from the last slide. In the 2024 sales, two-bedroom condos averaged 987 square feet. This example is smaller.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="which-model-predicts-2025-sales-better" class="slide level2">
+<h2>Which model predicts 2025 sales better?</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="" aria-hidden="true" tabindex="-1"></a>sales25 <span class="ot">&lt;-</span> condo <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(type <span class="sc">==</span> <span class="st">"Condo"</span>, sale_year <span class="sc">==</span> <span class="dv">2025</span>) <span class="sc">|&gt;</span></span>
+<span id="cb13-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(bedrooms, floorarea)</span>
+<span id="cb13-4"><a href="" aria-hidden="true" tabindex="-1"></a>guess <span class="ot">&lt;-</span> <span class="fu">predict</span>(rooms_size, <span class="at">newdata =</span> sales25)</span>
+<span id="cb13-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">abs</span>(sales25<span class="sc">$</span>price <span class="sc">-</span> guess))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 231119.1</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Information used</th>
+<th style="text-align: right;">Average absolute error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Bedrooms</td>
+<td style="text-align: right;">$340,487</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bedrooms and floor area</td>
+<td style="text-align: right;">$231,119</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>We tested both models on the same <strong>4,872 sales</strong>. Using floor area reduced the average absolute error by <strong>$109,368</strong>.</p>
+<aside class="notes">
+<ul>
+<li>Fit both models on 2024 sales only. For each 2025 sale, subtract the prediction from the recorded price, take the absolute value and then average. Ask why positive and negative errors should not cancel.</li>
+<li>We chose average absolute error for its dollar interpretation. Least squares fits the models using squared errors in 2024. The evaluation here asks a separate question about 2025.</li>
+<li>Of 4,872 condo sales in 2025, 0 lack a required characteristic. We exclude them from both scores. Assume the buyer knows bedrooms and floor area. The assessment file can reflect later updates, so this is a retrospective exercise.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="causality" class="title-slide slide level1 center">
+<h1>4. Causality</h1>
+
+</section>
+<section id="would-dividing-the-living-room-lower-the-price" class="slide level2">
+<h2>Would dividing the living room lower the price?</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="" aria-hidden="true" tabindex="-1"></a>layouts <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">bedrooms =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">floorarea =</span> <span class="dv">800</span>)</span>
+<span id="cb15-2"><a href="" aria-hidden="true" tabindex="-1"></a>layout_prices <span class="ot">&lt;-</span> <span class="fu">predict</span>(rooms_size, <span class="at">newdata =</span> layouts)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Bedrooms</th>
+<th style="text-align: right;">Floor area (sq ft)</th>
+<th style="text-align: right;">Predicted price</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">800</td>
+<td style="text-align: right;">$1,032,924</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">800</td>
+<td style="text-align: right;">$837,823</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>At the same size, the model predicts about <strong>$195,000 less</strong> for two bedrooms. Would you advise the owner against renovating?</p>
+<div class="fragment">
+<p>Two-bedroom units of this size might be in older buildings or on less expensive streets. Dividing your living room changes neither the building nor the street.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>The table uses <code>predict(rooms_size, newdata = layouts)</code>. With an additive model, changing bedrooms by one at fixed floor area changes the prediction by exactly the bedroom coefficient.</li>
+<li>The model fits a line using all the sales. Around 800 square feet, the sample has 64 one-bedroom and 250 two-bedroom sales within 25 square feet. These are different units. The stories about age and location are possible explanations.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="when-could-the-difference-be-causal" class="slide level2">
+<h2>When could the difference be causal?</h2>
+<p>Imagine a building of 800-square-foot units. A lottery picks which units get a second bedroom. All go on sale the same week.</p>
+<ul>
+<li><strong>The target</strong> is the difference in average price if all these units received the partition versus if none did.</li>
+<li><strong>The regression</strong> <code>price ~ partition</code> uses 1 for a partition and 0 otherwise. Its two predictions equal the two groups’ average prices.</li>
+<li><strong>The lottery</strong> balances views, floors and other advantages across the groups on average.</li>
+</ul>
+<div class="key-point">
+<p>Here the difference in conditional averages estimates the <strong>average causal effect</strong>. The lottery makes each group a credible stand-in for what would have happened to the other.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>Link to the counterfactual in deck 08. In the thought experiment all units sell, buyers cannot change the assignment, and changing one layout leaves other units’ outcomes unchanged. The lottery identifies an average effect. An individual owner’s gain may differ.</li>
+<li>With just two values of the predictor, the line can fit both group means exactly. Ask whether the line would still do that if developers chose the layout for each unit. Yes. The causal argument would change.</li>
+<li>With observational data, ask whether assignment is as good as random within the groups we compare and whether we observe both choices there. A credible design gives a difference in conditional expectations a causal interpretation. The regression must also represent that comparison adequately.</li>
+<li>Angrist and Pischke, <em>Mostly Harmless Econometrics</em>, section 3.2.1.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="what-could-make-the-comparison-misleading" class="slide level2">
+<h2>What could make the comparison misleading?</h2>
+<p>Even after adjusting for size, location and year, three problems can remain. Papers call them the <strong>identification challenge</strong>.</p>
+<div class="small">
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Reason</th>
+<th>What goes wrong</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Someone chose</strong></td>
+<td>The people or places affected were picked, or picked themselves, for reasons tied to the outcome</td>
+<td>Planners choose station sites. Families choose their neighbourhoods.</td>
+</tr>
+<tr class="even">
+<td><strong>It comes in a bundle</strong></td>
+<td>The cause arrives with other things that matter, and some are never measured</td>
+<td>Good schools are in good neighbourhoods.</td>
+</tr>
+<tr class="odd">
+<td><strong>The outcome drives the cause</strong></td>
+<td>The arrow also runs the other way</td>
+<td>Cities build roads where traffic is already heavy.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="key-point">
+<p>For each example, ask what would have happened to the people or places affected if the intervention had never occurred.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>In the second row, an unmeasured feature of the neighbourhood could account for some of the price gap attributed to schools.</li>
+<li>The Canada Line, in deck 11, is the first reason: the stations were put on a street that was already expensive.</li>
+<li>The technical names are selection, omitted variables (or confounding), and reverse causation. Papers group all three under the word endogeneity.</li>
+<li>The challenge is the reason a sceptic gives for not believing the obvious comparison. State it before the sceptic does.</li>
+<li>One case can have more than one reason. Rent-controlled buildings are older (a bundle), and tenants who want to stay choose them (someone chose).</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="omitted-variables" class="title-slide slide level1 center">
+<h1>5. Omitted variables</h1>
+
+</section>
+<section id="why-did-the-bedroom-coefficient-change-sign" class="slide level2">
+<h2>Why did the bedroom coefficient change sign?</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">2024 condo model</th>
+<th style="text-align: right;">Bedroom coefficient</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Bedrooms alone</td>
+<td style="text-align: right;">$567,103</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bedrooms and floor area</td>
+<td style="text-align: right;">-$195,102</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ol type="1">
+<li>In <code>floorarea ~ bedrooms</code>, one more bedroom goes with <strong>376.4 more square feet</strong>.</li>
+<li>In <code>price ~ bedrooms + floorarea</code>, each additional square foot goes with <strong>$2,025 more</strong> at a given bedroom count.</li>
+</ol>
+<div class="key-point">
+<p>Leaving out floor area raises the bedroom coefficient by <strong>376.4 × $2,025 ≈ $762,000</strong>. This calculation uses only associations.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>Fit <code>feols(floorarea ~ bedrooms, data = sales24)</code> for the first slope. The second is the floor-area coefficient from <code>rooms_size</code>. Both models use the same 5,189 sales.</li>
+<li>The omitted variable formula is an identity. The short coefficient equals the long coefficient plus the omitted variable’s coefficient times its slope on the included variable. We check the identity with unrounded slopes. With other controls, include them in all three regressions.</li>
+<li>Angrist and Pischke, <em>Mostly Harmless Econometrics</em>, section 3.2.2.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="which-coefficient-is-biased" class="slide level2">
+<h2>Which coefficient is biased?</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>What do you want to know?</th>
+<th>Which comparison fits?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>What can I predict from bedroom count alone?</td>
+<td>The first model gives the best straight line for that information in 2024.</td>
+</tr>
+<tr class="even">
+<td>How do fitted prices differ at the same floor area?</td>
+<td>The second model holds floor area fixed. Omitting size misses this target.</td>
+</tr>
+<tr class="odd">
+<td>What would the partition do to sale prices?</td>
+<td>Neither model establishes what the same units would sell for with and without it.</td>
+</tr>
+</tbody>
+</table>
+<div class="key-point">
+<p><strong>Omitted variable bias depends on the target.</strong> For the same-size comparison, leaving out size matters because it varies with bedroom count and predicts price even within a bedroom group.</p>
+</div>
+<aside class="notes">
+<p>The two models describe different population relationships. The formula explains the gap even when neither coefficient is causal. Before using the term omitted variable bias, specify the desired coefficient or causal effect and explain why the proposed controls help recover it.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="how-were-the-data-generated" class="slide level2">
+<h2>How were the data generated?</h2>
+<p>The <strong>data-generating process (DGP)</strong> describes how the values we observe came about. Consider two 800-square-foot condos in the same building.</p>
+<ul>
+<li><strong>What determines the bedroom count?</strong> The developer might consider window placement and the view when deciding whether to divide the living room.</li>
+<li><strong>What determines the sale price?</strong> Buyers might pay more for a water view whether the condo has one bedroom or two.</li>
+</ul>
+<div class="key-point">
+<p>If the view influences both the layout and the price, what could the bedroom coefficient pick up even after we hold floor area fixed?</p>
+</div>
+<aside class="notes">
+<ul>
+<li>The price equation describes only part of the DGP. For a causal question, ask how each condo got its layout (treatment assignment) and how much it would sell for under either layout (potential outcomes).</li>
+<li>Return to the lottery in Section 4. Keep buyers’ preferences the same and change how the developer assigns layouts. Why would the same regression now be easier to interpret?</li>
+<li>The view example is hypothetical. The DGP also includes which condos sell and how the assessor records their characteristics. Deck 10 returns to the bedroom records.</li>
+<li>See Andrew Sweeting, <a href="https://web.mit.edu/course/14/14.271/www/stata.pdf">Basic Econometrics and Stata</a>, section 1, and Angrist and Pischke, <em>Mostly Harmless Econometrics</em>, section 3.2.1.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="when-can-the-bedroom-coefficient-measure-a-causal-effect" class="slide level2">
+<h2>When can the bedroom coefficient measure a causal effect?</h2>
+<p>Compare one- and two-bedroom condos at 800 square feet. The <strong>conditional expectation function (CEF)</strong> gives the average price for each layout at that size.</p>
+<p>Suppose developers choose which condos get a partition <strong>as if by lottery</strong> among units of the same size. This is the <strong>conditional independence assumption</strong>.</p>
+<p>Then the gap between those averages tells us how much the partition would change the average price of <strong>the same set of condos</strong>.</p>
+<div class="key-point">
+<p>Regression approximates the CEF. The bedroom coefficient can estimate this causal effect if the fitted line captures the price gap at 800 square feet.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>Ask what the two groups of 800-square-foot condos would sell for if all had one bedroom. Under conditional independence, both groups would fetch the same price on average. The same holds if all had two bedrooms.</li>
+<li>Let <code>D</code> indicate the partition, <code>X</code> denote floor area and <code>Y(1)</code> and <code>Y(0)</code> denote prices with and without it. Conditional independence means that given <code>X</code>, the choice of <code>D</code> is independent of both potential prices. Conditional mean independence suffices for comparing averages.</li>
+<li>We need both layouts at the size we compare (overlap). Each observed price must correspond to the potential price under that layout (consistency). A purpose-built two-bedroom unit may differ from a one-bedroom unit with a partition.</li>
+<li>Under these assumptions, <code>E[Y | D = 1, X] - E[Y | D = 0, X] = E[Y(1) - Y(0) | X]</code>.</li>
+<li>The fitted line uses all bedroom counts and imposes one slope across sizes. If the effect varies, that slope can miss the one-to-two-bedroom comparison at 800 square feet.</li>
+<li>Angrist and Pischke, <em>Mostly Harmless Econometrics</em>, section 3.2.1, pp.&nbsp;38–41.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="what-is-hiding-in-the-error-term" class="slide level2">
+<h2>What is hiding in the error term?</h2>
+<p>Suppose this causal model describes condo <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>’s sale price.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">e</mi></mrow><mi>i</mi></msub><mo>=</mo><mi>α</mi><mo>+</mo><mi>β</mi><mspace width="0.167em"></mspace><msub><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">s</mi></mrow><mi>i</mi></msub><mo>+</mo><mi>γ</mi><mspace width="0.167em"></mspace><msub><mrow><mi mathvariant="normal">F</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi></mrow><mi>i</mi></msub><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+\mathrm{Price}_i = \alpha + \beta\,\mathrm{Bedrooms}_i
+  + \gamma\,\mathrm{FloorArea}_i + \varepsilon_i
+</annotation></semantics></math></p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> is the <strong>constant effect</strong> of adding a bedroom without changing floor area.</li>
+<li>The <strong>error term</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\varepsilon_i</annotation></semantics></math> captures how other factors, such as the view and building quality, affect the price.</li>
+</ul>
+<p>Under the <strong>conditional independence assumption (CIA)</strong>, once we know floor area, bedroom count tells us nothing about <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\varepsilon_i</annotation></semantics></math>.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">s</mi></mrow><mi>i</mi></msub><mo>⟂</mo><msub><mi>ε</mi><mi>i</mi></msub><mo>∣</mo><msub><mrow><mi mathvariant="normal">F</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi></mrow><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+\mathrm{Bedrooms}_i \perp \varepsilon_i \mid \mathrm{FloorArea}_i
+</annotation></semantics></math></p>
+<div class="key-point">
+<p>What if developers reserve the best views for one-bedroom units? Would the CIA hold? Which way would that pull the bedroom coefficient?</p>
+</div>
+<aside class="notes">
+<ul>
+<li>Imagine changing only the partition in the same condo. Its view and building stay the same. This model assumes each extra bedroom changes the price by the same dollar amount, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>.</li>
+<li>Read the equation aloud. Bedroom count is independent of the error term given floor area. With a constant effect and the same error under either layout, this is the CIA for potential prices.</li>
+<li>Assume the average price without the partition is linear in floor area, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>ε</mi><mi>i</mi></msub><mo>∣</mo><msub><mrow><mi mathvariant="normal">F</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi></mrow><mi>i</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">E[\varepsilon_i \mid \mathrm{FloorArea}_i] = 0</annotation></semantics></math>. Under the CIA the mean remains zero when we also condition on bedroom count.</li>
+<li>Compare one- and two-bedroom units of the same size. If buyers pay for views and everything else balances, the one-bedroom units get a premium. That pulls the estimated effect of a second bedroom down.</li>
+<li>The causal error <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\varepsilon_i</annotation></semantics></math> is unobserved. The fitted OLS residual is the sale price minus the fitted price. With an intercept, OLS makes the sample covariance of the residuals with each included predictor zero by construction. Checking that covariance cannot establish the CIA.</li>
+<li>Angrist and Pischke, <em>Mostly Harmless Econometrics</em>, section 3.2.1, equations 3.2.7–3.2.9, pp.&nbsp;43–44.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="reading-coefficients-in-a-log-model" class="slide level2">
+<h2>Reading coefficients in a log model</h2>
+<p>We switch to log prices to compare percentages. The <strong>typical price</strong> is the geometric mean, found by averaging log prices and converting back to dollars.</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model with coefficient <em>b</em></th>
+<th>Change in <em>x</em></th>
+<th>Difference in typical price</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>log(price) ~ x</code></td>
+<td>One more unit</td>
+<td>100 × (e<sup>b</sup> − 1)%</td>
+</tr>
+<tr class="even">
+<td><code>log(price) ~ log(x)</code></td>
+<td>1% more</td>
+<td>About <em>b</em>%</td>
+</tr>
+</tbody>
+</table>
+<div class="key-point">
+<p>In the first row, <code>100 * (exp(b) - 1)</code> gives the exact percentage. The shortcut 100 × <em>b</em> works well only when <em>b</em> is close to zero.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>In each row, <em>b</em> is the coefficient on the variable as written. Exponentiating a difference in log prices gives a price ratio. Subtracting one converts that ratio to a proportional difference.</li>
+<li>In the second row <em>b</em> is the elasticity. The exact percentage for a 1% increase is <code>100 * (1.01^b - 1)</code>. Start with this row for floor area. Return to the first row for bedroom count.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="how-does-price-vary-with-floor-area" class="slide level2">
+<h2>How does price vary with floor area?</h2>
+<p>Now use all <strong>78,009 Vancouver condo and townhouse sales</strong> in <code>condo</code> from 2016 to 2025.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">feols</span>(<span class="fu">log</span>(price) <span class="sc">~</span> <span class="fu">log</span>(floorarea), <span class="at">data =</span> condo)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>NOTE: 343 observations removed because of NA values (RHS: 343).</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="" aria-hidden="true" tabindex="-1"></a>m1</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>OLS estimation, Dep. Var.: log(price)
+Observations: 77,666
+Standard-errors: IID 
+               Estimate Std. Error t value  Pr(&gt;|t|)    
+(Intercept)     5.93824   0.018862 314.828 &lt; 2.2e-16 ***
+log(floorarea)  1.14136   0.002814 405.587 &lt; 2.2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+RMSE: 0.291057   Adj. R2: 0.679289</code></pre>
+</div>
+</div>
+</section>
+<section id="fixest-drops-rows-it-cannot-use" class="slide level2">
+<h2>fixest drops rows it cannot use</h2>
+<p>In this model, 1% more floor area goes with about <strong>1.14%</strong> higher typical prices. Which sales did the model use?</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">nobs</span>(m1)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 77666</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(condo)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 78009</code></pre>
+</div>
+</div>
+<div class="warning">
+<p>The model drops <strong>343 sales</strong> with no recorded floor area. How might these sales differ from the rest?</p>
+</div>
+<aside class="notes">
+<p>Ask students to find the missing-value message in the previous output. Compare the sale years or neighbourhoods of homes with and without recorded floor area.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="before-the-next-class" class="slide level2">
+<h2>Before the next class</h2>
+<p>An owner wants to divide a living room to make a second bedroom. Why might the price difference between two existing condos give the owner the wrong advice?</p>
+<div class="key-point">
+<p>For February 4, bring your pair’s draft question and one figure made in R from your data. A rough figure is fine. We will use it to check whether the comparison is feasible.</p>
+</div>
+<aside class="notes">
+<p>Stop here on February 2. Give students a moment to name an omitted feature that could affect the comparison. A pair still looking for data can bring the table it tried and explain where it got stuck.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="regression-ii" class="title-slide slide level1 center">
+<h1>Regression II and project workshop</h1>
+
+</section>
+<section id="which-sales-are-in-the-model" class="slide level2">
+<h2>Which sales are in the model?</h2>
+<p>On February 2 we estimated the relationship between floor area and price for Vancouver condos and townhouses.</p>
+<ul>
+<li>A 1% difference in floor area went with about a <strong>1.14%</strong> difference in typical sale price.</li>
+<li>The regression left out sales with missing floor area.</li>
+</ul>
+<p>Today we will check that comparison for houses, decide which controls belong in a model and test the comparison in your own project.</p>
+<aside class="notes">
+<p>Start here on February 4. Allow 15 minutes for the house model, 20 for controls and 25 for the pair workshop. Use the same sales file as last class.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="try-it-with-single-family-homes" class="slide level2">
+<h2>Try it with single-family homes</h2>
+<p>Use City of Vancouver sales with <code>act_use_cat == "S/F Res"</code> in 2016–2025. Fit <code>feols(log(price) ~ log(floorarea))</code>.</p>
+<ol type="1">
+<li><strong>Predict</strong> whether the elasticity for houses will be higher or lower. For condos and townhouses together it was 1.14.</li>
+<li><strong>Prompt</strong> your agent to estimate the model on this sample.</li>
+<li><strong>Audit</strong> the missing sales. How many did the model leave out, and why? Did your agent add a filter you did not ask for?</li>
+<li><strong>Explain</strong> what the coefficient compares in one sentence.</li>
+</ol>
+</section>
+<section id="the-floor-area-elasticity-is-lower-for-houses" class="slide level2">
+<h2>The floor-area elasticity is lower for houses</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="" aria-hidden="true" tabindex="-1"></a>sfd <span class="ot">&lt;-</span> bca <span class="sc">|&gt;</span></span>
+<span id="cb24-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(juris_label <span class="sc">==</span> <span class="st">"City of Vancouver"</span>, act_use_cat <span class="sc">==</span> <span class="st">"S/F Res"</span>,</span>
+<span id="cb24-3"><a href="" aria-hidden="true" tabindex="-1"></a>         <span class="fu">between</span>(<span class="fu">year</span>(sale_date), <span class="dv">2016</span>, <span class="dv">2025</span>))</span>
+<span id="cb24-4"><a href="" aria-hidden="true" tabindex="-1"></a>m_sfd <span class="ot">&lt;-</span> <span class="fu">feols</span>(<span class="fu">log</span>(price) <span class="sc">~</span> <span class="fu">log</span>(floorarea), <span class="at">data =</span> sfd)</span>
+<span id="cb24-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(m_sfd) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   (Intercept) log(floorarea) 
+         8.147          0.841 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(sfd) <span class="sc">-</span> <span class="fu">nobs</span>(m_sfd)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 70</code></pre>
+</div>
+</div>
+<p>Among houses, 1% more floor area goes with about <strong>0.84%</strong> higher typical prices. The model drops <strong>70 sales</strong> with missing floor area.</p>
+<div class="cell">
+<aside class="notes">
+<p>Ask why the two elasticities might differ. Land may account for more of a house’s price. These regressions alone cannot tell us how much of the gap reflects land.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="does-the-bedroom-coefficient-still-change-sign" class="slide level2">
+<h2>Does the bedroom coefficient still change sign?</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="" aria-hidden="true" tabindex="-1"></a>bed_sales <span class="ot">&lt;-</span> condo <span class="sc">|&gt;</span> <span class="fu">filter</span>(floorarea <span class="sc">&gt;</span> <span class="dv">0</span>, <span class="sc">!</span><span class="fu">is.na</span>(bedrooms))</span>
+<span id="cb28-2"><a href="" aria-hidden="true" tabindex="-1"></a>bed_a <span class="ot">&lt;-</span> <span class="fu">feols</span>(<span class="fu">log</span>(price) <span class="sc">~</span> bedrooms, <span class="at">data =</span> bed_sales)</span>
+<span id="cb28-3"><a href="" aria-hidden="true" tabindex="-1"></a>bed_b <span class="ot">&lt;-</span> <span class="fu">feols</span>(<span class="fu">log</span>(price) <span class="sc">~</span> bedrooms <span class="sc">+</span> <span class="fu">log</span>(floorarea), <span class="at">data =</span> bed_sales)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Hold floor area fixed?</th>
+<th style="text-align: right;">Sales</th>
+<th style="text-align: right;">Coefficient</th>
+<th style="text-align: right;">Price difference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">No</td>
+<td style="text-align: right;">77,510</td>
+<td style="text-align: right;">0.4360</td>
+<td style="text-align: right;">+54.7%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Yes</td>
+<td style="text-align: right;">77,510</td>
+<td style="text-align: right;">-0.0449</td>
+<td style="text-align: right;">-4.4%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>For <em>b</em> = 0.4360, <code>100 * (exp(b) - 1)</code> gives <strong>54.7%</strong>. The shortcut gives only 43.6%.</p>
+<p>The sign still flips on the <strong>same sales</strong>. Which row would you use to compare two layouts of the same size?</p>
+<aside class="notes">
+<ul>
+<li>We exclude 259 sales that have a bedroom count but no floor area from both models. Use the full coefficient before rounding the percentage.</li>
+<li>The correlation between bedroom count and log floor area is 0.81. Bedroom count was standing in for size. At the same size, an extra bedroom might mean a smaller living room.</li>
+<li>We have changed the period, property types and model. Compare the direction of the results with the 2024 dollar example. Neither exercise establishes the value of the partition.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="bad-controls" class="title-slide slide level1 center">
+<h1>6. Bad controls</h1>
+
+</section>
+<section id="when-was-the-control-determined" class="slide level2">
+<h2>When was the control determined?</h2>
+<p>Did a new SkyTrain station raise nearby home prices? We want the <strong>total effect</strong>, including changes the station brought about.</p>
+<div class="small">
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Nearby shops</th>
+<th>Why might they matter?</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Before the route was planned</strong></td>
+<td>A busy shopping street could attract both a station and home buyers.</td>
+<td>Consider controlling for the shops already there.</td>
+</tr>
+<tr class="even">
+<td><strong>Opened because of the station</strong></td>
+<td>Better access attracts shops. Buyers pay more to live near them.</td>
+<td>Leave these shops out of the regression.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="warning">
+<p>A <strong>bad control</strong> can hide a part of the effect we want to measure. Holding the new shops fixed would block the gain from easier shopping.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>The first row describes a potential confounder. In the second, the shops transmit part of the effect. The technical term is a mediator.</li>
+<li>Ask when the station could first have affected decisions. A developer could respond to an announcement years before trains start running. Timing helps us ask which way the causal arrow runs.</li>
+<li>A baseline variable that predicts price can also improve precision. A current listing price or assessment may already reflect expected station benefits.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="can-a-control-spoil-a-lottery" class="slide level2">
+<h2>Can a control spoil a lottery?</h2>
+<p>Imagine four streets. A lottery gives a station to one quiet street and one busy street. Each station brings five shops. In this example, <strong>the station has no effect on prices</strong>.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Street</th>
+<th style="text-align: left;">Station</th>
+<th style="text-align: right;">Shops after opening</th>
+<th style="text-align: right;">Average home price</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Quiet A</td>
+<td style="text-align: left;">No</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">$600,000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Quiet B</td>
+<td style="text-align: left;">Yes</td>
+<td style="text-align: right;"><strong>10</strong></td>
+<td style="text-align: right;">$600,000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Busy A</td>
+<td style="text-align: left;">No</td>
+<td style="text-align: right;"><strong>10</strong></td>
+<td style="text-align: right;">$800,000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Busy B</td>
+<td style="text-align: left;">Yes</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">$800,000</td>
+</tr>
+</tbody>
+</table>
+<p>Compare streets with and without a station. Now compare only streets with <strong>ten shops</strong>. What happened?</p>
+<aside class="notes">
+<ul>
+<li>Invented example. Average the street prices with equal weight. Unlike the previous example, the shops themselves have no effect on prices. This isolates the second danger of a bad control.</li>
+<li>Ask which streets remain when we hold the number of shops fixed. The two streets with ten shops also supply the only within-group comparison if we include indicators for each shop count.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="holding-shop-count-fixed-selects-different-streets" class="slide level2">
+<h2>Holding shop count fixed selects different streets</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Streets compared</th>
+<th style="text-align: right;">With station</th>
+<th style="text-align: right;">Without station</th>
+<th style="text-align: right;">Gap</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">All four streets</td>
+<td style="text-align: right;">$700,000</td>
+<td style="text-align: right;">$700,000</td>
+<td style="text-align: right;">$0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Only streets with ten shops</td>
+<td style="text-align: right;">$600,000</td>
+<td style="text-align: right;">$800,000</td>
+<td style="text-align: right;">−$200,000</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>With a station, a <strong>quiet</strong> street reached ten shops.</li>
+<li>Without a station, it took a <strong>busy</strong> street to reach ten shops.</li>
+</ul>
+<div class="warning">
+<p>This is <strong>selection bias</strong>. By holding shop count fixed, we selected a quiet street with a station and a busy street without one. That choice created the price gap.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>Return to the partition lottery. In both lotteries the original groups are comparable on average. Here the groups we keep depend on what happened after the lottery.</li>
+<li>Ask what would have happened had we controlled for how busy each street was before assignment. The lottery gave one street of each kind a station, and prices are identical within each kind.</li>
+<li>Both the station and prior activity determine the later shop count. Conditioning on that shared outcome can create an association between the two. The technical name is collider bias.</li>
+<li>This example adapts the selection argument in Angrist and Pischke, <em>Mostly Harmless Econometrics</em>, section 3.2.3. Holding a mediator fixed also need not recover a direct causal effect.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="try-it-with-skytrain" class="slide level2">
+<h2>Try it with SkyTrain</h2>
+<p><strong>Did the new station raise prices for homes within 800 m?</strong> Include any effect that came through redevelopment.</p>
+<ol type="1">
+<li><strong>Predict</strong> two controls you would add and one you would leave out.</li>
+<li><strong>Prompt</strong> your agent for ten possible controls and a reason for each. No code.</li>
+<li><strong>Audit</strong> each suggestion. When was it measured? Could plans for the station have changed it?</li>
+<li><strong>Explain</strong> how one control could hide an effect or make the groups less comparable.</li>
+</ol>
+<div class="cell">
+<div class="fragment">
+<p>Consider <strong>floor area before the plans were announced</strong>. If the station led to larger homes, holding <strong>floor area at sale</strong> fixed would remove that part of the effect.</p>
+</div>
+<aside class="notes">
+<p>Ask a pair to defend its dates. Redevelopment can combine lots, replace older homes and change floor area. Current lot size and building age can therefore be consequences too. Deck 11 asks how to choose a comparison group.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="what-to-know-from-regression" class="slide level2">
+<h2>What to know from regression</h2>
+<ul>
+<li>Explain what the line predicts and check it on new sales.</li>
+<li>Interpret a coefficient in dollars or percentages. Identify the observations the model left out.</li>
+<li>Explain why controlling for floor area can change the sign of the bedroom coefficient.</li>
+<li>Give one reason why adding a control could make a comparison worse.</li>
+</ul>
+<div class="key-point">
+<p>Which characteristics of a home could a renovation change? Which were already fixed when the owner made the decision?</p>
+</div>
+<aside class="notes">
+<p>Use the examples on selection and effects operating through other variables. Deck 10 compares the same home across sales.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="project-workshop" class="title-slide slide level1 center">
+<h1>Project workshop</h1>
+
+</section>
+<section id="state-your-strategy-in-four-sentences" class="slide level2">
+<h2>State your strategy in four sentences</h2>
+<p>Use your own question. Write one sentence for each row.</p>
+<div class="small">
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Example from the storefront survey</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Question</strong></td>
+<td>Did vacancy fall among Vancouver storefronts surveyed every year?</td>
+</tr>
+<tr class="even">
+<td><strong>Challenge</strong></td>
+<td>Changes in survey coverage could explain the change in the overall rate.</td>
+</tr>
+<tr class="odd">
+<td><strong>Strategy</strong></td>
+<td>Compare vacancy in 2021 and 2026 among the same storefronts, then compare the result with the full survey.</td>
+</tr>
+<tr class="even">
+<td><strong>Assumption and check</strong></td>
+<td>An ID must identify the same storefront over time. Check for duplicate IDs and address changes.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>For a causal question, explain what would have happened without the change and why your comparison group is a credible guide.</p>
+<aside class="notes">
+<p>Allow five minutes. The example is a measurement check. A descriptive project can identify a coverage problem or a change in definitions. A forecast needs a comparison forecast and a period to test it on.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="can-your-figure-support-the-comparison" class="slide level2">
+<h2>Can your figure support the comparison?</h2>
+<ol type="1">
+<li><strong>Show the figure to another pair (5 minutes).</strong> Ask them to name the unit, place, period and comparison. Which of those can they read from the figure?</li>
+<li><strong>Exchange objections (10 minutes).</strong> Each pair identifies the strongest reason the comparison could mislead and suggests a check with the available data.</li>
+<li><strong>Revise the paragraph (5 minutes).</strong> Explain what you hope to add. Narrow the question if the data cannot support the original comparison.</li>
+</ol>
+<div class="key-point">
+<p>Register your question and data source by <strong>Friday, February 5</strong> with one paragraph and one figure made in R. <a href="research_project.html">Project requirements</a></p>
+</div>
+<aside class="notes">
+<p>The four sentences are a drafting aid. Registration also needs the contribution, data source and population or unit, place and period. No separate workshop submission. A pair without a figure should identify the missing variable or observations and a feasible fallback.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="optional-regression" class="title-slide slide level1 center">
+<h1>Optional regression examples</h1>
+
+</section>
+<section id="choose-an-example-for-your-project" class="slide level2">
+<h2>Choose an example for your project</h2>
+<ul>
+<li><a href="#/more-controls">Compare condos and townhouses</a> and see how the same sales look under different controls.</li>
+<li><a href="#/clustered-errors">Check precision</a> when sales in the same neighbourhood share a shock.</li>
+<li><a href="#/lot-practice">Practise at home with lot size</a>. Predict the change in the coefficient, check which sales the models use and explain the comparison.</li>
+</ul>
+<p>These examples are optional. There is nothing to submit.</p>
+</section>
+<section id="more-controls" class="slide level2">
+<h2>Do townhouses sell for more than condos?</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="" aria-hidden="true" tabindex="-1"></a>type_sales <span class="ot">&lt;-</span> condo <span class="sc">|&gt;</span> <span class="fu">filter</span>(floorarea <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb29-2"><a href="" aria-hidden="true" tabindex="-1"></a>type_a <span class="ot">&lt;-</span> <span class="fu">feols</span>(<span class="fu">log</span>(price) <span class="sc">~</span> type, <span class="at">data =</span> type_sales)</span>
+<span id="cb29-3"><a href="" aria-hidden="true" tabindex="-1"></a>type_b <span class="ot">&lt;-</span> <span class="fu">feols</span>(<span class="fu">log</span>(price) <span class="sc">~</span> type <span class="sc">+</span> <span class="fu">log</span>(floorarea), <span class="at">data =</span> type_sales)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Hold floor area fixed?</th>
+<th style="text-align: right;">Sales</th>
+<th style="text-align: right;">Coefficient</th>
+<th style="text-align: right;">Price difference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">No</td>
+<td style="text-align: right;">77,666</td>
+<td style="text-align: right;">0.4743</td>
+<td style="text-align: right;">+60.7%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Yes</td>
+<td style="text-align: right;">77,666</td>
+<td style="text-align: right;">-0.0560</td>
+<td style="text-align: right;">-5.4%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><code>typeTownhouse</code> compares townhouses with condos. The typical townhouse sells for <strong>more</strong> overall and <strong>less</strong> at the same floor area.</p>
+<div class="key-point">
+<p>Would you hold floor area fixed if you wanted to know how much to budget for a typical townhouse?</p>
+</div>
+<aside class="notes">
+<p>The first row includes the difference in size between typical townhouses and condos. The second suits a buyer choosing between two homes of the same size. Both rows use the same sales with recorded floor area. The first row compares geometric means.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="what-else-should-we-hold-fixed" class="slide level2">
+<h2>What else should we hold fixed?</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="" aria-hidden="true" tabindex="-1"></a>model_sales <span class="ot">&lt;-</span> condo <span class="sc">|&gt;</span> <span class="fu">drop_na</span>(floorarea, bedrooms, total_bath, age, neigh_id)</span>
+<span id="cb30-2"><a href="" aria-hidden="true" tabindex="-1"></a>m1_same <span class="ot">&lt;-</span> <span class="fu">feols</span>(<span class="fu">log</span>(price) <span class="sc">~</span> <span class="fu">log</span>(floorarea), <span class="at">data =</span> model_sales)</span>
+<span id="cb30-3"><a href="" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">feols</span>(<span class="fu">log</span>(price) <span class="sc">~</span> <span class="fu">log</span>(floorarea) <span class="sc">+</span> bedrooms <span class="sc">+</span> total_bath <span class="sc">+</span> age <span class="sc">+</span> type,</span>
+<span id="cb30-4"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="at">data =</span> model_sales)</span>
+<span id="cb30-5"><a href="" aria-hidden="true" tabindex="-1"></a>m3 <span class="ot">&lt;-</span> <span class="fu">feols</span>(<span class="fu">log</span>(price) <span class="sc">~</span> <span class="fu">log</span>(floorarea) <span class="sc">+</span> bedrooms <span class="sc">+</span> total_bath <span class="sc">+</span> age <span class="sc">+</span> type <span class="sc">|</span></span>
+<span id="cb30-6"><a href="" aria-hidden="true" tabindex="-1"></a>              neigh_id <span class="sc">+</span> sale_year, <span class="at">data =</span> model_sales)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The terms after <code>|</code> are <strong>fixed effects</strong>. Each neighbourhood gets its own starting price level. Each year gets a price shift common to all neighbourhoods.</p>
+<p>What do you predict will happen to the bedroom coefficient?</p>
+<aside class="notes">
+<ul>
+<li><code>drop_na()</code> keeps 74,463 sales with the required fields. We use the neighbourhood ID because the spelling of its name can change. Deck 10 gives each property a separate intercept.</li>
+<li>For strata units, <code>total_bath</code> counts all bathrooms consistently across a change in the definitions of <code>full_bath</code> and <code>part_bath</code> around 2020. For houses, even the total changes definition. See <code>data/bca265_notes.md</code>.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="three-models-on-the-same-sales" class="slide level2">
+<h2>Three models on the same sales</h2>
+<div class="small">
+<div class="cell">
+<div class="cell-output-display">
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
+
+    <script>
+      // Create table-specific functions using external factory
+      const tableFns_j9lw5aga8r1drnh4f2yl = TinyTable.createTableFunctions("tinytable_j9lw5aga8r1drnh4f2yl");
+      // tinytable span after
+      window.addEventListener('load', function () {
+          var cellsToStyle = [
+            // tinytable style arrays after
+          { positions: [ { i: '12', j: 2 }, { i: '12', j: 3 }, { i: '12', j: 4 } ], css_id: 'tinytable_css_ilqi2o49uphy0c7xw6t9',}, 
+          { positions: [ { i: '10', j: 2 }, { i: '10', j: 3 }, { i: '10', j: 4 } ], css_id: 'tinytable_css_ksxg9rijsoo99dz2n8r1',}, 
+          { positions: [ { i: '1', j: 2 }, { i: '2', j: 2 }, { i: '3', j: 2 }, { i: '4', j: 2 }, { i: '5', j: 2 }, { i: '6', j: 2 }, { i: '7', j: 2 }, { i: '8', j: 2 }, { i: '9', j: 2 }, { i: '11', j: 2 }, { i: '1', j: 3 }, { i: '2', j: 3 }, { i: '3', j: 3 }, { i: '4', j: 3 }, { i: '5', j: 3 }, { i: '6', j: 3 }, { i: '7', j: 3 }, { i: '8', j: 3 }, { i: '9', j: 3 }, { i: '11', j: 3 }, { i: '1', j: 4 }, { i: '2', j: 4 }, { i: '3', j: 4 }, { i: '4', j: 4 }, { i: '5', j: 4 }, { i: '6', j: 4 }, { i: '7', j: 4 }, { i: '8', j: 4 }, { i: '9', j: 4 }, { i: '11', j: 4 } ], css_id: 'tinytable_css_6i1ulqlrc2y9m94e05ej',}, 
+          { positions: [ { i: '0', j: 2 }, { i: '0', j: 3 }, { i: '0', j: 4 } ], css_id: 'tinytable_css_212vhbb2ofdbelpsje76',}, 
+          { positions: [ { i: '12', j: 1 } ], css_id: 'tinytable_css_udtlomwqbgj046nmx0or',}, 
+          { positions: [ { i: '10', j: 1 } ], css_id: 'tinytable_css_fq7ldvzdcpi56lm4t6wo',}, 
+          { positions: [ { i: '1', j: 1 }, { i: '2', j: 1 }, { i: '3', j: 1 }, { i: '4', j: 1 }, { i: '5', j: 1 }, { i: '6', j: 1 }, { i: '7', j: 1 }, { i: '8', j: 1 }, { i: '9', j: 1 }, { i: '11', j: 1 } ], css_id: 'tinytable_css_jx6oemwog2gvmq17k853',}, 
+          { positions: [ { i: '0', j: 1 } ], css_id: 'tinytable_css_21v9ot68hjlbydgfrh6h',}, 
+          ];
+
+          // Loop over the arrays to style the cells
+          cellsToStyle.forEach(function (group) {
+              group.positions.forEach(function (cell) {
+                  tableFns_j9lw5aga8r1drnh4f2yl.styleCell(cell.i, cell.j, group.css_id);
+              });
+          });
+      });
+    </script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <style>
+    /* tinytable css entries after */
+    #tinytable_j9lw5aga8r1drnh4f2yl td.tinytable_css_ilqi2o49uphy0c7xw6t9, #tinytable_j9lw5aga8r1drnh4f2yl th.tinytable_css_ilqi2o49uphy0c7xw6t9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_j9lw5aga8r1drnh4f2yl td.tinytable_css_ksxg9rijsoo99dz2n8r1, #tinytable_j9lw5aga8r1drnh4f2yl th.tinytable_css_ksxg9rijsoo99dz2n8r1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_j9lw5aga8r1drnh4f2yl td.tinytable_css_6i1ulqlrc2y9m94e05ej, #tinytable_j9lw5aga8r1drnh4f2yl th.tinytable_css_6i1ulqlrc2y9m94e05ej { text-align: center }
+    #tinytable_j9lw5aga8r1drnh4f2yl td.tinytable_css_212vhbb2ofdbelpsje76, #tinytable_j9lw5aga8r1drnh4f2yl th.tinytable_css_212vhbb2ofdbelpsje76 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_j9lw5aga8r1drnh4f2yl td.tinytable_css_udtlomwqbgj046nmx0or, #tinytable_j9lw5aga8r1drnh4f2yl th.tinytable_css_udtlomwqbgj046nmx0or {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_j9lw5aga8r1drnh4f2yl td.tinytable_css_fq7ldvzdcpi56lm4t6wo, #tinytable_j9lw5aga8r1drnh4f2yl th.tinytable_css_fq7ldvzdcpi56lm4t6wo {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_j9lw5aga8r1drnh4f2yl td.tinytable_css_jx6oemwog2gvmq17k853, #tinytable_j9lw5aga8r1drnh4f2yl th.tinytable_css_jx6oemwog2gvmq17k853 { text-align: left }
+    #tinytable_j9lw5aga8r1drnh4f2yl td.tinytable_css_21v9ot68hjlbydgfrh6h, #tinytable_j9lw5aga8r1drnh4f2yl th.tinytable_css_21v9ot68hjlbydgfrh6h {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    </style>
+    <div class="container">
+      <table class="tinytable" id="tinytable_j9lw5aga8r1drnh4f2yl" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+        
+        <thead>
+              <tr>
+                <th scope="col" data-row="0" data-col="1"> </th>
+                <th scope="col" data-row="0" data-col="2">Size only</th>
+                <th scope="col" data-row="0" data-col="3">Characteristics</th>
+                <th scope="col" data-row="0" data-col="4">Fixed effects</th>
+              </tr>
+        </thead>
+        <tfoot><tr><td colspan="4">+ p &lt; 0.1, * p &lt; 0.05, ** p &lt; 0.01, *** p &lt; 0.001</td></tr></tfoot>
+        <tbody>
+                <tr>
+                  <td data-row="1" data-col="1">log(floorarea)</td>
+                  <td data-row="1" data-col="2">1.144***</td>
+                  <td data-row="1" data-col="3">1.239***</td>
+                  <td data-row="1" data-col="4">1.051***</td>
+                </tr>
+                <tr>
+                  <td data-row="2" data-col="1"></td>
+                  <td data-row="2" data-col="2">(0.003)</td>
+                  <td data-row="2" data-col="3">(0.006)</td>
+                  <td data-row="2" data-col="4">(0.004)</td>
+                </tr>
+                <tr>
+                  <td data-row="3" data-col="1">bedrooms</td>
+                  <td data-row="3" data-col="2"></td>
+                  <td data-row="3" data-col="3">-0.060***</td>
+                  <td data-row="3" data-col="4">0.001</td>
+                </tr>
+                <tr>
+                  <td data-row="4" data-col="1"></td>
+                  <td data-row="4" data-col="2"></td>
+                  <td data-row="4" data-col="3">(0.003)</td>
+                  <td data-row="4" data-col="4">(0.002)</td>
+                </tr>
+                <tr>
+                  <td data-row="5" data-col="1">total_bath</td>
+                  <td data-row="5" data-col="2"></td>
+                  <td data-row="5" data-col="3">0.018***</td>
+                  <td data-row="5" data-col="4">0.026***</td>
+                </tr>
+                <tr>
+                  <td data-row="6" data-col="1"></td>
+                  <td data-row="6" data-col="2"></td>
+                  <td data-row="6" data-col="3">(0.003)</td>
+                  <td data-row="6" data-col="4">(0.002)</td>
+                </tr>
+                <tr>
+                  <td data-row="7" data-col="1">age</td>
+                  <td data-row="7" data-col="2"></td>
+                  <td data-row="7" data-col="3">-0.003***</td>
+                  <td data-row="7" data-col="4">-0.006***</td>
+                </tr>
+                <tr>
+                  <td data-row="8" data-col="1"></td>
+                  <td data-row="8" data-col="2"></td>
+                  <td data-row="8" data-col="3">(0.000)</td>
+                  <td data-row="8" data-col="4">(0.000)</td>
+                </tr>
+                <tr>
+                  <td data-row="9" data-col="1">typeTownhouse</td>
+                  <td data-row="9" data-col="2"></td>
+                  <td data-row="9" data-col="3">-0.052***</td>
+                  <td data-row="9" data-col="4">-0.004</td>
+                </tr>
+                <tr>
+                  <td data-row="10" data-col="1"></td>
+                  <td data-row="10" data-col="2"></td>
+                  <td data-row="10" data-col="3">(0.004)</td>
+                  <td data-row="10" data-col="4">(0.003)</td>
+                </tr>
+                <tr>
+                  <td data-row="11" data-col="1">Num.Obs.</td>
+                  <td data-row="11" data-col="2">74463</td>
+                  <td data-row="11" data-col="3">74463</td>
+                  <td data-row="11" data-col="4">74463</td>
+                </tr>
+                <tr>
+                  <td data-row="12" data-col="1">R2</td>
+                  <td data-row="12" data-col="2">0.677</td>
+                  <td data-row="12" data-col="3">0.687</td>
+                  <td data-row="12" data-col="4">0.832</td>
+                </tr>
+        </tbody>
+      </table>
+    </div>
+<!-- hack to avoid NA insertion in last line -->
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>We refit the size-only model on the sales with complete characteristics. Its coefficient changes from 1.141 to 1.144 from the sample change alone. Ask students to follow the bedroom row across the last two columns. Numbers in parentheses are IID standard errors.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="what-changes-when-we-hold-location-fixed" class="slide level2">
+<h2>What changes when we hold location fixed?</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Fixed effects</th>
+<th style="text-align: right;">Bedroom coefficient</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">None</td>
+<td style="text-align: right;">-0.0605</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Year</td>
+<td style="text-align: right;">-0.0696</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Year and neighbourhood</td>
+<td style="text-align: right;">0.0009</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>All three models hold floor area, bathrooms, age and type fixed. Adding neighbourhood effects to the model with year effects brings the bedroom coefficient close to zero.</p>
+<p>Does that mean a partition would have little effect on price?</p>
+<div class="key-point">
+<p>Is the layout now <strong>as good as random</strong>? Would neighbourhood fixed effects account for the view if one condo faces the water and another in the same building faces an alley?</p>
+</div>
+<aside class="notes">
+<ul>
+<li>The last two columns of the earlier table changed two things at once. Insert the year-only model to isolate the change from adjusting for location. A shock confined to one neighbourhood in one year can also remain.</li>
+<li>Location helps explain the gap. Even within a building, a view could influence both the layout and the price under either layout. A near-zero coefficient could mask a real effect of adding a bedroom.</li>
+<li>Each coefficient needs its own causal argument. Even if bedroom assignment were as good as random given the controls, what would make that true for bathrooms?</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="clustered-errors" class="slide level2">
+<h2>How precise is the bathroom estimate?</h2>
+<p>Sales in a neighbourhood can share a shock, such as a school closure. Clustering allows their errors to move together.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="" aria-hidden="true" tabindex="-1"></a>iid <span class="ot">&lt;-</span> <span class="fu">coeftable</span>(m3, <span class="at">vcov =</span> <span class="st">"iid"</span>)</span>
+<span id="cb31-2"><a href="" aria-hidden="true" tabindex="-1"></a>clustered <span class="ot">&lt;-</span> <span class="fu">coeftable</span>(m3, <span class="at">vcov =</span> <span class="sc">~</span>neigh_id)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 38%">
+<col style="width: 29%">
+<col style="width: 21%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Standard errors</th>
+<th style="text-align: right;">Bathroom coefficient</th>
+<th style="text-align: right;">Standard error</th>
+<th style="text-align: right;">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">IID</td>
+<td style="text-align: right;">0.0259</td>
+<td style="text-align: right;">0.0019</td>
+<td style="text-align: right;">&lt; 0.001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Clustered by neighbourhood</td>
+<td style="text-align: right;">0.0259</td>
+<td style="text-align: right;">0.0133</td>
+<td style="text-align: right;">0.062</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="key-point">
+<p>The estimate stays the same. With clustering, the standard error grows and the p-value rises above 0.05.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>Both rows use the fixed effects model. Its default IID standard errors assume independent errors with a common variance. A local shock that changes over time can remain after neighbourhood and year fixed effects.</li>
+<li>We allow errors to move together within each of 30 neighbourhoods and assume independence across them. Choose the clusters for the likely shocks before looking at p-values. Clustering can also reduce a standard error.</li>
+<li>At the 5% level we can no longer reject a zero coefficient. That does not establish that the true coefficient is zero.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="lot-practice" class="slide level2">
+<h2>Home practice with lot size and neighbourhood</h2>
+<p>Use the same single-family sales in the City of Vancouver, 2016–2025.</p>
+<ul>
+<li><strong>Model A</strong> <code>feols(log(price) ~ log(lotsize))</code></li>
+<li><strong>Model B</strong> <code>feols(log(price) ~ log(lotsize) | neigh_id)</code></li>
+</ul>
+<ol type="1">
+<li><strong>Predict</strong> how the lot-size coefficient will change. Where are the large lots?</li>
+<li><strong>Prompt</strong> your agent to estimate both models and show the coefficients side by side.</li>
+<li><strong>Audit</strong> which sales each model uses. How can you check the rows themselves?</li>
+<li><strong>Explain</strong> what Model B compares in one sentence.</li>
+</ol>
+</section>
+<section id="comparing-lots-within-a-neighbourhood" class="slide level2">
+<h2>Comparing lots within a neighbourhood</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="" aria-hidden="true" tabindex="-1"></a>lot_a <span class="ot">&lt;-</span> <span class="fu">feols</span>(<span class="fu">log</span>(price) <span class="sc">~</span> <span class="fu">log</span>(lotsize), <span class="at">data =</span> sfd)</span>
+<span id="cb32-2"><a href="" aria-hidden="true" tabindex="-1"></a>lot_b <span class="ot">&lt;-</span> <span class="fu">feols</span>(<span class="fu">log</span>(price) <span class="sc">~</span> <span class="fu">log</span>(lotsize) <span class="sc">|</span> neigh_id, <span class="at">data =</span> sfd)</span>
+<span id="cb32-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">A =</span> <span class="fu">coef</span>(lot_a)[[<span class="st">"log(lotsize)"</span>]],</span>
+<span id="cb32-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="fu">coef</span>(lot_b)[[<span class="st">"log(lotsize)"</span>]]) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    A     B 
+0.858 0.573 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">identical</span>(<span class="fu">obs</span>(lot_a), <span class="fu">obs</span>(lot_b))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] FALSE</code></pre>
+</div>
+</div>
+<p>Model A uses <strong>21,607 sales</strong>. Model B uses <strong>21,606</strong> because one sale has no other sale in its neighbourhood for comparison.</p>
+<p>Refitting Model A on Model B’s sales gives <strong>0.859</strong>. Comparing lots <strong>within neighbourhoods</strong> brings the coefficient down to <strong>0.573</strong>.</p>
+<div class="cell">
+<aside class="notes">
+<ul>
+<li><code>obs()</code> gives row numbers in the source table. Both models start from <code>sfd</code> in the same order. With different tables, compare unique sale IDs instead.</li>
+<li>Use <code>sfd[setdiff(obs(lot_a), obs(lot_b)), ]</code> to find the sale. Its neighbourhood has no within-neighbourhood variation in lot size. By default, <code>fixest</code> drops this singleton.</li>
+<li>Refit Model A on <code>sfd[obs(lot_b), ]</code> for the last comparison. Large lots are more common in expensive neighbourhoods.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="is-the-larger-lot-a-bargain" class="slide level2">
+<h2>Is the larger lot a bargain?</h2>
+<p>Imagine browsing two listings for detached houses in the <strong>same neighbourhood</strong> this week.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th></th>
+<th style="text-align: right;">House A</th>
+<th style="text-align: right;">House B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lot size</td>
+<td style="text-align: right;">4,000 sq ft</td>
+<td style="text-align: right;">6,000 sq ft</td>
+</tr>
+<tr class="even">
+<td>Asking price</td>
+<td style="text-align: right;">$1,800,000</td>
+<td style="text-align: right;">$1,850,000</td>
+</tr>
+</tbody>
+</table>
+<p>An extra <strong>2,000 square feet of land for $50,000</strong>. What would you check before making an offer?</p>
+<div class="fragment">
+<p>You open the map. House A sits on a quiet street. House B faces a busy arterial road. Does it still look like a bargain?</p>
+</div>
+<aside class="notes">
+<ul>
+<li>These are hypothetical asking prices. The regressions use actual sale prices. Pause before revealing the streets and ask what students would look for in the listings.</li>
+<li>Would the two houses fetch the same price if both lots were 4,000 square feet? This comparison gives us a reason to doubt it. Ask whether one such pair tells us the direction of bias across all sales.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="can-we-interpret-the-lot-size-coefficient-causally" class="slide level2">
+<h2>Can we interpret the lot-size coefficient causally?</h2>
+<p>Back to <strong>sale prices</strong>. Keep the neighbourhood effects from Model B and add a market-wide price shift for each quarter from 2016 Q1 to 2025 Q4.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">e</mi></mrow><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>β</mi><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">z</mi><mi mathvariant="normal">e</mi></mrow><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>α</mi><mrow><mi>n</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msub><mo>+</mo><msub><mi>δ</mi><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msub><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+\log(\mathrm{Price}_i) = \beta \log(\mathrm{LotSize}_i)
+  + \alpha_{n(i)} + \delta_{q(i)} + \varepsilon_i
+</annotation></semantics></math></p>
+<p>A 1% larger lot goes with about <strong>0.57%</strong> higher typical sale prices.</p>
+<p>For houses sold in the same neighbourhood and quarter, the <strong>conditional independence assumption (CIA)</strong> says that lot size tells us nothing about <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\varepsilon_i</annotation></semantics></math>.</p>
+<div class="key-point">
+<p>Does one large lot on a noisy road undermine the CIA? What pattern across sales would worry you?</p>
+</div>
+<aside class="notes">
+<ul>
+<li><code>floor_date(sale_date, "quarter")</code> gives each calendar quarter a distinct date. Fit <code>feols(log(price) ~ log(lotsize) | neigh_id + sale_quarter, data = sfd_q)</code>. This uses the same sales as Model B.</li>
+<li>The neighbourhood effect <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mrow><mi>n</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msub><annotation encoding="application/x-tex">\alpha_{n(i)}</annotation></semantics></math> allows each neighbourhood its own price level. The quarter effect <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msub><annotation encoding="application/x-tex">\delta_{q(i)}</annotation></semantics></math> allows a common market movement. The model assumes that movement is the same across neighbourhoods.</li>
+<li>For the causal interpretation, imagine changing the lot size of the same property. Assume a constant elasticity and a common error across possible lot sizes. The CIA concerns the potential log prices at those sizes. We also need comparable sales over the range of sizes we discuss.</li>
+<li>One pair can differ even under random assignment. The question is whether larger and smaller lots systematically differ in other ways that affect prices. The road example is a hypothesis about the market.</li>
+<li>Angrist and Pischke, <em>Mostly Harmless Econometrics</em>, section 3.2.1, pp.&nbsp;40–44.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="what-would-a-sceptic-ask" class="slide level2">
+<h2>What would a sceptic ask?</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>The lot-size example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>What is still in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\varepsilon_i</annotation></semantics></math>?</td>
+<td>Buyers may pay less for homes exposed to traffic noise and pollution.</td>
+</tr>
+<tr class="even">
+<td>Could traffic exposure vary with lot size even within a neighbourhood and quarter?</td>
+<td>If larger lots more often face busy roads, the traffic discount pulls the lot-size coefficient <strong>down</strong>.</td>
+</tr>
+<tr class="odd">
+<td>How could we investigate?</td>
+<td>Compare road exposure across lot sizes. Refit the model with a control for road type.</td>
+</tr>
+</tbody>
+</table>
+<div class="key-point">
+<p>At a minimum, address obvious reasons why the treatment and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\varepsilon_i</annotation></semantics></math> might still be correlated after adjustment. The data alone cannot establish the CIA.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>Ask for the strongest objection to the causal claim. Even within the same neighbourhood and quarter, would the homes on larger lots have sold for less if all lots had been the same size?</li>
+<li>The downward bias assumes that buyers discount traffic exposure and that other differences balance. We have not measured traffic exposure here. With road data, check the relationship with lot size after adjusting for neighbourhood and quarter. Then consider controlling for pre-existing road type and refitting on the same sales.</li>
+<li>Zero correlation is weaker than conditional independence. Checking the fitted OLS residuals cannot settle this question. The economic argument concerns the unobserved causal error.</li>
+<li>If a plausible concern remains, describe the estimate as an association and explain the likely direction of bias. Could adding a control ever make the comparison worse?</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="optional-reference-for-reading-model-output" class="slide level2">
+<h2>Optional reference for reading model output</h2>
+<div class="columns">
+<div class="column" style="width:36%;">
+<p><strong>Know</strong><br><em>Explain it without help</em></p>
+<div class="small">
+<ul>
+<li>How a line approximates group averages</li>
+<li>How to test a prediction on new sales</li>
+<li>What makes a comparison causal</li>
+<li>When an omission creates bias</li>
+<li>Two ways a control can hurt</li>
+</ul>
+</div>
+</div><div class="column" style="width:32%;">
+<p><strong>Recognize</strong><br><em>Say what the line does</em></p>
+<div class="small">
+<ul>
+<li><code>feols(y ~ x1 + x2 | fe)</code></li>
+<li><code>predict()</code> on new sales</li>
+<li><code>nobs()</code> and <code>obs()</code></li>
+<li><code>100 * (exp(b) - 1)</code></li>
+<li>A <code>modelsummary()</code> table</li>
+<li><code>vcov = ~neigh_id</code></li>
+</ul>
+</div>
+</div><div class="column" style="width:28%;">
+<p><strong>Look up</strong><br><em>When you meet it</em></p>
+<div class="small">
+<ul>
+<li><code>fct_relevel()</code> and reference levels</li>
+<li><code>gof_map</code>, <code>coef_omit</code></li>
+</ul>
+</div>
+</div></div>
+<div class="key-point">
+<p>Regression tells us how predictions differ given what we observe. Research design tells us when those differences can measure a causal effect.</p>
+</div>
+<aside class="notes">
+<p>Return to the owner. A second bedroom helps predict price, yet we still need a credible comparison to value the renovation. Deck 10 compares the same home across sales. Decks 11 and 12 ask when a comparison can tell us what caused a change.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+
+</section></section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="09_regression_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="09_regression_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="09_regression_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="09_regression_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="09_regression_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="09_regression_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="09_regression_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="09_regression_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="09_regression_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': false,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: false,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'fade',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'fade',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 8.0e-2,
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    
+
+    <script>
+
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+
+      // slide changes (different for each slide format).
+
+      (function () {
+
+        // dispatch for htmlwidgets
+
+        function fireSlideEnter() {
+
+          const event = window.document.createEvent("Event");
+
+          event.initEvent("slideenter", true, true);
+
+          window.document.dispatchEvent(event);
+
+        }
+
+    
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+
+          fireSlideEnter();
+
+    
+
+          // dispatch for shiny
+
+          if (window.jQuery) {
+
+            if (previousSlide) {
+
+              window.jQuery(previousSlide).trigger("hidden");
+
+            }
+
+            if (currentSlide) {
+
+              window.jQuery(currentSlide).trigger("shown");
+
+            }
+
+          }
+
+        }
+
+    
+
+        // hookup for slidy
+
+        if (window.w3c_slidy) {
+
+          window.w3c_slidy.add_observer(function (slide_num) {
+
+            // slide_num starts at position 1
+
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+
+          });
+
+        }
+
+    
+
+      })();
+
+    </script>
+
+    
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+            const codeEl = trigger.previousElementSibling.cloneNode(true);
+            for (const childEl of codeEl.children) {
+              if (isCodeAnnotation(childEl)) {
+                childEl.remove();
+              }
+            }
+            return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+                // target, if specified
+                link.setAttribute("target", "_blank");
+                if (link.getAttribute("rel") === null) {
+                  link.setAttribute("rel", "noopener");
+                }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

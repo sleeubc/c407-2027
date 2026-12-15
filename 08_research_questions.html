@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="08_research_questions_files/libs/clipboard/clipboard.min.js"></script>
+<script src="08_research_questions_files/libs/quarto-html/tabby.min.js"></script>
+<script src="08_research_questions_files/libs/quarto-html/popper.min.js"></script>
+<script src="08_research_questions_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="08_research_questions_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="08_research_questions_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="08_research_questions_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.32">
+
+  <meta name="author" content="Sanghoon Lee">
+  <meta name="dcterms.date" content="2026-12-14">
+  <title>Research questions</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="08_research_questions_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="08_research_questions_files/libs/revealjs/dist/reveal.css">
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="08_research_questions_files/libs/revealjs/dist/theme/quarto-134f6eaa1d4eeef9483d3188a21470cc.css">
+  <link href="08_research_questions_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="08_research_questions_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="08_research_questions_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="08_research_questions_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Research questions</h1>
+  <p class="subtitle">COMM 407 · From a topic to a question worth answering</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Sanghoon Lee 
+</div>
+</div>
+</div>
+
+  <p class="date">14 December 2026</p>
+</section>
+<section id="code-is-cheap-so-the-question-is-the-hard-part" class="slide level2">
+<h2>Code is cheap, so the question is the hard part</h2>
+<ul>
+<li>In deck 03, an agent turned one sentence into a chart in a few minutes.</li>
+<li>It can do the same for a standard study. “Repeat this paper for Vancouver” is one sentence too.</li>
+<li>Which sentence is worth a term of work?</li>
+</ul>
+<div class="key-point">
+<p><strong>A good empirical project needs two things an agent does not supply:</strong> an interesting question and a credible strategy for answering it.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>Open with two or three of the questions students asked their agents after deck 03. Keep them on the board: the class sharpens one of them later in this deck.</li>
+<li>The research project page lists the criteria. The first one is an interesting, original question and contribution.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="from-a-topic-to-a-thesis" class="slide level2">
+<h2>From a topic to a thesis</h2>
+<div class="small">
+<table class="caption-top">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 32%">
+<col style="width: 55%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>What it is</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Topic</strong></td>
+<td>An area you are curious about</td>
+<td>Neighbourhood prestige in Vancouver</td>
+</tr>
+<tr class="even">
+<td><strong>Question</strong></td>
+<td>What you want to learn</td>
+<td>How much are buyers willing to pay to have a W in their address?</td>
+</tr>
+<tr class="odd">
+<td><strong>Challenge</strong></td>
+<td>Why the obvious comparison misleads</td>
+<td>West Side homes also have better amenities, so West against East mixes the two</td>
+</tr>
+<tr class="even">
+<td><strong>Strategy</strong></td>
+<td>A comparison that gets around the challenge</td>
+<td>Compare similar homes just west and just east of Ontario Street, where the address changes</td>
+</tr>
+<tr class="odd">
+<td><strong>Thesis</strong></td>
+<td>Your one-sentence answer, once the evidence is in</td>
+<td>Buyers pay about 17% more for a home with a West address</td>
+</tr>
+</tbody>
+</table>
+<p>The question came from four students in this class: Andre Linaksita, Vivian Pan, Harrison Dann, and Emily Tan.</p>
+</div>
+<div class="key-point">
+<p><strong>You register a question and a strategy.</strong> The thesis comes later, from the evidence.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>Open <a href="example_west_side.html">The Value of W</a>. Ask what makes a West Side address valuable. If someone says parks or schools, ask how much of the price gap they would attribute to the letter W itself.</li>
+<li>Invite the class to name the challenge before revealing the comparison. A confounder is something else that differs between the groups and could account for the price gap.</li>
+<li>Keep the question and the strategy separate. The question is about the value of an address. Ontario Street is how the students answered it. The comparison assumes that amenities change smoothly across the street. What could violate that assumption?</li>
+<li>Larsen, Lee and Lee (2026) credit the four students with the original idea. Their contribution was the question and the comparison. The code came later.</li>
+<li>The course example estimates a premium of about 17% for single-family homes near Ontario Street. The paper estimates 20.5% for single-family homes. The thesis on the slide uses the course data.</li>
+<li>Ask for other places where a rule or a boundary changes one thing and little else. A school catchment, a municipal boundary or a tax change might work. Decks 11 and 12 show how to evaluate those comparisons.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section>
+<section id="from-your-topic-to-your-question" class="title-slide slide level1 center">
+<h1>From your topic to your question</h1>
+
+</section>
+<section id="a-question-worth-a-term-passes-four-tests" class="slide level2">
+<h2>A question worth a term passes four tests</h2>
+<ol type="1">
+<li><strong>Does the answer matter?</strong> Name someone who would decide or believe something different: a buyer, a landlord, a developer, a city council.</li>
+<li><strong>Is the answer unknown?</strong> Informed people could disagree before seeing your results. A new place or year counts only if you have a reason to expect a different answer.</li>
+<li><strong>Can data answer it?</strong> You can name the unit, place, period, and comparison.</li>
+<li><strong>Is the strategy credible, and yours?</strong> The comparison isolates what you want to learn, and an agent could not produce the whole project from one sentence.</li>
+</ol>
+<div class="key-point">
+<p>A question that fails the first two tests is dull. One that fails the third is a wish. One that fails the fourth is an afternoon’s work, not a term’s.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>Apply the tests to the Value of W. It matters: buyers and sellers price addresses. It is unknown: expensive neighbourhoods have both prestige and amenities, so prices alone cannot say what an address is worth. Data can answer it: sales with locations, close to one street. The strategy is the street: Ontario Street changes the address and little else.</li>
+<li>Test 2 is easy to pass on paper by changing the place or the year: nobody has asked this question about Burnaby in 2026. The same question against a different background is interesting only if you can say, before looking, why the answer might differ here. Then either result teaches something about how housing markets or cities work in general: a different answer supports the reason, and the same answer shows that the reason matters less than expected. Without a reason, a different answer is a curiosity and the same answer is a repeat.</li>
+<li>Test 3 names four things to fix. The comparison is the one that students skip most often. Without it there is a number but no finding: deck 11 starts from this point.</li>
+<li>“Repeat this paper with Vancouver data” passes tests 1 and 3, passes test 2 only on paper, and fails test 4.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="good-research-helps-us-understand-something-that-matters" class="slide level2">
+<h2>Good research helps us understand something that matters</h2>
+<p>A paper can contribute in three ways.</p>
+<ol type="1">
+<li><strong>A new fact.</strong> Document something that nobody had shown.</li>
+<li><strong>A causal effect.</strong> Measure how much one thing changes another.</li>
+<li><strong>A new theory.</strong> Propose an explanation and test a prediction that distinguishes it from a rival. <a href="12_causal_designs.html">March 2 discussion</a></li>
+</ol>
+<p>The answer changes what someone believes, how sure they are, or what they decide.</p>
+<div class="key-point">
+<p>Each can make a strong project. A causal effect or a new theory is harder, and the marking recognises that.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>These are three ways to contribute. One project can do more than one. The Value of W estimates a premium and tests whether prestige or amenities explain it.</li>
+<li>A measurement check or a forecast can establish a new fact. <a href="https://doodles.mountainmath.ca/posts/2018-01-25-empty-suites/index.html">Empty Suites</a> asks how many apparently empty homes are secondary suites. <a href="https://www.frbsf.org/research-and-insights/publications/economic-letter/2022/02/will-rising-rents-push-up-future-inflation/">Will rising rents push up inflation?</a> asks whether rents on new leases predict changes in the price index. Ask what simple forecast a student would try to beat.</li>
+<li>The <a href="research_project.html">project criteria</a> reward ambitious questions when students are candid about what the evidence can establish. A descriptive project needs a new finding and enough depth to show where it holds and how it was measured.</li>
+<li>The other example presentations on the course page illustrate the presentation format. Ask students to judge the contribution separately.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="a-new-fact" class="title-slide slide level1 center">
+<h1>1. A new fact</h1>
+
+</section>
+<section id="a-new-fact-can-correct-a-common-misconception" class="slide level2">
+<h2>A new fact can correct a common misconception</h2>
+<p>Do big cities pay every kind of worker more?</p>
+<p>Write down your guess and the guess you think most people would make.</p>
+<div class="fragment">
+<p><strong>Most people believe</strong> big cities pay everyone more.</p>
+<p><strong>The data show</strong> that big US cities do not pay the best-paid healthcare workers more.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>Ask students to write down their own prediction and the answer they think most people would give. Then reveal the finding from <a href="example_ability_sorting.html">Big cities do not pay top healthcare workers more</a>.</li>
+<li>Ask what someone who expected a premium has learned. Finding no premium can be news when people expected one.</li>
+<li>Return to this finding on March 2 when the class compares the predictions of the two theories.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="a-causal-effect" class="title-slide slide level1 center">
+<h1>2. A causal effect</h1>
+
+</section>
+<section id="to-explain-evaluate-predict-a-change-or-decide-you-need-a-cause" class="slide level2">
+<h2>To explain, evaluate, predict a change, or decide, you need a cause</h2>
+<p>A correlation says what goes with what. A cause says what would be different if X were different.</p>
+<ul>
+<li><strong>To explain:</strong> why do big cities pay more?</li>
+<li><strong>To evaluate:</strong> did the foreign buyer tax lower prices?</li>
+<li><strong>To predict a change:</strong> what will happen to prices near a new SkyTrain station?</li>
+<li><strong>To decide:</strong> areas with more new housing have higher prices. Should a city block construction to keep prices down?</li>
+</ul>
+<div class="key-point">
+<p>A correlation is enough to describe a pattern, or to forecast while nothing else changes.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>For the construction example, ask what would happen to prices in the same area if the city blocked a project. Students often start by comparing expensive areas with cheap ones. Why might developers choose the expensive areas in the first place?</li>
+<li>For a forecast, ask how far ahead the relationship has predicted well in the past. Evaluating a policy change raises a different question about what would happen under the policy.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="would-cutting-the-vpd-budget-reduce-crime" class="slide level2">
+<h2>Would cutting the VPD budget reduce crime?</h2>
+<p>A previous COMM 407 group found that Vancouver tended to record more crimes in years when the Vancouver Police Department (VPD) had a larger budget.</p>
+<p>The group recommended cutting the VPD budget.</p>
+<p><strong>Does that follow? What else could explain the correlation?</strong></p>
+<div class="fragment">
+<ul>
+<li><strong>Reverse causation.</strong> Council might raise the budget in response to rising crime.</li>
+<li><strong>Population growth.</strong> A growing city may have more crimes and a larger police budget.</li>
+<li><strong>Measurement.</strong> More officers may detect and record a larger share of crimes.</li>
+</ul>
+</div>
+<aside class="notes">
+<ul>
+<li>Ask for a vote before revealing the explanations. If someone says “correlation is not causation”, ask them to tell a story that would produce this particular correlation.</li>
+<li>Ask which stories could explain a rise in recorded crime even if the crime rate per resident stayed the same. The distinction between crimes and police records goes back to the VPD data in deck 06.</li>
+<li>These are possible explanations. The group’s comparison across years cannot tell us which one applies or whether a budget cut would reduce crime.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="could-the-extra-funding-have-prevented-thefts" class="slide level2">
+<h2>Could the extra funding have prevented thefts?</h2>
+<p>Suppose the city raised the police budget this year. In one neighbourhood, thefts rose from <strong>100 last year</strong> to <strong>120 this year</strong>.</p>
+<p><strong>Which number should we compare with 120 to find out?</strong></p>
+<div class="fragment">
+<p>Suppose there would have been <strong>150 thefts this year</strong> without the budget increase.</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 67%">
+<col style="width: 32%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Comparison</th>
+<th style="text-align: right;">Change in thefts</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>This year vs.&nbsp;last year</td>
+<td style="text-align: right;">120 − 100 = <strong>20 more</strong></td>
+</tr>
+<tr class="even">
+<td>This year with extra funding vs.&nbsp;this year without it</td>
+<td style="text-align: right;">120 − 150 = <strong>30 fewer</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="fragment key-point">
+<p>In a real study, how could we estimate the missing <strong>150</strong>?</p>
+</div>
+<aside class="notes">
+<ul>
+<li>The numbers are hypothetical. Assume we count every theft in both years so we can set the measurement issue aside.</li>
+<li>Pause after the first question. Listen for “How many thefts would there have been in the same neighbourhood this year with last year’s budget?”</li>
+<li>The 150 is the counterfactual. We supplied it here to show how the sign can flip. In a real project, students need a credible comparison to estimate it.</li>
+<li>Ask whether last year’s 100 would be a good estimate if the city increased funding because it expected a wave of thefts.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="a-causal-claim-needs-an-identification-strategy" class="slide level2">
+<h2>A causal claim needs an identification strategy</h2>
+<p>A correlation between X and Y can differ from the effect of X on Y for two reasons:</p>
+<ul>
+<li><strong>Something else drives both.</strong> Homes near parks sell for more, but they also sit in richer neighbourhoods.</li>
+<li><strong>Y drives X.</strong> Areas with more new housing have higher prices, because developers build where prices are high.</li>
+</ul>
+<div class="key-point">
+<p>Showing that one thing causes another needs an identification strategy: a comparison that isolates the effect you want to learn.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>Return to Ontario Street. What else differs between the West Side and the East Side? Why might that difference be smaller for neighbours across one residential street?</li>
+<li>Ask whether high prices could attract development even if adding homes reduces prices relative to what they would have been.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="your-words-must-match-your-comparison" class="slide level2">
+<h2>Your words must match your comparison</h2>
+<p>A description, a measurement check, or a forecast makes no causal claim, so it needs no strategy for one. What matters is that your words match your comparison.</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Your comparison</th>
+<th>You can say</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A comparison of two groups</td>
+<td>“is associated with”, “is higher among”</td>
+</tr>
+<tr class="even">
+<td>A strategy that gets around the challenge, with its checks</td>
+<td>“raised”, “caused”, with the assumption stated</td>
+</tr>
+</tbody>
+</table>
+<div class="warning">
+<p>“Prices near the station rose 30%” is a description. “The station raised prices by 30%” is a causal claim, and listeners will ask for the strategy.</p>
+</div>
+<aside class="notes">
+<p>Decks 11 and 12 cover three such strategies and the checks each one needs.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="look-for-a-dated-event-or-a-boundary" class="slide level2">
+<h2>Look for a dated event or a boundary</h2>
+<div class="small">
+<table class="caption-top">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 37%">
+<col style="width: 36%">
+<col style="width: 8%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Strategy</th>
+<th>The comparison</th>
+<th>Example</th>
+<th>Deck</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>A dated event</strong></td>
+<td>Changes in an affected group against changes in a comparison group</td>
+<td>A station, a tower, or a tax that reached some places and not others</td>
+<td>11</td>
+</tr>
+<tr class="even">
+<td><strong>A line</strong></td>
+<td>Homes just on either side</td>
+<td>Ontario Street, a school catchment boundary</td>
+<td>12</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>Ask of either:</strong> what else changed on that date, or at that line? A new station often brings rezoning.</li>
+<li>The course data give you the date, price, and location of each sale.</li>
+<li>An agent can run the regression. You choose the comparison and argue that it is fair.</li>
+</ul>
+<aside class="notes">
+<ul>
+<li>For a dated event, ask what would have happened to the affected group without the event. Deck 11 uses the Canada Line to show why the choice of comparison group matters.</li>
+<li>For a boundary, ask what else changes there. Deck 12 estimates the jump at Ontario Street and checks whether comparable jumps appear at other streets.</li>
+<li>Deck 09 introduces regression and deck 10 uses fixed effects to compare a home with itself. On February 4 each pair will draft its question, challenge, strategy and assumption in the deck 09 workshop. The boundary comparison returns in deck 12 on March 2.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="before-you-register" class="title-slide slide level1 center">
+<h1>Before you register</h1>
+
+</section>
+<section id="quick-check-which-question-would-you-register" class="slide level2">
+<h2>Quick check: which question would you register?</h2>
+<p><strong>A.</strong> Do homes near SkyTrain cost more?</p>
+<p><strong>B.</strong> A US study found that a new light rail line raised nearby home prices. Is the same true for SkyTrain?</p>
+<p><strong>C.</strong> After the Evergreen Extension opened in December 2016, did strata prices near its Coquitlam stations rise faster than strata prices elsewhere in Coquitlam?</p>
+<aside class="notes">
+<p>Pause for a vote. Ask one person to defend each choice and identify the comparison it would require.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="quick-check-c-gives-us-a-comparison" class="slide level2">
+<h2>Quick check: C gives us a comparison</h2>
+<ul>
+<li><strong>A</strong> has an obvious answer, and deck 11 shows why “near against far” misleads.</li>
+<li><strong>B</strong> repeats a study in a new place and gives no reason to expect a different answer.</li>
+<li><strong>C</strong> specifies the unit, place, opening date and comparison. We still need to decide how close counts as “near” and which years to include.</li>
+</ul>
+<div class="key-point">
+<p>Does C pass all four tests? Ask an agent to argue against it.</p>
+</div>
+<aside class="notes">
+<p>A and B are fine places to start. The work is getting from A or B to something like C, and then past it. The next slides put C to an agent. Ask which years should count as “before” and “after” and how close a home must be to count as “near”. The opening date alone leaves those choices open.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="ask-a-new-session-to-argue-against-your-question" class="slide level2">
+<h2>Ask a new session to argue against your question</h2>
+<div class="small">
+<pre class="text"><code>A classmate proposed this research question for a term project:
+
+"After the Evergreen Extension opened in December 2016, did strata prices
+near its Coquitlam stations rise faster than strata prices elsewhere in
+Coquitlam?"
+
+Argue against it. Why might the answer be obvious, unimportant, already
+known, or impossible to get from the data?</code></pre>
+</div>
+<ul>
+<li><strong>Open a new session.</strong> An agent that helped write the question may defend it.</li>
+<li><strong>Say that it is someone else’s question.</strong> The agent then has no reason to spare you.</li>
+</ul>
+<aside class="notes">
+<ul>
+<li>The prompt is exactly as tested: Claude Code 2.1.330 with Sonnet 5.5 at high effort, 30 November 2026, twice, each time in a fresh copy of the student folder. The next slide quotes one run.</li>
+<li>In class, a student approves the agent’s requests to run R and to search the web. In the tests these were allowed in advance.</li>
+<li>The agent is a critic and a librarian here. The question and the idea stay the student’s. Asking an agent to suggest questions is allowed. It tends to return standard designs, which fail the fourth test.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-agent-found-the-weak-points-and-a-study-but-not-a-strategy" class="slide level2">
+<h2>The agent found the weak points and a study, but not a strategy</h2>
+<div class="small">
+<blockquote>
+<p><strong>1. December 2016 is the wrong “before and after.”</strong> The line’s funding was approved in October 2011, and construction followed from 2012–13. Buyers could price in the stations years before opening.</p>
+<p><strong>2. The station areas changed in other ways.</strong> Coquitlam adopted the Burquitlam-Lougheed Neighbourhood Plan in June 2017, six months after opening. A price gap could reflect rezoning and redevelopment potential as much as train access.</p>
+<p><strong>5. The general answer is largely known.</strong> Chernoff and Craig (2022) studied Vancouver’s earlier SkyTrain expansions, and their working paper found price effects in newly served areas and also in neighbourhoods already on the network.</p>
+<p><strong>A version that survives:</strong> “How did resale prices of existing strata homes near the stations move, relative to similar homes farther away, from before 2011 through after opening?”</p>
+</blockquote>
+</div>
+<div class="key-point">
+<p>It did not supply a strategy for separating the train from the rezoning. <strong>That part is yours.</strong></p>
+</div>
+<aside class="notes">
+<ul>
+<li>These are four of the agent’s eight points, quoted exactly. The others: new towers mean the homes sold near stations are not the same homes as before (50% of near-station sales in 2017–21 were new, against 33% elsewhere); “elsewhere in Coquitlam” also gained access to the line; a yes or no for one suburb says little about why; and, in the data’s favour, there are plenty of sales.</li>
+<li>The agent also ran R to count sales within 800 m of the stations, and searched the web. It left two scripts in <code>temp/</code> and did not change the open <code>.qmd</code>.</li>
+<li>The other run made the same first two objections and found the same study. It typed station coordinates from memory instead of looking them up, noted that Coquitlam Central has very few sales, and ended by offering three ways to rescue the question and asking which the classmate would take.</li>
+<li>TODO: Before class, confirm the October 2011 funding date and the June 2017 plan date, and open Chernoff and Craig (2022, International Economic Review). An agent’s facts need the same checking as its references.</li>
+<li>Objection 2 is the problem with the Canada Line example: rezoning followed the line, so a station’s effect and the rezoning’s effect arrive together. Deck 11 returns to it.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="check-the-unit-period-and-comparison-in-the-data" class="slide level2">
+<h2>Check the unit, period, and comparison in the data</h2>
+<div class="small">
+<pre class="text"><code>Before any analysis: can data/bca265.rds answer this question?
+
+"After the Evergreen Extension opened in December 2016, did strata prices
+near its Coquitlam stations rise faster than strata prices elsewhere in
+Coquitlam?"
+
+Report the columns I would use, the years covered, the number of rows
+for my place and period, and what is missing. Do not write analysis code.</code></pre>
+</div>
+<p>A question can fail the third test in several ways.</p>
+<ul>
+<li><strong>Unit.</strong> You want to study renters, but the data cover sales.</li>
+<li><strong>Period.</strong> The event was in 1985 and the data start in 1990.</li>
+<li><strong>Comparison.</strong> You have sales near the station and none farther away.</li>
+</ul>
+<aside class="notes">
+<p>The prompt is exactly as tested on 30 November 2026 with Claude Code 2.1.330, Sonnet 5.5 at high effort. Each of the two runs used a fresh copy of the student folder. The next slide quotes one run and the notes compare the two.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="one-chart-from-the-real-data-is-the-best-feasibility-test" class="slide level2">
+<h2>One chart from the real data is the best feasibility test</h2>
+<div class="small">
+<blockquote>
+<p><strong>Yes, the file can answer this, but you need to add station locations.</strong></p>
+</blockquote>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Sample</th>
+<th style="text-align: right;">Original run</th>
+<th style="text-align: right;">Screened file</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">All sales</td>
+<td style="text-align: right;">2,179,959</td>
+<td style="text-align: right;">2,169,751</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Coquitlam</td>
+<td style="text-align: right;">115,187</td>
+<td style="text-align: right;">114,676</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Strata</td>
+<td style="text-align: right;">64,933</td>
+<td style="text-align: right;">64,781</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2010–2025</td>
+<td style="text-align: right;">37,075</td>
+<td style="text-align: right;">36,923</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">With coordinates</td>
+<td style="text-align: right;">36,894</td>
+<td style="text-align: right;">36,743</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<blockquote>
+<p><strong>Mix of new units:</strong> units built in the sale year or the year before were 49% of nearby sales both before and after. Elsewhere they rose from 26% to 46%. Comparing raw median prices would therefore mislead.</p>
+</blockquote>
+</div>
+<div class="key-point">
+<p>You submit one chart with your question.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>The quotations and original counts are from the same tested run. The right column reruns the filters on the screened file used in deck 09. The quoted percentages refer to the earlier data. The prompt gave no period, so the agent chose 2010–2025 “for illustration only” and said so.</li>
+<li>The agent took the station locations from OpenStreetMap, counted sales within 400, 800 and 1,200 m, and found that Coquitlam Central has too few sales to study alone (56 before and 67 after, within 800 m).</li>
+<li>It wrote no analysis code and did not change the open <code>.qmd</code>. Its check scripts are in <code>temp/</code>.</li>
+<li>Both runs ended by asking the student to choose a period, a definition of “near”, and a price measure, with a recommendation for each. Those choices belong to the analysis, so the deck stops here.</li>
+<li>The other run also answered yes, with the same counts for Coquitlam (115,187) and for strata (64,933). It used 2011–2021 as its example period, flagged nine possible duplicate sales, and noted that row houses are a much larger share of sales away from the stations.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="practice-from-your-topic-to-a-question" class="slide level2">
+<h2>Practice: from your topic to a question</h2>
+<ol type="1">
+<li>Write down a topic you care about in real estate, cities, or urban policy.</li>
+<li>Fix the unit, place, period, and comparison. Write the question in one sentence, and your strategy in another.</li>
+<li>Write your guess at the answer, and the guess most people would make.</li>
+<li>Open a new session. Ask the agent for objections, and then for a feasibility check.</li>
+<li>Swap with a neighbour and apply the four tests to each other’s question.</li>
+</ol>
+<aside class="notes">
+<ul>
+<li>About 20 minutes. Walk around during steps 4 and 5. The most common problems are a missing comparison, a question whose answer everyone knows, and a published study with the city changed.</li>
+<li>Students do not need a partner for the project yet, but this is a good moment to find one: people with nearby topics tend to sit down together.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="register-your-question-and-check-your-progress" class="slide level2">
+<h2>Register your question and check your progress</h2>
+<div class="small">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>When</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fri, Jan 29</td>
+<td>Your pair</td>
+</tr>
+<tr class="even">
+<td>Thu, Feb 4</td>
+<td>Bring a draft paragraph and R figure to the <a href="09_regression.html#/project-workshop">workshop</a></td>
+</tr>
+<tr class="odd">
+<td>Fri, Feb 5</td>
+<td>Your question: one paragraph and one figure made from your data</td>
+</tr>
+<tr class="even">
+<td>Feb 8–12</td>
+<td>Written feedback for pairs facing a major feasibility problem</td>
+</tr>
+<tr class="odd">
+<td>Mar 1–5</td>
+<td>Meet the instructor for 15 minutes per pair after the midterm</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The paragraph states your question, why it is interesting, what you intend to add, your data source and strategy, and the unit, place, and period.</p>
+<div class="key-point">
+<p>For March, bring your revised question and strategy, one preliminary result, figure or table, your strongest objection and two specific questions.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>Bring a draft paragraph and figure to the <a href="09_regression.html#/project-workshop">February 4 workshop</a>.</li>
+<li>The February figure should show that the comparison is feasible. The answer can wait. Review the proposals February 8–12 and write to pairs facing a serious obstacle.</li>
+<li>At the March meeting, ask what changed since registration, which result surprised them and what they want to check next. No new submission is due.</li>
+<li>See the <a href="research_project.html">research project page</a> for the requirements and grading criteria.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="optional" class="title-slide slide level1 center" style="box-sizing: border-box;">
+<h1>Optional reading for your project</h1>
+
+</section>
+<section id="a-set-of-new-facts-can-answer-a-question-that-matters" class="slide level2">
+<h2>A set of new facts can answer a question that matters</h2>
+<ul>
+<li><strong>Question:</strong> Are young adults less likely to own a home than their parents were at the same age?</li>
+<li><strong>Why it matters:</strong> it shows whether a generation is being shut out of owning.</li>
+</ul>
+<div class="small">
+<ol type="1">
+<li><strong>Answer.</strong> Ownership among 25-to-39-year-olds fell from 55.9% in 1991 to 49.9% in 2021.</li>
+<li><strong>Robustness.</strong> The denominator includes adults living with their parents. The usual rate leaves them out.</li>
+<li><strong>Generality.</strong> Ownership fell in all eight large metropolitan areas.</li>
+<li><strong>Composition.</strong> Those married with children own about as often as in 1991, but the share married with children fell from 46.6% to 26.6%.</li>
+</ol>
+</div>
+<div class="key-point">
+<p>Why fewer are married with children is left open. Prices may be one reason.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>Mirdamadi and Gordon (2026), <a href="https://www150.statcan.gc.ca/n1/pub/46-28-0001/2026001/article/00001-eng.htm">Millennials in the Canadian housing market: An intergenerational comparison</a>, Housing Statistics in Canada. It compares 25-to-39-year-olds in the 1991, 2006 and 2021 censuses and leaves out non-permanent residents.</li>
+<li>The measure: census tenure belongs to the household, so rates by age are usually given for primary household maintainers. The share of 25-to-39-year-olds who are maintainers fell from 48.9% in 1991 to 45.9% in 2021, so the usual rate describes a shrinking group. The article counts a person as an owner if they “live in an owned dwelling and they are not living in a census family with their parents”. The adjusted rate was 56.2% in 2006.</li>
+<li>Where it holds: the adjusted rate fell by 13.2% in Toronto and 13.3% in Vancouver, against 10.7% for Canada. These are relative declines, not percentage points. The article notes sizable decreases in Halifax and Winnipeg too. Living with parents rose most in Toronto (11.3% to 26.1%) and Vancouver (8.3% to 19.3%).</li>
+<li>What it does not claim: it sets out affordability, later family formation and demographic change as perspectives. Footnote 5 says that later family formation may itself be related to affordability, and that separating the two “is beyond the scope of this article”. A description can stop there.</li>
+<li>Ask the class about the composition result. The article reports that married couples with children owned at nearly the same rate in 2021 (77.7%) as in 1991 (78.2%), while the share who are married with children fell from 46.6% to 26.6%. Is that evidence against affordability? Not by itself: who marries and has children may depend on prices.</li>
+<li>The research project page links more examples of descriptive work.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="read-existing-papers-critically.-can-you-do-better" class="slide level2">
+<h2>Read existing papers critically. Can you do better?</h2>
+<p>Read two or three papers or reports on your question.</p>
+<ol type="1">
+<li><strong>What does each paper show?</strong> State the claim and the evidence behind it.</li>
+<li><strong>What else could explain the result?</strong> Check whether the authors ruled it out.</li>
+<li><strong>Can you do better?</strong> What comparison would tell the two explanations apart?</li>
+</ol>
+<div class="small">
+<p>Suppose a paper concludes that a new bike lane increased cycling because bike counts on that street doubled.</p>
+<ul>
+<li><strong>Critique.</strong> Did people make more bike trips, or did cyclists simply switch from parallel streets?</li>
+<li><strong>Improvement.</strong> Draw a line across the street and all parallel routes. Count bikes crossing that line before and after the lane opened. Did the total rise?</li>
+</ul>
+</div>
+<aside class="notes">
+<ul>
+<li>Sketch three parallel streets and draw a line across them. Suppose daily bike counts on the street with the new lane rose from 100 to 200, while counts on the other two streets combined fell from 300 to 200. The total stayed at 400. Switching routes alone could explain the doubling.</li>
+<li>These numbers are hypothetical. Recall the Burrard Bridge example in deck 07b. Even if total crossings rose, how would we separate the effect of the lane from the summer increase in cycling?</li>
+<li>If the authors already dealt with the concern convincingly, give them credit. Look for a question their evidence leaves open.</li>
+<li>An agent can suggest studies, but it can invent references or misdescribe real ones. Open every source and confirm that it supports the claim.</li>
+<li>A change of city or year alone adds little. Ask what is different in this setting and why it might alter the answer.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="strategies-you-can-borrow" class="slide level2">
+<h2>Strategies you can borrow</h2>
+<div class="small">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Strategy</th>
+<th>Papers</th>
+<th>A version with the course data</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Rings around an arrival</strong>, before and after</td>
+<td><a href="https://doi.org/10.1257/aer.98.3.1103">Linden and Rockoff</a>; <a href="https://doi.org/10.1016/j.jue.2014.10.004">Pope and Pope</a></td>
+<td>Sales near a new station, store, or tower, and slightly farther away</td>
+</tr>
+<tr class="even">
+<td><strong>Two sides of a line</strong></td>
+<td><a href="https://academic.oup.com/qje/article/114/2/577/1844232">Black</a>; <a href="example_west_side.html">the Value of W</a></td>
+<td>Sales on either side of a school catchment or a municipal boundary</td>
+</tr>
+<tr class="odd">
+<td><strong>A threshold in a rule</strong></td>
+<td><a href="https://doi.org/10.1257/pol.20130361">Kopczuk and Munroe</a></td>
+<td>A histogram of sale prices around a price where a tax changes</td>
+</tr>
+<tr class="even">
+<td><strong>A policy that covers some places</strong></td>
+<td><a href="https://doi.org/10.1016/j.jue.2019.103189">Somerville, Wang and Yang</a></td>
+<td>Prices inside and outside the area a tax covers, before and after</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="warning">
+<p>Borrow the comparison, then name its challenge. What else changed on that date, or at that line?</p>
+</div>
+<aside class="notes">
+<ul>
+<li><code>bca</code> has each sale’s date, price, and coordinates, which is what the first three rows need. The student adds the address and date of the arrival, or a boundary file.</li>
+<li>Decks 11 and 12 name these comparisons and show how to estimate and check them. The last slide of deck 12 has the full references.</li>
+<li>TODO: Before suggesting a British Columbia price threshold, confirm which ones raise the whole tax bill at a single price (as the mansion tax does) and which only raise the rate on the amount above it.</li>
+<li>Deck 11 uses the first comparison. Students compare price growth near future Canada Line stations with growth farther away.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+
+</section></section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="08_research_questions_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="08_research_questions_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="08_research_questions_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="08_research_questions_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="08_research_questions_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="08_research_questions_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="08_research_questions_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="08_research_questions_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="08_research_questions_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="08_research_questions_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': false,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: false,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'fade',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'fade',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 8.0e-2,
+
+        math: {
+          mathjax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    
+
+    <script>
+
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+
+      // slide changes (different for each slide format).
+
+      (function () {
+
+        // dispatch for htmlwidgets
+
+        function fireSlideEnter() {
+
+          const event = window.document.createEvent("Event");
+
+          event.initEvent("slideenter", true, true);
+
+          window.document.dispatchEvent(event);
+
+        }
+
+    
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+
+          fireSlideEnter();
+
+    
+
+          // dispatch for shiny
+
+          if (window.jQuery) {
+
+            if (previousSlide) {
+
+              window.jQuery(previousSlide).trigger("hidden");
+
+            }
+
+            if (currentSlide) {
+
+              window.jQuery(currentSlide).trigger("shown");
+
+            }
+
+          }
+
+        }
+
+    
+
+        // hookup for slidy
+
+        if (window.w3c_slidy) {
+
+          window.w3c_slidy.add_observer(function (slide_num) {
+
+            // slide_num starts at position 1
+
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+
+          });
+
+        }
+
+    
+
+      })();
+
+    </script>
+
+    
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+            const codeEl = trigger.previousElementSibling.cloneNode(true);
+            for (const childEl of codeEl.children) {
+              if (isCodeAnnotation(childEl)) {
+                childEl.remove();
+              }
+            }
+            return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+                // target, if specified
+                link.setAttribute("target", "_blank");
+                if (link.getAttribute("rel") === null) {
+                  link.setAttribute("rel", "noopener");
+                }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

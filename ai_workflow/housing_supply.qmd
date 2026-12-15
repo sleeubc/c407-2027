@@ -1,0 +1,559 @@
+---
+title: "Housing Supply by Municipality in the Vancouver CMA"
+author: "Sanghoon Lee"
+format: html
+---
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+library(cmhc)
+library(ggrepel)
+library(cancensus)
+library(sf)
+library(tmap)
+
+tmap_mode("plot") # static maps
+```
+
+## Data: CMHC housing completions
+
+We measure new housing supply with CMHC's Starts and Completions Survey:
+the number of homes completed each year in each municipality (census
+subdivision) of the Vancouver CMA, by dwelling type, for 2016–2025.
+
+```{r}
+#| label: load-completions
+
+# CMHC returns municipal counts one year at a time, so we download each year
+# and stack the results into one table.
+completion_years <- 2016:2025
+
+completions_raw <- completion_years |>
+  map(\(year) get_cmhc(
+    survey = "Scss",
+    series = "Completions",
+    dimension = "Dwelling Type",
+    breakdown = "Census Subdivision",
+    geo_uid = "59933", # Vancouver CMA
+    frequency = "Annual",
+    year = year
+  )) |>
+  list_rbind()
+
+glimpse(completions_raw)
+```
+
+```{r}
+#| label: check-cma-total
+
+# Each year has one row with no municipality name. Compare it with the sum
+# of the named municipalities to see whether it is the CMA total.
+completions_raw |>
+  filter(`Dwelling Type` == "All") |>
+  summarize(
+    unnamed_row = sum(Value[is.na(`Census Subdivision`)]),
+    sum_of_municipalities = sum(Value[!is.na(`Census Subdivision`)]),
+    .by = Year
+  )
+```
+
+```{r}
+#| label: clean-completions
+
+completions_named <- completions_raw |>
+  # The unnamed row is the CMA total (see check above); keeping it would
+  # count every home twice when we add up municipalities.
+  filter(!is.na(`Census Subdivision`)) |>
+  select(
+    year = Year,
+    municipality = `Census Subdivision`,
+    dwelling_type = `Dwelling Type`,
+    completions = Value
+  )
+```
+
+```{r}
+#| label: combine-municipalities
+
+completions <- completions_named |>
+  mutate(
+    # Drop the type code at the end of each name, such as "(CY)" for city or
+    # "(DM)" for district municipality. This also merges "Delta (DM)" and
+    # "Delta (CY)": CMHC changed Delta's type code in 2023, but its counts
+    # continue smoothly, so it is the same area.
+    municipality = str_remove(municipality, " \\([A-Z]+\\)$"),
+    # CMHC renamed Greater Vancouver A in 2023; again the counts continue
+    # smoothly, so we treat it as a name change, not a boundary change.
+    municipality = replace_values(
+      municipality,
+      "Greater Vancouver A" ~ "Metro Vancouver A"
+    )
+  ) |>
+  # Langley (City and Township) and North Vancouver (City and District) now
+  # share a name, so adding up by name combines each pair into one area.
+  # Each city is largely surrounded by the district of the same name, so we
+  # treat each pair as one community.
+  summarize(
+    completions = sum(completions),
+    .by = c(year, municipality, dwelling_type)
+  )
+
+completions |>
+  count(municipality)
+```
+
+CMHC returns `r scales::comma(nrow(completions_raw))` rows, with no missing
+values. One unnamed row per year and dwelling type equals the sum of all
+municipalities, so it is the CMA total. Dropping it leaves
+`r scales::comma(nrow(completions_named))` rows. Combining the City and
+Township of Langley, and the City and District of North Vancouver, leaves
+`r scales::comma(nrow(completions))` rows: `r n_distinct(completions$municipality)`
+areas, each observed in all `r n_distinct(completions$year)` years. Two of
+these areas are not ordinary municipalities: Metro Vancouver A is
+unincorporated land (mostly the UBC area), and "First Nations (Vancouver)"
+is CMHC's combined entry for First Nations reserves. The "All" dwelling type
+equals the sum of the four types, so later totals should use one or the
+other, never both.
+
+## Data: 2016 Census dwelling counts
+
+To compare municipalities of different sizes, we divide completions by each
+municipality's housing stock: total private dwellings in the 2016 Census.
+
+```{r}
+#| label: load-dwellings-2016
+#| message: false
+
+dwellings_2016_raw <- get_census(
+  dataset = "CA16",
+  regions = list(CMA = "59933"), # Vancouver CMA
+  level = "CSD" # census subdivisions, i.e. municipalities
+)
+
+glimpse(dwellings_2016_raw)
+```
+
+```{r}
+#| label: clean-dwellings-2016
+
+dwellings_2016 <- dwellings_2016_raw |>
+  # Match the CMHC names: drop the type code in brackets, so that the two
+  # Langleys and the two North Vancouvers share a name and are added together.
+  mutate(
+    municipality = str_remove(as.character(`Region Name`), " \\([A-Z]+\\)$"),
+    municipality = replace_values(
+      municipality,
+      "Greater Vancouver A" ~ "Metro Vancouver A"
+    )
+  ) |>
+  summarize(dwellings_2016 = sum(Dwellings), .by = municipality)
+```
+
+The census lists `r nrow(dwellings_2016_raw)` areas in the CMA with
+`r scales::comma(sum(dwellings_2016_raw$Dwellings))` private dwellings in
+total. Combining the two Langleys and the two North Vancouvers leaves
+`r nrow(dwellings_2016)` areas. First Nations reserves are listed one by one
+here, while CMHC groups them into one entry, so they cannot be matched one
+by one; the map below leaves them grey.
+
+## Trends in new construction
+
+```{r}
+#| label: summarize-completion-periods
+
+# "All" is already the sum of the four dwelling types, so keep only those rows.
+total_completions <- completions |>
+  filter(dwelling_type == "All")
+
+# Compare each municipality's completions in the first and second half of
+# the period. Five-year totals smooth out single large projects.
+municipal_totals <- total_completions |>
+  mutate(period = if_else(year <= 2020, "completions_2016_20", "completions_2021_25")) |>
+  summarize(completions = sum(completions), .by = c(municipality, period)) |>
+  pivot_wider(names_from = period, values_from = completions) |>
+  mutate(
+    total = completions_2016_20 + completions_2021_25,
+    share_of_cma_pct = 100 * total / sum(total),
+    change_pct = 100 * (completions_2021_25 / completions_2016_20 - 1)
+  ) |>
+  arrange(desc(total))
+
+municipal_totals
+```
+
+New supply is concentrated in a few places: Vancouver, Surrey and Burnaby
+together account for
+`r scales::percent(sum(slice_max(municipal_totals, total, n = 3)$share_of_cma_pct) / 100, accuracy = 1)`
+of all homes completed in the CMA over 2016–2025. The balance is shifting,
+though. Vancouver and Richmond completed fewer homes in 2021–2025 than in
+2016–2020, while Surrey, Burnaby, Coquitlam and Langley each completed more.
+One possible explanation is that construction is following cheaper land and
+new rapid transit (the Evergreen Line opened in Coquitlam and Port Moody in
+late 2016), but these data cannot test that.
+
+```{r}
+#| label: select-major-municipalities
+
+# "Major" municipalities: the seven with the most homes completed over
+# 2016–2025 (each completed more than 10,000).
+major_municipalities <- municipal_totals |>
+  slice_max(total, n = 7) |>
+  pull(municipality)
+
+major_completions <- total_completions |>
+  filter(municipality %in% major_municipalities)
+```
+
+```{r}
+#| label: compute-stock-growth
+
+# Annual completions as a share of the housing stock at the start of each year.
+# - Stock at the start of a year = 2016 Census dwellings + homes completed in
+#   earlier years (from 2016). Demolitions are not subtracted, so the stock is
+#   slightly too high and the rate slightly too low.
+# - The 2016 Census counted dwellings in May 2016, so homes completed in
+#   January–May 2016 are counted in both the census and the 2016 completions.
+major_stock_growth <- major_completions |>
+  left_join(dwellings_2016, by = "municipality", relationship = "many-to-one") |>
+  arrange(municipality, year) |>
+  mutate(
+    # Running total minus this year's completions = completions in earlier years.
+    completed_before_year = cumsum(completions) - completions,
+    stock_at_start = dwellings_2016 + completed_before_year,
+    completion_rate = completions / stock_at_start,
+    .by = municipality
+  )
+```
+
+```{r}
+#| label: compute-stock-growth-all
+
+# For every area, total completions 2016–2025 as a share of the 2016 housing
+# stock (used in the text and the map). Demolitions are not subtracted, and
+# homes completed in January–May 2016 are counted in both numbers, so this
+# overstates growth slightly. "First Nations (Vancouver)" gets no value,
+# because the census lists reserves one by one.
+stock_growth_all <- municipal_totals |>
+  select(municipality, total) |>
+  left_join(dwellings_2016, by = "municipality", relationship = "one-to-one") |>
+  mutate(share_of_2016_stock = total / dwellings_2016)
+```
+
+```{r}
+#| label: plot-major-municipalities
+#| fig-width: 8
+#| fig-height: 5.5
+
+# One fixed colour per municipality, so each keeps its colour if the
+# selection changes. The colours were checked for colour-blind readers, and
+# the labels at the line ends mean nobody has to rely on colour alone.
+municipality_colours <- c(
+  "Vancouver" = "#2a78d6",
+  "Surrey" = "#eb6834",
+  "Burnaby" = "#1baf7a",
+  "Langley" = "#eda100",
+  "Richmond" = "#e87ba4",
+  "Coquitlam" = "#008300",
+  "North Vancouver" = "#6250d6"
+)
+
+# Label each line at its last year.
+end_labels <- major_stock_growth |>
+  filter(year == max(year))
+
+# Save the chart as an object, so the PDF report can reuse it.
+completion_rate_plot <- ggplot(major_stock_growth, aes(x = year, y = completion_rate, colour = municipality)) +
+  geom_line(linewidth = 0.8) +
+  geom_text_repel(
+    data = end_labels,
+    aes(label = municipality),
+    colour = "grey20",
+    size = 3.5,
+    hjust = 0,
+    nudge_x = 0.3,
+    direction = "y", # move overlapping labels only up or down
+    segment.colour = "grey60",
+    show.legend = FALSE
+  ) +
+  scale_colour_manual(values = municipality_colours) +
+  scale_x_continuous(
+    breaks = 2016:2025,
+    expand = expansion(mult = c(0.02, 0.17)) # room on the right for labels
+  ) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  expand_limits(y = 0) +
+  labs(
+    title = "Homes completed each year, as a share of the housing stock",
+    subtitle = paste(
+      "Stock = 2016 Census dwellings plus homes completed in earlier years; demolitions not subtracted.",
+      "Seven municipalities with the most completions, Vancouver CMA.",
+      sep = "\n"
+    ),
+    x = NULL,
+    y = "Completions (% of stock at start of year)",
+    caption = "Sources: CMHC Starts and Completions Survey; Statistics Canada, 2016 Census"
+  ) +
+  theme_minimal() +
+  # The labels at the line ends identify each municipality, so no legend.
+  theme(panel.grid.minor = element_blank(), legend.position = "none")
+
+completion_rate_plot
+```
+
+```{r}
+#| label: helpers-for-text
+
+# Small helpers for the text below.
+# Total completions in one municipality and year, e.g. "1,234".
+completions_in <- function(place, which_year) {
+  total_completions |>
+    filter(municipality == place, year == which_year) |>
+    pull(completions) |>
+    scales::comma()
+}
+
+# Completions over the whole period as a share of the 2016 stock, e.g. "18%".
+stock_share_in <- function(place) {
+  stock_growth_all |>
+    filter(municipality == place) |>
+    pull(share_of_2016_stock) |>
+    scales::percent(accuracy = 1)
+}
+
+# Completions in one year as a share of the stock at the start of that year,
+# e.g. "2.1%".
+rate_in <- function(place, which_year) {
+  major_stock_growth |>
+    filter(municipality == place, year == which_year) |>
+    pull(completion_rate) |>
+    scales::percent(accuracy = 0.1)
+}
+```
+
+Year by year, Vancouver's slow growth is persistent, not the result of a few
+weak years. It had the lowest rate of the seven in
+`r sum(slice_min(major_stock_growth, completion_rate, n = 1, by = year)$municipality == "Vancouver")`
+of the `r n_distinct(major_stock_growth$year)` years, and it never added more
+than
+`r scales::percent(max(major_stock_growth$completion_rate[major_stock_growth$municipality == "Vancouver"]), accuracy = 0.1)`
+to its stock in a single year.
+
+```{r}
+#| label: annual-leaders
+
+# The municipality with the highest completion rate in each year.
+annual_leaders <- major_stock_growth |>
+  slice_max(completion_rate, n = 1, by = year) |>
+  arrange(year) |>
+  select(year, municipality, completion_rate)
+
+# How many times the leader changes from one year to the next. lag() gives
+# the previous row's value (NA for the first year, which na.rm drops).
+leader_changes <- sum(
+  annual_leaders$municipality != lag(annual_leaders$municipality),
+  na.rm = TRUE
+)
+
+annual_leaders
+```
+
+The top of the ranking, by contrast, keeps changing. The municipality with
+the highest rate changed in `r leader_changes` of the
+`r nrow(annual_leaders) - 1` year-to-year transitions, rotating among
+`r n_distinct(annual_leaders$municipality)` municipalities. From 2016 to 2025
+the leader was `r paste(annual_leaders$municipality, collapse = " → ")`. The
+leading rates are short spikes, such as Burnaby's `r rate_in("Burnaby", 2020)`
+in 2020 and Coquitlam's `r rate_in("Coquitlam", 2025)` in 2025. One possible
+reason is that completions arrive in lumps: a municipality's rate peaks in
+the years when several large apartment projects finish, and these peaks fall
+in different places in different years. A one-year ranking therefore says
+more about project timing than about which municipalities build the most;
+the totals over the whole period, used below and in the map, compare
+municipalities more reliably.
+
+Relative to its size, Vancouver adds housing more slowly than any of the
+other six. It completed the most homes in the CMA
+(`r scales::comma(municipal_totals$total[municipal_totals$municipality == "Vancouver"])`
+over 2016–2025), but that equals only `r stock_share_in("Vancouver")` of its
+2016 housing stock, against `r stock_share_in("Langley")` in Langley,
+`r stock_share_in("Coquitlam")` in Coquitlam and `r stock_share_in("Burnaby")`
+in Burnaby. Vancouver's large absolute numbers mostly reflect its size; per
+existing home, the faster-growing places are suburbs. This fits the shift
+toward the suburbs in the period table above. Possible explanations include
+more land available for redevelopment outside the core, and zoning that
+long reserved most of Vancouver's residential land for detached houses, but
+these data cannot separate these causes.
+
+Because demolitions are not subtracted, these shares overstate net growth.
+The overstatement is largest where many new houses replace torn-down ones,
+since each rebuild counts as a completion but adds no home.
+
+Smaller municipalities swing much more from year to year. Port Moody
+completed `r completions_in("Port Moody", 2024)` homes in 2024 and
+`r completions_in("Port Moody", 2025)` in 2025, of which
+`r completions |> filter(municipality == "Port Moody", year == 2025, dwelling_type == "Apartment") |> pull(completions)`
+were apartments. The units in a large apartment building are usually finished
+at about the same time, so in a small municipality one project can make a
+year look like a boom. For these places, multi-year totals describe supply
+better than single-year changes.
+
+## Where is new housing being added?
+
+```{r}
+#| label: load-boundaries-2016
+#| message: false
+
+# Municipal boundaries from the 2016 Census, the same year as the dwelling
+# counts.
+csd_boundaries_raw <- get_census(
+  dataset = "CA16",
+  regions = list(CMA = "59933"), # Vancouver CMA
+  level = "CSD",
+  geo_format = "sf" # return boundaries as an sf object for mapping
+)
+```
+
+```{r}
+#| label: prepare-map-data
+
+municipal_boundaries <- csd_boundaries_raw |>
+  # UTM zone 10N (EPSG:26910) is a flat projection centred on 123°W, close to
+  # Vancouver, so north points straight up and shapes are not stretched as
+  # they are in longitude and latitude. Its units are metres.
+  st_transform(26910) |>
+  mutate(
+    municipality = str_remove(name, " \\([A-Z]+\\)$"),
+    municipality = replace_values(
+      municipality,
+      "Greater Vancouver A" ~ "Metro Vancouver A"
+    )
+  ) |>
+  # Merge the boundaries of the two Langleys and the two North Vancouvers.
+  group_by(municipality) |>
+  summarize(.groups = "drop")
+
+map_data <- municipal_boundaries |>
+  left_join(stock_growth_all, by = "municipality", relationship = "one-to-one") |>
+  mutate(
+    # Leave Metro Vancouver A grey: its new homes are mostly at UBC, but most
+    # of its area is mountains, so colouring all of it would mislead.
+    # Reserves are already missing, because CMHC reports them only as a group.
+    map_share = if_else(municipality == "Metro Vancouver A", NA, share_of_2016_stock)
+  )
+```
+
+```{r}
+#| label: map-stock-growth
+#| fig-width: 8
+#| fig-height: 7
+
+map_note <- paste0(
+  "Grey: Metro Vancouver A (", stock_share_in("Metro Vancouver A"),
+  ", mostly UBC) and First Nations reserves (reported only as a group by CMHC).\n",
+  "Demolitions not subtracted. Sources: CMHC Starts and Completions Survey; ",
+  "Statistics Canada, 2016 Census."
+)
+
+# Label only the areas with CMHC data, not each reserve.
+labelled_areas <- map_data |>
+  filter(municipality %in% stock_growth_all$municipality)
+
+# Extend the map 12 km (12,000 m) to the west, so the legend fits in the
+# water to the left of Richmond without covering any land.
+map_bbox <- st_bbox(map_data)
+map_bbox["xmin"] <- map_bbox["xmin"] - 12000
+
+# Colour classes, saved as an object so the slides can reuse exactly the same
+# classes and colours.
+stock_share_scale <- tm_scale_intervals(
+  breaks = c(0, 0.1, 0.2, 0.3, Inf),
+  labels = c("Under 10%", "10–20%", "20–30%", "30% and over"),
+  values = c("#cde2fb", "#6da7ec", "#256abf", "#0d366b"),
+  value.na = "grey85",
+  label.na = "Not shown (see note)"
+)
+
+# Save the map as an object (without its title), so the PDF report can reuse
+# it with a figure caption instead.
+stock_growth_map <- tm_shape(map_data, bbox = map_bbox) +
+  tm_polygons(
+    fill = "map_share",
+    fill.scale = stock_share_scale,
+    fill.legend = tm_legend(
+      title = "Homes completed\n2016–2025, as % of\n2016 dwellings",
+      position = tm_pos_in("left", "bottom"), # in the water left of Richmond
+      frame = FALSE
+    ),
+    col = "white",
+    lwd = 0.5
+  ) +
+  tm_shape(labelled_areas) +
+  tm_labels("municipality", size = 0.6, bgcol = "white", bgcol_alpha = 0.7) +
+  tm_credits(map_note, size = 0.55, position = tm_pos_out("center", "bottom")) +
+  tm_layout(frame = FALSE)
+
+stock_growth_map +
+  tm_title("Homes completed 2016–2025, as a share of the 2016 housing stock")
+```
+
+New housing is not added fastest in the core, nor at the far edge. Relative
+to their 2016 stock, the most homes were completed in a band of suburbs
+running from Burnaby (`r stock_share_in("Burnaby")`) through Coquitlam
+(`r stock_share_in("Coquitlam")`) to Langley (`r stock_share_in("Langley")`).
+The fewest were completed at the edges where land is hemmed in: Delta
+(`r stock_share_in("Delta")`), Pitt Meadows (`r stock_share_in("Pitt Meadows")`),
+West Vancouver (`r stock_share_in("West Vancouver")`) and Lions Bay
+(`r stock_share_in("Lions Bay")`). Vancouver (`r stock_share_in("Vancouver")`)
+sits below most of its neighbours.
+
+One possible explanation is how much land can be developed. Burnaby and
+Coquitlam have redeveloped around SkyTrain stations, and Langley still has
+undeveloped land, while much of Delta and Pitt Meadows is protected farmland,
+and West Vancouver and Lions Bay sit between the mountains and the sea. If
+this holds, where a region adds housing depends less on distance from
+downtown than on where land is open to building. These data cannot test it:
+that would need the locations of transit stations and protected farmland.
+
+## Summary table
+
+```{r}
+#| label: tbl-stock-share
+#| tbl-cap: "Homes completed by municipality, 2016–2025, sorted by completions as a share of the 2016 housing stock."
+
+# One row per area. First Nations (Vancouver) is left out, because it has no
+# matching census dwelling count (the census lists reserves one by one).
+stock_share_table <- municipal_totals |>
+  left_join(
+    select(stock_growth_all, municipality, dwellings_2016, share_of_2016_stock),
+    by = "municipality",
+    relationship = "one-to-one"
+  ) |>
+  filter(!is.na(share_of_2016_stock)) |>
+  arrange(desc(share_of_2016_stock)) |>
+  # Format numbers for display: thousands separators and whole percentages.
+  mutate(
+    across(c(completions_2016_20, completions_2021_25, total, dwellings_2016), scales::comma),
+    share_of_2016_stock = scales::percent(share_of_2016_stock, accuracy = 1)
+  ) |>
+  select(
+    Municipality = municipality,
+    `2016–2020` = completions_2016_20,
+    `2021–2025` = completions_2021_25,
+    Total = total,
+    `2016 dwellings` = dwellings_2016,
+    `% of 2016 stock` = share_of_2016_stock
+  )
+
+knitr::kable(stock_share_table, align = "lrrrrr")
+```
+
+Ranked by share of its existing stock, Vancouver falls from first place by
+total completions to
+`r scales::ordinal(which(stock_share_table$Municipality == "Vancouver"))` of
+`r nrow(stock_share_table)`. The shares of the smallest places rest on very
+few homes: Lions Bay's `r stock_share_in("Lions Bay")` comes from
+`r stock_share_table$Total[stock_share_table$Municipality == "Lions Bay"]`
+homes completed in ten years, so a single project would change its rank.

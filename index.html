@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>COMM 407 lecture slides</title>
+  <style>
+    :root {
+      --blue: #0b486b;
+      --red: #c9283e;
+      --ink: #17252f;
+      --muted: #5b6b75;
+      --paper: #f4f8fa;
+      --line: #d9e5ea;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Aptos, "Helvetica Neue", Arial, sans-serif;
+    }
+    main {
+      width: min(1040px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 64px 0 80px;
+    }
+    header {
+      margin-bottom: 38px;
+      padding-left: 22px;
+      border-left: 7px solid #fbbc13;
+    }
+    h1 {
+      margin: 0;
+      color: var(--blue);
+      font-size: clamp(2.3rem, 5vw, 4.3rem);
+      line-height: 1;
+    }
+    header p {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 1.12rem;
+    }
+    ol {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 18px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: lecture;
+    }
+    li { counter-increment: lecture; }
+    li a {
+      display: grid;
+      grid-template-columns: 3rem 1fr;
+      align-items: center;
+      align-content: center;
+      height: 100%;
+      min-height: 72px;
+      padding: 12px 16px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      text-decoration: none;
+      transition: border-color .15s ease, transform .15s ease;
+    }
+    li a::before {
+      content: counter(lecture, decimal-leading-zero);
+      grid-row: span 3;
+      color: var(--red);
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+    ol a > span:first-child { font-weight: 600; }
+    a .topics {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+    a time {
+      margin-top: 5px;
+      color: var(--blue);
+      font-size: .85rem;
+      font-weight: 600;
+    }
+    li.repeat { counter-increment: none; }
+    li.repeat a::before { content: attr(data-deck); }
+    .early-checks a { color: var(--blue); font-weight: 600; }
+    li a:hover, li a:focus-visible {
+      border-color: var(--blue);
+      transform: translateY(-2px);
+      outline: none;
+    }
+    @media (max-width: 720px) {
+      main { padding-top: 38px; }
+      ol { grid-template-columns: 1fr; }
+    }
+    header + h2 { margin-top: 0; }
+    h2 {
+      margin: 48px 0 16px;
+      color: var(--blue);
+      font-size: 1.4rem;
+    }
+    details { margin-top: 24px; }
+    summary { color: var(--blue); font-weight: 600; cursor: pointer; }
+    .resources {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px 18px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .resources a { grid-template-columns: 1fr; }
+    .resources a::before { content: none; }
+    @media (max-width: 720px) {
+      .resources { grid-template-columns: 1fr; }
+    }
+    .dates {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .dates li {
+      display: grid;
+      grid-template-columns: 13rem 1fr;
+      gap: 16px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+    }
+    .dates li:first-child { border-top: 0; }
+    .dates .when {
+      color: var(--red);
+      font-weight: 700;
+    }
+    @media (max-width: 720px) {
+      .dates li { grid-template-columns: 1fr; gap: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>COMM 407</h1>
+      <p>Real estate data analysis with R: lecture slides and course documents</p>
+      <p>The schedule is tentative. Dates may change before the term starts.</p>
+      <p>Before January 5, follow the first four steps in Deck 01 to update your system and install R, Git and Positron.</p>
+    </header>
+    <h2>Part 1: Work with an agent</h2>
+    <ol>
+      <li><a href="01_setup.html"><span>Set up R, Positron, and a coding agent</span><time datetime="2027-01-05">Tue, Jan 5</time></a></li>
+      <li><a href="02_sample_analysis.html"><span>A sample analysis in Quarto</span><span class="topics">Console, chunks, rendering, and paths</span><time datetime="2027-01-07">Thu, Jan 7</time></a></li>
+      <li><a href="03_ai_workflow.html"><span>Working with AI</span><span class="topics">Prompt, read, and check</span><time datetime="2027-01-12">Tue, Jan 12</time></a></li>
+    </ol>
+    <h2>Part 2: Data and research questions</h2>
+    <ol style="counter-reset: lecture 3">
+      <li><a href="04_census.html"><span>Canadian Census</span><span class="topics">Commuting, survey weights and households</span><time datetime="2027-01-14">Thu, Jan 14</time></a></li>
+      <li><a href="05_statcan_cmhc.html"><span>StatCan and CMHC data</span><span class="topics">Housing prices, rental starts and vacancies</span><time datetime="2027-01-19">Tue, Jan 19</time></a></li>
+      <li><a href="06_open_data.html"><span>Open data</span><span class="topics">City of Vancouver, VPD and a source audit</span><time datetime="2027-01-21">Thu, Jan 21</time></a></li>
+      <li><a href="07_spatial_data.html"><span>Spatial data and geoprocessing</span><span class="topics">Coordinate systems, station distances and vector operations</span><time datetime="2027-01-26">Tue, Jan 26</time></a></li>
+      <li><a href="08_research_questions.html"><span>Research questions</span><span class="topics">From a topic to a question worth answering</span><time datetime="2027-01-28">Thu, Jan 28</time></a></li>
+      <li><a href="09_regression.html"><span>Regression I and omitted variables</span><span class="topics">Prediction, bedroom prices and which sales enter the model</span><time datetime="2027-02-02">Tue, Feb 2</time></a></li>
+      <li class="repeat"><a data-deck="09" href="09_regression.html#/regression-ii"><span>Regression II and project workshop</span><span class="topics">Choose controls and test your draft question and R figure with another pair</span><time datetime="2027-02-04">Thu, Feb 4</time></a></li>
+      <li><a href="10_fixed_effects.html"><span>Fixed effects and repeat sales</span><span class="topics">A condo price index and what changes within a home</span><time datetime="2027-02-09">Tue, Feb 9</time></a></li>
+      <li><a href="11_did.html"><span>Difference in differences</span><span class="topics">A comparison group, parallel trends and a placebo test</span><time datetime="2027-02-11">Thu, Feb 11</time></a></li>
+    </ol>
+    <h2>Part 3: Discuss research papers</h2>
+    <p>We will work from selected figures and tables in class. Reading the full papers is optional.</p>
+    <ol style="counter-reset: lecture 10">
+      <li><a href="11_did.html#/did-papers"><span>Difference in differences</span><span class="topics">Asquith, Mast and Reed (2023) on apartment rents and Ries and Somerville (2010) on Vancouver school catchments</span><time datetime="2027-02-25">Thu, Feb 25</time></a></li>
+      <li><a href="12_causal_designs.html"><span>A boundary and a theory</span><span class="topics">Larsen, Lee and Lee (2026) on the value of a West Side address and Lee (2010) on big-city wages</span><time datetime="2027-03-02">Tue, Mar 2</time></a></li>
+    </ol>
+    <h2>Part 4: Check your code and present your findings</h2>
+    <p class="early-checks">Check your first project result early with the optional guides to <a href="13_table_traps.html#/a-checklist-for-one-table">one table</a> and <a href="14_join_traps.html#/a-checklist-for-two-tables">joins and pivots</a>.</p>
+    <ol style="counter-reset: lecture 12">
+      <li><a href="13_table_traps.html"><span>Traps in one table</span><span class="topics">Missing values, filters, groups and averages</span><time datetime="2027-03-04">Thu, Mar 4</time></a></li>
+      <li><a href="14_join_traps.html"><span>Traps across tables</span><span class="topics">Pivots, joins, and checking the result</span><time datetime="2027-03-09">Tue, Mar 9</time></a></li>
+      <li><a href="15_ggplot.html"><span>ggplot2</span><span class="topics">Mappings, layers, geoms, and lines that change what a chart says</span><time datetime="2027-03-11">Thu, Mar 11</time></a></li>
+      <li><a href="16_maps_tmap.html"><span>Maps with tmap</span><span class="topics">Static maps, interactive maps, and honest classes</span><time datetime="2027-03-16">Tue, Mar 16</time></a></li>
+      <li><a href="17_functions_loops.html"><span>Functions and loops</span><span class="topics">Reading the code AI writes</span><time datetime="2027-03-18">Thu, Mar 18</time></a></li>
+    </ol>
+    <details>
+      <summary>Optional practice and project examples</summary>
+      <p>Use these sections when they help with your project or when you want more practice. They are ungraded, require no submission and add no midterm topics.</p>
+      <ul class="resources">
+        <li><a href="02_sample_analysis.html#/optional">02 · Report formats and figure export</a></li>
+        <li><a href="03_ai_workflow.html#/optional">03 · Map, report and presentation video guide</a></li>
+        <li><a href="04_census.html#/optional">04 · Census maps, households and partners</a></li>
+        <li><a href="05_statcan_cmhc.html#/optional">05 · Housing data and headline checks</a></li>
+        <li><a href="06_open_data.html#/optional">06 · Crime map code and data portals</a></li>
+        <li><a href="07_spatial_data.html#/optional">07 · Geocoding and rasters</a></li>
+        <li><a href="08_research_questions.html#/optional">08 · Examples of research questions</a></li>
+        <li><a href="09_regression.html#/optional-regression">09 · Models, precision and lot size</a></li>
+        <li><a href="10_fixed_effects.html#/neighbourhood-premiums">10 · Neighbourhood premiums</a></li>
+        <li><a href="11_did.html#/did-extensions">11 · Station trends and distance bands</a></li>
+        <li><a href="12_causal_designs.html#/optional-methods">12 · Other cut-offs and instrumental variables</a></li>
+        <li><a href="13_table_traps.html#/optional">13 · Factors and rates</a></li>
+        <li><a href="14_join_traps.html#/optional">14 · Pivoting years into a column</a></li>
+        <li><a href="17_functions_loops.html#/optional">17 · Loops and across()</a></li>
+      </ul>
+    </details>
+    <h2>Key dates, 2027</h2>
+    <ul class="dates">
+      <li><span class="when">Tue, Jan 5</span><span>First class</span></li>
+      <li><span class="when">Fri, Jan 29 and Fri, Feb 5</span><span>Register your pair by January 29 and your question with one figure by February 5.</span></li>
+      <li><span class="when">Feb 8–12</span><span>The instructor will send brief written feedback to pairs facing major feasibility problems.</span></li>
+      <li><span class="when">Mon, Feb 15 – Fri, Feb 19</span><span>Midterm break: no classes. February 15 is Family Day.</span></li>
+      <li><span class="when">Mon, Feb 22</span><span>The midterm covers classes through February 11 and DataCamp 1–3. No class on Tuesday, February 23.</span></li>
+      <li><span class="when">Mar 1–5</span><span>Each pair meets the instructor for 15 minutes. Bring your current question and strategy, one preliminary result, the strongest objection and two questions.</span></li>
+      <li><span class="when">Tue, Mar 23 and Thu, Mar 25</span><span>No class. These two classes make up for the March 1–5 pair meetings. Slides and code are due Thursday, March 25.</span></li>
+      <li><span class="when">Tue, Mar 30 – Thu, Apr 8</span><span>Research project presentations, in the last four classes</span></li>
+      <li><span class="when">Fri, Apr 16 – Tue, Apr 27</span><span>Final exam period. The exam date will be announced.</span></li>
+    </ul>
+    <h2>Course documents</h2>
+    <ul class="resources">
+      <li><a href="COMM407_Syllabus_2026W2.html">Syllabus</a></li>
+      <li><a href="research_project.html">Research project</a></li>
+      <li><a href="DataCamp.html">DataCamp assignments</a></li>
+      <li><a href="example_skytrain.html">Example: Canada Line and house prices</a></li>
+      <li><a href="example_west_side.html">Example: The Value of W</a></li>
+      <li><a href="example_ability_sorting.html">Example: Ability sorting</a></li>
+      <li><a href="example_vancouver_crime.html">Example: Where did theft rise?</a></li>
+      <li><a href="example_storefronts.html">Example: Is storefront recovery real?</a></li>
+      <li><a href="example_condo_completions.html">Example: What will the pipeline deliver?</a></li>
+    </ul>
+  </main>
+</body>
+</html>

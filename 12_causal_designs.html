@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="12_causal_designs_files/libs/clipboard/clipboard.min.js"></script>
+<script src="12_causal_designs_files/libs/quarto-html/tabby.min.js"></script>
+<script src="12_causal_designs_files/libs/quarto-html/popper.min.js"></script>
+<script src="12_causal_designs_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="12_causal_designs_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="12_causal_designs_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="12_causal_designs_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.32">
+
+  <meta name="author" content="Sanghoon Lee">
+  <meta name="dcterms.date" content="2026-12-14">
+  <title>A boundary and a theory</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="12_causal_designs_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="12_causal_designs_files/libs/revealjs/dist/reveal.css">
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="12_causal_designs_files/libs/revealjs/dist/theme/quarto-134f6eaa1d4eeef9483d3188a21470cc.css">
+  <link href="12_causal_designs_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="12_causal_designs_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="12_causal_designs_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="12_causal_designs_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <style>
+  .reveal #title-slide h1.title { max-width: none; text-wrap: balance; }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">A boundary and a theory</h1>
+  <p class="subtitle">COMM 407 · March 2 · The Value of W and big-city wages</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Sanghoon Lee 
+</div>
+</div>
+</div>
+
+  <p class="date">14 December 2026</p>
+</section>
+<section id="two-ways-to-test-an-explanation" class="slide level2">
+<h2>Two ways to test an explanation</h2>
+<p><strong>Larsen, Lee and Lee (2026).</strong> How much is a West address worth in Vancouver? Look for a price jump where the letter in the address changes.</p>
+<p><strong>Lee (2010).</strong> Why do big cities pay more on average? Compare the predictions of two theories for workers in different occupations.</p>
+<div class="key-point">
+<p>Choose a finding that would make you change your mind about each explanation.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>March 2. Allow 10 minutes for the boundary design, 20 for the West Side paper, 25 for the competing predictions and evidence, and five for the closing comparison.</li>
+<li>Recall the Vancouver school boundaries from February 25. What changes at Ontario Street today? Show the comparison streets in Larsen, Lee and Lee, Figure 3, and the wage premiums in Lee, Figure 1. Ask for predictions before showing each figure. Full papers are optional.</li>
+<li>Pairs that have already met the instructor can apply the questions to their feedback. Other pairs can use them to prepare a question for the meeting.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section>
+<section id="regression-discontinuity" class="title-slide slide level1 center">
+<h1>Regression discontinuity</h1>
+
+</section>
+<section id="a-cut-off-creates-two-similar-groups" class="slide level2">
+<h2>A cut-off creates two similar groups</h2>
+
+<img data-src="12_causal_designs_files/figure-revealjs/rd-illustration-1.png" width="1056" class="r-stretch"><ul>
+<li>A rule switches on at a cut-off: a date, a boundary, a price, a score.</li>
+<li>If the outcome would otherwise vary smoothly at the cut-off, the jump estimates the local effect of the rule.</li>
+</ul>
+<aside class="notes">
+<ul>
+<li>The chart uses made-up data to show the idea: the outcome changes smoothly with distance, except for a jump of 15 at the cut-off.</li>
+<li>The design is called a regression discontinuity. When the cut-off is a line on a map, it is a boundary discontinuity.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="cut-offs-in-housing-and-cities" class="slide level2">
+<h2>Cut-offs in housing and cities</h2>
+<div class="small">
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Rule</th>
+<th>Cut-off</th>
+<th>Compare</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ontario exempts new units from rent control</td>
+<td>First occupied after 15 November 2018</td>
+<td>Buildings finished just before and just after</td>
+</tr>
+<tr class="even">
+<td>A school’s catchment area</td>
+<td>A boundary street</td>
+<td>Homes on either side of the street</td>
+</tr>
+<tr class="odd">
+<td>British Columbia’s 2016 foreign buyer tax</td>
+<td>The Metro Vancouver boundary</td>
+<td>Homes just inside and just outside</td>
+</tr>
+<tr class="even">
+<td>East and West addresses in Vancouver</td>
+<td>Ontario Street</td>
+<td>Homes just west and just east</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>The Value of W:</strong> single-family homes just west of Ontario Street sell for about 18% more than homes just east of it, after accounting for size, age, and sale date. See the <a href="example_west_side.html">example presentation</a>.</p>
+<aside class="notes">
+<ul>
+<li>The 18% is computed here as the example presentation computes it, from the course data, for sales within 150 m of Ontario Street.</li>
+<li>The published version, Larsen, Lee and Lee (2026), estimates 20.5% for single-family homes and 11.0% for strata properties. Ontario Street is a quiet residential street that is not a municipal boundary.</li>
+<li>School catchments: Black (1999) compares houses on either side of an attendance boundary, and her estimate is about half of what an ordinary regression gives. In Vancouver, Ries and Somerville (2010) use the School Board’s September 2000 redraw of catchments, which changed the assigned school for about 20% of residences. Until that redraw, catchments followed Ontario Street from 29th to 53rd Avenue, so the Value of W paper uses sales from 2001 onward.</li>
+<li>British Columbia’s additional property transfer tax on foreign buyers began on 2 August 2016 in Metro Vancouver and was extended to other regions in 2018.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="a-discontinuity-as-a-regression" class="slide level2">
+<h2>A discontinuity as a regression</h2>
+<div class="small">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="" aria-hidden="true" tabindex="-1"></a>near_ontario <span class="ot">&lt;-</span> sales <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="fu">abs</span>(dist) <span class="sc">&lt;</span> <span class="dv">150</span>, ew_street)</span>
+<span id="cb1-2"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="" aria-hidden="true" tabindex="-1"></a>rd_fit <span class="ot">&lt;-</span> <span class="fu">feols</span>(<span class="fu">log</span>(price) <span class="sc">~</span> west <span class="sc">+</span> <span class="fu">log</span>(lotsize) <span class="sc">+</span> <span class="fu">log</span>(floorarea) <span class="sc">+</span> age <span class="sc">|</span></span>
+<span id="cb1-4"><a href="" aria-hidden="true" tabindex="-1"></a>                  quarter <span class="sc">+</span> tract, <span class="at">data =</span> near_ontario, <span class="at">cluster =</span> <span class="sc">~</span>tract)</span>
+<span id="cb1-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">coeftable</span>(rd_fit)[, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">4</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>               Estimate Std. Error
+westTRUE         0.1623     0.0085
+log(lotsize)     0.3244     0.0511
+log(floorarea)   0.1996     0.0437
+age             -0.0020     0.0004</code></pre>
+</div>
+</div>
+<ul>
+<li><code>abs(dist) &lt; 150</code> keeps sales within 150 m of Ontario Street. A narrower <strong>band</strong> leaves fewer sales.</li>
+<li><code>westTRUE</code> is the jump at the street: about 18% for homes just west of it.</li>
+<li>The other terms compare homes of the same size and age, in the same census tract and quarter.</li>
+</ul>
+</div>
+<div class="key-point">
+<p>What else might change abruptly at Ontario Street?</p>
+</div>
+<aside class="notes">
+<ul>
+<li><code>sales</code> here is the West Side example’s sample: single-family sales in the City of Vancouver, 2001–2025, with <code>dist</code>, the distance to Ontario Street in metres, negative on the west side. A hidden chunk builds it as the example presentation does.</li>
+<li>The design assumes other influences on price change smoothly at the boundary. A narrower band cannot fix a second change at the same street.</li>
+<li><code>ew_street</code> keeps homes on east–west streets, whose addresses carry “E” or “W”.</li>
+<li>Published discontinuity studies also let the outcome slope with distance on each side. The band is called a bandwidth.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="what-can-break-a-discontinuity" class="slide level2">
+<h2>What can break a discontinuity</h2>
+<ul>
+<li><strong>Sorting.</strong> People choose their side. A developer can time a building to finish after the date. Buyers who care about a West address pay to be on that side.</li>
+<li><strong>Another rule at the same cut-off.</strong> School catchments, zoning, and police districts often follow the same street.</li>
+<li><strong>Too few cases near the cut-off.</strong> Widening the band adds cases that are less alike.</li>
+<li><strong>A local answer.</strong> The estimate describes units near the cut-off, not all units.</li>
+</ul>
+<div class="key-point">
+<p>Check that nothing else jumps at the cut-off: lot size, age, or the number of sales. Then try cut-offs where no rule changes.</p>
+</div>
+<aside class="notes">
+<p>The West Side example does the second check: it repeats the comparison across other north–south streets, where addresses do not change, and finds smaller gaps.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="would-another-street-show-the-same-jump" class="slide level2">
+<h2>Would another street show the same jump?</h2>
+<p>Predict the result, then compare <a href="example_west_side.html#/other-streets-show-smaller-price-gaps">the estimates for other streets in <em>The Value of W</em></a>.</p>
+<ol type="1">
+<li>If prices simply rise towards the west, what should happen at those streets?</li>
+<li>If the letter in the address matters, what is special about Ontario Street?</li>
+<li>Name a different feature that could also change at Ontario Street. How could we check it?</li>
+</ol>
+<aside class="notes">
+<p>Give pairs time to predict before revealing the comparison streets. The course example re-estimates the comparison with course data. Distinguish those results from the estimates reported in the paper.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="why-do-big-cities-pay-more" class="title-slide slide level1 center">
+<h1>Why do big cities pay more?</h1>
+
+</section>
+<section id="a-new-theory-is-tested-by-what-only-it-predicts" class="slide level2">
+<h2>A new theory is tested by what only it predicts</h2>
+<div class="small">
+<p>An effect says how much X changes Y. A theory says why.</p>
+<ol type="1">
+<li>Propose a new explanation for a known pattern.</li>
+<li>Derive what else must be true if it is right.</li>
+<li>Test a unique implication: one that competing theories do not predict.</li>
+</ol>
+<table class="caption-top">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 31%">
+<col style="width: 41%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Productivity</th>
+<th>Consumer city</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Why is average pay higher in big cities?</td>
+<td>Workers are more productive there and earn more.</td>
+<td>High earners especially value the wider choice of goods and services, so they make up a larger share of the workforce.</td>
+</tr>
+<tr class="even">
+<td>How does pay compare within an occupation?</td>
+<td>Big cities pay more at every skill level.</td>
+<td>The big-city pay premium shrinks as skill rises and can turn negative at the top.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="key-point">
+<p><strong>The test.</strong> In US healthcare, <a href="https://doi.org/10.1016/j.jue.2010.03.002">Lee (2010)</a> found that nurses earned more in big cities and dentists earned less.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>In the consumer city model, variety is a luxury. As income rises, people are willing to give up more pay for access to a wider choice of restaurants, shops and entertainment. For high earners, that can more than offset higher rents.</li>
+<li>A city with more doctors per nurse can have higher average healthcare pay even if its doctors earn less than doctors in a smaller city. This change in the mix of workers is called ability sorting.</li>
+<li>Both explanations can account for higher average pay. To tell them apart, compare nurses with nurses and dentists with dentists across cities. The paper uses each occupation’s average pay as a measure of skill.</li>
+<li>The <a href="example_ability_sorting.html">course example</a> revisits the earlier finding with 2024 data and considers a competing explanation. Ask which observation would have favoured the productivity explanation.</li>
+<li>The Value of W uses a similar test. If amenities explain the premium, should similar gaps appear at nearby streets where the address stays the same? The example finds smaller gaps there.</li>
+<li>Another example comes from Lee and Lin (2018). If coasts and hills anchor high-income neighbourhoods, cities with more varied natural features should have more stable income rankings. Between 1970 and 1980, the average neighbourhood moved 9 percentile points in Los Angeles and 21 in flat Dallas.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="which-observation-separates-the-two-theories" class="slide level2">
+<h2>Which observation separates the two theories?</h2>
+<p>How should the wage premium change as an occupation’s average pay rises? Make a prediction, then check the <a href="example_ability_sorting.html#/the-better-an-occupation-pays-the-smaller-its-big-city-premium">healthcare example</a>.</p>
+<ul>
+<li>Compare pay <strong>within</strong> occupations across cities.</li>
+<li>Then check which occupations are more common in larger cities.</li>
+</ul>
+<div class="key-point">
+<p>Why could the average wage rise even if some occupations pay less in larger cities?</p>
+</div>
+<aside class="notes">
+<p>The course example uses 2024 data. Distinguish it from Lee (2010). Ask whether greater skill growth in large cities might also explain the evidence and how the results for older workers bear on that explanation.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="what-evidence-would-change-your-mind" class="slide level2">
+<h2>What evidence would change your mind?</h2>
+<p>In pairs, choose one of today’s papers.</p>
+<ol type="1">
+<li>State the proposed explanation and its strongest rival.</li>
+<li>Identify the comparison that helps distinguish them.</li>
+<li>Give a result that would favour the rival.</li>
+</ol>
+<p>Now do the same for your project. If the evidence leaves both explanations open, explain that limit in your presentation.</p>
+<aside class="notes">
+<p>Reserve five minutes. A boundary comparison needs other determinants of price to vary smoothly at the boundary. A theory gains support from predictions that its rivals do not share.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="optional-methods" class="title-slide slide level1 center">
+<h1>Optional methods for projects</h1>
+
+</section>
+<section id="choose-a-method-to-explore" class="slide level2">
+<h2>Choose a method to explore</h2>
+<ul>
+<li><a href="#/other-cutoffs">Other cut-offs</a> include a rent control rule and the timing of a tax.</li>
+<li><a href="#/instruments">Instrumental variables</a> use the example of a housing voucher lottery.</li>
+<li><a href="#/compare-designs">Compare three designs</a> or <a href="#/your-strategy">review the four sentences</a> from the February workshop.</li>
+<li><a href="#/the-papers">Find a paper</a> with a similar strategy.</li>
+</ul>
+<p>Use these examples if they help answer your project question. No extra submission is required.</p>
+</section>
+<section id="other-cutoffs" class="slide level2">
+<h2>Other cut-offs</h2>
+<p>A cut-off can be a construction year or a date. Ask whether anyone could choose which side to be on and whether an unrelated pattern might also appear at that date.</p>
+</section>
+<section id="what-does-rent-control-do" class="slide level2">
+<h2>What does rent control do?</h2>
+<div class="small">
+<p><a href="https://doi.org/10.1257/aer.20181289">Diamond, McQuade and Qian (2019)</a>, <em>American Economic Review</em></p>
+</div>
+<ul>
+<li><strong>Challenge (a bundle).</strong> Rent-controlled buildings are older and in other locations, and their tenants differ from other tenants.</li>
+<li><strong>Strategy.</strong> In 1994 San Francisco voters extended rent control to small multi-family buildings built before 1980. Newer ones stayed exempt. Compare tenants and buildings on either side of 1980, before and after 1994.</li>
+<li><strong>Finding.</strong> Tenants became 20% less likely to move. Landlords cut rental supply by 15%, by selling to owner-occupants and redeveloping, which likely raised market rents.</li>
+</ul>
+<div class="key-point">
+<p>The line is a construction year, fixed long before the 1994 vote, so no owner could pick a side. Ontario’s 15 November 2018 exemption draws the same kind of line.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>The comparison group is small multi-family buildings built from 1980 to 1990.</li>
+<li>The paper follows both tenants and landlords. That is how it shows a policy helping the people it covers and still working against its own goal.</li>
+<li>With Ontario’s rule, a developer can time a building to finish after the date. This is an example of sorting at a cut-off.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="try-it-is-the-spike-at-the-cut-off" class="slide level2">
+<h2>Try it: is the spike at the cut-off?</h2>
+<p>British Columbia’s foreign buyer tax began on <strong>2 August 2016</strong>. A student counts sales by day in <code>bca</code> and finds a spike on 27 to 29 July: “buyers rushed to close before the tax.”</p>
+<ol type="1">
+<li><strong>Predict:</strong> if the spike is a rush to beat the tax, what should the last days of June 2016 look like?</li>
+<li><strong>Prompt:</strong> ask your agent for the share of each month’s sales in 2016 that fall in the month’s last five days.</li>
+<li><strong>Audit:</strong> how did your agent define “the last five days”? Check one month by hand.</li>
+<li><strong>Explain:</strong> is the July spike evidence of a rush?</li>
+</ol>
+</section>
+<section id="answer" class="slide level2">
+<h2>Answer</h2>
+<div class="columns small">
+<div class="column" style="width:56%;">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="" aria-hidden="true" tabindex="-1"></a>bca <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">year</span>(sale_date) <span class="sc">==</span> <span class="dv">2016</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb3-4"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="at">month =</span> <span class="fu">month</span>(sale_date),</span>
+<span id="cb3-5"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="at">next_month =</span> <span class="fu">ceiling_date</span>(sale_date, <span class="st">"month"</span>),</span>
+<span id="cb3-6"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="at">last5 =</span> sale_date <span class="sc">&gt;</span> next_month <span class="sc">-</span> <span class="fu">days</span>(<span class="dv">6</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb3-7"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">share_last5 =</span> <span class="fu">mean</span>(last5),</span>
+<span id="cb3-8"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> month) <span class="sc">|&gt;</span></span>
+<span id="cb3-9"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(month)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<ul>
+<li>July’s share is not unusual: sales bunch at the end of <strong>every</strong> month.</li>
+<li>The spike is the calendar. A cut-off at any month-end would show it.</li>
+</ul>
+</div><div class="column" style="width:42%;">
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 12 × 2
+   month share_last5
+   &lt;dbl&gt;       &lt;dbl&gt;
+ 1     1        0.29
+ 2     2        0.36
+ 3     3        0.38
+ 4     4        0.45
+ 5     5        0.31
+ 6     6        0.42
+ 7     7        0.38
+ 8     8        0.28
+ 9     9        0.41
+10    10        0.31
+11    11        0.28
+12    12        0.09</code></pre>
+</div>
+</div>
+</div></div>
+<div class="key-point">
+<p>Before you read a jump at a cut-off, try cut-offs where no rule changes.</p>
+</div>
+</section></section>
+<section>
+<section id="instruments" class="title-slide slide level1 center">
+<h1>Instrumental variables</h1>
+
+</section>
+<section id="a-housing-voucher-lottery" class="slide level2">
+<h2>A housing voucher lottery</h2>
+<p><strong>Does moving with a housing voucher raise children’s earnings as adults?</strong></p>
+<p>Two cities each hold a lottery. Only winners get a voucher to help pay rent on a new home. Some cannot find a landlord who will accept it.</p>
+<ul>
+<li><strong>What is the effect of an offer?</strong> Compare children in winning and losing families within each city. Keep every winner, even those who never move.</li>
+<li><strong>What is the effect of using a voucher?</strong> Users and non-users may differ. Parents with time to search for a home may also have more time to help with schoolwork.</li>
+</ul>
+<div class="key-point">
+<p>How can we use the random offer to learn the effect of moving with a voucher?</p>
+</div>
+<aside class="notes">
+<ul>
+<li>This is a hypothetical lottery. Follow one child per family. Ask where a winner who could not find a home belongs in the first comparison. Dropping that family would undo the random assignment.</li>
+<li>The first comparison estimates the intention-to-treat effect. The second question is harder because families select into voucher use. The Moving to Opportunity experiment later in this section illustrates both questions.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="winning-the-lottery-as-an-instrument" class="slide level2">
+<h2>Winning the lottery as an instrument</h2>
+<p>An <strong>instrument</strong> changes the cause and has no other route to the outcome. Here, the random draw makes winners and losers comparable within each city.</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Role</th>
+<th>What we observe</th>
+<th>Variable</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Instrument</td>
+<td>Family wins the lottery</td>
+<td><code>won</code> (0 or 1)</td>
+</tr>
+<tr class="even">
+<td>Cause</td>
+<td>Family uses the voucher</td>
+<td><code>used_voucher</code> (0 or 1)</td>
+</tr>
+<tr class="odd">
+<td>Outcome</td>
+<td>Child’s earnings as an adult</td>
+<td><code>earnings</code> (dollars per year)</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li><strong>Relevance.</strong> Winning must increase voucher use. We can check this in the data.</li>
+<li><strong>Exclusion.</strong> Winning must affect earnings only through voucher use. We have to defend this assumption.</li>
+</ol>
+<aside class="notes">
+<ul>
+<li>Random assignment provides independence. We still need relevance and the exclusion restriction. Ask whether winning could matter to a family that never uses the voucher. For example, winners might get advice that helps them find a different home on their own.</li>
+<li>Only winners can use this particular voucher, so winning cannot make anyone less likely to use it. This gives us monotonicity. Assume one family’s offer does not affect another child’s earnings. The estimate applies to families who would use the voucher if offered one. See <a href="https://doi.org/10.2307/2951620">Imbens and Angrist (1994)</a>.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="what-if-only-half-the-winners-use-the-voucher" class="slide level2">
+<h2>What if only half the winners use the voucher?</h2>
+<p><strong>Made-up data.</strong> Each city has 100 winners and 100 losers. We follow one child per family.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Lottery result</th>
+<th style="text-align: right;">Families</th>
+<th style="text-align: right;">Voucher use</th>
+<th style="text-align: right;">Mean annual earnings</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Won</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;">$41,500</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Lost</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">$40,000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ul>
+<li><strong>Effect of the offer.</strong> Children of winners earn $1,500 more per year on average.</li>
+<li><strong>Change in voucher use.</strong> In each city, winning raises use by 50 percentage points.</li>
+</ul>
+<div class="key-point">
+<p>If the offer works only through voucher use, half the winners account for the whole gain. For their children, the estimated gain is <strong>$1,500 ÷ 0.50 = $3,000 per year</strong>.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>Ask why we divide by 0.50. Picture 100 winners. Their children gain a total of $150,000 per year relative to 100 losers. If the 50 families who never use the voucher gain nothing from the offer, the other 50 account for the full $150,000.</li>
+<li>This ratio is the Wald estimate for a binary instrument. Both cities have the same share of winners and the same first stage, so the pooled comparison here agrees with the regression including city fixed effects. The <a href="https://doi.org/10.1257/aer.20150572">Moving to Opportunity study</a> has a more complex design.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="voucher-use-in-two-stages" class="slide level2">
+<h2>Voucher use in two stages</h2>
+<p><strong>Ordinary regression.</strong> Comparing users with non-users gives $46,000 − $39,000 = $7,000.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="" aria-hidden="true" tabindex="-1"></a>earnings <span class="sc">~</span> used_voucher <span class="sc">|</span> city</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><strong>First stage.</strong> Predict voucher use from the lottery result within each city.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="" aria-hidden="true" tabindex="-1"></a>used_voucher <span class="sc">~</span> won <span class="sc">|</span> city</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><strong>Second stage.</strong> Use the prediction in place of actual voucher use. The slope is $3,000.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="" aria-hidden="true" tabindex="-1"></a>earnings <span class="sc">~</span> fit_used_voucher <span class="sc">|</span> city</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="key-point">
+<p>The prediction is <strong>0.50 for every winner</strong> and <strong>0 for every loser</strong>. Even a winner who never moved stays in the winning group.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>The ordinary regression compares users with all non-users within each city. The made-up data give families able to move an earnings advantage even without the voucher. Of the $7,000 gap, $4,000 comes from selection and $3,000 from voucher use.</li>
+<li>Compare the first and last formulas. A 0.50 difference in predicted use corresponds to a $1,500 earnings difference. The slope is $3,000 per unit of predicted use. Use the single <code>feols()</code> call on the next slide for valid IV standard errors.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="an-instrument-in-a-regression" class="slide level2">
+<h2>Two-stage least squares in <code>feols()</code></h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="" aria-hidden="true" tabindex="-1"></a>voucher_fit <span class="ot">&lt;-</span> <span class="fu">feols</span>(earnings <span class="sc">~</span> <span class="dv">1</span> <span class="sc">|</span> city <span class="sc">|</span> used_voucher <span class="sc">~</span> won,</span>
+<span id="cb8-2"><a href="" aria-hidden="true" tabindex="-1"></a>                    <span class="at">data =</span> children)</span>
+<span id="cb8-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(voucher_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>fit_used_voucher 
+            3000 </code></pre>
+</div>
+</div>
+<ul>
+<li><code>city</code> keeps comparisons within each city. The <code>1</code> means there are no other controls.</li>
+<li>Write <code>used_voucher</code> only after the second <code>|</code>. <code>feols()</code> predicts voucher use from <code>won</code> and puts that prediction in the earnings regression.</li>
+</ul>
+<div class="key-point">
+<p><strong><code>fit_used_voucher</code></strong> gives the same <strong>$3,000 per year</strong> we got by hand for children whose families use the voucher because they won.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>A hidden chunk builds <code>children</code> for this example. The course folder does not contain a lottery dataset. To see the first stage, run <code>summary(voucher_fit, stage = 1)</code>. A low F statistic for the instrument warns that it may be a weak predictor of voucher use. The output cannot establish exclusion.</li>
+<li><a href="https://lrberge.github.io/fixest/reference/feols.html#instrumental-variables">The <code>feols()</code> documentation</a> explains the <code>1</code>, the IV formula and the <code>fit_</code> prefix.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-moving-to-opportunity-experiment" class="slide level2">
+<h2>The Moving to Opportunity experiment</h2>
+<div class="small">
+<p><a href="https://doi.org/10.1257/aer.20150572">Chetty, Hendren and Katz (2016)</a>, <em>American Economic Review</em></p>
+</div>
+<p>The US program offered randomly selected families a voucher to move to a lower-poverty neighbourhood. Among children <strong>under 13 at the draw</strong>, about half of those in the experimental group moved with the voucher.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Estimated effect</th>
+<th style="text-align: right;">Annual earnings as adults</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Offer</strong> for all children in the offer group</td>
+<td style="text-align: right;">+$1,624</td>
+</tr>
+<tr class="even">
+<td><strong>Move</strong> for children whose families used the voucher</td>
+<td style="text-align: right;">+$3,477</td>
+</tr>
+</tbody>
+</table>
+<div class="warning">
+<p>Winners also received housing advice. If that advice raised children’s earnings even when a family never used the voucher, which estimate would you question?</p>
+</div>
+<aside class="notes">
+<ul>
+<li>The second estimate needs exclusion. If advice alone affected earnings, we could still estimate the effect of the whole offer by random assignment. We could no longer attribute that effect entirely to moving with the voucher.</li>
+<li><a href="https://pubs.aeaweb.org/doi/pdfplus/10.1257/aer.20150572">Chetty, Hendren and Katz (2016)</a>, sections I–III, Table 2, panel A, and Table 3, panel A, columns 2 and 4. The authors measure annual individual earnings at age 24 or older in 2008–2012. These estimates concern children under 13 at random assignment. Results differ for older children.</li>
+<li>The study included an experimental voucher group, a regular Section 8 voucher group and a control group. The authors used both assignment indicators as instruments, adjusted for site and assignment probabilities, and clustered standard errors by family. The published estimates come from those regressions. The 48% take-up rate in Table 2 uses a different sample structure from the child-year earnings analysis.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="is-buildable-land-a-good-instrument" class="slide level2">
+<h2>Is buildable land a good instrument?</h2>
+<p><strong>Does building more housing lower prices?</strong> Rising demand can push up both construction and prices. Suppose we use the share of land covered by water or too steep to build on as an instrument for new construction.</p>
+<ul>
+<li><strong>Relevance.</strong> Do cities with less buildable land build fewer homes? We can check.</li>
+<li><strong>Exclusion.</strong> If two cities built the same number of homes, could mountains and water still affect prices?</li>
+</ul>
+<div class="fragment">
+<p>Buyers may pay more for views and beach access. That gives geography a second route to prices.</p>
+</div>
+<div class="key-point">
+<p>Use an instrument in your project only if you can explain why it gives you a fair comparison and defend the exclusion restriction.</p>
+</div>
+<aside class="notes">
+<ul>
+<li>Recall the data-generating process from deck 09. Unlike the lottery, geography does not come with random assignment. Ask whether cities also differ in unmeasured demand. A strong first stage cannot settle either concern.</li>
+<li><a href="https://doi.org/10.1162/qjec.2010.125.3.1253">Saiz (2010)</a> measures geographic constraints on development. The proposed price regression here is a classroom example.</li>
+<li>Duranton and Turner (2011) ask whether new roads reduce congestion. They use old exploration routes, the railways of 1898 and a 1947 interstate plan to predict highway capacity. Could these routes also predict current demand for travel? The authors control for historical population and geography.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="try-it-referee-an-instrument" class="slide level2">
+<h2>Try it: referee an instrument</h2>
+<p>A study uses the share of land near a city that is water or too steep to build on as an instrument for how much the city builds. No code is needed.</p>
+<ol type="1">
+<li><strong>Predict:</strong> write one way this land could affect house prices other than through building.</li>
+<li><strong>Prompt:</strong> ask your agent to act as a sceptical referee and give the three strongest objections to this instrument.</li>
+<li><strong>Audit:</strong> sort the objections. Which are about condition 1, which data can check, and which about condition 2?</li>
+<li><strong>Explain:</strong> which objection is strongest, and what evidence would weaken it?</li>
+</ol>
+<div class="fragment">
+<p>Typical objections to condition 2: water and mountains are views and beaches that buyers pay for; coastal cities have different industries and incomes; scarce land attracts different residents. Each is a second route to prices.</p>
+</div>
+</section></section>
+<section>
+<section id="compare-designs" class="title-slide slide level1 center">
+<h1>Choosing among the three</h1>
+
+</section>
+<section id="three-designs-side-by-side" class="slide level2">
+<h2>Three designs side by side</h2>
+<div class="small">
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Design</th>
+<th>The data must have</th>
+<th>Key assumption</th>
+<th>A check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Difference in differences</strong></td>
+<td>An affected group and a comparison group, before and after</td>
+<td>The groups would have moved together</td>
+<td>The years before; a placebo year</td>
+</tr>
+<tr class="even">
+<td><strong>Discontinuity</strong></td>
+<td>Many cases close to a cut-off</td>
+<td>Nothing else changes at the cut-off</td>
+<td>Other characteristics at the cut-off; placebo cut-offs</td>
+</tr>
+<tr class="odd">
+<td><strong>Instrument</strong></td>
+<td>A variable that shifts the cause</td>
+<td>It is as good as random and has no other route to the outcome</td>
+<td>Does winning increase voucher use?</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="key-point">
+<p>Every design trades one question you cannot answer, “what would have happened?”, for an assumption you can state and probe.</p>
+</div>
+<aside class="notes">
+<p>A regression with control variables (deck 09) is a fourth approach: it compares units that are alike in what was measured. Its assumption is that nothing unmeasured differs, which is rarely believable on its own.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="quick-check-name-the-design" class="slide level2">
+<h2>Quick check: name the design</h2>
+<ol type="1">
+<li>Rents in Ontario buildings first occupied just after 15 November 2018, against buildings first occupied just before.</li>
+<li>Strata prices near the Evergreen Extension stations against prices elsewhere in Coquitlam, before and after December 2016.</li>
+<li>Using a lottery win to estimate how moving with a housing voucher affects children’s future earnings.</li>
+</ol>
+<div class="fragment">
+<ol type="1">
+<li>A discontinuity: the cut-off is a date.</li>
+<li>A difference in differences: two groups, before and after.</li>
+<li>An instrument. Winning the lottery changes the chance of using a voucher.</li>
+</ol>
+</div>
+</section></section>
+<section>
+<section id="your-strategy" class="title-slide slide level1 center">
+<h1>Your strategy</h1>
+
+</section>
+<section id="state-your-strategy-in-four-sentences" class="slide level2">
+<h2>State your strategy in four sentences</h2>
+<div class="small">
+<table class="caption-top">
+<colgroup>
+<col style="width: 17%">
+<col style="width: 35%">
+<col style="width: 47%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Template</th>
+<th>Example: the Canada Line</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Question</strong></td>
+<td>Did X change Y?</td>
+<td>Did the Canada Line raise house prices near its stations?</td>
+</tr>
+<tr class="even">
+<td><strong>Challenge</strong></td>
+<td>The obvious comparison is …. It fails because ….</td>
+<td>A price gap after opening could reflect differences that existed before the line.</td>
+</tr>
+<tr class="odd">
+<td><strong>Strategy</strong></td>
+<td>We compare … with …. One was affected because ….</td>
+<td>We compare price growth from 1990–2001 to 2010–2025 within 800 m of a station and 1.6–2 km away.</td>
+</tr>
+<tr class="even">
+<td><strong>Assumption</strong></td>
+<td>This is fair if …. We check it by ….</td>
+<td>Without the line, both groups would have grown at the same rate. The 1997 placebo casts doubt on that assumption.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="key-point">
+<p>If you cannot finish the third sentence, you do not have a causal design yet.</p>
+</div>
+<aside class="notes">
+<ul>
+<li><a href="11_did.html">Deck 11</a> compares 1990–2001 with 2010–2025 and reports 2002–2009 separately. Repeat sales through June 2026 link the price indexes. Only complete years enter the period averages.</li>
+<li>Compare houses within walking distance of the four study stations with houses 1.6–2 km away. Controls must also be at least 1.6 km from every other original Canada Line station. The 1997 placebo compares 1994–1996 with 1998–2000. Prices in the closer group fell more over that period.</li>
+<li>The same four things are what to look for in a paper. The abstract and the introduction usually state them, so students can find them without reading an equation.</li>
+<li>A pair that cannot finish the third sentence should describe instead of claiming a cause. Deck 08 shows which words a description can use, and step 4 of the practice on the next slide says what to do.</li>
+<li>Return to the four sentences from the February 4 workshop. This example uses the DID and placebo from deck 11.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="practice-a-referee-for-your-strategy" class="slide level2">
+<h2>Practice: a referee for your strategy</h2>
+<div class="small">
+<pre class="text"><code>My question: &lt;your question&gt;
+My comparison: &lt;who against whom, and when&gt;
+Act as a sceptical referee. Why might the group that was affected differ
+from my comparison group for reasons tied to the outcome? Give the three
+strongest reasons, and for each one a check I could run with my data.
+Do not write code yet.</code></pre>
+</div>
+<ol type="1">
+<li>Write the four sentences for your registered question.</li>
+<li>Run the prompt. Which reason is “someone chose”, “a bundle”, or “the outcome drives the cause”?</li>
+<li>Rewrite your fourth sentence to answer the strongest reason.</li>
+<li>If no comparison survives, restate your question as a description, a measurement check, or a forecast. Deck 08 sets the bar for a description: new and deep.</li>
+</ol>
+<aside class="notes">
+<ul>
+<li>About 15 minutes. TODO: The prompt is untested.</li>
+<li>The three reasons in step 2 are from deck 09. This optional critique uses your registered question.</li>
+<li>Step 4 is a good outcome, not a failure. A careful description is a stronger project than a causal claim with a weak design.</li>
+<li>For optional practice, a pair can pick one paper from the last slide and write its four sentences from the abstract and introduction.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-papers" class="slide level2">
+<h2>The papers</h2>
+<div class="columns">
+<div class="column" style="width:49%;">
+<div class="tiny">
+<p><strong>Case studies</strong></p>
+<ul>
+<li>Chetty, Hendren and Katz (2016). <a href="https://doi.org/10.1257/aer.20150572">The effects of exposure to better neighborhoods on children</a>. <em>AER</em>.</li>
+<li>Gupta, Van Nieuwerburgh and Kontokosta (2022). <a href="https://doi.org/10.1016/j.jue.2021.103422">Take the Q train</a>. <em>JUE</em>.</li>
+<li>Asquith, Mast and Reed (2023). <a href="https://doi.org/10.1162/rest_a_01055">Local effects of large new apartment buildings in low-income areas</a>. <em>REStat</em>.</li>
+<li>Somerville, Wang and Yang (2020). <a href="https://doi.org/10.1016/j.jue.2019.103189">Using purchase restrictions to cool housing markets</a>. <em>JUE</em>.</li>
+<li>Ries and Somerville (2010). <a href="https://doi.org/10.1162/REST_a_00038">School quality and residential property values</a>. <em>REStat</em>.</li>
+<li>Diamond, McQuade and Qian (2019). <a href="https://doi.org/10.1257/aer.20181289">The effects of rent control expansion on tenants, landlords, and inequality</a>. <em>AER</em>.</li>
+<li>Cellini, Ferreira and Rothstein (2010). <a href="https://doi.org/10.1162/qjec.2010.125.1.215">The value of school facility investments</a>. <em>QJE</em>.</li>
+<li>Larsen, Lee and Lee (2026). The Value of W. Working paper. <a href="example_west_side.html">Example presentation</a>.</li>
+</ul>
+</div>
+</div><div class="column" style="width:49%;">
+<div class="tiny">
+<ul>
+<li>Duranton and Turner (2011). <a href="https://doi.org/10.1257/aer.101.6.2616">The fundamental law of road congestion</a>. <em>AER</em>.</li>
+<li>Badarinza and Ramadorai (2018). <a href="https://doi.org/10.1016/j.jfineco.2018.07.010">Home away from home? Foreign demand and London house prices</a>. <em>JFE</em>.</li>
+</ul>
+<p><strong>More strategies to borrow</strong></p>
+<ul>
+<li>Pope and Pope (2015). <a href="https://doi.org/10.1016/j.jue.2014.10.004">When Walmart comes to town</a>. <em>JUE</em>.</li>
+<li>Linden and Rockoff (2008). <a href="https://doi.org/10.1257/aer.98.3.1103">Estimates of the impact of crime risk on property values from Megan’s Laws</a>. <em>AER</em>.</li>
+<li>Kopczuk and Munroe (2015). <a href="https://doi.org/10.1257/pol.20130361">Mansion tax</a>. <em>AEJ: Economic Policy</em>.</li>
+<li>Anderson (2014). <a href="https://doi.org/10.1257/aer.104.9.2763">Subways, strikes, and slowdowns</a>. <em>AER</em>.</li>
+<li>Hanson and Hawley (2011). <a href="https://doi.org/10.1016/j.jue.2011.02.003">Do landlords discriminate in the rental housing market?</a> <em>JUE</em>.</li>
+<li>Black (1999). <a href="https://academic.oup.com/qje/article/114/2/577/1844232">Do better schools matter?</a> <em>QJE</em>.</li>
+<li>Lee (2010). Ability sorting and consumer city. <em>JUE</em>. <a href="example_ability_sorting.html">Example presentation</a>.</li>
+</ul>
+</div>
+</div></div>
+<aside class="notes">
+<ul>
+<li>Most links need the UBC Library login from off campus.</li>
+<li>On February 25 we compared the apartment study with the Vancouver school study. Deck 12 covers rent control in Diamond, McQuade and Qian and housing vouchers in Chetty, Hendren and Katz. The notes also discuss Gupta, Van Nieuwerburgh and Kontokosta, Ries and Somerville, Black, and Duranton and Turner. Pairs can use the remaining papers to find a comparison for their own project. Deck 08 links six of them.</li>
+<li>The buildable land example draws on <a href="https://doi.org/10.1162/qjec.2010.125.3.1253">Saiz (2010), The Geographic Determinants of Housing Supply</a>, <em>Quarterly Journal of Economics</em>.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+
+</section></section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="12_causal_designs_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="12_causal_designs_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="12_causal_designs_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="12_causal_designs_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="12_causal_designs_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="12_causal_designs_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="12_causal_designs_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="12_causal_designs_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="12_causal_designs_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="12_causal_designs_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': false,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: false,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'fade',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'fade',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 8.0e-2,
+
+        math: {
+          mathjax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    
+
+    <script>
+
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+
+      // slide changes (different for each slide format).
+
+      (function () {
+
+        // dispatch for htmlwidgets
+
+        function fireSlideEnter() {
+
+          const event = window.document.createEvent("Event");
+
+          event.initEvent("slideenter", true, true);
+
+          window.document.dispatchEvent(event);
+
+        }
+
+    
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+
+          fireSlideEnter();
+
+    
+
+          // dispatch for shiny
+
+          if (window.jQuery) {
+
+            if (previousSlide) {
+
+              window.jQuery(previousSlide).trigger("hidden");
+
+            }
+
+            if (currentSlide) {
+
+              window.jQuery(currentSlide).trigger("shown");
+
+            }
+
+          }
+
+        }
+
+    
+
+        // hookup for slidy
+
+        if (window.w3c_slidy) {
+
+          window.w3c_slidy.add_observer(function (slide_num) {
+
+            // slide_num starts at position 1
+
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+
+          });
+
+        }
+
+    
+
+      })();
+
+    </script>
+
+    
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+            const codeEl = trigger.previousElementSibling.cloneNode(true);
+            for (const childEl of codeEl.children) {
+              if (isCodeAnnotation(childEl)) {
+                childEl.remove();
+              }
+            }
+            return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+                // target, if specified
+                link.setAttribute("target", "_blank");
+                if (link.getAttribute("rel") === null) {
+                  link.setAttribute("rel", "noopener");
+                }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>
