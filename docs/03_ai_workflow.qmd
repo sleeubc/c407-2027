@@ -120,18 +120,19 @@ Times link to the uploaded 2× recording; leave the player at 1×. Blue text rep
 
 ## Project: did home flipping stop paying off?
 
-**How common is home flipping in Metro Vancouver, and how often do flippers lose money?**
+**How common are quick resales in Metro Vancouver? How often does the price fall?**
 
 - Use `data/bca265.rds` (Lower Mainland residential sales, January 1990 to June 2026). Use the jurisdiction IDs in `data/bca265_notes.md` to limit the analysis to Metro Vancouver.
 - BC's home flipping tax (effective January 2025) targets properties resold within **2 years (730 days)**.
 - Build `scripts/home_flipping.qmd` with a chart (or map), a check table, and a short interpretation.
 
 ::: {.key-point}
-Start with a short request—just like the video—and let the conversation sharpen the definitions.
+If a flipper borrows at a higher rate, what happens to profit at the same purchase and resale prices?
 :::
 
 ::: {.notes}
 - Ungraded practice using the local file already in `c407/data/`; no API setup needed.
+- Take one prediction before the analysis. Hold the loan amount and time between sales fixed. More interest leaves less profit. Ask whether a chart of resale gains could reveal that cost. Start with a short request and let the conversation sharpen the definitions.
 - On the screened file, pair consecutive Metro Vancouver sales by `juris_id` and `roll_num` in registration order. After matching, keep pairs where both properties are recorded as dwellings (codes 0, 30, 32–36, 38–41), both prices are at least $100,000 and the holding period is 31–730 days. By resale year, this gives 5,948 sales in 2021 and 5,599 in 2022, with median gross gains of 21.4% and 26.8%. In 2025 there were 1,841, with a median gross gain of 2.4% and 37.6% sold at a loss. Check the treatment of ties when replicating these numbers.
 - Do not spoil the numbers before students run the analysis.
 :::
@@ -196,12 +197,12 @@ After seeing the first chart, ask for **one revision or follow-up**:
 Then **check one flip yourself**: ask for a few 2025 flips, pull all rows for one property, and verify the days held and percentage gain by hand.
 
 ::: {.key-point}
-A resale price gain ignores realtor commissions, Property Transfer Tax, renovations, and holding costs—a 0% gross gain is a real loss.
+Could the seller have lost money on this flip even if the price rose? Compare the **gross gain** with interest, commissions, Property Transfer Tax and renovation costs.
 :::
 
 ::: {.notes}
 - Keep the manual check concrete: pulling all sales for one `folioid` (or `juris_id` + `roll_num`) lets students confirm that consecutive sales were matched correctly, days between `sale_date` values match, and `(price - prev_price) / prev_price` matches the table and chart.
-- Also remind students to ask the agent to review its own interpretation for unsupported causal claims (e.g., we cannot separate the effect of BC's 2025 flipping tax from higher interest rates and a softer condo market using a simple trend).
+- Return to the prediction. The two prices tell us the gross gain. We would need the seller’s actual costs to calculate profit. A change in gross gains alone cannot separate the effects of the flipping tax, interest rates and a softer condo market.
 :::
 
 ## Bring your work in progress to the next class

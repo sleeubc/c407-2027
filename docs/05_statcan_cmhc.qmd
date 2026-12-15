@@ -496,9 +496,9 @@ A condo bought by an investor and rented out stays a **Condo** start.
 
 ---
 
-For decades, most new homes in the Vancouver region were condos for sale, and renters rented them from investors.
+**If rents rise, would you expect developers to start more rental buildings or fewer?**
 
-**Is the Vancouver CMA building more purpose-built rental housing?**
+Look at purpose-built rental starts in the Vancouver CMA. Could rents and construction rise together even if new homes help keep rents down?
 
 ```{r}
 #| label: starts-reference
@@ -513,8 +513,9 @@ high_year <- starts_wide$year[which.max(starts_wide$share)]
 ```
 
 ::: notes
-- Ask students what they expect before showing anything. Many will have heard of new rental towers near SkyTrain stations.
-- Answer: yes. Rentals were `r pct(starts_in(low_year, "share"))` of starts in `r low_year` and `r pct(starts_in(high_year, "share"))` in `r high_year`. In 2025, `r count_label(starts_in(2025, "Rental"))` of `r count_label(starts_in(2025, "All"))` starts were rentals.
+- Ask for a prediction before showing the starts. If more households want to rent, rents can rise. With construction costs and financing unchanged, higher expected rents can make more projects worth building.
+- A start adds no home for immediate occupancy. Once completed, new rentals can leave rents lower than they would have been without them, even if rents rise over time. The chart measures starts and their share. It does not measure this effect on rents.
+- Rentals were `r pct(starts_in(low_year, "share"))` of starts in `r low_year` and `r pct(starts_in(high_year, "share"))` in `r high_year`. In 2025, `r count_label(starts_in(2025, "Rental"))` of `r count_label(starts_in(2025, "All"))` starts were rentals.
 :::
 
 ## We asked an agent
@@ -684,7 +685,7 @@ Here the top grew: rental starts rose from about `r count_label(round(starts_in(
 
 ::: notes
 - The agent dropped the counts: its table keeps only `Rental` and `All`. One more line, or one more question to the agent, shows them.
-- Neither run said why the share rose. Neither should from this chart alone: a chart of starts cannot separate rental incentives from rising rents, low interest rates, or population growth.
+- Return to the prediction. Even a rise in rental starts fits several explanations. Did developers expect higher rents, get cheaper financing or receive new incentives? The counts alone cannot tell us.
 - Toronto shows the other case. Its rental share also reached about 35% in 2025, but mainly because condo starts collapsed (practice).
 :::
 

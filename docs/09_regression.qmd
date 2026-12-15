@@ -52,11 +52,12 @@ It is January 2025. You own an 800-square-foot, one-bedroom condo in Vancouver. 
 | **Causality** | How much would the renovation change the sale price of **your condo**? |
 
 ::: {.key-point}
-Which answer would you want before hiring a contractor?
+Who would pay more for the extra bedroom? Who would miss the living space?
 :::
 
 ::: {.notes}
-- Put the class at the start of 2025. We will use 2024 sales to make predictions and 2025 sales to check them. The condo and proposed renovation are hypothetical.
+- Before showing prices, ask for two buyers. Roommates might pay for privacy. A couple who entertain often might prefer a large living room. Ask which question in the table the owner needs to answer before hiring a contractor.
+- Use 2024 sales to make predictions and 2025 sales to check them. The condo and proposed renovation are hypothetical.
 - Return to deck 08. The words we choose for a finding depend on the comparison we can defend. Today's sequence follows Angrist and Pischke, *Mostly Harmless Econometrics*, chapter 3.
 - February 2 covers the condo example through the floor-area model. [Continue on February 4](#regression-ii) with the house exercise and project workshop.
 :::
@@ -278,7 +279,7 @@ layouts |>
 At the same size, the model predicts about **`r money(round(abs(same_size_slope), -3))` less** for two bedrooms. Would you advise the owner against renovating?
 
 ::: {.fragment}
-Two-bedroom units of this size might be in older buildings or on less expensive streets. Dividing your living room changes neither the building nor the street.
+Buyers might value the lost living space more than the bedroom. Or the two-bedroom units might be on cheaper streets. Dividing your living room leaves your street unchanged.
 :::
 
 ::: {.notes}
@@ -655,7 +656,7 @@ This is **selection bias**. By holding shop count fixed, we selected a quiet str
 
 ## Try it with SkyTrain
 
-**Did the new station raise prices for homes within 800 m?** Include any effect that came through redevelopment.
+**Did the new station raise prices for homes within 800 m?** Include gains from redevelopment. Why might a developer build a larger project near the station?
 
 1. **Predict** two controls you would add and one you would leave out.
 2. **Prompt** your agent for ten possible controls and a reason for each. No code.
@@ -668,7 +669,7 @@ Consider **floor area before the plans were announced**. If the station led to l
 :::
 
 ::: {.notes}
-Ask a pair to defend its dates. Redevelopment can combine lots, replace older homes and change floor area. Current lot size and building age can therefore be consequences too. Deck 11 asks how to choose a comparison group.
+Start with the developer. If buyers will pay more for easier access, adding floor space may cover its extra cost where zoning allows it. Ask a pair to trace that decision through one proposed control. Redevelopment can change lot size, building age or floor area. Holding the later value fixed could hide part of the station’s effect. Deck 11 asks how to choose a comparison group.
 :::
 ```
 

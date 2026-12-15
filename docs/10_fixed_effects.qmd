@@ -435,7 +435,7 @@ stopifnot(nobs(both_fe) == nrow(repeats),
 ## What else changed between sales?
 
 - **Renovation.** A new kitchen may raise the resale price.
-- **Age.** The same condo is older at its second sale.
+- **Age.** How could a condo sell for more even as the building wears out?
 - **Selection.** Condos that sell frequently may follow a different price path from condos that stay with one owner.
 
 ::: {.key-point}
@@ -443,7 +443,8 @@ Can we separate a constant yearly cost of ageing from market growth by adding th
 :::
 
 ::: {.notes}
-- No. Age equals sale year minus year built. If the construction year stays fixed, the year and property effects together absorb this variable. A change in recorded construction year calls for investigation.
+- Ask what the buyer owns besides the unit. If demand for the location rises, the owner’s share of the land can gain more value than the building loses. A repeat sale gives one price for both. It cannot tell us how much each part changed.
+- The age control cannot separate them either. Age equals sale year minus year built. If the construction year stays fixed, the year and property effects together absorb this variable. A change in recorded construction year calls for investigation.
 - Deck 14 shows that the land and a replaced structure can share a property ID. Deck 05's new housing index covers a different population. This is a simple, unweighted classroom index of repeat transactions.
 :::
 

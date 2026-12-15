@@ -551,21 +551,22 @@ transit_by_province |>
 - Run 1 printed the same ten rows with `kable()` too.
 :::
 
-## {#tract-map .nostretch}
+## Do people switch to transit or move closer to it? {#tract-map .nostretch}
 
 ```{r}
 #| label: agent-tract-map-render
 #| ref.label: [agent-tract-boundaries, agent-tract-share, agent-tract-map]
 #| fig-width: 8.5
 #| fig-height: 5.6
-#| out-width: "100%"
+#| out-width: "65%"
 ```
 
 ::: notes
-- Use the same numerator and denominator for each Vancouver CMA tract. The optional walkthrough below has the code. We build a tract map in deck 16.
+- Before showing the map, ask where students expect a high share of transit commuters. Use the same numerator and denominator for each Vancouver CMA tract. We build this map in deck 16.
 - The darkest tracts run from downtown Vancouver along the SkyTrain lines to Burnaby, New Westminster and north Surrey. Run 2 counted the tracts at 20% or more: 137, of which 77 are in the City of Vancouver, 20 in Burnaby, 11 in New Westminster and 18 in Surrey. It added: "These places line up with SkyTrain, but the map doesn't test whether SkyTrain is the reason."
 - The agent's own caution: "the large rural tracts on the edge take up most of the map but have few commuters. Low shares therefore look more common than they are among people."
-- Ask why a grey tract might have no data. Small counts may be suppressed. The appendix locates these tracts.
+- Could the same pattern appear if nobody changed how they travelled? People who already use transit may choose homes near stations. This is residential sorting. Both changes can occur together. To tell them apart, we would want to follow existing residents and new arrivals separately.
+- Grey tracts may have suppressed counts. The appendix locates them.
 :::
 
 # Individual PUMF {style="box-sizing: border-box;"}

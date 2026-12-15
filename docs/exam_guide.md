@@ -19,6 +19,8 @@ Both exams are closed-book and require LockDown Browser. No cheat sheets or AI t
 
 ## How much detail to study
 
+For the housing examples, practise **predicting a decision, explaining why and checking the evidence**. For example, why might a developer start more rental buildings when rents rise? Could rents still be lower than they would have been without those buildings?
+
 | Be ready to explain | You don’t need to memorize |
 |---|---|
 | What one row represents, who enters a sample and what belongs in a denominator | Data download commands, table numbers or variable IDs |

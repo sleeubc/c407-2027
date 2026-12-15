@@ -251,12 +251,13 @@ tm_shape(land, bbox = view) +
 - [**May 2018**](https://council.vancouver.ca/20180501/documents/regu20180501min.pdf#page=9) — Council approves Phase 3 of the Cambie Corridor Plan.
 
 ::: {.key-point}
-When might buyers first have paid a premium?
+If buyers pay more for a shorter commute, who gets that gain and when?
 :::
 :::
 ::::
 
 ::: {.notes}
+- Ask for a prediction before showing the price paths. A buyer may bid more today for years of shorter trips. The owner who sells receives that premium. The buyer keeps any benefit above the extra price paid. This is how expected travel savings can be capitalized into house prices.
 - [Vancouver City Council, April 23, 2002](https://council.vancouver.ca/020423/regmin.htm) supported the Cambie route subject to conditions. [The Vancouver Board of Trade timeline, p. 3](https://www.boardoftrade.com/files/sounding-board/2009/sb-sept09/sb-sept2009-pp1-16web.pdf#page=3) dates official TransLink approval to December 1, 2004. [TransLink](https://buzzer.translink.ca/2009/08/details-of-the-canada-line-opening-day-festivities/) opened the line on August 17, 2009.
 - The four stations are King Edward, Oakridge–41st Avenue, Langara–49th Avenue and Marine Drive. We use the 16 original stations. The course's TransLink GTFS file also contains Capstan, which opened later. The base map uses Statistics Canada's 2021 dissemination areas.
 - An opening has a precise date. Expectations can move prices years earlier. [Council approved Phase 3 of the Cambie Corridor Plan on May 1, 2018](https://council.vancouver.ca/20180501/documents/regu20180501min.pdf#page=9). The years after opening also capture changes in redevelopment prospects.
@@ -595,7 +596,7 @@ if (params$answers) {
 
 ## What else could explain the price gap?
 
-Suppose a buyer pays more for a house near a station. How much is the shorter trip worth? How much is the chance to build more homes on the lot worth?
+Two buyers bid on the same house near a station. A commuter wants a shorter trip. A developer wants to build more homes. Can the sale price tell us which benefit buyers value more?
 
 ::: {.small}
 | Concern | What could happen? |
@@ -650,7 +651,7 @@ Ask pairs to defend their answer without looking at the code. The interval inclu
 
 For each study, identify the affected homes, the comparison homes and the event date.
 
-- **New apartments.** What happened to rents nearby when a building opened? Why compare two sites where developers built at different times? [Asquith, Mast and Reed (2023), Figure 2](https://doi.org/10.1162/rest_a_01055)
+- **New apartments.** Could an expensive new building lower rents in older buildings nearby? Give a reason rents might fall and a reason they might rise. Check [Asquith, Mast and Reed (2023), Figure 2](https://doi.org/10.1162/rest_a_01055).
 - **Vancouver school catchments.** Were prices already rising faster near Main Street before the catchments changed? [Ries and Somerville (2010), Figure 7](https://doi.org/10.1162/REST_a_00038)
 
 ::: {.key-point}
@@ -660,8 +661,9 @@ In pairs, propose a placebo date or a check on earlier trends. What result would
 ::: notes
 - Stop before this slide on February 11. Start here on February 25. Show the selected figures in class. Students can work from them without reading the papers in advance.
 - Take five minutes to recall the Canada Line placebo. Allow 20 minutes per study and 15 minutes for the pair exercise and discussion.
-- For apartments, show the comparison table first. Ask why a developer might pick a block with rising rents. In Figure 2, compare the paths before completion for the two comparison groups.
-- For schools, trace the Main corridor price index in Figure 7 up to 2000 before looking at the later years. Ask how an earlier trend changes the interpretation of a price gain after rezoning.
+- For apartments, ask where tenants of the new building might otherwise have rented. Less competition for existing units could lower nearby rents. New shops might also attract more renters and push rents up.
+- Recall the January construction discussion. Why would a developer choose a block where rents are already rising? Use the comparison table to ask why the authors compare sites built at different times. In Figure 2, check earlier trends, then ask which prediction fits the relative change at completion. A relative fall alone cannot tell us how much each force mattered.
+- For schools, ask why a family might bid more for the same house if its catchment changes. Trace the Main corridor price index in Figure 7 up to 2000 before looking at the later years. Ask how an earlier trend changes the interpretation of a price gain after rezoning.
 - Close by asking each pair which check they could run on their own comparison before meeting the instructor.
 :::
 

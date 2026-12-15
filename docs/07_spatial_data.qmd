@@ -371,12 +371,13 @@ In VPD's 2026 file, **`r vpd_zero_n` rows** have `X = 0, Y = 0` (`Offence Agains
 
 ---
 
-Transit access is a classic question in urban economics—and a distance problem.
+**How much space would you give up for a shorter commute?**
 
-**How do Metro Vancouver condos near SkyTrain differ from those far from it?**
+Compare Metro Vancouver condos within 1 km of SkyTrain with those more than 5 km away. Predict which group has the higher price per square foot and which has larger homes.
 
 ::: notes
-- Ask students before showing the agent's work: (1) what data the agent needs besides `bca265.rds` (station locations for the whole region: `data/skytrain_stations.rds`, since the City's `rapid-transit-stations` layer stops at the border, deck 06); (2) what "within 1 km" should mean (straight line or walking).
+- Ask for a prediction at a fixed housing budget. If commuters bid more for well-connected sites, land near a station may cost more. A buyer may accept fewer square feet to save travel time.
+- Would a kilometre in a straight line give the same access as a kilometre on foot? Use `data/skytrain_stations.rds` for the whole region. The City's station layer stops at the border.
 :::
 
 ## We asked an agent: condos near and far from SkyTrain
@@ -658,10 +659,11 @@ condos_compare |>
 
 1. **Percent of what?** The table says \$740 is "31% less" than \$971. It is `r scales::percent(1 - far$median_price_per_sqft / near$median_price_per_sqft, accuracy = 1)` less; near-station condos cost `r scales::percent(near$median_price_per_sqft / far$median_price_per_sqft - 1, accuracy = 1)` more.
 2. **New buildings:** `sale_date` is the registration date. `r scales::percent(near$share_new, accuracy = 1)` of near-station sales and `r scales::percent(far$share_new, accuracy = 1)` of far sales are in buildings finished in 2024 or later, many probably presales agreed years earlier.
-3. **Different places:** `r scales::percent(sum(top_far$share), accuracy = 1)` of the far group is in `r knitr::combine_words(paste("the", top_far$juris_label))`. The gaps mix SkyTrain access with submarket.
+3. **Different places.** `r scales::percent(sum(top_far$share), accuracy = 1)` of the far group is in `r knitr::combine_words(paste("the", top_far$juris_label))`. Could location explain the price gap even without a shorter commute?
 
 ::: notes
 - Trap 1 is in the agent's chat summary only; run 1's document says "31% more near a station", which is right. Run 2's summary made the same slip ("31% lower than near").
+- Return to the prediction. The near group has smaller condos and a higher median price per square foot. Local amenities or differences in who buys in each municipality could also produce that pattern. The table measures neither land prices nor the commute a buyer saves.
 - Run 2 split the results by building age: per square foot, near-station condos cost 36% more among buildings finished before 2024 (\$912 vs \$670) and 21% more among those finished in 2024–25. So new buildings do not explain the gap.
 - Straight-line distance crosses water: `r count_label(sum(north_van$dist_km <= 5))` of the `r count_label(nrow(north_van))` City of North Vancouver condo sales are within 5 km of `r north_van$station[1]` across Burrard Inlet, so they drop out of the far group even though the trip needs the SeaBus.
 - The agent's own caveat: "These are descriptive differences. The far group is mostly Langley Township, Surrey, North Vancouver District and Maple Ridge, so place, building age and unit size all differ along with distance to a station."
