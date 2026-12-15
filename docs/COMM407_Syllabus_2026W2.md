@@ -55,7 +55,7 @@ In COMM 407, you learn to choose credible comparisons to answer questions about 
 
 ## Course format
 
-- **Lectures and demonstrations:** Hands-on work in R, Positron, and Quarto during class, with an AI coding agent.
+- **Lectures and demonstrations.** In Positron and Quarto, you’ll run, read and verify the R code an AI agent writes. You are responsible for the results you report.
 - **Research project:** In pairs, students develop a research question, answer it with their own analysis in R, and present it in the last four classes.
 
 ## Learning objectives
@@ -96,11 +96,13 @@ Throughout the term, we will work with housing and urban economic data to evalua
 
 ### Details of assessments
 
+**The midterm and final are closed-book exams and require LockDown Browser.** Cheat sheets and GenAI are prohibited. On both exams, you’ll read R code and reason about it. You won’t have to write code.
+
 - **Participation (10%):** Based on attendance, adherence to deadlines, and quality of contributions. Engagement on Piazza is encouraged. Misuse of iClicker (e.g., polling outside class) is academic misconduct.
-- **DataCamp assignments (10%):** Four assignments covering twelve chapters are due on Jan 17, Jan 31, Feb 14, and Mar 14. Your grade depends on how many chapters you complete. GenAI is permitted with attribution. See the [DataCamp assignments page](DataCamp.html) for the chapters and attribution instructions.
+- **[DataCamp assignments](DataCamp.html) (10%)** are due Jan 17, Jan 31, Feb 14, Mar 14 and Mar 21. You’ll review R from COMM 205 and learn basic ggplot2 before the midterm, then learn new R skills. Your grade depends on how many of the 12 chapters you complete. GenAI is permitted with attribution.
 - **Research project (30%):** In pairs, develop an original research question about real estate, urban economics, or urban public policy, and answer it with your own analysis in R. Register your pair by Fri Jan 29 and your question with one figure by Fri Feb 5. The instructor will send brief written feedback Feb 8–12 to pairs facing major feasibility problems. Each pair meets the instructor for 15 minutes Mar 1–5 to discuss preliminary results. Slides (PDF) and code (a Quarto `.qmd` that renders) are due Thu Mar 25, 11:59 pm. Presentations are on Mar 30, Apr 1, Apr 6, and Apr 8: 10 minutes plus 5 minutes of questions, including at least one question about your code. Story and evidence are graded for the pair; defence and delivery for each member. Presentations are video-recorded for grading only. GenAI permitted with attribution. See the [research project page](research_project.html) for the requirements and criteria.
-- **Midterm exam (20%):** Mon Feb 22, 7 pm (room TBA). No class on Tue Feb 23. Review classes through February 11 and DataCamp 1–3. Optional sections and the two paper discussions add no midterm topics. Lockdown browser required. GenAI prohibited.
-- **Final exam (30%):** Scheduled during the formal exam period, Apr 16–27 (date TBA). Lockdown browser required. GenAI prohibited.
+- **Midterm exam (20%)** on Mon Feb 22, 7 pm (room TBA). No class on Tue Feb 23. Review data, methods and interpretation through Feb 11. **Coding questions cover only the seven chapters in DataCamp Assignments 1–3.** Optional sections and the two paper discussions are excluded.
+- **Final exam (30%)** during Apr 16–27 (date TBA). **The final is cumulative** and covers the entire course, including all five DataCamp assignments.
 
 ## Learning materials
 
@@ -111,10 +113,10 @@ Required:
 - Git (<https://git-scm.com/>)
 - Access to a paid plan for one AI coding agent in Positron, such as Codex (OpenAI), Claude Code (Anthropic), or Google Antigravity. Free tiers have usage limits that are too low for the coursework.
 - A free CensusMapper API key (<https://censusmapper.ca/>)
-- [DataCamp](https://www.datacamp.com/) access for the four assignments, provided free through DataCamp Classrooms
+- [DataCamp](https://www.datacamp.com/) access for the five assignments, provided free through DataCamp Classrooms
 - The course folder, `c407.zip`, on Canvas. It includes BC Assessment sales data and the Census PUMF for use in COMM 407 only.
 
-Before January 5, follow the first four steps in [Deck 01](01_setup.html) to update your operating system and install R, Git and Positron. In class we will test R and install the course packages, tidyverse, rmarkdown, ggrepel, sf, tmap, maptiles, cancensus, cansim, cmhc, VancouvR, tidygeocoder, fixest, modelsummary, and matrixStats.
+**Before January 5, update your computer’s operating system.** Bring your computer to class. We’ll use [Deck 01](01_setup.html) to install and test R, Git and Positron together. We’ll also install the course packages, tidyverse, rmarkdown, ggrepel, sf, tmap, maptiles, cancensus, cansim, cmhc, VancouvR, tidygeocoder, fixest, modelsummary, and matrixStats.
 
 **Estimated costs (CAD, before tax).** Choose one plan for January through April. You can use an existing paid plan that includes your coding agent. All other required materials are free.
 
@@ -176,7 +178,7 @@ In this course:
 |---|---|
 | DataCamp assignments | **Permitted** with attribution. For each assignment where you use GenAI, keep a brief note of which tools you used and how. Share it with the instructor on request. |
 | Research project | **Permitted**, with attribution: an AI-use backup slide stating which tools you used, what you used them for, and what you checked |
-| Midterm and final exams | **Prohibited**, in a lockdown browser |
+| Midterm and final exams | **Prohibited**. Both exams are closed-book and require LockDown Browser. |
 
 After review, if it is determined by the instructor that submitted work likely violates the Use of GenAI policy and/or the specific usage rule, the work may receive a zero and may be subject to further misconduct measures set out in the [UBC Academic Calendar](https://vancouver.calendar.ubc.ca/campus-wide-policies-and-regulations/student-conduct-and-discipline/discipline-academic-misconduct).
 
@@ -244,7 +246,7 @@ This schedule is tentative and subject to change with class consultation. Option
 
 | Class | Topic | Due |
 |------|----------------|----------|
-| Tue, Jan 5 | 01: Set up R, Positron, and a coding agent | |
+| Tue, Jan 5 | 01: Set up R, Positron, and a coding agent | Update your operating system before class. |
 | Thu, Jan 7 | 02: A sample analysis in Quarto | |
 | Tue, Jan 12 | 03: Working with AI | |
 | Thu, Jan 14 | 04: Canadian Census | Sun, Jan 17: DataCamp 1 |
@@ -265,11 +267,11 @@ This schedule is tentative and subject to change with class consultation. Option
 | Tue, Mar 9 | 14: Traps across tables | |
 | Thu, Mar 11 | 15: ggplot2 | Sun, Mar 14: DataCamp 4 |
 | Tue, Mar 16 | 16: Maps with tmap | |
-| Thu, Mar 18 | 17: Functions and loops | |
+| Thu, Mar 18 | 17: Functions and loops | Sun, Mar 21: DataCamp 5 |
 | Tue, Mar 23 | No class (in place of the March 1–5 pair meetings) | |
 | Thu, Mar 25 | No class (in place of the March 1–5 pair meetings) | Thu, Mar 25, 11:59 pm: research project slides and code |
 | Tue, Mar 30 | Research project presentations, day 1 | |
 | Thu, Apr 1 | Research project presentations, day 2 | |
 | Tue, Apr 6 | Research project presentations, day 3 | |
 | Thu, Apr 8 | Research project presentations, day 4 | |
-| Apr 16–27 | Final exam period | Final exam (date TBA) |
+| Apr 16–27 | Final exam period | Cumulative final exam (date TBA) |

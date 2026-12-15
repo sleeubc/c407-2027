@@ -49,7 +49,7 @@ For every slide: read the code, predict the result, then run it. If you were wro
 :::
 
 ::: {.notes}
-- This deck replaces the decks on data structures and dplyr. Students learned the verbs in COMM 205 and reviewed them in DataCamp Assignments 1 and 2. Class time goes to what DataCamp's exercises do not show: code that runs on clean data but fails on real data.
+- Students reviewed the dplyr verbs in DataCamp Assignment 1 and applied them in the babynames case study in Assignment 3. Ask where code that worked in those exercises might fail on real data.
 - The exams ask students to read code, predict what it returns, and find what is wrong. Every example here has that form.
 :::
 

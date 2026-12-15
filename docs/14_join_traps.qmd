@@ -39,7 +39,7 @@ knitr::opts_chunk$set(comment = NA, fig.width = 9, fig.height = 3.6)
 
 ## A join or a pivot changes the number of rows
 
-- DataCamp showed what each join keeps and how a pivot reshapes a table.
+- DataCamp showed which rows each join keeps. A pivot moves values between rows and columns.
 - The traps come afterwards: rows that doubled, rows that vanished, and gaps where a value should be. None gives an error.
 - Try five traps across tables, then work through a repeat sale. The [second pivot example](#optional) is optional.
 
@@ -48,7 +48,7 @@ Count the rows before and after every join and every pivot, and explain any chan
 :::
 
 ::: {.notes}
-This deck replaces the deck on reshaping and joining tables. Students reviewed the verbs in DataCamp Assignment 2. As in deck 13, each example asks them to predict before they run.
+Students reviewed joins in DataCamp Assignment 2. For the first pivot, ask what one row represents before and after reshaping the table.
 :::
 
 # Pivots

@@ -29,16 +29,29 @@ execute:
   message: false
 ---
 
-## Before class on January 5
+## Before our first class on January 5
 
-At home, update your computer to the latest version of its operating system.
+**Update your computer’s operating system at home.** Allow time for the update to finish and restart your computer.
 
-Restart your computer. Then follow the next three slides to install R, Git and Positron.
+Bring your computer to class. We’ll install R, Git and Positron together. If you already have them, join us for the checks.
 
-[Start here in class](#in-class-setup) to test R together. If an installation fails, bring the error message.
+[Start here in class](#in-class-setup)
 
-::: {.warning}
-An outdated system can produce mysterious errors that your classmates do not encounter.
+## Why learn R if AI can write the code? {#in-class-setup}
+
+**You are responsible for the results.** You’ll learn to read the code an AI agent writes, explain what it does and check that it answers your question.
+
+If you ask for the average condo price in Vancouver, how would you check that the code excluded houses?
+
+- **Before the midterm**, DataCamp reviews R from COMM 205 and introduces ggplot2. Midterm coding questions cover only the seven chapters in Assignments 1–3.
+- **After the midterm**, you’ll learn new R skills in Assignments 4 and 5. **The final is cumulative** and covers the whole course, including all five assignments.
+
+::: {.key-point}
+**Both exams are closed-book and require LockDown Browser.** No cheat sheets or AI tools are allowed. You’ll read code and reason about it. You won’t have to write code.
+:::
+
+::: {.notes}
+Ask students which sales should go into the average. They could check the property types in the filtered data and verify the average by hand on a few sales. In lecture demonstrations, focus on the comparison and the result. Extra R syntax shown in class is outside the midterm coding scope.
 :::
 
 ## Install R before installing Positron
@@ -47,7 +60,7 @@ An outdated system can produce mysterious errors that your classmates do not enc
 2. Choose your operating system.
 3. Download and install the current release of R.
 
-If R is already installed, update it before the course begins.
+If you already have the current release of R, skip this installation.
 
 ::: {.key-point}
 Positron requires R 4.2 or newer.
@@ -89,20 +102,29 @@ Positron includes Quarto, which we use for all coursework. You do not need to in
 - Install Positron: https://positron.posit.co/install
 :::
 
-## Confirm that Positron can run R {#in-class-setup}
+## Check R and Git in Positron
 
 Open Positron. In the **Interpreter picker** at the top right, select an R session.
 
-Then run this in the Console:
+In the **R Console**, run
 
 ```{r}
 #| label: r-version
 R.version.string
 ```
 
-You should see an R version of **4.2 or newer** and no error message.
+In the **Terminal**, run
+
+```bash
+git --version
+```
+
+::: {.key-point}
+You should see R **4.2 or newer** in the Console and a Git version in the Terminal. Raise your hand if either check fails.
+:::
 
 ::: {.notes}
+- Pause here until everyone sees both version numbers.
 - Managing interpreters in Positron: https://positron.posit.co/managing-interpreters.html
 :::
 

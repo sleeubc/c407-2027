@@ -239,6 +239,29 @@ In your `data` chunk, `.by = sale_year` gives you one average price per year. `a
 - The DataCamp assignments page lists more examples, including the two ways to specify join keys in deck 14.
 :::
 
+## `tibble()` builds a small table from vectors
+
+DataCamp and later decks build small tables this way. Try it in the Console.
+
+```{r}
+#| label: tibble
+homes <- tibble(type  = c("House", "Condo", "Condo"),
+                price = c(1500000, 800000, 600000),
+                year  = 2025)
+homes
+```
+
+- Each argument is one column: a name, then a vector of values.
+- Columns need the same length. A single value, like `2025`, repeats in every row.
+- `tribble()` builds the same kind of table, typed row by row.
+
+::: {.notes}
+- No DataCamp chapter in the assignments teaches `tibble()`, yet the exercises use it to set up small tables. Decks 09, 13 and 14 use it too, and exam questions that ask what code returns often start from one.
+- Ask what happens if `price` has only two values. R stops with an error, because two values cannot fill three rows.
+- DataCamp may also write `data.frame()`, which builds a table from named vectors in the same way.
+- Deck 13 uses `tribble()` once. Its first row names the columns, each with a `~` in front.
+:::
+
 # Render a report
 
 ## Running and rendering are different

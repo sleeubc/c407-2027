@@ -2,10 +2,12 @@
 title: "COMM 407: DataCamp assignments"
 ---
 
-<!-- Chapters and dates as agreed on 2026-11-29. The purpose is to teach the skills needed to read code that AI writes. The chapters were ranked by how often agents write that code and whether its mistakes are silent; the three lowest (Introduction to R 5 Data frames and 6 Lists, Intermediate R 2 Loops) were cut. The order follows prerequisites: vectors before dplyr, joins 1 before joins 2, ggplot2 before the dplyr case study that draws charts. The instructor asked for four chapters in each of the first two assignments. ggplot2 is only chapter 1 because chart errors are visible. Chapter titles were checked against the DataCamp course pages on 2026-11-29.
-TODO: Confirm the due time and how students join the class on DataCamp. -->
+<!-- TODO: Confirm the due time and how students join the class on DataCamp. -->
 
-The DataCamp assignments are worth 10% of your grade. Their purpose is to teach you the R you need to read the code an AI agent writes. They review what you learned in COMM 205 (vectors, dplyr, and joins) and add pivots, ggplot2, dates, factors, and functions. There are four assignments, with twelve chapters in total, and each chapter takes about an hour. The first three are due before the midterm exam and the last one after it.
+An AI agent can write R code for you. **You are responsible for understanding the code and verifying the results.** The five DataCamp assignments are worth **10% of your grade**. Allow about an hour for each of the twelve required chapters.
+
+- **Before the midterm**, Assignments 1–3 review vectors, dplyr and joins from COMM 205. They also introduce ggplot2 and give you practice tracking changes over time.
+- **After the midterm**, Assignments 4 and 5 help you learn new R skills. You’ll reshape tables, work with dates and factors, write functions and apply them to lists.
 
 **DataCamp access is free for students in this course.** You do not need to buy a subscription.
 
@@ -13,10 +15,13 @@ The DataCamp assignments are worth 10% of your grade. Their purpose is to teach 
 
 | Assignment | Due | Topic |
 |---|---|---|
-| 1 | Sunday, January 17, 2027 | Vectors, dplyr, and a first join |
-| 2 | Sunday, January 31, 2027 | Joins, pivots, ggplot2, and grouped calculations |
-| 3 | Sunday, February 14, 2027 | Dates and factors |
-| 4 | Sunday, March 14, 2027 | Functions and `map()` |
+| 1 | Sunday, January 17, 2027 | Vectors, transforming data and aggregation (3 chapters) |
+| 2 | Sunday, January 31, 2027 | Inner, left and right joins (2 chapters) |
+| 3 | Sunday, February 14, 2027 | Introduction to ggplot2 and the babynames case study (2 chapters) |
+| 4 | Sunday, March 14, 2027 | Pivots, dates and factors (3 chapters) |
+| 5 | Sunday, March 21, 2027 | Functions and `map()` (2 chapters) |
+
+**Suggested preparation for March classes.** Try dates and factors before March 4, pivots before March 9, and functions and `map()` before March 18. Only the deadlines in the table count toward your grade.
 
 ## Using GenAI
 
@@ -24,30 +29,34 @@ GenAI is **permitted with attribution**. For each assignment where you use GenAI
 
 For example, “For Assignment 2, I used Claude to explain why a left join produced more rows than the original table.”
 
-## Chapters
+## Required chapters
 
-Do the chapters in the order listed.
+Work through Assignments 1–3 in the order listed. You can do the three chapters in Assignment 4 in any order. In Assignment 5, start with functions before moving on to `map()`.
 
 | Assignment | Course | Chapter | What it covers |
 |---|---|---|---|
 | 1 | [Introduction to R](https://www.datacamp.com/courses/free-introduction-to-r) | 2. Vectors | Creating, naming, selecting from, and comparing vectors |
 | 1 | [Data Manipulation with dplyr](https://www.datacamp.com/courses/data-manipulation-with-dplyr) | 1. Transforming Data with dplyr | `select()`, `filter()`, `arrange()`, `mutate()` |
 | 1 | Data Manipulation with dplyr | 2. Aggregating Data | `count()`, `group_by()`, `summarize()`, `ungroup()`, `slice_max()` |
-| 1 | [Joining Data with dplyr](https://www.datacamp.com/courses/joining-data-with-dplyr) | 1. Joining Tables | `inner_join()`, choosing the columns to join on, and one-to-many joins |
+| 2 | [Joining Data with dplyr](https://www.datacamp.com/courses/joining-data-with-dplyr) | 1. Joining Tables | `inner_join()`, choosing the columns to join on, and one-to-many joins |
 | 2 | Joining Data with dplyr | 2. Left and Right Joins | `left_join()`, `right_join()`, and finding rows with no match |
-| 2 | [Reshaping Data with tidyr](https://www.datacamp.com/courses/reshaping-data-with-tidyr) | 2. From Wide to Long and Back | `pivot_longer()`, `pivot_wider()` |
-| 2 | [Introduction to Data Visualization with ggplot2](https://www.datacamp.com/courses/introduction-to-data-visualization-with-ggplot2) | 1. Introduction | Layers and aesthetic mappings |
-| 2 | Data Manipulation with dplyr | 4. Case Study: The babynames Dataset | Grouped `mutate()` and window functions, with charts |
-| 3 | [Working with Dates and Times in R](https://www.datacamp.com/courses/working-with-dates-and-times-in-r) | 2. Parsing and Manipulating Dates and Times with lubridate | Parsing dates with functions such as `ymd()`, extracting parts such as the year, and rounding dates |
-| 3 | Introduction to R | 4. Factors | Creating, subsetting, and comparing factors |
-| 4 | [Intermediate R](https://www.datacamp.com/courses/intermediate-r) | 3. Functions | Writing functions: arguments, defaults, and scoping |
-| 4 | [Foundations of Functional Programming with purrr](https://www.datacamp.com/courses/foundations-of-functional-programming-with-purrr) | 1. Simplifying Iteration and Lists With purrr | From `for` loops to `map()` and `map_*()`, and subsetting lists |
+| 3 | [Introduction to Data Visualization with ggplot2](https://www.datacamp.com/courses/introduction-to-data-visualization-with-ggplot2) | 1. Introduction | Layers and aesthetic mappings |
+| 3 | [Data Manipulation with dplyr](https://www.datacamp.com/courses/data-manipulation-with-dplyr) | 4. Case Study: The babynames Dataset | Grouped `mutate()`, changes over time with `lag()`, and charts |
+| 4 | [Reshaping Data with tidyr](https://www.datacamp.com/courses/reshaping-data-with-tidyr) | 2. From Wide to Long and Back | `pivot_longer()`, `pivot_wider()` |
+| 4 | [Working with Dates and Times in R](https://www.datacamp.com/courses/working-with-dates-and-times-in-r) | 2. Parsing and Manipulating Dates and Times with lubridate | Parsing dates with functions such as `ymd()`, extracting parts such as the year, and rounding dates |
+| 4 | [Introduction to R](https://www.datacamp.com/courses/free-introduction-to-r) | 4. Factors | Creating, subsetting, and comparing factors |
+| 5 | [Intermediate R](https://www.datacamp.com/courses/intermediate-r) | 3. Functions | Writing functions with arguments and defaults, and understanding scope |
+| 5 | [Foundations of Functional Programming with purrr](https://www.datacamp.com/courses/foundations-of-functional-programming-with-purrr) | 1. Simplifying Iteration and Lists With purrr | From `for` loops to `map()` and `map_*()`, and subsetting lists |
 
 ## Exams
 
-- **Midterm exam (Monday, February 22):** its coding questions cover Assignments 1 to 3: vectors, dplyr, joins, pivots, ggplot2, dates, and factors.
-- **Final exam:** its coding questions cover Assignment 4 and the rest of the course's code, such as maps.
-- **How to practise:** DataCamp asks you to fill in code, with hints. The exams ask you to read code, predict what it returns, and find what is wrong with it. Before you run each exercise, predict its result.
+**The midterm and final are closed-book exams and require LockDown Browser.** No cheat sheets or AI tools are allowed.
+
+On both exams, you’ll read code, explain what it does, predict results and identify mistakes. **Neither exam requires you to write code.**
+
+- **Midterm (Monday, February 22).** Coding questions come exclusively from the seven chapters in Assignments 1–3. For classes through February 11, focus on the data, the comparisons and what the results mean. For example, you may need to explain a regression coefficient without knowing the R command that estimated it.
+- **The final exam is cumulative.** Review material from the entire course. Coding questions may draw on all five DataCamp assignments and code covered in class, including maps.
+- **How to practise.** Before you run an exercise, predict what the code will return. If the result surprises you, find the line that explains the difference.
 
 ## Grading and late work
 
@@ -56,7 +65,7 @@ Do the chapters in the order listed.
 
 ## How the course's code differs from DataCamp's
 
-DataCamp uses the `%>%` pipe and `group_by()` you learned in COMM 205. In COMM 407, you’ll also see `|>` and `.by`. An agent may use either style, so practise reading both.
+Use this table as a reference when reading an agent’s code. DataCamp uses the `%>%` pipe and `group_by()` you learned in COMM 205. In COMM 407, you’ll also see `|>` and `.by`. The extra syntax in the lecture examples is outside the midterm coding scope.
 
 | DataCamp may write | The course decks write | What to know |
 |---|---|---|
