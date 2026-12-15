@@ -138,10 +138,7 @@ Additional materials recommended but not required: *R for Data Science* (2nd edi
 
 ### BC Assessment data
 
-Use the BC Assessment sales file (`data/bca265.rds`) only for COMM 407. UBC Abacus restricts [Data Advice](https://hdl.handle.net/11272.1/AB2/NXRVP9) and [Residential Inventory](https://hdl.handle.net/11272.1/AB2/WV3PO5) to **non-profit academic research by authorized users**. Do not use the data commercially or share any part of the file with third parties.
-
-- **Protect the records.** Follow [BC Assessment’s security requirements](https://info.bcassessment.ca/Shared%20Documents/Schedule-Security-Requirements.pdf). Keep the file encrypted and out of Git. Do not send records to external AI services through prompts, file uploads, or code output. You can use made-up rows to get help with code.
-- **Report your findings.** Cite BC Assessment as the data source and identify the analysis and conclusions as your own. If you publish academic research, send a copy to [BC Assessment’s Manager, Property Information](mailto:propertyinfo@bcassessment.ca). Obtain BC Assessment’s written permission before publishing any data extracts.
+Use the BC Assessment sales file (`data/bca265.rds`) only for COMM 407. Do not use the data commercially or share any part of the file with third parties.
 
 ## No distribution of recordings
 
