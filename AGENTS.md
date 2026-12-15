@@ -1,5 +1,10 @@
 # COMM 407 instructor instructions (c407-2027-2)
 
+## Start here
+
+- Check `git status --short` at the start. Read the [instructor README](README.md) and follow its links to the guides for your task.
+- A Git checkout includes the [course page](docs/index.html), [syllabus](docs/COMM407_Syllabus_2026W2.md) and [exam guide](docs/exam_guide.md). Private planning files and data require the instructor’s Dropbox workspace.
+
 ## Maps
 
 - Use R’s `tmap` for course maps.
@@ -27,5 +32,5 @@ env -i HOME="$HOME" USER="$USER" PATH="$PATH" LANG=en_US.UTF-8 TMPDIR="$TMPDIR" 
 
 ## Course repository
 
-- Check `git status --short` at the start. Track only `docs/`, `.gitignore` and this file. Keep everything else local.
+- Track only `docs/` and the root `.gitignore`, `AGENTS.md` and `README.md`. Keep everything else local.
 - After changing `docs/`, offer to commit with a one-line message. Disclose any pre-existing uncommitted changes and explain they’ll be included. Wait for my approval before committing.
