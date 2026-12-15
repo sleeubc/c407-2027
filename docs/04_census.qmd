@@ -924,6 +924,20 @@ The two PUMFs also differ in which variables they publish. If only the hierarchi
 
 The **PDF guides** beside the PUMFs define each variable and its special codes. For Census Profile counts and maps, ask the AI to download them with `cancensus`, then check the level, region and characteristics in its code.
 
+## Key takeaways from the Census {#takeaways}
+
+- **Choose the file.** The Census Profile gives counts by place. Microdata let you combine traits of one person or link people in a household.
+- **Count each household once.** In the individual file, keep the primary household maintainer and use the survey weight to estimate household totals.
+- **Name the denominator.** For a tract’s transit share, divide transit commuters by all commuters in that tract. People working at home stay out.
+
+::: {.key-point}
+The [map](#tract-map) shows high transit shares near SkyTrain. Could that happen even if nobody changed how they commute?
+:::
+
+::: notes
+Yes. People who already ride transit may choose homes near stations. Ask what following existing residents would reveal that a single map cannot. Return to this when comparing condo prices by distance and when mapping the same shares in March.
+:::
+
 # Optional practice and reference {#optional style="box-sizing: border-box;"}
 
 ## Choose a Census question to practise at home

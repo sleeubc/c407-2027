@@ -241,7 +241,7 @@ In your `data` chunk, `.by = sale_year` gives you one average price per year. `a
 
 ## `tibble()` builds a small table from vectors
 
-DataCamp and later decks build small tables this way. Try it in the Console.
+Try this in the Console.
 
 ```{r}
 #| label: tibble
@@ -251,9 +251,8 @@ homes <- tibble(type  = c("House", "Condo", "Condo"),
 homes
 ```
 
-- Each argument is one column: a name, then a vector of values.
-- Columns need the same length. A single value, like `2025`, repeats in every row.
-- `tribble()` builds the same kind of table, typed row by row.
+- Give each column the same number of values, or one value like `2025` to repeat.
+- `tribble()` lets you enter the same table row by row.
 
 ::: {.notes}
 - No DataCamp chapter in the assignments teaches `tibble()`, yet the exercises use it to set up small tables. Decks 09, 13 and 14 use it too, and exam questions that ask what code returns often start from one.
@@ -506,14 +505,18 @@ In every document, paths start from `c407`, whether you run a chunk or render th
 - A `.qmd` outside the course folder follows the default. Do not fix it with `../data/` or `setwd()`; add the same setting to that project's `_quarto.yml`.
 :::
 
-## Relative paths keep working when the folder moves
+## Key takeaways for a reproducible report {#takeaways}
 
-- Use `/` between folders: `data/bca265.rds`.
-- Relative paths are shorter than full paths such as `/Users/you/Downloads/c407/data/bca265.rds`.
-- They keep working when the whole `c407` folder moves to another place or computer.
+- **The Console remembers.** A chunk can use objects you made earlier in your current R session.
+- **Rendering starts fresh.** Load packages, read data and create each object in the document before the first chunk that uses it.
+- **Paths start at `c407`.** Use `data/bca265.rds` even from a script in `scripts/`. Moving the whole folder preserves that path. Avoid `setwd()` and full paths.
 
 ::: {.key-point}
-Never use `setwd()` or full paths in course documents.
+Your chart runs in Positron but fails to render because `bca` is missing. Where would you look first?
+:::
+
+::: notes
+Look for the earlier chunk that reads the file into `bca`. It may have run only in the Console. Next class, rendering will be one way to check a report that AI helped write. It still takes a separate check to verify the calculation.
 :::
 
 # Optional report formats and figure export {#optional}

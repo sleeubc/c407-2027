@@ -428,6 +428,20 @@ In March, explain any changes to your question or strategy. Bring one preliminar
 - See the [research project page](research_project.html) for the requirements and grading criteria.
 :::
 
+## Key takeaways for a research question {#takeaways}
+
+- **Start with a decision.** Who might change their mind, and why could informed people disagree?
+- **Match the claim to the evidence.** A new fact can be useful on its own. A causal claim needs a credible account of what would have happened otherwise.
+- **Test feasibility.** Use one figure to check whether you have the right unit, place, period and comparison.
+
+::: {.key-point}
+The [condo comparison](07_spatial_data.html#/connections) shows a price gap near stations. What would you need to know before crediting SkyTrain for the gap?
+:::
+
+::: notes
+Ask for one rival explanation and one check. If prices were already rising faster near future stations, comparing levels after opening misses that history. Use the pair’s own figure for the same check in the February workshop.
+:::
+
 # Optional reading for your project {#optional style="box-sizing: border-box;"}
 
 ## A set of new facts can answer a question that matters

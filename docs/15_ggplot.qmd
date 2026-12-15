@@ -574,3 +574,17 @@ When you review AI-written chart code, look for these lines first. Each changes 
 In Positron, `?geom_histogram` opens the help page, and `example(geom_histogram)` draws its examples.
 
 **Try it:** pick a geom from the cheat sheet that we have not used, read its page, and draw it with `kerr17`.
+
+## Key takeaways for reading charts {#takeaways}
+
+- **Trace each layer.** Which data and mappings does it inherit? A colour inside `aes()` can represent a variable. A fixed colour outside it applies to the whole layer.
+- **Check the fitted sample.** Scale limits can exclude sales before the line is fitted. `coord_cartesian()` zooms after the fit.
+- **Read the axes.** Free scales can hide differences in levels. With `position = "fill"`, compare shares within each bar.
+
+::: {.key-point}
+A buyer wants to see homes up to 2,000 sq ft. Should a 2,500 sq ft sale affect the fitted line?
+:::
+
+::: notes
+Ask what population the line should describe. Zoom to show the smaller homes with the all-sales fit. Filter first if the buyer wants a fit only for smaller homes. Link this choice to the regression sample and the missing floor area check.
+:::

@@ -435,24 +435,21 @@ bca |>
 Still left out: the sales with no floor area, and the mix of homes within each type. The original code is also still grouped by `act_use_cat` after `summarise()`, which is what makes its `lag()` work within each type.
 :::
 
-## A checklist for one table
+## Key takeaways for checking one table {#a-checklist-for-one-table}
 
-::: {.small}
-| Before you trust a number | Check |
-|---|---|
-| Missing values | `sum(is.na(x))` before any `na.rm = TRUE` |
-| A filter | `count()` the values first; count rows after |
-| A grouped summary | Is the result still grouped? |
-| `lag()`, `first()`, `nth()` | The sort order, and gaps in the years |
-| A comparison of years | The first and last date of each year |
-| An average over time | Did the mix of units change? |
-| A sample over time | Are the same units in every period? |
-| A rate, share, or ratio | The count behind it; did the base change? |
-| Arithmetic on a column | Check for a factor with `class()` |
-:::
+| Check | What could change the answer? |
+|:--------------------|:------------------------------------------------------------|
+| **Rows** | Count missing values before using `na.rm = TRUE`. Check the labels and count rows after filtering. |
+| **Groups** | Which groups remain after `summarise()`? They determine which rows enter the next calculation. |
+| **Order** | For `lag()`, check the sort order, missing years and incomplete periods. |
+| **Denominator** | Look at the counts behind a rate and the mix of homes behind an average. |
 
 ::: {.key-point}
-Ask your agent to report these checks with its answer. Then read them.
+How could average sale prices fall while prices rise for both houses and condos?
+:::
+
+::: notes
+If the cheaper type makes up a larger share of sales, the overall average can fall. Recall the repeat-sales index from the fixed effects class. For a sample over time, ask whether the same units appear each year. Check types with `class()` before doing arithmetic, and sort before `first()` or `nth()` too.
 :::
 
 # Optional examples on factors and rates {#optional}

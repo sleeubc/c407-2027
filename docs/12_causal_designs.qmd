@@ -301,7 +301,21 @@ In pairs, choose one of today’s papers.
 Now do the same for your project. If the evidence leaves both explanations open, explain that limit in your presentation.
 
 ::: notes
-Reserve five minutes. A boundary comparison needs other determinants of price to vary smoothly at the boundary. A theory gains support from predictions that its rivals do not share.
+Use three minutes for the exchange and two for the takeaways. A boundary comparison needs other determinants of price to vary smoothly at the boundary. A theory gains support from predictions that its rivals do not share.
+:::
+
+## Key takeaways on competing explanations {#takeaways}
+
+- **At a boundary**, ask what else changes abruptly. A price jump at Ontario Street could reflect the address or another feature that changes there.
+- **Test a rival prediction.** If prices simply rise towards the west, why is the jump smaller at other north–south streets?
+- **Look inside an average.** High earners may accept lower pay for city amenities. Attracting more of them can raise a city’s average wage even when some occupations pay less.
+
+::: {.key-point}
+We tried an [earlier date](11_did.html#/what-if-the-line-had-opened-in-1997) for the Canada Line. Here we try other streets. What result would weaken the address explanation?
+:::
+
+::: notes
+Similar jumps at many streets where the address label stays the same would weaken the argument. Ask how the wage example uses the same logic. A large premium even in the highest-paid occupations would be hard to reconcile with the consumer city prediction in class.
 :::
 
 # Optional methods for projects {#optional-methods}

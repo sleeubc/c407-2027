@@ -448,19 +448,35 @@ rep_g <- repeat_sales |>
 All sales: strata prices rose `r pct(all_g[["Strata Res"]])`%, single-family `r pct(all_g[["S/F Res"]])`%. The same homes: `r pct(rep_g[["Strata Res"]])`% and `r pct(rep_g[["S/F Res"]])`%. Different homes sold in each year. Neither is *the* price change: repeat sales are a small, selected group, and some houses were rebuilt in between.
 :::
 
-## A checklist for two tables
+## Key takeaways for joins and pivots {#a-checklist-for-two-tables}
 
-| Before you trust a number | Check |
-|---|---|
-| After a pivot | Rows and gaps: did an extra column split the rows? |
-| Column names that became values | Their type: `"2021"` is text |
-| Before a join | Is the key unique? `count(key) |> filter(n > 1)` |
-| In the join | `relationship = "many-to-one"` |
-| After a join | Row count, and `anti_join()` for rows with no match |
-| After an inner join | How many rows were dropped, and which |
+| Check | What to look for |
+|:--------------------|:------------------------------------------------------------|
+| **After a pivot** | What does one row represent? An extra ID can split a row. Years from column names may be text. |
+| **Before a join** | Which keys repeat? Try `count(key) |> filter(n > 1)` on each table. |
+| **At the join** | Use `relationship = "many-to-one"` when each left row should match at most one right row. |
+| **After the join** | Count the rows and use `anti_join()` to find unmatched keys. Which rows would an inner join drop? |
 
 ::: {.key-point}
-Ask your agent to report the row count before and after each join. Then read it.
+Could a join duplicate one sale and still return the original number of rows?
+:::
+
+::: notes
+Yes. An inner join could drop a different sale with no match. A left join keeps all original rows, so an extra match increases its row count. Keep the unit of observation in view.
+:::
+
+## How did a station share rise from 25% to 40%? {#connections}
+
+- **The question.** One of four sales was in a local area with a station. That gives 25%.
+- **The join.** Oakridge had two station matches. Its one sale appeared twice, giving two of five rows, or 40%.
+- **The fix.** Keep one row per area with a station before joining. Each sale then counts once.
+
+::: {.key-point}
+How does the same problem arise when [two station buffers overlap](07_spatial_data.html#/takeaways)?
+:::
+
+::: notes
+A home can fall inside both buffers. If the question asks whether a home is near any station, count the home once. If the question asks how many stations it can reach, both matches matter.
 :::
 
 # Optional pivot practice {#optional}

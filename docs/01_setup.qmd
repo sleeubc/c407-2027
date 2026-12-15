@@ -292,13 +292,16 @@ Check the publisher before you install. Lookalike extensions exist.
 - Official setup references: https://developers.openai.com/codex/ide/, https://code.claude.com/docs/en/vs-code, and https://antigravity.google/docs/getting-started.
 :::
 
-## Use this start-up routine every class
+## Key takeaways for your course folder {#takeaways}
 
-1. Open **Positron**.
-2. Open the **c407 folder** as your workspace.
-3. Confirm that an **R interpreter** is active.
-4. Open the class `.qmd` file in `scripts/`.
+1. **Start in the same place.** Open `c407` in Positron, check that R is active and open the day’s `.qmd` file in `scripts/`.
+2. **Check what changed.** Compare edits to the files in your last Git commit. Keep raw data out of Git and your API key outside the project.
+3. **Take responsibility for the result.** When AI writes code, you still need to explain what it does and check its answer.
 
 ::: {.key-point}
-Keep your documents, data, and outputs together inside the course folder.
+Why open the whole folder if you only need one script? [Next class](02_sample_analysis.html), we’ll follow the path from that script to the data.
+:::
+
+::: notes
+Close by asking which files students would expect Git to show after editing a script. The common workspace gives everyone the same starting point for relative paths. Git helps review tracked files. It cannot restore an ignored data file.
 :::

@@ -475,14 +475,29 @@ results <- map(set_names(placebo_streets), placebo) |>
 4. Streets with fewer than 100 nearby sales return `NULL` and drop out. In the example, 18 of 21 streets remain. Check with `length(placebo_streets)` and `nrow(results)`.
 :::
 
-## A checklist for reading functions and loops
+## Key takeaways on functions and loops {#takeaways}
 
-1. **Inputs and output:** what goes into the function, and what comes out (the last line, or `return()`)?
-2. **Outside names:** which names in the body are not arguments? Where are they set?
-3. **Defaults:** what does each default choose for you?
-4. **Loops and map():** what do they repeat over, and where does each result go?
-5. **Counts:** how many items go in, and how many come out?
-6. **across():** which columns did the selector pick?
+1. **Trace one call.** Match arguments to inputs, fill in defaults and locate any names the function uses from outside its body.
+2. **Find the return value.** Follow the branch that runs. Look for an early `return()` or the last expression evaluated.
+3. **Follow the repetition.** What does the loop or `map()` visit? Which columns does `across()` select?
+4. **Count the results.** Check where each answer is saved. A loop can overwrite the previous answer, and a later step can drop a result.
+
+::: notes
+Ask for the first point where the number of items can fall in the placebo example. The function may return NULL, but map still keeps a place for the street. The list gets shorter at compact().
+:::
+
+## What would convince you an address matters? {#connections}
+
+| Question | The [West Side study](12_causal_designs.html#/takeaways) |
+|---|---|
+| **What happened?** | Homes just west of Ontario Street sold for more. |
+| **Why might it happen?** | Buyers may value a West Side address or nearby amenities. |
+| **How do we tell?** | Look for similar jumps at streets where the address label stays the same. |
+| **Can we trust the code?** | The practice loop starts with 21 streets and reports 18. Where did the other three go? |
+
+::: notes
+In the classroom example, streets with fewer than 100 nearby sales return NULL and compact() removes those entries. Ask whether losing those streets could change the comparison. Close by asking students to apply the same four questions to their own findings.
+:::
 
 # Optional practice with loops and across() {#optional}
 

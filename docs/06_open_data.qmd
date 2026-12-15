@@ -723,6 +723,20 @@ Today we mapped incidents as **points**. In [Deck 07](07_spatial_data.html) we w
 - Remind students to check the "Where to find data" table on the research project page as they narrow their project question.
 :::
 
+## Key takeaways on open data {#takeaways}
+
+- **Read the definition.** One housing project can contain many homes. Decide which you want to count before adding up rows.
+- **Check what disappears.** In the VPD file, a zero X coordinate signals a withheld location. The incident can still enter a city total.
+- **Check the boundary.** Even a valid point in Stanley Park falls outside the City’s 22 local area polygons.
+
+::: {.key-point}
+Two neighbourhoods have the same number of dots on a crime map. What would you check before concluding that they had the same number of reports?
+:::
+
+::: notes
+Compare report counts with the number of located incidents and distinct locations. Several reports can share a hundred block. Withheld locations can affect some types of crime more than others. Carry this check into the station distance exercise, where the City’s data stop at its border.
+:::
+
 # Optional reference for project data {#optional style="box-sizing: border-box;"}
 
 ## The agent's code: the same two layers

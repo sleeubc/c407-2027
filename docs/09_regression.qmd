@@ -500,16 +500,18 @@ The model drops **`r count_label(nrow(condo) - nobs(m1))` sales** with no record
 Ask students to find the missing-value message in the previous output. Compare the sale years or neighbourhoods of homes with and without recorded floor area.
 :::
 
-## Before the next class
+## Key takeaways from regression I {#takeaways-i}
 
-An owner wants to divide a living room to make a second bedroom. Why might the price difference between two existing condos give the owner the wrong advice?
+- **Read the coefficient.** Name what changes, what stays fixed and whether you are comparing dollars or percentages.
+- **Make a prediction.** For a two-bedroom condo of 800 sq ft, add twice the bedroom coefficient and 800 times the floor area coefficient to the intercept.
+- **Question the comparison.** Two-bedroom units tend to be larger. Omitting floor area can reverse the bedroom coefficient even with many sales.
 
 ::: {.key-point}
-For February 4, bring your pair’s draft question and one figure made in R from your data. A rough figure is fine. We will use it to check whether the comparison is feasible.
+Would you divide your living room based on that coefficient? For February 4, bring your pair’s draft question and one rough R figure from your data.
 :::
 
 ::: notes
-Stop here on February 2. Give students a moment to name an omitted feature that could affect the comparison. A pair still looking for data can bring the table it tried and explain where it got stuck.
+Stop here on February 2. Check the prediction against new sales. Ask for a difference between existing units that a partition would leave unchanged, such as location. Buyers may also value living space differently. More data can narrow uncertainty around a biased comparison. A pair still looking for data can bring the table it tried and explain where it got stuck.
 :::
 
 # Regression II and project workshop {#regression-ii}
@@ -673,21 +675,6 @@ Start with the developer. If buyers will pay more for easier access, adding floo
 :::
 ```
 
-## What to know from regression
-
-- Explain what the line predicts and check it on new sales.
-- Interpret a coefficient in dollars or percentages. Identify the observations the model left out.
-- Explain why omitting floor area can reverse the sign of the bedroom coefficient even in a large sample.
-- Give one reason why adding a control could make a comparison worse.
-
-::: {.key-point}
-Which characteristics of a home could a renovation change? Which were already fixed when the owner made the decision?
-:::
-
-::: notes
-Use the examples on selection and effects operating through other variables. Deck 10 compares the same home across sales.
-:::
-
 # Project workshop {#project-workshop}
 
 ## State your strategy in four sentences
@@ -713,7 +700,7 @@ Allow five minutes. The example is a measurement check. A descriptive project ca
 
 1. **Show the figure to another pair (5 minutes).** Ask them to name the unit, place, period and comparison. Which of those can they read from the figure?
 2. **Exchange objections (10 minutes).** Each pair identifies the strongest reason the comparison could mislead and suggests a check with the available data.
-3. **Revise the paragraph (5 minutes).** Explain what you hope to add. Narrow the question if the data cannot support the original comparison.
+3. **Revise the paragraph (3 minutes).** Explain what you hope to add. Narrow the question if the data cannot support the original comparison.
 
 ::: {.key-point}
 By **Friday, February 5**, [register your provisional question and data source](research_project.html) with one paragraph and one R figure. You can revise your question and strategy later.
@@ -721,6 +708,36 @@ By **Friday, February 5**, [register your provisional question and data source](
 
 ::: notes
 The four sentences are a drafting aid. Registration also needs the contribution, data source and population or unit, place and period. No separate workshop submission. A pair without a figure should identify the missing variable or observations and a feasible fallback.
+:::
+
+## Key takeaways from regression II {#takeaways-ii}
+
+- **Check who enters the model.** Missing floor area can exclude sales. Compare the samples before interpreting a change in coefficients.
+- **Date each control.** A characteristic that influenced both the choice of station site and house prices could help explain an existing difference.
+- **Trace what changed.** Holding a consequence of the station fixed can hide part of its effect or make the groups less comparable.
+
+::: {.key-point}
+Look at your project figure. What is the strongest objection to its comparison? Which observation would help you check it?
+:::
+
+::: notes
+Use the final two minutes of the workshop for these two slides. For a descriptive project, a change in coverage could be the main objection. Ask which units enter in both periods. No additional submission.
+:::
+
+## Should we hold floor area fixed? {#connections}
+
+| Decision | What does floor area tell us? |
+|---|---|
+| **Divide a living room** | The partition keeps total floor area fixed. Comparing equally large condos gets closer to the owner’s question. |
+| **Open a station** | Better access may make redevelopment profitable. Floor area at sale could reflect that response. |
+| **Estimate the total effect** | Check floor area before the station plans. Holding later floor area fixed could remove part of the gain we want to measure. |
+
+::: {.key-point}
+What differences would disappear if we compared [the same home at two sales](10_fixed_effects.html)?
+:::
+
+::: notes
+Return to the owner’s decision in regression I. A home keeps its location, but renovation can change its size. Timing and the question determine which comparison makes sense.
 :::
 
 # Optional regression examples {#optional-regression}

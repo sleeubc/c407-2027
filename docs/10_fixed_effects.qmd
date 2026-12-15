@@ -644,49 +644,34 @@ Would the two prices have grown at the same rate without the line? [Deck 11](11_
 - With many houses, ask whether the two groups would have had the same average change in log prices without the line. A change in zoning concentrated near stations could also change that gap.
 :::
 
-## What to know from this deck
+## Key takeaways on fixed effects {#takeaways}
 
-:::: {.columns}
-::: {.column width="36%"}
-**Know**<br>*Explain it without help*
-
-::: {.small}
-- Which sales connect years
-- Why the average can rise while the index falls
-- Why a condo’s fixed features drop out
-- How movers connect cities
-:::
-:::
-
-::: {.column width="32%"}
-**Recognize**<br>*Say what it measures*
-
-::: {.small}
-- `| folioid + yr`
-- `i(yr, ref = 2016)`
-- `exp(b24 - b23) - 1`
-- A change in the base year
-:::
-:::
-
-::: {.column width="28%"}
-**Look up**<br>*When you need it*
-
-::: {.small}
-- Extracting effects with `fixef()`
-- Local area boundaries for the optional map
-- Data that follow workers over time
-:::
-:::
-::::
+- **Watch the mix.** Average prices can rise because more expensive homes sold. Repeat sales let us compare a home with itself.
+- **Separate the effects.** Property effects absorb stable differences between homes. Year effects absorb market movements common to all homes.
+- **Ask what still changes.** A kitchen renovation or an ageing building can change the resale price. A fixed address does not guarantee fixed quality.
 
 ::: {.key-point}
-Suppose **every house** in our sample gained a nearby station in the same year. Could we separate the station effect from the year effect?
+If we reset the index to 100 in another year, would the growth rate from 2023 to 2024 change?
+:::
+
+::: notes
+No. Rebasing rescales both index levels by the same factor. Their ratio stays the same. Connect the index to the housing price comparisons in the StatCan class. A sale price combines the building and the owner’s share of the land.
+:::
+
+## What can change between two observations? {#connections}
+
+| Comparison | What changes? | What else might explain the gain? |
+|---|---|---|
+| **Same worker** | Sam moves to Vancouver and earns more. | A promotion may have prompted the move. |
+| **Same house** | A station opens nearby and the house sells for more. | The owner may have renovated between sales. |
+
+::: {.key-point}
+If every house gained a station in the same year, could we separate the station effect from the year effect?
 :::
 
 ::: {.notes}
 - No. Access would change in exactly the same way for all houses, so the year effects would absorb the change. Ask which comparison we lost when we removed houses like A.
-- Return to the question for any fixed effects regression. After accounting for the fixed effects, what variation remains to estimate the coefficient? Then ask what else might explain the pattern.
+- Jo stayed in Kelowna. House A stayed far from the station. In the next class, use the change for that comparison group to predict what would have happened to the other group.
 :::
 
 # Optional example on neighbourhood premiums {#neighbourhood-premiums}

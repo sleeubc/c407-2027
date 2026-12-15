@@ -314,41 +314,16 @@ tm_shape(renter) +
     fill.legend = tm_legend(title = "Renter households\n(quartiles)"))
 ```
 
-## What to know from this deck
+## Key takeaways for reading maps {#takeaways}
 
-:::: {.columns}
-::: {.column width="32%"}
-**Know**<br>*Explain it without help*
-
-::: {.small}
-- `tm_shape()` + `tm_polygons(fill = )`, with more layers on top
-- In `fill =`, a column name is mapped; any other value is a setting
-- The break method and the number of classes change what a map says
-:::
-:::
-
-::: {.column width="40%"}
-**Recognize**<br>*Say what the line does*
-
-::: {.small}
-- `get_census(geo_format = "sf")`
-- `tmap_mode("view")`
-- `fill.scale = tm_scale_intervals(style = , n = , values = )`
-- A sequential and a diverging palette
-:::
-:::
-
-::: {.column width="24%"}
-**Look up**<br>*When you meet it*
-
-::: {.small}
-- `fill.legend = tm_legend()`
-- `tm_label_format()`
-- tmap v3 and v4 names
-:::
-:::
-::::
+- **Trace the layers.** In tmap, `tm_shape()` supplies the geography. Check which column `tm_polygons()` uses for the fill and what later layers cover.
+- **Read the breaks.** Quantiles put similar numbers of tracts in each class. Two nearly equal shares can fall on opposite sides of a break.
+- **Choose colours for the comparison.** Use a sequential palette for low to high and a diverging palette for values above and below a benchmark.
 
 ::: {.key-point}
-Look at the distribution before you choose breaks, and say which method you used.
+On the [Census map](04_census.html#/tract-map), a large tract looks important. How would you check how many commuters it represents?
+:::
+
+::: notes
+Use view mode to inspect the tract and check the commuter count behind the share. Area on the map tells us little about population. Just as changing axes can change a chart’s appearance, changing breaks can alter the apparent pattern without changing the data.
 :::

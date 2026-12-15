@@ -619,32 +619,32 @@ How could we test the redevelopment explanation while keeping distance to the st
 - For a project, name an alternative explanation, state its prediction and show evidence that could distinguish it from your preferred explanation. Describe what remains uncertain.
 :::
 
-## What to know from this deck
+## Key takeaways on difference in differences {#takeaways-did}
 
-:::: {.columns}
-::: {.column width="49%"}
-**Calculate a DID**
+- **Compare two changes.** The distant house gained 4%. Apply that growth to the nearby house’s starting price, then compare the prediction with its actual sale price.
+- **Defend parallel trends.** Without the line, would the two groups have followed the same average log price trend?
+- **Try an earlier date.** The 1997 placebo revealed unequal growth before the route decision. That weakens the case for using the distant group as a benchmark.
 
-- Identify the two groups and the before and after periods.
-- Compare price growth and interpret the interaction coefficient and its 95% interval.
-- Explain what property and year fixed effects remove.
+::: {.key-point}
+In the [two-house example](#what-is-difference-in-differences-did), the nearby house rose from \$600,000 to \$660,000. How far above the benchmark did it sell?
 :::
 
-::: {.column width="49%"}
-**Defend the comparison**
-
-- State what would have happened without the line.
-- Explain what the 1997 placebo tells us about parallel trends.
-- Give another explanation and say what evidence would distinguish it.
+::: notes
+Multiplying \$600,000 by 1.04 gives \$624,000. The actual sale price is \$36,000 higher, about 5.8% above the benchmark. In the Canada Line study, property and year effects remove stable differences and common movements. They cannot remove different local trends.
 :::
-::::
+
+## How much is a shorter commute worth? {#connections}
+
+- **The earlier comparison.** [Condos near SkyTrain](07_spatial_data.html#/connections) sold for more per square foot. The Canada Line study instead follows changes in detached house prices.
+- **The interpretation.** A seller could receive a premium for better access. Buyers may also pay for the chance to redevelop the lot.
+- **The uncertainty.** The 95% interval for the post-opening estimate includes zero. Which gains could still matter to a buyer?
 
 ::: {.key-point}
 **Economic significance.** Suppose a 4% gain would change a buyer’s decision. Our estimate is **`r pct(effect)`**. Does the 95% interval **(`r pct(results$low[2])` to `r pct(results$high[2])`)** rule out a gain that large?
 :::
 
 ::: notes
-Ask pairs to defend their answer without looking at the code. The interval includes both zero and +4%. We cannot conclude that the gap is zero or too small to matter. The 4% threshold is hypothetical and depends on the decision. Even a precise estimate would leave the causal question open. The placebo shows unequal growth before the line, and later changes in redevelopment rights could affect the gap.
+Stop here on February 11. Ask pairs to defend their answer without looking at the code. The interval includes both zero and +4%. We cannot conclude that the gap is zero or too small to matter. The 4% threshold is hypothetical and depends on the decision. Even a precise estimate would leave the causal question open. The placebo shows unequal growth before the line, and later changes in redevelopment rights could affect the gap.
 :::
 
 ## Paper discussion on February 25 {#did-papers}
@@ -665,6 +665,20 @@ In pairs, propose a placebo date or a check on earlier trends. What result would
 - Recall the January construction discussion. Why would a developer choose a block where rents are already rising? Use the comparison table to ask why the authors compare sites built at different times. In Figure 2, check earlier trends, then ask which prediction fits the relative change at completion. A relative fall alone cannot tell us how much each force mattered.
 - For schools, ask why a family might bid more for the same house if its catchment changes. Trace the Main corridor price index in Figure 7 up to 2000 before looking at the later years. Ask how an earlier trend changes the interpretation of a price gain after rezoning.
 - Close by asking each pair which check they could run on their own comparison before meeting the instructor.
+:::
+
+## Key takeaways from the DID papers {#takeaways-papers}
+
+- **New apartments.** Rents nearby fell relative to the comparison group at completion. Tenants who chose the new building might otherwise have competed for older units.
+- **Site selection.** Compare completed buildings with future sites to check whether developers chose blocks where rents were already rising.
+- **School catchments.** Prices along Main Street were already rising faster before the redraw. Some of the later gain might have happened anyway.
+
+::: {.key-point}
+What warning do the Main Street price path and the [Canada Line placebo](#what-if-the-line-had-opened-in-1997) have in common?
+:::
+
+::: notes
+Ask pairs to identify when the groups began to diverge. In both cases the earlier gap weakens the claim that the event explains the later difference. For the apartment study, a relative rent decline alone cannot tell us exactly how much came from added supply or changes in neighbourhood amenities.
 :::
 
 # Optional extensions to the Canada Line analysis {#did-extensions}

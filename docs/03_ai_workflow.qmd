@@ -221,6 +221,20 @@ Bring **one question you would investigate next**. Decks 04–07 help you find d
 - The 2025 flipping-tax vs. interest-rate ambiguity is a natural bridge into Lecture 08 (research questions) and Lectures 09 to 12 (regression, fixed effects and causal designs).
 :::
 
+## Key takeaways for checking AI analysis {#takeaways}
+
+- **Define the event.** For our flip measure, match consecutive sales of the same property before applying the 31–730 day rule.
+- **Check one case.** Read the dates and prices for that home. Count the days and divide the price gain by the purchase price.
+- **Interpret the result.** A positive gross gain can disappear once the seller pays interest, commissions and renovation costs.
+
+::: {.key-point}
+The [report renders](02_sample_analysis.html#/takeaways) and your calculation agrees. Can a drop in gains tell you whether the flipping tax caused it?
+:::
+
+::: notes
+Ask for a competing explanation, such as a weaker resale market. A correct calculation verifies the pattern. To isolate the tax effect we need to estimate what would have happened without it. Return to this distinction in the research questions class.
+:::
+
 # Optional video guide {#optional}
 
 ## 13:00–20:48 · Map and annual rate {.prompt-timeline}

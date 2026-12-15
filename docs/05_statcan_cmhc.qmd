@@ -766,6 +766,34 @@ Pick the source whose unit, place, and period match your question. Then let the 
 - Individual home sales are in neither source: the course's BC Assessment file, `bca265.rds`, has one row per sale.
 :::
 
+## Key takeaways on housing data {#takeaways}
+
+- **Prices.** An index with a common base date lets you compare growth across cities. A higher index can still describe a cheaper city.
+- **Construction.** A rising rental share can mean more rental starts, fewer other starts or both. Check the counts behind the share.
+- **Vacancies.** Compare the October vacancy rate with the right market and period. The survey of purpose-built rentals leaves out rented condos.
+
+::: {.key-point}
+The [Census](04_census.html#/takeaways) made us ask who counted as a commuter. Which homes count when we ask whether a rental is vacant?
+:::
+
+::: notes
+Use the last two slides to close the source discussion. Identify the survey universe, then the time period. The survey here covers purpose-built rentals in buildings with at least three units. Population growth counts people, and housing completions include more than rentals.
+:::
+
+## Can rents and rental construction both rise? {#connections}
+
+- **Demand.** More households looking for homes can push rents up.
+- **Supply.** Higher expected rents can make a new building worthwhile. A construction start still leaves renters waiting for a finished home.
+- **The comparison.** Rents could rise after completion and still be lower than they would have been without the building.
+
+::: {.key-point}
+What would you compare to estimate the effect of a new building on rents next door?
+:::
+
+::: notes
+Take one suggestion. A developer may choose a block where rents are already rising. The February 25 paper discussion returns to this question with sites where buildings opened at different times. The paper is outside the midterm.
+:::
+
 # Optional home practice {#optional style="box-sizing: border-box;"}
 
 ## Choose one question to investigate
