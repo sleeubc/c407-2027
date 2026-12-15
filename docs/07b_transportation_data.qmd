@@ -359,20 +359,10 @@ Leaving home between 8 and 9 am on a weekday, how many minutes to Waterfront Sta
 #| out-width: "100%"
 #| fig-alt: "Map of Metro Vancouver dissemination areas shaded by transit minutes to Waterfront Station. Downtown and the areas along the SkyTrain lines are darkest, under 30 minutes; the North Shore near the SeaBus is also dark; Langley, Maple Ridge and south Surrey are palest, over 90 minutes."
 # One scale for the Waterfront and UBC Sauder maps, so they can be compared.
-# Areas where nobody lives (parks, the airport, industrial land) are kept apart
-# from areas whose residents have no trip.
-minute_breaks <- c(0, 15, 30, 45, 60, 90, 120, 180)
-minute_labels <- c("Under 15", "15 to 29", "30 to 44", "45 to 59", "60 to 89", "90 to 119", "120 or more")
-minute_levels <- c(minute_labels, "No trip found", "No residents")
-minute_colours <- setNames(c(rev(RColorBrewer::brewer.pal(7, "YlGnBu")), "grey40", "grey86"), minute_levels)
+source("docs/transit_minutes.R")
 minute_map <- function(areas, column, title) {
   areas <- areas |>
-    mutate(class = case_when(
-      n_blocks == 0 ~ "No residents",
-      is.na(.data[[column]]) ~ "No trip found",
-      .default = as.character(cut(.data[[column]], minute_breaks, labels = minute_labels,
-                                  right = FALSE, include.lowest = TRUE))),
-      class = factor(class, levels = minute_levels))
+    mutate(class = minute_band(.data[[column]], n_blocks))
   tm_shape(areas, bbox = wide_box) +
     tm_polygons(fill = "class", col = NULL,
                 fill.scale = tm_scale_categorical(values = minute_colours, levels.drop = FALSE),
