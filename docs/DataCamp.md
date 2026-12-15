@@ -50,6 +50,8 @@ Work through Assignments 1–3 in the order listed. You can do the three chapter
 
 ## Exams
 
+Expect about five practice questions per assigned DataCamp chapter. The number varies with the material covered. The questions will be similar in style and difficulty to those on the exams. See the [exam guide](exam_guide.html) for what to practise for each class.
+
 **The midterm and final are closed-book exams and require LockDown Browser.** No cheat sheets or AI tools are allowed.
 
 On both exams, you’ll read code, explain what it does, predict results and identify mistakes. **Neither exam requires you to write code.**

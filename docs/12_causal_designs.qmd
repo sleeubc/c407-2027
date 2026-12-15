@@ -643,14 +643,14 @@ Do not write code yet.
 ```
 :::
 
-1. Write the four sentences for your registered question.
+1. Write the four sentences for your current project question.
 2. Run the prompt. Which reason is "someone chose", "a bundle", or "the outcome drives the cause"?
 3. Rewrite your fourth sentence to answer the strongest reason.
 4. If no comparison survives, restate your question as a description, a measurement check, or a forecast. Deck 08 sets the bar for a description: new and deep.
 
 ::: {.notes}
 - About 15 minutes. TODO: The prompt is untested.
-- The three reasons in step 2 are from deck 09. This optional critique uses your registered question.
+- The three reasons in step 2 are from deck 09. Use the latest version of the question, even if it has changed since February 5.
 - Step 4 is a good outcome, not a failure. A careful description is a stronger project than a causal claim with a weak design.
 - For optional practice, a pair can pick one paper from the last slide and write its four sentences from the abstract and introduction.
 :::

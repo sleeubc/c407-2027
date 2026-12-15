@@ -96,11 +96,13 @@ Throughout the term, we will work with housing and urban economic data to evalua
 
 ### Details of assessments
 
-**The midterm and final are closed-book exams and require LockDown Browser.** Cheat sheets and GenAI are prohibited. On both exams, you’ll read R code and reason about it. You won’t have to write code.
+**Both exams are closed-book and require LockDown Browser.** No cheat sheets or GenAI. You’ll read R code and reason about it. Neither exam requires writing code.
+
+We’ll provide exam-style practice questions for each class and assigned DataCamp chapter. The number varies by topic. See the [exam guide](exam_guide.html).
 
 - **Participation (10%):** Based on attendance, adherence to deadlines, and quality of contributions. Engagement on Piazza is encouraged. Misuse of iClicker (e.g., polling outside class) is academic misconduct.
 - **[DataCamp assignments](DataCamp.html) (10%)** are due Jan 17, Jan 31, Feb 14, Mar 14 and Mar 21. You’ll review R from COMM 205 and learn basic ggplot2 before the midterm, then learn new R skills. Your grade depends on how many of the 12 chapters you complete. GenAI is permitted with attribution.
-- **Research project (30%):** In pairs, develop an original research question about real estate, urban economics, or urban public policy, and answer it with your own analysis in R. Register your pair by Fri Jan 29 and your question with one figure by Fri Feb 5. The instructor will send brief written feedback Feb 8–12 to pairs facing major feasibility problems. Each pair meets the instructor for 15 minutes Mar 1–5 to discuss preliminary results. Slides (PDF) and code (a Quarto `.qmd` that renders) are due Thu Mar 25, 11:59 pm. Presentations are on Mar 30, Apr 1, Apr 6, and Apr 8: 10 minutes plus 5 minutes of questions, including at least one question about your code. Story and evidence are graded for the pair; defence and delivery for each member. Presentations are video-recorded for grading only. GenAI permitted with attribution. See the [research project page](research_project.html) for the requirements and criteria.
+- **[Research project](research_project.html) (30%).** In pairs, answer an original question about real estate, urban economics or urban policy using your own R analysis. Register your pair by Jan 29. By Feb 5, submit one paragraph and one R figure to register your provisional question and data source. You may revise your question and strategy. Pairs facing major feasibility problems get written feedback Feb 8–12. Each pair meets the instructor for 15 minutes Mar 1–5. Slides (PDF) and code (`.qmd`) are due Mar 25 at 11:59 pm. Present Mar 30, Apr 1, 6 or 8 for 10 minutes, followed by 5 minutes of questions including at least one about your code. Story and evidence are graded by pair, defence and delivery individually. Presentations are video-recorded for grading only. GenAI is permitted with attribution.
 - **Midterm exam (20%)** on Mon Feb 22, 7 pm (room TBA). No class on Tue Feb 23. Review data, methods and interpretation through Feb 11. **Coding questions cover only the seven chapters in DataCamp Assignments 1–3.** Optional sections and the two paper discussions are excluded.
 - **Final exam (30%)** during Apr 16–27 (date TBA). **The final is cumulative** and covers the entire course, including all five DataCamp assignments.
 
@@ -255,7 +257,7 @@ This schedule is tentative and subject to change with class consultation. Option
 | Tue, Jan 26 | 07: Spatial data and geoprocessing | |
 | Thu, Jan 28 | 08: Research questions | Fri, Jan 29: register your pair. Sun, Jan 31: DataCamp 2 |
 | Tue, Feb 2 | 09: Regression I and omitted variables | |
-| Thu, Feb 4 | 09: Regression II and project workshop | Fri, Feb 5: register your question, with one figure |
+| Thu, Feb 4 | 09: Regression II and project workshop | Fri, Feb 5: provisional question, data source and R figure |
 | Tue, Feb 9 | 10: Fixed effects and repeat sales | Feb 8–12: written feedback for pairs with major feasibility issues |
 | Thu, Feb 11 | 11: Difference in differences | Sun, Feb 14: DataCamp 3 |
 | Tue, Feb 16 | No class (midterm break) | |

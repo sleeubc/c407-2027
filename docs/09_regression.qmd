@@ -715,7 +715,7 @@ Allow five minutes. The example is a measurement check. A descriptive project ca
 3. **Revise the paragraph (5 minutes).** Explain what you hope to add. Narrow the question if the data cannot support the original comparison.
 
 ::: {.key-point}
-Register your question and data source by **Friday, February 5** with one paragraph and one figure made in R. [Project requirements](research_project.html)
+By **Friday, February 5**, [register your provisional question and data source](research_project.html) with one paragraph and one R figure. You can revise your question and strategy later.
 :::
 
 ::: notes

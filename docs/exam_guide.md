@@ -1,0 +1,60 @@
+---
+title: "COMM 407: Exam guide"
+---
+
+## Practice quizzes
+
+Before each exam, we’ll provide practice questions similar in style and difficulty to the exam questions. Expect **about five questions per class and per assigned [DataCamp chapter](DataCamp.html#required-chapters)**. Some topics will have fewer questions and others more, depending on how much material they cover.
+
+Try the questions first without notes, AI or running the code. Explain your reasoning before checking the result. If you get a question wrong, identify the assumption, comparison or line of code that led you astray.
+
+## What each exam covers
+
+Both exams are closed-book and require LockDown Browser. No cheat sheets or AI tools are allowed. You’ll read code, predict results and spot mistakes. **Neither exam requires you to write code.**
+
+| Exam | Class material | Coding questions |
+|---|---|---|
+| Midterm, February 22 | January 5 through February 11 | Only the seven chapters in DataCamp Assignments 1–3 |
+| Cumulative final, April 16–27 (date to be announced) | The whole course, including both paper discussions | All five DataCamp assignments and code covered in class, including maps |
+
+## How much detail to study
+
+| Be ready to explain | You don’t need to memorize |
+|---|---|
+| What one row represents, who enters a sample and what belongs in a denominator | Data download commands, table numbers or variable IDs |
+| What a code snippet does, how its output changes and where a mistake occurs | Every function argument or a complete script |
+| What a coefficient measures, which observations are compared and what could bias the estimate | The syntax for fitting a regression from scratch |
+| How a study uses evidence to support a claim and what alternative explanation remains | The exact numerical estimates in a paper |
+
+For example, the midterm can ask you to interpret a regression table from class. Seeing the command that produced it in a demonstration adds no extra R syntax to the midterm.
+
+## Classes to review for both exams
+
+| Class | What to practise |
+|---|---|
+| Jan 5 · [Setup](01_setup.html) | Explain how the course folder and Git help you check an agent’s changes and protect your data. |
+| Jan 7 · [Quarto](02_sample_analysis.html) | Explain why an analysis that worked in the Console might fail when you render the document. |
+| Jan 12 · [Working with AI](03_ai_workflow.html) | Check how the agent defined a home flip and verify one resale calculation by hand. |
+| Jan 14 · [Census](04_census.html) | Choose a source, distinguish people from households and explain when to use survey weights. |
+| Jan 19 · [StatCan and CMHC](05_statcan_cmhc.html) | Interpret a price index and check the denominator of a housing share or vacancy rate. |
+| Jan 21 · [Open data](06_open_data.html) | Identify records missing from a map and explain how they could affect a comparison. |
+| Jan 26 · [Spatial data](07_spatial_data.html) | Check the units and meaning of a distance measure and explain what a spatial comparison leaves out. |
+| Jan 28 · [Research questions](08_research_questions.html) | Decide whether a question is feasible and whether the proposed comparison supports a causal claim. |
+| Feb 2 · [Regression I](09_regression.html) | Interpret a coefficient, calculate a prediction and explain how an omitted variable can change a result. |
+| Feb 4 · [Regression II and workshop](09_regression.html#/regression-ii) | Explain when a control can distort a comparison and assess whether a figure supports a proposed strategy. |
+| Feb 9 · [Fixed effects](10_fixed_effects.html) | Explain what comparing a home with itself holds constant and what can still change. |
+| Feb 11 · [Difference in differences](11_did.html) | Calculate the difference between two changes, explain parallel trends and interpret a placebo test. |
+
+## Additional classes to review for the final
+
+| Class | What to practise |
+|---|---|
+| Feb 25 · [Difference in differences papers](11_did.html#/did-papers) | Use the figures discussed in class to assess a comparison group and the timing of an effect. |
+| Mar 2 · [A boundary and a theory](12_causal_designs.html) | Identify what else might change at a boundary and which prediction distinguishes two explanations. |
+| Mar 4 · [One table](13_table_traps.html) | Trace how missing values, grouping, row order and the mix of observations affect a calculation. |
+| Mar 9 · [Joins and pivots](14_join_traps.html) | Predict which rows survive, which get duplicated and what one row represents after reshaping. |
+| Mar 11 · [Charts](15_ggplot.html) | Read the mappings and layers and explain how a scale or filter changes the comparison. |
+| Mar 16 · [Maps](16_maps_tmap.html) | Interpret map layers and explain how different breaks or colours change the apparent pattern. |
+| Mar 18 · [Functions and loops](17_functions_loops.html) | Trace a function call, identify what repeats and check where each result is stored. |
+
+For the paper discussions, study the figures, tables and arguments covered in class. Reading the full papers is optional.

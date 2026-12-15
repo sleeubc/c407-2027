@@ -59,7 +59,7 @@ The question came from four students in this class: Andre Linaksita, Vivian Pan,
 :::
 
 ::: {.key-point}
-**You register a question and a strategy.** The thesis comes later, from the evidence.
+**Your question and strategy are provisional.** You can revise both as you learn what the data support.
 :::
 
 ::: {.notes}
@@ -410,7 +410,7 @@ You submit one chart with your question.
 |-------------------------|---------------------------------------------------------------------------|
 | Fri, Jan 29 | Your pair |
 | Thu, Feb 4 | Bring a draft paragraph and R figure to the [workshop](09_regression.html#/project-workshop) |
-| Fri, Feb 5 | Your question: one paragraph and one figure made from your data |
+| Fri, Feb 5 | Register your provisional question and data source with one paragraph and one R figure |
 | Feb 8–12 | Written feedback for pairs facing a major feasibility problem |
 | Mar 1–5 | Meet the instructor for 15 minutes per pair after the midterm |
 :::
@@ -418,7 +418,7 @@ You submit one chart with your question.
 The paragraph states your question, why it is interesting, what you intend to add, your data source and strategy, and the unit, place, and period.
 
 ::: {.key-point}
-For March, bring your revised question and strategy, one preliminary result, figure or table, your strongest objection and two specific questions.
+In March, explain any changes to your question or strategy. Bring one preliminary result, your strongest objection and two questions.
 :::
 
 ::: {.notes}

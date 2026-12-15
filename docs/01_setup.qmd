@@ -51,6 +51,8 @@ If you ask for the average condo price in Vancouver, how would you check that th
 :::
 
 ::: {.notes}
+Tell students to expect about five exam-style practice questions per class and per assigned DataCamp chapter, with more or fewer depending on the material. Point them to the exam guide on the course page.
+
 Ask students which sales should go into the average. They could check the property types in the filtered data and verify the average by hand on a few sales. In lecture demonstrations, focus on the comparison and the result. Extra R syntax shown in class is outside the midterm coding scope.
 :::
 

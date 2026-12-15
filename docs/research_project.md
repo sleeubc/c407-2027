@@ -19,7 +19,7 @@ You choose your tools and workflow. The requirements and evaluation criteria bel
 | Date | What happens |
 |---|---|
 | Friday, January 29, 2027, 11:59 PM | Register your pair. Students without a partner by then will be matched by the instructor. |
-| Friday, February 5, 2027, 11:59 PM | Register your pair's question and data source: one paragraph and one figure |
+| Friday, February 5, 2027, 11:59 PM | Register your pair’s provisional question and data source with one paragraph and one R figure |
 | February 8–12, 2027 | The instructor will contact pairs whose projects have a major feasibility problem. |
 | March 1–5, 2027 | Meet the instructor for 15 minutes per pair to discuss your preliminary analysis. |
 | Thursday, March 25, 2027, 11:59 PM | Slides and code due, for everyone, whatever your presentation date |
@@ -29,7 +29,9 @@ You choose your tools and workflow. The requirements and evaluation criteria bel
 
 A strong question identifies something worth learning. Explain why its answer matters, why the answer is not obvious, and what comparison or evidence would help resolve it. A broad topic such as “housing affordability” needs a more specific question. Use Decks 04 to 07 to find data and [Deck 08](08_research_questions.html) to refine the question.
 
-Bring a draft paragraph and one R figure to the [February 4 workshop](09_regression.html#/project-workshop). You will test the comparison with another pair before registering on February 5. You do not need a regression for registration.
+**February 5 registration is required, and your question and strategy are provisional.** You can revise either as you explore the data, learn new methods or get feedback. At your March 1–5 meeting, explain what changed and why.
+
+Bring a draft paragraph and one R figure to the [February 4 workshop](09_regression.html#/project-workshop). You will test the comparison with another pair. You do not need a regression for registration.
 
 Decks 09 to 11 cover regression, fixed effects and difference in differences. If your question depends on a boundary or an instrument, you can consult [the boundary example](12_causal_designs.html) or [the optional voucher lottery](12_causal_designs.html#/instruments) early. We will discuss the boundary paper on March 2.
 
@@ -37,7 +39,9 @@ Build on earlier work and explain **what your project adds**. A meaningful exten
 
 **All analyses you present as your findings must be original work conducted on the data for your project.** Generate every analytical figure, table, and map with your submitted R code, along with every numerical result you report as your own finding. You may use existing data, established methods, example code, and AI assistance. Credit the ideas, methods, and sources you build on, and make your own contribution clear. Reproducing a paper or course example alone is insufficient. Cite published findings used as background and distinguish them from your own results.
 
-For **question registration**, submit one paragraph stating your question, why it is interesting, the contribution you intend to make, and a feasible data source and comparison. Identify the population or unit of observation and the relevant place and period. Add **one figure made from your data** with R, to show that the data can support the question; it does not need to answer the question. You are proposing a question, so you do not need to know the answer yet. Refine it as you learn what the data can support.
+For **question registration**, submit one paragraph stating your question, why it is interesting, the contribution you intend to make, and a feasible data source and comparison. Identify the population or unit of observation and the relevant place and period. Add **one figure made from your data in R** to show that the comparison is feasible. You can register before you know the answer.
+
+For example, you might start by comparing storefront vacancy rates across years. If the survey added streets in later years, you could narrow the question to storefronts observed every year and check whether the trend changes.
 
 **February 8–12.** The instructor will review the proposals and send brief written feedback to pairs facing a major obstacle, such as data that do not identify the places or years the comparison requires. Keep working on your analysis. You can raise concerns before the meeting.
 
