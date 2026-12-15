@@ -530,7 +530,7 @@ tibble(Period = c("1990–2001", "2002–2009", "2010–2025"),
   knitr::kable(align = "lrrrr")
 ```
 
-Both indexes average **100 in 1990–2001**. To compare growth, divide their averages for the **16 full years after opening**.
+The **95% confidence interval** shows which differences in price growth are compatible with the data under the model’s assumptions.
 
 $$
 \text{DID} \approx \frac{`r later_index[1]`}{`r later_index[2]`} - 1
@@ -538,11 +538,12 @@ $$
 $$
 
 ::: {.key-point}
-The interval for **2010–2025** includes zero. Both transit access and redevelopment prospects could have affected prices.
+The 2002–2009 interval excludes zero. The 2010–2025 interval includes zero, so the later estimate is **not statistically significant at the 5% level**.
 :::
 
 ::: {.notes}
-- The chart and regression use `r count_fmt(nrow(houses))` sales of `r count_fmt(n_distinct(houses$folioid[houses$near == 1]))` treated houses and `r count_fmt(n_distinct(houses$folioid[houses$near == 0]))` control houses. Each index has a geometric mean of 100 in 1990–2001.
+- Ask students to point to the row that rules out zero in a two-sided test at 5%. The earlier interval is entirely negative. In the later row, zero and substantial gains are both compatible with the data. A change in significance alone cannot establish that the two estimates differ.
+- Each index has a geometric mean of 100 in 1990–2001. Use the 16 full years after opening for the last row.
 - Average the annual log gaps within each period, subtract the earlier average from the later one, then apply `100 * expm1(difference)`. This gives the same answer as dividing the geometric means shown on the slide and subtracting one. Use equal weights for years and the full covariance matrix of the annual interactions for the interval, clustering by property.
 - Nearby prices rose more slowly during planning and construction. The 2002–2009 row measures this relative change against the same 1990–2001 baseline. The last row also uses that baseline, so its DID includes any changes that persisted from the transition years.
 - The longer post-opening period includes [Phase 3 of the Cambie Corridor Plan](https://council.vancouver.ca/20180501/documents/regu20180501min.pdf#page=9). Property fixed effects remove permanent differences between houses. They cannot separate improved access from changes in redevelopment value or other local shocks.
@@ -624,7 +625,7 @@ How could we test the redevelopment explanation while keeping distance to the st
 **Calculate a DID**
 
 - Identify the two groups and the before and after periods.
-- Compare their price growth and interpret the interaction coefficient.
+- Compare price growth and interpret the interaction coefficient and its 95% interval.
 - Explain what property and year fixed effects remove.
 :::
 
@@ -632,17 +633,17 @@ How could we test the redevelopment explanation while keeping distance to the st
 **Defend the comparison**
 
 - State what would have happened without the line.
-- Check earlier price changes and try a placebo date for the same groups.
+- Explain what the 1997 placebo tells us about parallel trends.
 - Give another explanation and say what evidence would distinguish it.
 :::
 ::::
 
 ::: {.key-point}
-Prices rose **`r pct(effect)` more** within 800 m than 1.6–2 km away. What does the 1997 placebo make you doubt about attributing the difference to the line?
+**Economic significance.** Suppose a 4% gain would change a buyer’s decision. Our estimate is **`r pct(effect)`**. Does the 95% interval **(`r pct(results$low[2])` to `r pct(results$high[2])`)** rule out a gain that large?
 :::
 
 ::: notes
-Ask pairs to defend their answer without looking at the code. The interval for the post-opening estimate includes zero. The placebo shows unequal growth before the line, and later changes in redevelopment rights could affect the gap.
+Ask pairs to defend their answer without looking at the code. The interval includes both zero and +4%. We cannot conclude that the gap is zero or too small to matter. The 4% threshold is hypothetical and depends on the decision. Even a precise estimate would leave the causal question open. The placebo shows unequal growth before the line, and later changes in redevelopment rights could affect the gap.
 :::
 
 ## Paper discussion on February 25 {#did-papers}

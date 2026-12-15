@@ -23,7 +23,7 @@ Both exams are closed-book and require LockDown Browser. No cheat sheets or AI t
 |---|---|
 | What one row represents, who enters a sample and what belongs in a denominator | Data download commands, table numbers or variable IDs |
 | What a code snippet does, how its output changes and where a mistake occurs | Every function argument or a complete script |
-| What a coefficient measures, which observations are compared and what could bias the estimate | The syntax for fitting a regression from scratch |
+| What a coefficient measures, what could bias it and which values its confidence interval allows | Regression syntax and formulas for standard errors |
 | How a study uses evidence to support a claim and what alternative explanation remains | The exact numerical estimates in a paper |
 
 For example, the midterm can ask you to interpret a regression table from class. Seeing the command that produced it in a demonstration adds no extra R syntax to the midterm.
@@ -40,10 +40,10 @@ For example, the midterm can ask you to interpret a regression table from class.
 | Jan 21 · [Open data](06_open_data.html) | Identify records missing from a map and explain how they could affect a comparison. |
 | Jan 26 · [Spatial data](07_spatial_data.html) | Check the units and meaning of a distance measure and explain what a spatial comparison leaves out. |
 | Jan 28 · [Research questions](08_research_questions.html) | Decide whether a question is feasible and whether the proposed comparison supports a causal claim. |
-| Feb 2 · [Regression I](09_regression.html) | Interpret a coefficient, calculate a prediction and explain how an omitted variable can change a result. |
+| Feb 2 · [Regression I](09_regression.html) | Interpret a coefficient, calculate a prediction and explain why omitted variable bias can persist in a large sample. |
 | Feb 4 · [Regression II and workshop](09_regression.html#/regression-ii) | Explain when a control can distort a comparison and assess whether a figure supports a proposed strategy. |
 | Feb 9 · [Fixed effects](10_fixed_effects.html) | Explain what comparing a home with itself holds constant and what can still change. |
-| Feb 11 · [Difference in differences](11_did.html) | Calculate the difference between two changes, explain parallel trends and interpret a placebo test. |
+| Feb 11 · [Difference in differences](11_did.html) | Calculate a DID. Use its 95% interval to assess whether the data rule out zero or a gain large enough to matter. Explain parallel trends and interpret a placebo test. |
 
 ## Additional classes to review for the final
 

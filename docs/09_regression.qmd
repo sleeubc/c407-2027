@@ -369,11 +369,11 @@ Leaving out floor area raises the bedroom coefficient by **`r round(area_step, 1
 | What would the partition do to sale prices? | Neither model establishes what the same units would sell for with and without it. |
 
 ::: {.key-point}
-**Omitted variable bias depends on the target.** For the same-size comparison, leaving out size matters because it varies with bedroom count and predicts price even within a bedroom group.
+**Would ten times as many sales fix the bias?** More sales can give a more precise estimate, but the bedrooms-only model still compares condos of different sizes.
 :::
 
 ::: {.notes}
-The two models describe different population relationships. The formula explains the gap even when neither coefficient is causal. Before using the term omitted variable bias, specify the desired coefficient or causal effect and explain why the proposed controls help recover it.
+Ask which row the owner cares about. For the second row, imagine collecting more sales from the same market. Extra bedrooms still go with more space and floor area still predicts price. The first model can estimate its own slope very precisely while missing the same-size comparison. For the third row, even the second model could miss differences in views.
 :::
 
 ## How were the data generated?
@@ -676,7 +676,7 @@ Ask a pair to defend its dates. Redevelopment can combine lots, replace older ho
 
 - Explain what the line predicts and check it on new sales.
 - Interpret a coefficient in dollars or percentages. Identify the observations the model left out.
-- Explain why controlling for floor area can change the sign of the bedroom coefficient.
+- Explain why omitting floor area can reverse the sign of the bedroom coefficient even in a large sample.
 - Give one reason why adding a control could make a comparison worse.
 
 ::: {.key-point}
