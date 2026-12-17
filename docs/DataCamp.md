@@ -4,10 +4,10 @@ title: "COMM 407: DataCamp assignments"
 
 <!-- TODO: Confirm the due time and how students join the class on DataCamp. -->
 
-An AI agent can write R code for you. **You are responsible for understanding the code and verifying the results.** The five DataCamp assignments are worth **10% of your grade**. Allow about an hour for each of the eleven required chapters.
+An AI agent can write R code for you. **You are responsible for understanding the code and verifying the results.** The five DataCamp assignments are worth **10% of your grade**. Allow about an hour for each of the ten required chapters.
 
 - **Before the midterm**, Assignments 1–3 review vectors, dplyr and joins from COMM 205. They also introduce ggplot2 and give you practice tracking changes over time.
-- **After the midterm**, Assignments 4 and 5 help you learn new R skills. You’ll reshape tables, work with factors, write functions and apply them to lists.
+- **After the midterm**, Assignments 4 and 5 help you learn new R skills. You’ll reshape tables, write functions and apply them to lists.
 
 **DataCamp access is free for students in this course.** You do not need to buy a subscription.
 
@@ -18,10 +18,10 @@ An AI agent can write R code for you. **You are responsible for understanding th
 | 1 | Sunday, January 17, 2027 | Vectors, transforming data and aggregation (3 chapters) |
 | 2 | Sunday, January 31, 2027 | Inner, left and right joins (2 chapters) |
 | 3 | Sunday, February 14, 2027 | Introduction to ggplot2 and the babynames case study (2 chapters) |
-| 4 | Sunday, March 14, 2027 | Pivots and factors (2 chapters) |
-| 5 | Sunday, March 21, 2027 | Functions and `map()` (2 chapters) |
+| 4 | Sunday, March 14, 2027 | Pivots and functions (2 chapters) |
+| 5 | Sunday, March 21, 2027 | Iteration with `map()` (1 chapter) |
 
-**Suggested preparation for March classes.** Try factors before March 4, pivots before March 9, and functions and `map()` before March 18. Only the deadlines in the table count toward your grade.
+**Suggested preparation for March classes.** Try pivots before March 9. Complete functions by March 14, then try `map()` before March 18. Only the deadlines in the table count toward your grade.
 
 ## Using GenAI
 
@@ -31,7 +31,7 @@ For example, “For Assignment 2, I used Claude to explain why a left join produ
 
 ## Required chapters
 
-Work through Assignments 1–3 in the order listed. You can do the two chapters in Assignment 4 in either order. In Assignment 5, start with functions before moving on to `map()`.
+Work through Assignments 1–3 in the order listed. Complete the functions chapter in Assignment 4 before starting `map()` in Assignment 5.
 
 | Assignment | Course | Chapter | What it covers |
 |---|---|---|---|
@@ -43,8 +43,7 @@ Work through Assignments 1–3 in the order listed. You can do the two chapters 
 | 3 | [Introduction to Data Visualization with ggplot2](https://www.datacamp.com/courses/introduction-to-data-visualization-with-ggplot2) | 1. Introduction | Layers and aesthetic mappings |
 | 3 | [Data Manipulation with dplyr](https://www.datacamp.com/courses/data-manipulation-with-dplyr) | 4. Case Study: The babynames Dataset | Grouped `mutate()`, changes over time with `lag()`, and charts |
 | 4 | [Reshaping Data with tidyr](https://www.datacamp.com/courses/reshaping-data-with-tidyr) | 2. From Wide to Long and Back | `pivot_longer()`, `pivot_wider()` |
-| 4 | [Introduction to R](https://www.datacamp.com/courses/free-introduction-to-r) | 4. Factors | Creating, subsetting, and comparing factors |
-| 5 | [Intermediate R](https://www.datacamp.com/courses/intermediate-r) | 3. Functions | Writing functions with arguments and defaults, and understanding scope |
+| 4 | [Intermediate R](https://www.datacamp.com/courses/intermediate-r) | 3. Functions | Writing functions with arguments and defaults, and understanding scope |
 | 5 | [Foundations of Functional Programming with purrr](https://www.datacamp.com/courses/foundations-of-functional-programming-with-purrr) | 1. Simplifying Iteration and Lists With purrr | From `for` loops to `map()` and `map_*()`, and subsetting lists |
 
 ## Exams
@@ -61,7 +60,7 @@ On both exams, you’ll read code, explain what it does, predict results and ide
 
 ## Grading and late work
 
-- Grades are based on the number of completed chapters.
+- Each completed chapter is worth 1% of your course grade.
 - Each assignment has a one-day grace period.
 
 ## How the course's code differs from DataCamp's

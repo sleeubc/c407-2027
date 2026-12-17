@@ -55,7 +55,7 @@ The class links open the lessons. The **Takeaways** links jump to the closing sl
 |---|---|---|
 | Feb 25 · [Difference in differences papers](11_did.html#/did-papers) | Use the figures discussed in class to assess a comparison group and the timing of an effect. | [Apartments and schools](11_did.html#/takeaways-papers) |
 | Mar 2 · [A boundary and a theory](12_causal_designs.html) | Identify what else might change at a boundary and which prediction distinguishes two explanations. | [Rival explanations](12_causal_designs.html#/takeaways) |
-| Mar 4 · [One table](13_table_traps.html) | Trace how missing values, grouping, row order and the mix of observations affect a calculation. | [One-table checklist](13_table_traps.html#/a-checklist-for-one-table) |
+| Mar 4 · [One table](13_table_traps.html) | Explain why converting a factor to numbers can give the wrong values. Trace how missing values, grouping, row order and the mix of observations affect a calculation. | [One-table checklist](13_table_traps.html#/a-checklist-for-one-table) |
 | Mar 9 · [Joins and pivots](14_join_traps.html) | Predict which rows survive, which get duplicated and what one row represents after reshaping. | [Two-table checklist](14_join_traps.html#/a-checklist-for-two-tables) · [Station shares](14_join_traps.html#/connections) |
 | Mar 11 · [Charts](15_ggplot.html) | Read the mappings and layers and explain how a scale or filter changes the comparison. | [Chart layers](15_ggplot.html#/takeaways) |
 | Mar 16 · [Maps](16_maps_tmap.html) | Interpret map layers and explain how different breaks or colours change the apparent pattern. | [Map breaks](16_maps_tmap.html#/takeaways) |

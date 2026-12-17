@@ -42,7 +42,7 @@ knitr::opts_chunk$set(comment = NA)
 - You learned `filter()`, `group_by()`, and `summarise()` in COMM 205 and reviewed them in DataCamp.
 - An agent can use the right syntax and still drop a sale or average the wrong rows. R gives no warning.
 - Work through eight traps in one table, then find the mistakes in a comparison of two years.
-- The [optional examples](#optional) cover factors and two rates that can mislead.
+- The [optional examples](#optional) show how rates can mislead.
 
 ::: {.key-point}
 For every slide: read the code, predict the result, then run it. If you were wrong, find out why before you move on.
@@ -435,25 +435,6 @@ bca |>
 Still left out: the sales with no floor area, and the mix of homes within each type. The original code is also still grouped by `act_use_cat` after `summarise()`, which is what makes its `lag()` work within each type.
 :::
 
-## Key takeaways for checking one table {#a-checklist-for-one-table}
-
-| Check | What could change the answer? |
-|:--------------------|:------------------------------------------------------------|
-| **Rows** | Count missing values before using `na.rm = TRUE`. Check the labels and count rows after filtering. |
-| **Groups** | Which groups remain after `summarise()`? They determine which rows enter the next calculation. |
-| **Order** | For `lag()`, check the sort order, missing years and incomplete periods. |
-| **Denominator** | Look at the counts behind a rate and the mix of homes behind an average. |
-
-::: {.key-point}
-How could average sale prices fall while prices rise for both houses and condos?
-:::
-
-::: notes
-If the cheaper type makes up a larger share of sales, the overall average can fall. Recall the repeat-sales index from the fixed effects class. For a sample over time, ask whether the same units appear each year. Check types with `class()` before doing arithmetic, and sort before `first()` or `nth()` too.
-:::
-
-# Optional examples on factors and rates {#optional}
-
 ## What happens when you convert a factor to a number?
 
 ::: {.small}
@@ -475,6 +456,26 @@ Check a column's type with `class()` before any arithmetic. Census files store m
 ::: {.notes}
 In the Census PUMF, an age group or an income bracket is a factor, so `as.numeric()` gives the bracket's position. The census deck shows the PUMF's columns.
 :::
+
+## Key takeaways for checking one table {#a-checklist-for-one-table}
+
+| Check | What could change the answer? |
+|:--------------------|:------------------------------------------------------------|
+| **Type** | `as.numeric()` on a factor returns its level codes. |
+| **Rows** | Count missing values. Check labels and row counts after filtering. |
+| **Groups** | Which groups remain after `summarise()`? |
+| **Order** | For `lag()`, check the sort order, missing years and incomplete periods. |
+| **Denominator** | Look at the counts behind a rate and the mix of homes behind an average. |
+
+::: {.key-point}
+How could average sale prices fall while prices rise for both houses and condos?
+:::
+
+::: notes
+If the cheaper type makes up a larger share of sales, the overall average can fall. Recall the repeat-sales index from the fixed effects class. For a sample over time, ask whether the same units appear each year. Check types with `class()` before doing arithmetic, and sort before `first()` or `nth()` too.
+:::
+
+# Optional examples on rates {#optional}
 
 ## A rate can fall because its base grew
 
