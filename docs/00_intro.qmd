@@ -1,0 +1,172 @@
+---
+title: "Real Estate Economics"
+subtitle: "COMM 407 · UBC Sauder · 2026W2"
+author: "Sanghoon Lee"
+date: "2027-01-05"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [simple, c407_revealjs.scss]
+    slide-number: c/t
+    transition: fade
+    background-transition: fade
+    center: false
+    width: 1280
+    height: 720
+    margin: 0.08
+    navigation-mode: linear
+    controls: true
+    progress: true
+    history: false
+    hash: true
+    link-external-newwindow: true
+---
+
+## Land acknowledgement
+
+I would like to begin by acknowledging that the land on which we gather is the traditional, ancestral, and unceded territory of the xʷməθkʷəy̓əm (Musqueam) people.
+
+## A little about me
+
+I grew up in Seoul and studied economics at Seoul National University. I finished my PhD at the University of Minnesota in 2005 and moved to Vancouver that year to join Sauder.
+
+I met my wife here. We have two daughters. In my spare time, I enjoy meditation and VR games.
+
+**Office hours** are after each class. My office is in Henry Angus 277.
+
+<sanghoon.lee@sauder.ubc.ca>
+
+## iClicker warm-up
+
+An investor buys a Vancouver condo for **$700,000** and sells it a year later for **$750,000**.
+
+**How much profit did the investor earn?**
+
+A.  Exactly $50,000
+B.  Somewhere between $0 and $50,000
+C.  We can’t tell. The investor could have lost money.
+
+::: {.notes}
+Use this as a practice poll. If anyone is still getting connected, ask for a show of hands. Ask someone who picked C to give an example before advancing.
+:::
+
+## Could a $50,000 gain turn into a loss?
+
+Suppose the investor borrowed $600,000 at 6% for the year. The condo sat empty during renovations.
+
+| Item | Amount |
+|:---|---:|
+| Resale price less purchase price | $50,000 |
+| Interest on the loan | −$36,000 |
+| Renovations | −$20,000 |
+| **Result before other costs** | **−$6,000** |
+
+::: {.fragment}
+**Answer c.** The two sale prices tell us the gain on resale. What else would you need to measure profit across Vancouver?
+:::
+
+::: {.notes}
+These are hypothetical numbers. Assume interest only, with the full loan outstanding for one year. Ask which costs might vary across owners of otherwise similar homes. We’ll return to flipping on January 12.
+:::
+
+## What can we learn from housing data?
+
+- **Property sales.** How have resale gains changed in Metro Vancouver? What could we infer about profits?
+- **Census data.** Which households spend the largest share of their income on housing?
+- **Maps and municipal records.** If homes near a new station sell for more, were they already more expensive before it opened?
+
+We’ll use R and an AI coding agent to investigate questions like these. **You’ll choose the comparison, check the code and explain what the evidence supports.**
+
+## How your grade adds up
+
+| Component | Weight |
+|:---|---:|
+| Class participation | 10% |
+| Five [DataCamp assignments](DataCamp.html) | 10% |
+| [Research project](research_project.html) in pairs | 30% |
+| Midterm exam | 20% |
+| Final exam | 30% |
+
+For participation, I count attendance, meeting deadlines and the quality of your contributions. Questions and answers on Piazza are welcome.
+
+**Only respond to iClicker polls from the classroom.** Polling from outside class is academic misconduct.
+
+## DataCamp gives you practice reading R
+
+Access is free through the course. Each of the ten chapters is worth **1% of your course grade**. Allow about an hour per chapter.
+
+| Due Sunday | Assignment | Chapters |
+|:---|:---|---:|
+| Jan 17 | 1. Vectors, transformations and summaries | 3 |
+| Jan 31 | 2. Joining tables | 2 |
+| Feb 14 | 3. Plotting with ggplot2 and tracking trends | 2 |
+| Mar 14 | 4. Reshaping tables and writing functions | 2 |
+| Mar 21 | 5. Applying a function to a list | 1 |
+
+You can use AI on [DataCamp assignments](DataCamp.html) and the [project](research_project.html) with attribution. Keep track of which tools you use and how.
+
+## What will the exams ask you to do?
+
+**Read R code, predict the result and spot mistakes.** You won’t have to write code. Both exams are closed-book and require LockDown Browser. No cheat sheets or AI tools.
+
+- **Midterm · Monday, Feb 22 at 7 pm.** Review material through Feb 11. Coding questions cover only DataCamp Assignments 1–3. Room to be announced. No class Feb 23.
+- **Final · Apr 16–27.** The final is cumulative, including all five assignments. The exact date will be announced.
+
+See the [exam guide](exam_guide.html) for coverage and practice questions.
+
+::: {.notes}
+The midterm excludes optional sections and both paper discussions. Practice questions will be available before each exam.
+:::
+
+## What would you investigate with a partner?
+
+Choose an original question about real estate, urban economics or urban policy. Use your own R analysis to answer it.
+
+For example, suppose you want to study a new SkyTrain station.
+
+::: {.fragment}
+**Which homes would you compare?** A neighbour suggests comparing nearby sales before and after opening day. What if prices rose across the whole city that year?
+:::
+
+::: {.fragment}
+**Discuss with a partner.** Where would you look for homes that faced the same market conditions but gained little from the new station?
+:::
+
+::: {.notes}
+Take one suggestion. Ask how the pair could check whether prices in the two areas moved together before the project was announced. A descriptive question can also make a strong project.
+:::
+
+## Research project milestones
+
+| Date | What your pair will do |
+|:--------|:---------------------------------------------|
+| Jan 29 | Register your pair. I’ll match anyone still looking. |
+| Feb 4 | Bring a draft paragraph and one R figure to the workshop. |
+| Feb 5 | Register your question and data source with a paragraph and one R figure. You can revise your question later. |
+| Mar 1–5 | Meet with me for 15 minutes to discuss early results. |
+| Mar 25 | Submit your PDF slides and `.qmd` code by **11:59 pm**, regardless of when you present. |
+
+See the [project guide](research_project.html) for the rubric and examples.
+
+## You’ll both defend your findings
+
+**March 30, April 1, 6 or 8** · 10 minutes to present and 5 minutes for questions, including at least one about your code.
+
+- **Pair grade.** How well do your story and evidence answer the question?
+- **Individual grade.** How clearly do you present and defend your analysis?
+
+We’ll video-record presentations for grading only.
+
+::: {.notes}
+Return to the opening poll. If a pair labelled the resale gain “profit,” what question would the audience ask? Both partners should be ready to explain how a number was calculated.
+:::
+
+## Questions before we set up?
+
+Please read the [syllabus](COMM407_Syllabus_2026W2.html) and bookmark the [course page](index.html).
+
+Open **Canvas** and find `c407.zip`. The sales and census files in the course folder are for COMM 407 only.
+
+We’ll install R, Git and Positron together. You’ll also need a free CensusMapper key and access to one paid AI coding agent. An existing plan that includes your agent is fine.
+
+**[Start Deck 01 together](01_setup.html#/in-class-setup)**
