@@ -132,9 +132,11 @@ You should see R **4.2 or newer** in the Console and a Git version in the Termin
 
 ## Download and extract the course folder
 
-Download **c407.zip** from **Canvas**.
+In **Canvas → COMM 407 → Modules → 01 – Getting started**, download **c407.zip**.
 
-Extract it to a local folder that is easy to find (such as your home folder, not OneDrive, iCloud, or Dropbox).
+Extract it to a local folder you can find easily, outside OneDrive, iCloud or Dropbox.
+
+You can skip **historical_census.zip** today. It’s optional for research projects that use earlier census years.
 
 ::: {.warning}
 On Windows, right-click the ZIP file and choose **Extract All…**. Opening the ZIP file is not the same as extracting it.

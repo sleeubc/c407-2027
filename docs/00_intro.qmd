@@ -36,38 +36,52 @@ I met my wife here. We have two daughters. In my spare time, I enjoy meditation 
 
 <sanghoon.lee@sauder.ubc.ca>
 
-## iClicker warm-up
+## What is COMM 407 about?
 
-An investor buys a Vancouver condo for **$700,000** and sells it a year later for **$750,000**.
+You’ll learn to use data to answer questions about **housing markets and urban policy**.
 
-**How much profit did the investor earn?**
-
-A.  Exactly $50,000
-B.  Somewhere between $0 and $50,000
-C.  We can’t tell. The investor could have lost money.
-
-::: {.notes}
-Use this as a practice poll. If anyone is still getting connected, ask for a show of hands. Ask someone who picked C to give an example before advancing.
-:::
-
-## Could a $50,000 gain turn into a loss?
-
-Suppose the investor borrowed $600,000 at 6% for the year. The condo sat empty during renovations.
-
-| Item | Amount |
-|:---|---:|
-| Resale price less purchase price | $50,000 |
-| Interest on the loan | −$36,000 |
-| Renovations | −$20,000 |
-| **Result before other costs** | **−$6,000** |
+Suppose a client asks, “Vancouver’s average sale price rose 10% last year. **Did my condo go up 10% too?**”
 
 ::: {.fragment}
-**Answer c.** The two sale prices tell us the gain on resale. What else would you need to measure profit across Vancouver?
+If expensive houses make up a larger share of sales, the average can rise even when every home holds its value.
+
+- **Choose a comparison.** Decide which sales tell you the most about this condo.
+- **Check the analysis.** Use R and an AI coding agent to analyze the sales, then verify the code and results.
+- **Defend your conclusion.** Show the evidence and explain what it can and can’t tell your client.
 :::
 
 ::: {.notes}
-These are hypothetical numbers. Assume interest only, with the full loan outstanding for one year. Ask which costs might vary across owners of otherwise similar homes. We’ll return to flipping on January 12.
+The 10% figure is hypothetical. Before revealing the explanation, ask whether the average could rise even if every home held its value. Then ask which sales students would want to see. Repeat sales of similar condos in the same building are a good starting point.
+
+An AI agent can calculate the citywide average correctly. You still have to decide whether that number answers your client’s question.
 :::
+
+## Sign up for iClicker
+
+Open **Canvas → COMM 407 → Module 01**. We’ll use the links there to join iClicker, DataCamp and Piazza.
+
+1. Follow the **iClicker** link and join our class.
+2. Open COMM 407 in iClicker on your phone or computer.
+3. Keep iClicker open for a practice poll.
+
+Keep Module 01 open too. We’ll return to it after the poll.
+
+## iClicker practice poll
+
+**What’s your favourite restaurant in Vancouver?**
+
+::: {.notes}
+Start a short-answer poll. Check that responses are coming in and help anyone who can’t submit an answer.
+:::
+
+## Sign up for DataCamp and Piazza
+
+Return to **Canvas → COMM 407 → Module 01**.
+
+1. Follow the **DataCamp** link to join our class. Check that you can see Assignment 1, due January 17. Access is free through the course.
+2. Go back to Module 01 and follow the **Piazza** link. Join COMM 407 and open the class discussion page.
+
+Use Piazza to ask questions and help classmates throughout the term.
 
 ## What can we learn from housing data?
 
@@ -75,7 +89,38 @@ These are hypothetical numbers. Assume interest only, with the full loan outstan
 - **Census data.** Which households spend the largest share of their income on housing?
 - **Maps and municipal records.** If homes near a new station sell for more, were they already more expensive before it opened?
 
-We’ll use R and an AI coding agent to investigate questions like these. **You’ll choose the comparison, check the code and explain what the evidence supports.**
+## What would you investigate with a partner?
+
+Choose an original question about real estate, urban economics or urban policy. Use your own R analysis to answer it.
+
+For example, suppose you want to study a new SkyTrain station.
+
+::: {.fragment}
+**Which homes would you compare?** A neighbour suggests comparing nearby sales before and after opening day. What if prices rose across the whole city that year?
+:::
+
+::: {.fragment}
+**Discuss with a partner.** Where would you look for homes that faced the same market conditions but gained little from the new station?
+:::
+
+::: {.notes}
+Take one suggestion. Ask how the pair could check whether prices in the two areas moved together before the project was announced. A descriptive question can also make a strong project.
+:::
+
+## How the course is structured
+
+| When | Course focus | What you’ll do |
+|:------------------|:------------------------|:----------------------------------------|
+| Jan 5–12 | 1. Work with an AI agent | Run an analysis in R and check how the code produced the result. |
+| Jan 14–Feb 11 | 2. Data and research questions | Find data for your question and use regression to compare similar homes. |
+| Feb 25–Mar 2 | 3. Research papers | Identify the comparison in a paper and test other explanations. |
+| Mar 4–18 | 4. Code and communication | Check tables for mistakes and use charts and maps to show what you found. |
+
+**Mar 30–Apr 8** · Present and defend your findings with your partner. [Full schedule](index.html)
+
+::: {.notes}
+The project runs alongside the lectures. You’ll choose a partner in January, test a question and figure in the February workshop, then bring a preliminary result to our March meeting. As we discuss papers, ask what makes each comparison convincing and whether the same reasoning applies to your own project.
+:::
 
 ## How your grade adds up
 
@@ -90,6 +135,31 @@ We’ll use R and an AI coding agent to investigate questions like these. **You�
 For participation, I count attendance, meeting deadlines and the quality of your contributions. Questions and answers on Piazza are welcome.
 
 **Only respond to iClicker polls from the classroom.** Polling from outside class is academic misconduct.
+
+## You’ll both defend your findings
+
+**March 30, April 1, 6 or 8** · 10 minutes to present and 5 minutes for questions, including at least one about your code.
+
+- **Pair grade.** How well do your story and evidence answer the question?
+- **Individual grade.** How clearly do you present and defend your analysis?
+
+We’ll video-record presentations for grading only.
+
+::: {.notes}
+For example, if a pair labelled a home’s resale gain “profit,” what question would the audience ask? Both partners should be ready to explain how a number was calculated.
+:::
+
+## Research project milestones
+
+| Date | What your pair will do |
+|:--------|:---------------------------------------------|
+| Jan 29 | Register your pair. I’ll match anyone still looking. |
+| Feb 4 | Bring a draft paragraph and one R figure to the workshop. |
+| Feb 5 | Register your question and data source with a paragraph and one R figure. You can revise your question later. |
+| Mar 1–5 | Meet with me for 15 minutes to discuss early results. |
+| Mar 25 | Submit your PDF slides and `.qmd` code by **11:59 pm**, regardless of when you present. |
+
+See the [project guide](research_project.html) for the rubric and examples.
 
 ## DataCamp gives you practice reading R
 
@@ -116,49 +186,6 @@ See the [exam guide](exam_guide.html) for coverage and practice questions.
 
 ::: {.notes}
 The midterm excludes optional sections and both paper discussions. Practice questions will be available before each exam.
-:::
-
-## What would you investigate with a partner?
-
-Choose an original question about real estate, urban economics or urban policy. Use your own R analysis to answer it.
-
-For example, suppose you want to study a new SkyTrain station.
-
-::: {.fragment}
-**Which homes would you compare?** A neighbour suggests comparing nearby sales before and after opening day. What if prices rose across the whole city that year?
-:::
-
-::: {.fragment}
-**Discuss with a partner.** Where would you look for homes that faced the same market conditions but gained little from the new station?
-:::
-
-::: {.notes}
-Take one suggestion. Ask how the pair could check whether prices in the two areas moved together before the project was announced. A descriptive question can also make a strong project.
-:::
-
-## Research project milestones
-
-| Date | What your pair will do |
-|:--------|:---------------------------------------------|
-| Jan 29 | Register your pair. I’ll match anyone still looking. |
-| Feb 4 | Bring a draft paragraph and one R figure to the workshop. |
-| Feb 5 | Register your question and data source with a paragraph and one R figure. You can revise your question later. |
-| Mar 1–5 | Meet with me for 15 minutes to discuss early results. |
-| Mar 25 | Submit your PDF slides and `.qmd` code by **11:59 pm**, regardless of when you present. |
-
-See the [project guide](research_project.html) for the rubric and examples.
-
-## You’ll both defend your findings
-
-**March 30, April 1, 6 or 8** · 10 minutes to present and 5 minutes for questions, including at least one about your code.
-
-- **Pair grade.** How well do your story and evidence answer the question?
-- **Individual grade.** How clearly do you present and defend your analysis?
-
-We’ll video-record presentations for grading only.
-
-::: {.notes}
-Return to the opening poll. If a pair labelled the resale gain “profit,” what question would the audience ask? Both partners should be ready to explain how a number was calculated.
 :::
 
 ## Questions before we set up?

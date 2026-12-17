@@ -164,7 +164,8 @@ At question registration, identify a data source you have checked for access and
 
 | Source | What it has | In R |
 |---|---|---|
-| Course data (`data/` folder) | BC Assessment sales in Metro Vancouver, 2000 to March 2026; 2016 and 2021 Census PUMF | `read_rds()` |
+| Course data (`c407.zip` on Canvas) | BC Assessment sales in the Lower Mainland from 1990 to June 2026, SkyTrain stations and lines, and 2016 and 2021 Census microdata | `read_rds()` |
+| Optional historical microdata (`historical_census.zip` on Canvas) | 1991, 1996, 2001 and 2006 Census files and the 2011 National Household Survey, with PDF guides | `read_rds()` |
 | [Statistics Canada data tables](https://www150.statcan.gc.ca/n1/en/type/data) | Tables on every subject, including population, prices, rents, income, and construction, mostly by CMA | `cansim` (StatCan and CMHC deck) |
 | [Census Profile via CensusMapper](https://censusmapper.ca) | Census variables from 1996 to 2021, down to dissemination areas | `cancensus` (census deck) |
 | [CMHC Housing Market Information Portal](https://www03.cmhc-schl.gc.ca/hmip-pimh/en) | Rents, vacancy rates, and housing starts and completions, for CMAs and smaller zones | `cmhc` package |
@@ -189,7 +190,9 @@ Statistics Canada tables often used in housing projects. Each link opens the tab
 
 "Since" is the first year in the table; many places start later.
 
-If you compare two census years, check the "Comparing two censuses" slide in the census deck first: vector codes, tract boundaries, and PUMF variable names all change between censuses.
+**Using historical microdata.** Each partner should extract `historical_census.zip` and put the folder containing the RDS files and guides in `c407/data/historical_census/`. Read `data/census_pumf_notes.md` before comparing years. It explains which weights to use, how variable names and labels change, and why the voluntary 2011 survey needs special care.
+
+For Census Profile comparisons, see [Comparing two censuses](04_census.html#/comparing-two-censuses). Check vector codes and tract boundaries in each year.
 
 ## Example presentations
 
