@@ -6,11 +6,11 @@
 <script src="14_join_traps_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="14_join_traps_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="14_join_traps_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="14_join_traps_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.7.32">
+<link href="14_join_traps_files/libs/quarto-html/quarto-syntax-highlighting-24c9ef9b3e4aaf5b3b48f1aadffe6ad3.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.29">
 
   <meta name="author" content="Sanghoon Lee">
-  <meta name="dcterms.date" content="2026-12-14">
+  <meta name="dcterms.date" content="2026-12-18">
   <title>Traps across tables</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -96,7 +96,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="14_join_traps_files/libs/revealjs/dist/theme/quarto-134f6eaa1d4eeef9483d3188a21470cc.css">
+  <link rel="stylesheet" href="14_join_traps_files/libs/revealjs/dist/theme/quarto-bd15e6b2d06c042b6762d5a53dfa9c30.css">
   <link href="14_join_traps_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="14_join_traps_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="14_join_traps_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -205,12 +205,12 @@ Sanghoon Lee
 </div>
 </div>
 
-  <p class="date">14 December 2026</p>
+  <p class="date">18 December 2026</p>
 </section>
 <section id="a-join-or-a-pivot-changes-the-number-of-rows" class="slide level2">
 <h2>A join or a pivot changes the number of rows</h2>
 <ul>
-<li>DataCamp showed what each join keeps and how a pivot reshapes a table.</li>
+<li>DataCamp showed which rows each join keeps. A pivot moves values between rows and columns.</li>
 <li>The traps come afterwards: rows that doubled, rows that vanished, and gaps where a value should be. None gives an error.</li>
 <li>Try five traps across tables, then work through a repeat sale. The <a href="#/optional">second pivot example</a> is optional.</li>
 </ul>
@@ -218,7 +218,7 @@ Sanghoon Lee
 <p>Count the rows before and after every join and every pivot, and explain any change.</p>
 </div>
 <aside class="notes">
-<p>This deck replaces the deck on reshaping and joining tables. Students reviewed the verbs in DataCamp Assignment 2. As in deck 13, each example asks them to predict before they run.</p>
+<p>Students reviewed joins in DataCamp Assignment 2. For the first pivot, ask what one row represents before and after reshaping the table.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -772,44 +772,77 @@ Sanghoon Lee
 </div>
 </section>
 <section id="a-checklist-for-two-tables" class="slide level2">
-<h2>A checklist for two tables</h2>
+<h2>Key takeaways for joins and pivots</h2>
 <table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 74%">
+</colgroup>
 <thead>
 <tr class="header">
-<th>Before you trust a number</th>
-<th>Check</th>
+<th style="text-align: left;">Check</th>
+<th style="text-align: left;">What to look for</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>After a pivot</td>
-<td>Rows and gaps: did an extra column split the rows?</td>
+<td style="text-align: left;"><strong>After a pivot</strong></td>
+<td style="text-align: left;">What does one row represent? An extra ID can split a row. Years from column names may be text.</td>
 </tr>
 <tr class="even">
-<td>Column names that became values</td>
-<td>Their type: <code>"2021"</code> is text</td>
+<td style="text-align: left;"><strong>Before a join</strong></td>
+<td style="text-align: left;">Which keys repeat? Try <code>count(key) |&gt; filter(n &gt; 1)</code> on each table.</td>
 </tr>
 <tr class="odd">
-<td>Before a join</td>
-<td>Is the key unique? <code>count(key) |&gt; filter(n &gt; 1)</code></td>
+<td style="text-align: left;"><strong>At the join</strong></td>
+<td style="text-align: left;">Use <code>relationship = "many-to-one"</code> when each left row should match at most one right row.</td>
 </tr>
 <tr class="even">
-<td>In the join</td>
-<td><code>relationship = "many-to-one"</code></td>
-</tr>
-<tr class="odd">
-<td>After a join</td>
-<td>Row count, and <code>anti_join()</code> for rows with no match</td>
-</tr>
-<tr class="even">
-<td>After an inner join</td>
-<td>How many rows were dropped, and which</td>
+<td style="text-align: left;"><strong>After the join</strong></td>
+<td style="text-align: left;">Count the rows and use <code>anti_join()</code> to find unmatched keys. Which rows would an inner join drop?</td>
 </tr>
 </tbody>
 </table>
 <div class="key-point">
-<p>Ask your agent to report the row count before and after each join. Then read it.</p>
+<p>Could a join duplicate one sale and still return the original number of rows?</p>
 </div>
+<aside class="notes">
+<p>Yes. An inner join could drop a different sale with no match. A left join keeps all original rows, so an extra match increases its row count. Keep the unit of observation in view.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="connections" class="slide level2">
+<h2>How did a station share rise from 25% to 40%?</h2>
+<ul>
+<li><strong>The question.</strong> One of four sales was in a local area with a station. That gives 25%.</li>
+<li><strong>The join.</strong> Oakridge had two station matches. Its one sale appeared twice, giving two of five rows, or 40%.</li>
+<li><strong>The fix.</strong> Keep one row per area with a station before joining. Each sale then counts once.</li>
+</ul>
+<div class="key-point">
+<p>How does the same problem arise when <a href="07_spatial_data.html#/takeaways">two station buffers overlap</a>?</p>
+</div>
+<aside class="notes">
+<p>A home can fall inside both buffers. If the question asks whether a home is near any station, count the home once. If the question asks how many stations it can reach, both matches matter.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section></section>
 <section>
 <section id="optional" class="title-slide slide level1 center">
@@ -1083,80 +1116,42 @@ Sanghoon Lee
       });
     </script>
     
-
     <script>
-
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-
       // slide changes (different for each slide format).
-
       (function () {
-
         // dispatch for htmlwidgets
-
         function fireSlideEnter() {
-
           const event = window.document.createEvent("Event");
-
           event.initEvent("slideenter", true, true);
-
           window.document.dispatchEvent(event);
-
         }
-
-    
 
         function fireSlideChanged(previousSlide, currentSlide) {
-
           fireSlideEnter();
 
-    
-
           // dispatch for shiny
-
           if (window.jQuery) {
-
             if (previousSlide) {
-
               window.jQuery(previousSlide).trigger("hidden");
-
             }
-
             if (currentSlide) {
-
               window.jQuery(currentSlide).trigger("shown");
-
             }
-
           }
-
         }
-
-    
 
         // hookup for slidy
-
         if (window.w3c_slidy) {
-
           window.w3c_slidy.add_observer(function (slide_num) {
-
             // slide_num starts at position 1
-
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-
           });
-
         }
 
-    
-
       })();
-
     </script>
-
-    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {

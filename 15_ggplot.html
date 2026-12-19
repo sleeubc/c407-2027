@@ -6,11 +6,11 @@
 <script src="15_ggplot_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="15_ggplot_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="15_ggplot_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="15_ggplot_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.7.32">
+<link href="15_ggplot_files/libs/quarto-html/quarto-syntax-highlighting-24c9ef9b3e4aaf5b3b48f1aadffe6ad3.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.29">
 
   <meta name="author" content="Sanghoon Lee">
-  <meta name="dcterms.date" content="2026-12-14">
+  <meta name="dcterms.date" content="2026-12-18">
   <title>ggplot2</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -96,7 +96,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="15_ggplot_files/libs/revealjs/dist/theme/quarto-134f6eaa1d4eeef9483d3188a21470cc.css">
+  <link rel="stylesheet" href="15_ggplot_files/libs/revealjs/dist/theme/quarto-bd15e6b2d06c042b6762d5a53dfa9c30.css">
   <link href="15_ggplot_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="15_ggplot_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="15_ggplot_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -205,7 +205,7 @@ Sanghoon Lee
 </div>
 </div>
 
-  <p class="date">14 December 2026</p>
+  <p class="date">18 December 2026</p>
 </section>
 <section id="a-chart-maps-columns-to-visual-properties" class="slide level2">
 <h2>A chart maps columns to visual properties</h2>
@@ -926,6 +926,30 @@ Sanghoon Lee
 </table>
 <p>In Positron, <code>?geom_histogram</code> opens the help page, and <code>example(geom_histogram)</code> draws its examples.</p>
 <p><strong>Try it:</strong> pick a geom from the cheat sheet that we have not used, read its page, and draw it with <code>kerr17</code>.</p>
+</section>
+<section id="takeaways" class="slide level2">
+<h2>Key takeaways for reading charts</h2>
+<ul>
+<li><strong>Trace each layer.</strong> Which data and mappings does it inherit? A colour inside <code>aes()</code> can represent a variable. A fixed colour outside it applies to the whole layer.</li>
+<li><strong>Check the fitted sample.</strong> Scale limits can exclude sales before the line is fitted. <code>coord_cartesian()</code> zooms after the fit.</li>
+<li><strong>Read the axes.</strong> Free scales can hide differences in levels. With <code>position = "fill"</code>, compare shares within each bar.</li>
+</ul>
+<div class="key-point">
+<p>A buyer wants to see homes up to 2,000 sq ft. Should a 2,500 sq ft sale affect the fitted line?</p>
+</div>
+<aside class="notes">
+<p>Ask what population the line should describe. Zoom to show the smaller homes with the all-sales fit. Filter first if the buyer wants a fit only for smaller homes. Link this choice to the regression sample and the missing floor area check.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 
 </section></section>
     </div>
@@ -1144,80 +1168,42 @@ Sanghoon Lee
       });
     </script>
     
-
     <script>
-
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-
       // slide changes (different for each slide format).
-
       (function () {
-
         // dispatch for htmlwidgets
-
         function fireSlideEnter() {
-
           const event = window.document.createEvent("Event");
-
           event.initEvent("slideenter", true, true);
-
           window.document.dispatchEvent(event);
-
         }
-
-    
 
         function fireSlideChanged(previousSlide, currentSlide) {
-
           fireSlideEnter();
 
-    
-
           // dispatch for shiny
-
           if (window.jQuery) {
-
             if (previousSlide) {
-
               window.jQuery(previousSlide).trigger("hidden");
-
             }
-
             if (currentSlide) {
-
               window.jQuery(currentSlide).trigger("shown");
-
             }
-
           }
-
         }
-
-    
 
         // hookup for slidy
-
         if (window.w3c_slidy) {
-
           window.w3c_slidy.add_observer(function (slide_num) {
-
             // slide_num starts at position 1
-
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-
           });
-
         }
 
-    
-
       })();
-
     </script>
-
-    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {

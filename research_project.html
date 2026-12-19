@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.7.32">
+<meta name="generator" content="quarto-1.7.29">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -30,10 +30,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="research_project_files/libs/quarto-html/tippy.umd.min.js"></script>
 <script src="research_project_files/libs/quarto-html/anchor.min.js"></script>
 <link href="research_project_files/libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="research_project_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="research_project_files/libs/quarto-html/quarto-syntax-highlighting-0815c480559380816a4d1ea211a47e91.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="research_project_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="research_project_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="research_project_files/libs/bootstrap/bootstrap-bb462d781dde1847d9e3ccf7736099dd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="research_project_files/libs/bootstrap/bootstrap-81267100e462c21b3d6c0d5bf76a3417.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 
 
 </head>
@@ -91,7 +91,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td>Friday, February 5, 2027, 11:59 PM</td>
-<td>Register your pair’s question and data source: one paragraph and one figure</td>
+<td>Register your pair’s provisional question and data source with one paragraph and one R figure</td>
 </tr>
 <tr class="odd">
 <td>February 8–12, 2027</td>
@@ -115,11 +115,13 @@ ul.task-list li input[type="checkbox"] {
 <section id="your-research-question-and-contribution" class="level2">
 <h2 class="anchored" data-anchor-id="your-research-question-and-contribution">Your research question and contribution</h2>
 <p>A strong question identifies something worth learning. Explain why its answer matters, why the answer is not obvious, and what comparison or evidence would help resolve it. A broad topic such as “housing affordability” needs a more specific question. Use Decks 04 to 07 to find data and <a href="08_research_questions.html">Deck 08</a> to refine the question.</p>
-<p>Bring a draft paragraph and one R figure to the <a href="09_regression.html#/project-workshop">February 4 workshop</a>. You will test the comparison with another pair before registering on February 5. You do not need a regression for registration.</p>
+<p><strong>February 5 registration is required, and your question and strategy are provisional.</strong> You can revise either as you explore the data, learn new methods or get feedback. At your March 1–5 meeting, explain what changed and why.</p>
+<p>Bring a draft paragraph and one R figure to the <a href="09_regression.html#/project-workshop">February 4 workshop</a>. You will test the comparison with another pair. You do not need a regression for registration.</p>
 <p>Decks 09 to 11 cover regression, fixed effects and difference in differences. If your question depends on a boundary or an instrument, you can consult <a href="12_causal_designs.html">the boundary example</a> or <a href="12_causal_designs.html#/instruments">the optional voucher lottery</a> early. We will discuss the boundary paper on March 2.</p>
 <p>Build on earlier work and explain <strong>what your project adds</strong>. A meaningful extension might test a finding in a setting where there is reason to expect a different answer, distinguish competing explanations, check whether a pattern survives a measurement problem, or evaluate a forecast against a useful benchmark. A new place, period, or dataset should serve the question; the change alone does not establish a contribution. Repeating a published study for another city or a newer year is a useful first step, and an AI agent can do it from one sentence. Go on to ask why the answer differs in your setting, or what the study could not test.</p>
 <p><strong>All analyses you present as your findings must be original work conducted on the data for your project.</strong> Generate every analytical figure, table, and map with your submitted R code, along with every numerical result you report as your own finding. You may use existing data, established methods, example code, and AI assistance. Credit the ideas, methods, and sources you build on, and make your own contribution clear. Reproducing a paper or course example alone is insufficient. Cite published findings used as background and distinguish them from your own results.</p>
-<p>For <strong>question registration</strong>, submit one paragraph stating your question, why it is interesting, the contribution you intend to make, and a feasible data source and comparison. Identify the population or unit of observation and the relevant place and period. Add <strong>one figure made from your data</strong> with R, to show that the data can support the question; it does not need to answer the question. You are proposing a question, so you do not need to know the answer yet. Refine it as you learn what the data can support.</p>
+<p>For <strong>question registration</strong>, submit one paragraph stating your question, why it is interesting, the contribution you intend to make, and a feasible data source and comparison. Identify the population or unit of observation and the relevant place and period. Add <strong>one figure made from your data in R</strong> to show that the comparison is feasible. You can register before you know the answer.</p>
+<p>For example, you might start by comparing storefront vacancy rates across years. If the survey added streets in later years, you could narrow the question to storefronts observed every year and check whether the trend changes.</p>
 <p><strong>February 8–12.</strong> The instructor will review the proposals and send brief written feedback to pairs facing a major obstacle, such as data that do not identify the places or years the comparison requires. Keep working on your analysis. You can raise concerns before the meeting.</p>
 <section id="preparing-for-the-project-meeting" class="level3">
 <h3 class="anchored" data-anchor-id="preparing-for-the-project-meeting">Preparing for the project meeting</h3>
@@ -181,7 +183,7 @@ ul.task-list li input[type="checkbox"] {
 <li>Do not read from a script or a screen. One or two cue cards are fine.</li>
 <li>Presentations, including questions, are video-recorded for grading only. Recordings are not shared. <!-- TODO: State how long recordings are kept and when they are deleted. --></li>
 <li>Expect questions about what your project adds, the choices behind your results, and what could change your conclusion.</li>
-<li>At least one question will concern your code. The instructor will name the member who answers and may ask what a line does or what would change without it. Each member should be ready to explain every line and every analytical choice.</li>
+<li>Some questions will concern your code. The instructor will name the member who answers each one and may ask what a line does or what would change without it. Each member should be ready to explain every line and every analytical choice.</li>
 </ul>
 </section>
 <section id="what-to-submit" class="level2">
@@ -310,41 +312,46 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
-<td>Course data (<code>data/</code> folder)</td>
-<td>BC Assessment sales in Metro Vancouver, 2000 to March 2026; 2016 and 2021 Census PUMF</td>
+<td>Course data (<code>c407.zip</code> on Canvas)</td>
+<td>BC Assessment sales in the Lower Mainland from 1990 to June 2026, SkyTrain stations and lines, and 2016 and 2021 Census microdata</td>
 <td><code>read_rds()</code></td>
 </tr>
 <tr class="even">
+<td>Optional historical microdata (<code>historical_census.zip</code> on Canvas)</td>
+<td>1991, 1996, 2001 and 2006 Census files and the 2011 National Household Survey, with PDF guides</td>
+<td><code>read_rds()</code></td>
+</tr>
+<tr class="odd">
 <td><a href="https://www150.statcan.gc.ca/n1/en/type/data">Statistics Canada data tables</a></td>
 <td>Tables on every subject, including population, prices, rents, income, and construction, mostly by CMA</td>
 <td><code>cansim</code> (StatCan and CMHC deck)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="https://censusmapper.ca">Census Profile via CensusMapper</a></td>
 <td>Census variables from 1996 to 2021, down to dissemination areas</td>
 <td><code>cancensus</code> (census deck)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="https://www03.cmhc-schl.gc.ca/hmip-pimh/en">CMHC Housing Market Information Portal</a></td>
 <td>Rents, vacancy rates, and housing starts and completions, for CMAs and smaller zones</td>
 <td><code>cmhc</code> package</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="https://opendata.vancouver.ca">City of Vancouver Open Data</a></td>
 <td>Building permits, zoning, property tax, business licences, and more</td>
 <td><code>VancouvR</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="https://geodash.vpd.ca/opendata/">Vancouver Police Department crime data</a></td>
 <td>Reported crimes by type, date, and location</td>
 <td>CSV download (deck 06)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="https://catalogue.data.gov.bc.ca">BC Data Catalogue</a></td>
 <td>Provincial government data on land, transportation, health, and more</td>
 <td>Download</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="https://www.census.gov/programs-surveys/acs/microdata.html">US Census Bureau ACS microdata</a></td>
 <td>US person and household records, as in the ability sorting example</td>
 <td>Download</td>
@@ -419,7 +426,8 @@ ul.task-list li input[type="checkbox"] {
 </tbody>
 </table>
 <p>“Since” is the first year in the table; many places start later.</p>
-<p>If you compare two census years, check the “Comparing two censuses” slide in the census deck first: vector codes, tract boundaries, and PUMF variable names all change between censuses.</p>
+<p><strong>Using historical microdata.</strong> Each partner should extract <code>historical_census.zip</code> and put the folder containing the RDS files and guides in <code>c407/data/historical_census/</code>. Read <code>data/census_pumf_notes.md</code> before comparing years. It explains which weights to use, how variable names and labels change, and why the voluntary 2011 survey needs special care.</p>
+<p>For Census Profile comparisons, see <a href="04_census.html#/comparing-two-censuses">Comparing two censuses</a>. Check vector codes and tract boundaries in each year.</p>
 </section>
 <section id="example-presentations" class="level2">
 <h2 class="anchored" data-anchor-id="example-presentations">Example presentations</h2>

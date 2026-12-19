@@ -6,11 +6,11 @@
 <script src="09_regression_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="09_regression_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="09_regression_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="09_regression_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.7.32">
+<link href="09_regression_files/libs/quarto-html/quarto-syntax-highlighting-24c9ef9b3e4aaf5b3b48f1aadffe6ad3.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.29">
 
   <meta name="author" content="Sanghoon Lee">
-  <meta name="dcterms.date" content="2026-12-14">
+  <meta name="dcterms.date" content="2026-12-18">
   <title>Regression and omitted variables</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -96,7 +96,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="09_regression_files/libs/revealjs/dist/theme/quarto-134f6eaa1d4eeef9483d3188a21470cc.css">
+  <link rel="stylesheet" href="09_regression_files/libs/revealjs/dist/theme/quarto-bd15e6b2d06c042b6762d5a53dfa9c30.css">
   <link href="09_regression_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="09_regression_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="09_regression_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -205,7 +205,7 @@ Sanghoon Lee
 </div>
 </div>
 
-  <p class="date">14 December 2026</p>
+  <p class="date">18 December 2026</p>
 </section>
 <section id="what-is-a-second-bedroom-worth" class="slide level2">
 <h2>What is a second bedroom worth?</h2>
@@ -237,11 +237,12 @@ Sanghoon Lee
 </tbody>
 </table>
 <div class="key-point">
-<p>Which answer would you want before hiring a contractor?</p>
+<p>Who would pay more for the extra bedroom? Who would miss the living space?</p>
 </div>
 <aside class="notes">
 <ul>
-<li>Put the class at the start of 2025. We will use 2024 sales to make predictions and 2025 sales to check them. The condo and proposed renovation are hypothetical.</li>
+<li>Before showing prices, ask for two buyers. Roommates might pay for privacy. A couple who entertain often might prefer a large living room. Ask which question in the table the owner needs to answer before hiring a contractor.</li>
+<li>Use 2024 sales to make predictions and 2025 sales to check them. The condo and proposed renovation are hypothetical.</li>
 <li>Return to deck 08. The words we choose for a finding depend on the comparison we can defend. Today’s sequence follows Angrist and Pischke, <em>Mostly Harmless Econometrics</em>, chapter 3.</li>
 <li>February 2 covers the condo example through the floor-area model. <a href="#/regression-ii">Continue on February 4</a> with the house exercise and project workshop.</li>
 </ul>
@@ -568,7 +569,7 @@ Sanghoon Lee
 </div>
 <p>At the same size, the model predicts about <strong>$195,000 less</strong> for two bedrooms. Would you advise the owner against renovating?</p>
 <div class="fragment">
-<p>Two-bedroom units of this size might be in older buildings or on less expensive streets. Dividing your living room changes neither the building nor the street.</p>
+<p>Buyers might value the lost living space more than the bedroom. Or the two-bedroom units might be on cheaper streets. Dividing your living room leaves your street unchanged.</p>
 </div>
 <aside class="notes">
 <ul>
@@ -759,10 +760,10 @@ Sanghoon Lee
 </tbody>
 </table>
 <div class="key-point">
-<p><strong>Omitted variable bias depends on the target.</strong> For the same-size comparison, leaving out size matters because it varies with bedroom count and predicts price even within a bedroom group.</p>
+<p><strong>Would ten times as many sales fix the bias?</strong> More sales can give a more precise estimate, but the bedrooms-only model still compares condos of different sizes.</p>
 </div>
 <aside class="notes">
-<p>The two models describe different population relationships. The formula explains the gap even when neither coefficient is causal. Before using the term omitted variable bias, specify the desired coefficient or causal effect and explain why the proposed controls help recover it.</p>
+<p>Ask which row the owner cares about. For the second row, imagine collecting more sales from the same market. Extra bedrooms still go with more space and floor area still predicts price. The first model can estimate its own slope very precisely while missing the same-size comparison. For the third row, even the second model could miss differences in views.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -973,14 +974,18 @@ RMSE: 0.291057   Adj. R2: 0.679289</code></pre>
           display:block!important;
       }</style></aside>
 </section>
-<section id="before-the-next-class" class="slide level2">
-<h2>Before the next class</h2>
-<p>An owner wants to divide a living room to make a second bedroom. Why might the price difference between two existing condos give the owner the wrong advice?</p>
+<section id="takeaways-i" class="slide level2">
+<h2>Key takeaways from regression I</h2>
+<ul>
+<li><strong>Read the coefficient.</strong> Name what changes, what stays fixed and whether you are comparing dollars or percentages.</li>
+<li><strong>Make a prediction.</strong> For a two-bedroom condo of 800 sq ft, add twice the bedroom coefficient and 800 times the floor area coefficient to the intercept.</li>
+<li><strong>Question the comparison.</strong> Two-bedroom units tend to be larger. Omitting floor area can reverse the bedroom coefficient even with many sales.</li>
+</ul>
 <div class="key-point">
-<p>For February 4, bring your pair’s draft question and one figure made in R from your data. A rough figure is fine. We will use it to check whether the comparison is feasible.</p>
+<p>Would you divide your living room based on that coefficient? For February 4, bring your pair’s draft question and one rough R figure from your data.</p>
 </div>
 <aside class="notes">
-<p>Stop here on February 2. Give students a moment to name an omitted feature that could affect the comparison. A pair still looking for data can bring the table it tried and explain where it got stuck.</p>
+<p>Stop here on February 2. Check the prediction against new sales. Ask for a difference between existing units that a partition would leave unchanged, such as location. Buyers may also value living space differently. More data can narrow uncertainty around a biased comparison. A pair still looking for data can bring the table it tried and explain where it got stuck.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1287,7 +1292,7 @@ RMSE: 0.291057   Adj. R2: 0.679289</code></pre>
 </section>
 <section id="try-it-with-skytrain" class="slide level2">
 <h2>Try it with SkyTrain</h2>
-<p><strong>Did the new station raise prices for homes within 800 m?</strong> Include any effect that came through redevelopment.</p>
+<p><strong>Did the new station raise prices for homes within 800 m?</strong> Include gains from redevelopment. Why might a developer build a larger project near the station?</p>
 <ol type="1">
 <li><strong>Predict</strong> two controls you would add and one you would leave out.</li>
 <li><strong>Prompt</strong> your agent for ten possible controls and a reason for each. No code.</li>
@@ -1299,7 +1304,7 @@ RMSE: 0.291057   Adj. R2: 0.679289</code></pre>
 <p>Consider <strong>floor area before the plans were announced</strong>. If the station led to larger homes, holding <strong>floor area at sale</strong> fixed would remove that part of the effect.</p>
 </div>
 <aside class="notes">
-<p>Ask a pair to defend its dates. Redevelopment can combine lots, replace older homes and change floor area. Current lot size and building age can therefore be consequences too. Deck 11 asks how to choose a comparison group.</p>
+<p>Start with the developer. If buyers will pay more for easier access, adding floor space may cover its extra cost where zoning allows it. Ask a pair to trace that decision through one proposed control. Redevelopment can change lot size, building age or floor area. Holding the later value fixed could hide part of the station’s effect. Deck 11 asks how to choose a comparison group.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1312,31 +1317,6 @@ RMSE: 0.291057   Adj. R2: 0.679289</code></pre>
           display:block!important;
       }</style></aside>
 </div>
-</section>
-<section id="what-to-know-from-regression" class="slide level2">
-<h2>What to know from regression</h2>
-<ul>
-<li>Explain what the line predicts and check it on new sales.</li>
-<li>Interpret a coefficient in dollars or percentages. Identify the observations the model left out.</li>
-<li>Explain why controlling for floor area can change the sign of the bedroom coefficient.</li>
-<li>Give one reason why adding a control could make a comparison worse.</li>
-</ul>
-<div class="key-point">
-<p>Which characteristics of a home could a renovation change? Which were already fixed when the owner made the decision?</p>
-</div>
-<aside class="notes">
-<p>Use the examples on selection and effects operating through other variables. Deck 10 compares the same home across sales.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section></section>
 <section>
 <section id="project-workshop" class="title-slide slide level1 center">
@@ -1398,13 +1378,82 @@ RMSE: 0.291057   Adj. R2: 0.679289</code></pre>
 <ol type="1">
 <li><strong>Show the figure to another pair (5 minutes).</strong> Ask them to name the unit, place, period and comparison. Which of those can they read from the figure?</li>
 <li><strong>Exchange objections (10 minutes).</strong> Each pair identifies the strongest reason the comparison could mislead and suggests a check with the available data.</li>
-<li><strong>Revise the paragraph (5 minutes).</strong> Explain what you hope to add. Narrow the question if the data cannot support the original comparison.</li>
+<li><strong>Revise the paragraph (3 minutes).</strong> Explain what you hope to add. Narrow the question if the data cannot support the original comparison.</li>
 </ol>
 <div class="key-point">
-<p>Register your question and data source by <strong>Friday, February 5</strong> with one paragraph and one figure made in R. <a href="research_project.html">Project requirements</a></p>
+<p>By <strong>Friday, February 5</strong>, <a href="research_project.html">register your provisional question and data source</a> with one paragraph and one R figure. You can revise your question and strategy later.</p>
 </div>
 <aside class="notes">
 <p>The four sentences are a drafting aid. Registration also needs the contribution, data source and population or unit, place and period. No separate workshop submission. A pair without a figure should identify the missing variable or observations and a feasible fallback.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="takeaways-ii" class="slide level2">
+<h2>Key takeaways from regression II</h2>
+<ul>
+<li><strong>Check who enters the model.</strong> Missing floor area can exclude sales. Compare the samples before interpreting a change in coefficients.</li>
+<li><strong>Date each control.</strong> A characteristic that influenced both the choice of station site and house prices could help explain an existing difference.</li>
+<li><strong>Trace what changed.</strong> Holding a consequence of the station fixed can hide part of its effect or make the groups less comparable.</li>
+</ul>
+<div class="key-point">
+<p>Look at your project figure. What is the strongest objection to its comparison? Which observation would help you check it?</p>
+</div>
+<aside class="notes">
+<p>Use the final two minutes of the workshop for these two slides. For a descriptive project, a change in coverage could be the main objection. Ask which units enter in both periods. No additional submission.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="connections" class="slide level2">
+<h2>Should we hold floor area fixed?</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Decision</th>
+<th>What does floor area tell us?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Divide a living room</strong></td>
+<td>The partition keeps total floor area fixed. Comparing equally large condos gets closer to the owner’s question.</td>
+</tr>
+<tr class="even">
+<td><strong>Open a station</strong></td>
+<td>Better access may make redevelopment profitable. Floor area at sale could reflect that response.</td>
+</tr>
+<tr class="odd">
+<td><strong>Estimate the total effect</strong></td>
+<td>Check floor area before the station plans. Holding later floor area fixed could remove part of the gain we want to measure.</td>
+</tr>
+</tbody>
+</table>
+<div class="key-point">
+<p>What differences would disappear if we compared <a href="10_fixed_effects.html">the same home at two sales</a>?</p>
+</div>
+<aside class="notes">
+<p>Return to the owner’s decision in regression I. A home keeps its location, but renovation can change its size. Timing and the question determine which comparison makes sense.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1522,25 +1571,25 @@ RMSE: 0.291057   Adj. R2: 0.679289</code></pre>
 
     <script>
       // Create table-specific functions using external factory
-      const tableFns_j9lw5aga8r1drnh4f2yl = TinyTable.createTableFunctions("tinytable_j9lw5aga8r1drnh4f2yl");
+      const tableFns_d9fek232xo85jw2ta6qx = TinyTable.createTableFunctions("tinytable_d9fek232xo85jw2ta6qx");
       // tinytable span after
       window.addEventListener('load', function () {
           var cellsToStyle = [
             // tinytable style arrays after
-          { positions: [ { i: '12', j: 2 }, { i: '12', j: 3 }, { i: '12', j: 4 } ], css_id: 'tinytable_css_ilqi2o49uphy0c7xw6t9',}, 
-          { positions: [ { i: '10', j: 2 }, { i: '10', j: 3 }, { i: '10', j: 4 } ], css_id: 'tinytable_css_ksxg9rijsoo99dz2n8r1',}, 
-          { positions: [ { i: '1', j: 2 }, { i: '2', j: 2 }, { i: '3', j: 2 }, { i: '4', j: 2 }, { i: '5', j: 2 }, { i: '6', j: 2 }, { i: '7', j: 2 }, { i: '8', j: 2 }, { i: '9', j: 2 }, { i: '11', j: 2 }, { i: '1', j: 3 }, { i: '2', j: 3 }, { i: '3', j: 3 }, { i: '4', j: 3 }, { i: '5', j: 3 }, { i: '6', j: 3 }, { i: '7', j: 3 }, { i: '8', j: 3 }, { i: '9', j: 3 }, { i: '11', j: 3 }, { i: '1', j: 4 }, { i: '2', j: 4 }, { i: '3', j: 4 }, { i: '4', j: 4 }, { i: '5', j: 4 }, { i: '6', j: 4 }, { i: '7', j: 4 }, { i: '8', j: 4 }, { i: '9', j: 4 }, { i: '11', j: 4 } ], css_id: 'tinytable_css_6i1ulqlrc2y9m94e05ej',}, 
-          { positions: [ { i: '0', j: 2 }, { i: '0', j: 3 }, { i: '0', j: 4 } ], css_id: 'tinytable_css_212vhbb2ofdbelpsje76',}, 
-          { positions: [ { i: '12', j: 1 } ], css_id: 'tinytable_css_udtlomwqbgj046nmx0or',}, 
-          { positions: [ { i: '10', j: 1 } ], css_id: 'tinytable_css_fq7ldvzdcpi56lm4t6wo',}, 
-          { positions: [ { i: '1', j: 1 }, { i: '2', j: 1 }, { i: '3', j: 1 }, { i: '4', j: 1 }, { i: '5', j: 1 }, { i: '6', j: 1 }, { i: '7', j: 1 }, { i: '8', j: 1 }, { i: '9', j: 1 }, { i: '11', j: 1 } ], css_id: 'tinytable_css_jx6oemwog2gvmq17k853',}, 
-          { positions: [ { i: '0', j: 1 } ], css_id: 'tinytable_css_21v9ot68hjlbydgfrh6h',}, 
+          { positions: [ { i: '12', j: 2 }, { i: '12', j: 3 }, { i: '12', j: 4 } ], css_id: 'tinytable_css_busd2ad8lwh1ttuvzyh2',}, 
+          { positions: [ { i: '10', j: 2 }, { i: '10', j: 3 }, { i: '10', j: 4 } ], css_id: 'tinytable_css_10ob6hmn0mrjzb9tql7t',}, 
+          { positions: [ { i: '1', j: 2 }, { i: '2', j: 2 }, { i: '3', j: 2 }, { i: '4', j: 2 }, { i: '5', j: 2 }, { i: '6', j: 2 }, { i: '7', j: 2 }, { i: '8', j: 2 }, { i: '9', j: 2 }, { i: '11', j: 2 }, { i: '1', j: 3 }, { i: '2', j: 3 }, { i: '3', j: 3 }, { i: '4', j: 3 }, { i: '5', j: 3 }, { i: '6', j: 3 }, { i: '7', j: 3 }, { i: '8', j: 3 }, { i: '9', j: 3 }, { i: '11', j: 3 }, { i: '1', j: 4 }, { i: '2', j: 4 }, { i: '3', j: 4 }, { i: '4', j: 4 }, { i: '5', j: 4 }, { i: '6', j: 4 }, { i: '7', j: 4 }, { i: '8', j: 4 }, { i: '9', j: 4 }, { i: '11', j: 4 } ], css_id: 'tinytable_css_5lfor9wssv1s0kw8c6qp',}, 
+          { positions: [ { i: '0', j: 2 }, { i: '0', j: 3 }, { i: '0', j: 4 } ], css_id: 'tinytable_css_iogtoxbdp0tvb7lztbta',}, 
+          { positions: [ { i: '12', j: 1 } ], css_id: 'tinytable_css_ne2awy5yl5708swh831c',}, 
+          { positions: [ { i: '10', j: 1 } ], css_id: 'tinytable_css_wba57x3vj3rgpqzgrpcp',}, 
+          { positions: [ { i: '1', j: 1 }, { i: '2', j: 1 }, { i: '3', j: 1 }, { i: '4', j: 1 }, { i: '5', j: 1 }, { i: '6', j: 1 }, { i: '7', j: 1 }, { i: '8', j: 1 }, { i: '9', j: 1 }, { i: '11', j: 1 } ], css_id: 'tinytable_css_4jal5arbj798si04xpag',}, 
+          { positions: [ { i: '0', j: 1 } ], css_id: 'tinytable_css_82i8dirztbfcitywncks',}, 
           ];
 
           // Loop over the arrays to style the cells
           cellsToStyle.forEach(function (group) {
               group.positions.forEach(function (cell) {
-                  tableFns_j9lw5aga8r1drnh4f2yl.styleCell(cell.i, cell.j, group.css_id);
+                  tableFns_d9fek232xo85jw2ta6qx.styleCell(cell.i, cell.j, group.css_id);
               });
           });
       });
@@ -1549,17 +1598,17 @@ RMSE: 0.291057   Adj. R2: 0.679289</code></pre>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
     <style>
     /* tinytable css entries after */
-    #tinytable_j9lw5aga8r1drnh4f2yl td.tinytable_css_ilqi2o49uphy0c7xw6t9, #tinytable_j9lw5aga8r1drnh4f2yl th.tinytable_css_ilqi2o49uphy0c7xw6t9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_j9lw5aga8r1drnh4f2yl td.tinytable_css_ksxg9rijsoo99dz2n8r1, #tinytable_j9lw5aga8r1drnh4f2yl th.tinytable_css_ksxg9rijsoo99dz2n8r1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_j9lw5aga8r1drnh4f2yl td.tinytable_css_6i1ulqlrc2y9m94e05ej, #tinytable_j9lw5aga8r1drnh4f2yl th.tinytable_css_6i1ulqlrc2y9m94e05ej { text-align: center }
-    #tinytable_j9lw5aga8r1drnh4f2yl td.tinytable_css_212vhbb2ofdbelpsje76, #tinytable_j9lw5aga8r1drnh4f2yl th.tinytable_css_212vhbb2ofdbelpsje76 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_j9lw5aga8r1drnh4f2yl td.tinytable_css_udtlomwqbgj046nmx0or, #tinytable_j9lw5aga8r1drnh4f2yl th.tinytable_css_udtlomwqbgj046nmx0or {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_j9lw5aga8r1drnh4f2yl td.tinytable_css_fq7ldvzdcpi56lm4t6wo, #tinytable_j9lw5aga8r1drnh4f2yl th.tinytable_css_fq7ldvzdcpi56lm4t6wo {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_j9lw5aga8r1drnh4f2yl td.tinytable_css_jx6oemwog2gvmq17k853, #tinytable_j9lw5aga8r1drnh4f2yl th.tinytable_css_jx6oemwog2gvmq17k853 { text-align: left }
-    #tinytable_j9lw5aga8r1drnh4f2yl td.tinytable_css_21v9ot68hjlbydgfrh6h, #tinytable_j9lw5aga8r1drnh4f2yl th.tinytable_css_21v9ot68hjlbydgfrh6h {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_d9fek232xo85jw2ta6qx td.tinytable_css_busd2ad8lwh1ttuvzyh2, #tinytable_d9fek232xo85jw2ta6qx th.tinytable_css_busd2ad8lwh1ttuvzyh2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_d9fek232xo85jw2ta6qx td.tinytable_css_10ob6hmn0mrjzb9tql7t, #tinytable_d9fek232xo85jw2ta6qx th.tinytable_css_10ob6hmn0mrjzb9tql7t {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_d9fek232xo85jw2ta6qx td.tinytable_css_5lfor9wssv1s0kw8c6qp, #tinytable_d9fek232xo85jw2ta6qx th.tinytable_css_5lfor9wssv1s0kw8c6qp { text-align: center }
+    #tinytable_d9fek232xo85jw2ta6qx td.tinytable_css_iogtoxbdp0tvb7lztbta, #tinytable_d9fek232xo85jw2ta6qx th.tinytable_css_iogtoxbdp0tvb7lztbta {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_d9fek232xo85jw2ta6qx td.tinytable_css_ne2awy5yl5708swh831c, #tinytable_d9fek232xo85jw2ta6qx th.tinytable_css_ne2awy5yl5708swh831c {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_d9fek232xo85jw2ta6qx td.tinytable_css_wba57x3vj3rgpqzgrpcp, #tinytable_d9fek232xo85jw2ta6qx th.tinytable_css_wba57x3vj3rgpqzgrpcp {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_d9fek232xo85jw2ta6qx td.tinytable_css_4jal5arbj798si04xpag, #tinytable_d9fek232xo85jw2ta6qx th.tinytable_css_4jal5arbj798si04xpag { text-align: left }
+    #tinytable_d9fek232xo85jw2ta6qx td.tinytable_css_82i8dirztbfcitywncks, #tinytable_d9fek232xo85jw2ta6qx th.tinytable_css_82i8dirztbfcitywncks {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_j9lw5aga8r1drnh4f2yl" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_d9fek232xo85jw2ta6qx" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -2206,80 +2255,42 @@ RMSE: 0.291057   Adj. R2: 0.679289</code></pre>
       });
     </script>
     
-
     <script>
-
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-
       // slide changes (different for each slide format).
-
       (function () {
-
         // dispatch for htmlwidgets
-
         function fireSlideEnter() {
-
           const event = window.document.createEvent("Event");
-
           event.initEvent("slideenter", true, true);
-
           window.document.dispatchEvent(event);
-
         }
-
-    
 
         function fireSlideChanged(previousSlide, currentSlide) {
-
           fireSlideEnter();
 
-    
-
           // dispatch for shiny
-
           if (window.jQuery) {
-
             if (previousSlide) {
-
               window.jQuery(previousSlide).trigger("hidden");
-
             }
-
             if (currentSlide) {
-
               window.jQuery(currentSlide).trigger("shown");
-
             }
-
           }
-
         }
-
-    
 
         // hookup for slidy
-
         if (window.w3c_slidy) {
-
           window.w3c_slidy.add_observer(function (slide_num) {
-
             // slide_num starts at position 1
-
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-
           });
-
         }
 
-    
-
       })();
-
     </script>
-
-    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {

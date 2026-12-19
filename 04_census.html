@@ -6,11 +6,11 @@
 <script src="04_census_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="04_census_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="04_census_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="04_census_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.7.32">
+<link href="04_census_files/libs/quarto-html/quarto-syntax-highlighting-24c9ef9b3e4aaf5b3b48f1aadffe6ad3.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.29">
 
   <meta name="author" content="Sanghoon Lee">
-  <meta name="dcterms.date" content="2026-12-14">
+  <meta name="dcterms.date" content="2026-12-18">
   <title>Canadian Census</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -96,7 +96,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="04_census_files/libs/revealjs/dist/theme/quarto-134f6eaa1d4eeef9483d3188a21470cc.css">
+  <link rel="stylesheet" href="04_census_files/libs/revealjs/dist/theme/quarto-bd15e6b2d06c042b6762d5a53dfa9c30.css">
   <link href="04_census_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="04_census_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="04_census_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -205,7 +205,7 @@ Sanghoon Lee
 </div>
 </div>
 
-  <p class="date">14 December 2026</p>
+  <p class="date">18 December 2026</p>
 </section>
 <section id="censusmapper-api-key" class="slide level2">
 <h2>CensusMapper API key</h2>
@@ -7028,22 +7028,23 @@ Sanghoon Lee
       }</style></aside>
 </section>
 <section id="tract-map" class="slide level2 nostretch">
-<h2></h2>
+<h2>Do people switch to transit or move closer to it?</h2>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="04_census_files/figure-revealjs/agent-tract-map-render-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="04_census_files/figure-revealjs/agent-tract-map-render-1.png" class="quarto-figure quarto-figure-center" style="width:65.0%"></p>
 </figure>
 </div>
 </div>
 </div>
 <aside class="notes">
 <ul>
-<li>Use the same numerator and denominator for each Vancouver CMA tract. The optional walkthrough below has the code. We build a tract map in deck 16.</li>
+<li>Before showing the map, ask where students expect a high share of transit commuters. Use the same numerator and denominator for each Vancouver CMA tract. We build this map in deck 16.</li>
 <li>The darkest tracts run from downtown Vancouver along the SkyTrain lines to Burnaby, New Westminster and north Surrey. Run 2 counted the tracts at 20% or more: 137, of which 77 are in the City of Vancouver, 20 in Burnaby, 11 in New Westminster and 18 in Surrey. It added: “These places line up with SkyTrain, but the map doesn’t test whether SkyTrain is the reason.”</li>
 <li>The agent’s own caution: “the large rural tracts on the edge take up most of the map but have few commuters. Low shares therefore look more common than they are among people.”</li>
-<li>Ask why a grey tract might have no data. Small counts may be suppressed. The appendix locates these tracts.</li>
+<li>Could the same pattern appear if nobody changed how they travelled? People who already use transit may choose homes near stations. This is residential sorting. Both changes can occur together. To tell them apart, we would want to follow existing residents and new arrivals separately.</li>
+<li>Grey tracts may have suppressed counts. The appendix locates them.</li>
 </ul>
 <style type="text/css">
         span.MJX_Assistive_MathML {
@@ -15063,6 +15064,30 @@ Sanghoon Lee
 </tbody>
 </table>
 <p>The <strong>PDF guides</strong> beside the PUMFs define each variable and its special codes. For Census Profile counts and maps, ask the AI to download them with <code>cancensus</code>, then check the level, region and characteristics in its code.</p>
+</section>
+<section id="takeaways" class="slide level2">
+<h2>Key takeaways from the Census</h2>
+<ul>
+<li><strong>Choose the file.</strong> The Census Profile gives counts by place. Microdata let you combine traits of one person or link people in a household.</li>
+<li><strong>Count each household once.</strong> In the individual file, keep the primary household maintainer and use the survey weight to estimate household totals.</li>
+<li><strong>Name the denominator.</strong> For a tract’s transit share, divide transit commuters by all commuters in that tract. People working at home stay out.</li>
+</ul>
+<div class="key-point">
+<p>The <a href="#/tract-map">map</a> shows high transit shares near SkyTrain. Could that happen even if nobody changed how they commute?</p>
+</div>
+<aside class="notes">
+<p>Yes. People who already ride transit may choose homes near stations. Ask what following existing residents would reveal that a single map cannot. Return to this when comparing condo prices by distance and when mapping the same shares in March.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section></section>
 <section>
 <section id="optional" class="title-slide slide level1 center" style="box-sizing: border-box;">
@@ -23203,80 +23228,42 @@ Sanghoon Lee
     });
     </script>
     
-
     <script>
-
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-
       // slide changes (different for each slide format).
-
       (function () {
-
         // dispatch for htmlwidgets
-
         function fireSlideEnter() {
-
           const event = window.document.createEvent("Event");
-
           event.initEvent("slideenter", true, true);
-
           window.document.dispatchEvent(event);
-
         }
-
-    
 
         function fireSlideChanged(previousSlide, currentSlide) {
-
           fireSlideEnter();
 
-    
-
           // dispatch for shiny
-
           if (window.jQuery) {
-
             if (previousSlide) {
-
               window.jQuery(previousSlide).trigger("hidden");
-
             }
-
             if (currentSlide) {
-
               window.jQuery(currentSlide).trigger("shown");
-
             }
-
           }
-
         }
-
-    
 
         // hookup for slidy
-
         if (window.w3c_slidy) {
-
           window.w3c_slidy.add_observer(function (slide_num) {
-
             // slide_num starts at position 1
-
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-
           });
-
         }
 
-    
-
       })();
-
     </script>
-
-    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {

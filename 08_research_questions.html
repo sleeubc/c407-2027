@@ -6,11 +6,11 @@
 <script src="08_research_questions_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="08_research_questions_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="08_research_questions_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="08_research_questions_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.7.32">
+<link href="08_research_questions_files/libs/quarto-html/quarto-syntax-highlighting-24c9ef9b3e4aaf5b3b48f1aadffe6ad3.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.29">
 
   <meta name="author" content="Sanghoon Lee">
-  <meta name="dcterms.date" content="2026-12-14">
+  <meta name="dcterms.date" content="2026-12-18">
   <title>Research questions</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -30,7 +30,7 @@
       vertical-align: middle;
     }
   </style>
-  <link rel="stylesheet" href="08_research_questions_files/libs/revealjs/dist/theme/quarto-134f6eaa1d4eeef9483d3188a21470cc.css">
+  <link rel="stylesheet" href="08_research_questions_files/libs/revealjs/dist/theme/quarto-bd15e6b2d06c042b6762d5a53dfa9c30.css">
   <link href="08_research_questions_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="08_research_questions_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="08_research_questions_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -139,7 +139,7 @@ Sanghoon Lee
 </div>
 </div>
 
-  <p class="date">14 December 2026</p>
+  <p class="date">18 December 2026</p>
 </section>
 <section id="code-is-cheap-so-the-question-is-the-hard-part" class="slide level2">
 <h2>Code is cheap, so the question is the hard part</h2>
@@ -215,7 +215,7 @@ Sanghoon Lee
 <p>The question came from four students in this class: Andre Linaksita, Vivian Pan, Harrison Dann, and Emily Tan.</p>
 </div>
 <div class="key-point">
-<p><strong>You register a question and a strategy.</strong> The thesis comes later, from the evidence.</p>
+<p><strong>Your question and strategy are provisional.</strong> You can revise both as you learn what the data support.</p>
 </div>
 <aside class="notes">
 <ul>
@@ -843,7 +843,7 @@ for my place and period, and what is missing. Do not write analysis code.</code>
 </tr>
 <tr class="odd">
 <td>Fri, Feb 5</td>
-<td>Your question: one paragraph and one figure made from your data</td>
+<td>Register your provisional question and data source with one paragraph and one R figure</td>
 </tr>
 <tr class="even">
 <td>Feb 8–12</td>
@@ -858,7 +858,7 @@ for my place and period, and what is missing. Do not write analysis code.</code>
 </div>
 <p>The paragraph states your question, why it is interesting, what you intend to add, your data source and strategy, and the unit, place, and period.</p>
 <div class="key-point">
-<p>For March, bring your revised question and strategy, one preliminary result, figure or table, your strongest objection and two specific questions.</p>
+<p>In March, explain any changes to your question or strategy. Bring one preliminary result, your strongest objection and two questions.</p>
 </div>
 <aside class="notes">
 <ul>
@@ -867,6 +867,30 @@ for my place and period, and what is missing. Do not write analysis code.</code>
 <li>At the March meeting, ask what changed since registration, which result surprised them and what they want to check next. No new submission is due.</li>
 <li>See the <a href="research_project.html">research project page</a> for the requirements and grading criteria.</li>
 </ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="takeaways" class="slide level2">
+<h2>Key takeaways for a research question</h2>
+<ul>
+<li><strong>Start with a decision.</strong> Who might change their mind, and why could informed people disagree?</li>
+<li><strong>Match the claim to the evidence.</strong> A new fact can be useful on its own. A causal claim needs a credible account of what would have happened otherwise.</li>
+<li><strong>Test feasibility.</strong> Use one figure to check whether you have the right unit, place, period and comparison.</li>
+</ul>
+<div class="key-point">
+<p>The <a href="07_spatial_data.html#/connections">condo comparison</a> shows a price gap near stations. What would you need to know before crediting SkyTrain for the gap?</p>
+</div>
+<aside class="notes">
+<p>Ask for one rival explanation and one check. If prices were already rising faster near future stations, comparing levels after opening misses that history. Use the pair’s own figure for the same check in the February workshop.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1231,80 +1255,42 @@ for my place and period, and what is missing. Do not write analysis code.</code>
       });
     </script>
     
-
     <script>
-
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-
       // slide changes (different for each slide format).
-
       (function () {
-
         // dispatch for htmlwidgets
-
         function fireSlideEnter() {
-
           const event = window.document.createEvent("Event");
-
           event.initEvent("slideenter", true, true);
-
           window.document.dispatchEvent(event);
-
         }
-
-    
 
         function fireSlideChanged(previousSlide, currentSlide) {
-
           fireSlideEnter();
 
-    
-
           // dispatch for shiny
-
           if (window.jQuery) {
-
             if (previousSlide) {
-
               window.jQuery(previousSlide).trigger("hidden");
-
             }
-
             if (currentSlide) {
-
               window.jQuery(currentSlide).trigger("shown");
-
             }
-
           }
-
         }
-
-    
 
         // hookup for slidy
-
         if (window.w3c_slidy) {
-
           window.w3c_slidy.add_observer(function (slide_num) {
-
             // slide_num starts at position 1
-
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-
           });
-
         }
 
-    
-
       })();
-
     </script>
-
-    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {

@@ -6,11 +6,11 @@
 <script src="07_spatial_data_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="07_spatial_data_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="07_spatial_data_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="07_spatial_data_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.7.32">
+<link href="07_spatial_data_files/libs/quarto-html/quarto-syntax-highlighting-24c9ef9b3e4aaf5b3b48f1aadffe6ad3.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.29">
 
   <meta name="author" content="Sanghoon Lee">
-  <meta name="dcterms.date" content="2026-12-14">
+  <meta name="dcterms.date" content="2026-12-18">
   <title>Spatial data and geoprocessing</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -96,7 +96,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="07_spatial_data_files/libs/revealjs/dist/theme/quarto-134f6eaa1d4eeef9483d3188a21470cc.css">
+  <link rel="stylesheet" href="07_spatial_data_files/libs/revealjs/dist/theme/quarto-bd15e6b2d06c042b6762d5a53dfa9c30.css">
   <link href="07_spatial_data_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="07_spatial_data_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="07_spatial_data_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -205,7 +205,7 @@ Sanghoon Lee
 </div>
 </div>
 
-  <p class="date">14 December 2026</p>
+  <p class="date">18 December 2026</p>
 </section>
 <section id="two-kinds-of-spatial-data-vector-and-raster" class="slide level2">
 <h2>Two kinds of spatial data: vector and raster</h2>
@@ -738,11 +738,12 @@ Geodetic CRS:  WGS 84
 </section>
 <section class="slide level2">
 
-<p>Transit access is a classic question in urban economics—and a distance problem.</p>
-<p><strong>How do Metro Vancouver condos near SkyTrain differ from those far from it?</strong></p>
+<p><strong>How much space would you give up for a shorter commute?</strong></p>
+<p>Compare Metro Vancouver condos within 1 km of SkyTrain with those more than 5 km away. Predict which group has the higher price per square foot and which has larger homes.</p>
 <aside class="notes">
 <ul>
-<li>Ask students before showing the agent’s work: (1) what data the agent needs besides <code>bca265.rds</code> (station locations for the whole region: <code>data/skytrain_stations.rds</code>, since the City’s <code>rapid-transit-stations</code> layer stops at the border, deck 06); (2) what “within 1 km” should mean (straight line or walking).</li>
+<li>Ask for a prediction at a fixed housing budget. If commuters bid more for well-connected sites, land near a station may cost more. A buyer may accept fewer square feet to save travel time.</li>
+<li>Would a kilometre in a straight line give the same access as a kilometre on foot? Use <code>data/skytrain_stations.rds</code> for the whole region. The City’s station layer stops at the border.</li>
 </ul>
 <style type="text/css">
         span.MJX_Assistive_MathML {
@@ -1004,11 +1005,12 @@ Geodetic CRS:  WGS 84
 <ol type="1">
 <li><strong>Percent of what?</strong> The table says $740 is “31% less” than $971. It is 24% less; near-station condos cost 31% more.</li>
 <li><strong>New buildings:</strong> <code>sale_date</code> is the registration date. 56% of near-station sales and 44% of far sales are in buildings finished in 2024 or later, many probably presales agreed years earlier.</li>
-<li><strong>Different places:</strong> 66% of the far group is in the Township of Langley, the City of Surrey, and the District of North Vancouver. The gaps mix SkyTrain access with submarket.</li>
+<li><strong>Different places.</strong> 66% of the far group is in the Township of Langley, the City of Surrey, and the District of North Vancouver. Could location explain the price gap even without a shorter commute?</li>
 </ol>
 <aside class="notes">
 <ul>
 <li>Trap 1 is in the agent’s chat summary only; run 1’s document says “31% more near a station”, which is right. Run 2’s summary made the same slip (“31% lower than near”).</li>
+<li>Return to the prediction. The near group has smaller condos and a higher median price per square foot. Local amenities or differences in who buys in each municipality could also produce that pattern. The table measures neither land prices nor the commute a buyer saves.</li>
 <li>Run 2 split the results by building age: per square foot, near-station condos cost 36% more among buildings finished before 2024 ($912 vs $670) and 21% more among those finished in 2024–25. So new buildings do not explain the gap.</li>
 <li>Straight-line distance crosses water: 709 of the 788 City of North Vancouver condo sales are within 5 km of Waterfront Station across Burrard Inlet, so they drop out of the far group even though the trip needs the SeaBus.</li>
 <li>The agent’s own caveat: “These are descriptive differences. The far group is mostly Langley Township, Surrey, North Vancouver District and Maple Ridge, so place, building age and unit size all differ along with distance to a station.”</li>
@@ -1082,34 +1084,6 @@ Geodetic CRS:  WGS 84
 <h1>Putting spatial analysis together</h1>
 
 </section>
-<section id="six-checks-for-every-spatial-analysis" class="slide level2">
-<h2>Six checks for every spatial analysis</h2>
-<div class="small compact">
-<ol type="1">
-<li><strong>Map new points before analysing them.</strong> Catches swapped <code>c("lat", "lon")</code>, wrong declared CRS (like VPD’s UTM <code>X, Y</code>), and points outside every polygon (like the Stanley Park crimes in deck 06).</li>
-<li><strong>Project to metres before measuring.</strong> Use <code>EPSG:26910</code> (UTM 10N) in BC before <code>st_buffer()</code>, <code>st_distance()</code>, or <code>st_area()</code>.</li>
-<li><strong>Compare row counts after every spatial join.</strong> Overlapping polygons or buffers silently duplicate rows in <code>st_join()</code>.</li>
-<li><strong>Watch the edges.</strong> Municipal open data stops at the city line (Burnaby/Richmond stations missing; Stanley Park outside the 22 local areas).</li>
-<li><strong>Check raster codes, denominators, and resolution.</strong> Never average categorical codes; decide how to treat water/<code>NA</code> cells; compare against a published benchmark.</li>
-<li><strong>Spatial precision does not remove confounding.</strong> The SkyTrain gaps still mix station access with submarket, unit size and new presale units.</li>
-</ol>
-</div>
-<aside class="notes">
-<ul>
-<li>Every single one of these six checks came directly from real bugs or traps we saw in decks 06 and 07!</li>
-</ul>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
 <section id="which-spatial-operation-fits-your-question" class="slide level2">
 <h2>Which spatial operation fits your question?</h2>
 <div style="font-size: 0.74em">
@@ -1164,6 +1138,74 @@ Geodetic CRS:  WGS 84
 <ul>
 <li>Together, decks 04–07 give students the full data toolkit for their COMM 407 research project: Census (04), StatCan &amp; CMHC (05), Open Data (06), and Spatial &amp; Raster Geoprocessing (07).</li>
 </ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="takeaways" class="slide level2">
+<h2>Key takeaways on spatial data</h2>
+<ul>
+<li><strong>Map the points first.</strong> Check the coordinate system, the order of latitude and longitude and the boundaries of the data.</li>
+<li><strong>Define distance.</strong> Measure in metres using a suitable projection. A station across the inlet can be close in a straight line and hard to reach on foot.</li>
+<li><strong>Count the matches.</strong> Overlapping buffers can count a sale twice. A point outside every polygon can disappear from a comparison.</li>
+<li><strong>Check the denominator.</strong> A tree cover share depends on how you treat water and missing cells.</li>
+</ul>
+<aside class="notes">
+<p>Recall the Stanley Park incidents in the open data class. Ask how to spot a failed match. For the Vancouver example, UTM Zone 10N uses metres. For a raster, check cell size and category codes before comparing a share with a benchmark.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="connections" class="slide level2">
+<h2>Why pay more per square foot near SkyTrain?</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>What the condo sales tell us</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>What happened?</strong></td>
+<td>Condos within 1 km were smaller and cost more per square foot than those over 5 km away.</td>
+</tr>
+<tr class="even">
+<td><strong>Why might that be?</strong></td>
+<td>Some buyers may give up space to save time commuting.</td>
+</tr>
+<tr class="odd">
+<td><strong>What else differs?</strong></td>
+<td>The groups include different municipalities and different mixes of new buildings.</td>
+</tr>
+<tr class="even">
+<td><strong>What could we compare?</strong></td>
+<td>Follow the same homes before and after a station opens, with homes farther away as a benchmark.</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>Ask which row describes the data and which proposes a reason. Connect residential sorting in the Census map to who buys a condo. Regression can compare similar homes. Fixed effects and DID will help us study changes around an opening.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1999,80 +2041,42 @@ Geodetic CRS:  WGS 84
     });
     </script>
     
-
     <script>
-
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-
       // slide changes (different for each slide format).
-
       (function () {
-
         // dispatch for htmlwidgets
-
         function fireSlideEnter() {
-
           const event = window.document.createEvent("Event");
-
           event.initEvent("slideenter", true, true);
-
           window.document.dispatchEvent(event);
-
         }
-
-    
 
         function fireSlideChanged(previousSlide, currentSlide) {
-
           fireSlideEnter();
 
-    
-
           // dispatch for shiny
-
           if (window.jQuery) {
-
             if (previousSlide) {
-
               window.jQuery(previousSlide).trigger("hidden");
-
             }
-
             if (currentSlide) {
-
               window.jQuery(currentSlide).trigger("shown");
-
             }
-
           }
-
         }
-
-    
 
         // hookup for slidy
-
         if (window.w3c_slidy) {
-
           window.w3c_slidy.add_observer(function (slide_num) {
-
             // slide_num starts at position 1
-
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-
           });
-
         }
 
-    
-
       })();
-
     </script>
-
-    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {

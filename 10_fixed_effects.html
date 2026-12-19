@@ -6,11 +6,11 @@
 <script src="10_fixed_effects_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="10_fixed_effects_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="10_fixed_effects_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="10_fixed_effects_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.7.32">
+<link href="10_fixed_effects_files/libs/quarto-html/quarto-syntax-highlighting-24c9ef9b3e4aaf5b3b48f1aadffe6ad3.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.29">
 
   <meta name="author" content="Sanghoon Lee">
-  <meta name="dcterms.date" content="2026-12-14">
+  <meta name="dcterms.date" content="2026-12-18">
   <title>Fixed effects and repeat sales</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -96,7 +96,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="10_fixed_effects_files/libs/revealjs/dist/theme/quarto-134f6eaa1d4eeef9483d3188a21470cc.css">
+  <link rel="stylesheet" href="10_fixed_effects_files/libs/revealjs/dist/theme/quarto-bd15e6b2d06c042b6762d5a53dfa9c30.css">
   <link href="10_fixed_effects_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="10_fixed_effects_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="10_fixed_effects_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -205,7 +205,7 @@ Sanghoon Lee
 </div>
 </div>
 
-  <p class="date">14 December 2026</p>
+  <p class="date">18 December 2026</p>
 </section>
 <section id="did-vancouver-condo-prices-rise-in-2024" class="slide level2">
 <h2>Did Vancouver condo prices rise in 2024?</h2>
@@ -766,7 +766,7 @@ I_t = 100 \exp(\hat{\delta}_t - \hat{\delta}_{2016})
 <h2>What else changed between sales?</h2>
 <ul>
 <li><strong>Renovation.</strong> A new kitchen may raise the resale price.</li>
-<li><strong>Age.</strong> The same condo is older at its second sale.</li>
+<li><strong>Age.</strong> How could a condo sell for more even as the building wears out?</li>
 <li><strong>Selection.</strong> Condos that sell frequently may follow a different price path from condos that stay with one owner.</li>
 </ul>
 <div class="key-point">
@@ -774,7 +774,8 @@ I_t = 100 \exp(\hat{\delta}_t - \hat{\delta}_{2016})
 </div>
 <aside class="notes">
 <ul>
-<li>No.&nbsp;Age equals sale year minus year built. If the construction year stays fixed, the year and property effects together absorb this variable. A change in recorded construction year calls for investigation.</li>
+<li>Ask what the buyer owns besides the unit. If demand for the location rises, the owner’s share of the land can gain more value than the building loses. A repeat sale gives one price for both. It cannot tell us how much each part changed.</li>
+<li>The age control cannot separate them either. Age equals sale year minus year built. If the construction year stays fixed, the year and property effects together absorb this variable. A change in recorded construction year calls for investigation.</li>
 <li>Deck 14 shows that the land and a replaced structure can share a property ID. Deck 05’s new housing index covers a different population. This is a simple, unweighted classroom index of repeat transactions.</li>
 </ul>
 <style type="text/css">
@@ -1133,46 +1134,65 @@ I_t = 100 \exp(\hat{\delta}_t - \hat{\delta}_{2016})
           display:block!important;
       }</style></aside>
 </section>
-<section id="what-to-know-from-this-deck" class="slide level2">
-<h2>What to know from this deck</h2>
-<div class="columns">
-<div class="column" style="width:36%;">
-<p><strong>Know</strong><br><em>Explain it without help</em></p>
-<div class="small">
+<section id="takeaways" class="slide level2">
+<h2>Key takeaways on fixed effects</h2>
 <ul>
-<li>Which sales connect years</li>
-<li>Why the average can rise while the index falls</li>
-<li>Why a condo’s fixed features drop out</li>
-<li>How movers connect cities</li>
+<li><strong>Watch the mix.</strong> Average prices can rise because more expensive homes sold. Repeat sales let us compare a home with itself.</li>
+<li><strong>Separate the effects.</strong> Property effects absorb stable differences between homes. Year effects absorb market movements common to all homes.</li>
+<li><strong>Ask what still changes.</strong> A kitchen renovation or an ageing building can change the resale price. A fixed address does not guarantee fixed quality.</li>
 </ul>
-</div>
-</div><div class="column" style="width:32%;">
-<p><strong>Recognize</strong><br><em>Say what it measures</em></p>
-<div class="small">
-<ul>
-<li><code>| folioid + yr</code></li>
-<li><code>i(yr, ref = 2016)</code></li>
-<li><code>exp(b24 - b23) - 1</code></li>
-<li>A change in the base year</li>
-</ul>
-</div>
-</div><div class="column" style="width:28%;">
-<p><strong>Look up</strong><br><em>When you need it</em></p>
-<div class="small">
-<ul>
-<li>Extracting effects with <code>fixef()</code></li>
-<li>Local area boundaries for the optional map</li>
-<li>Data that follow workers over time</li>
-</ul>
-</div>
-</div></div>
 <div class="key-point">
-<p>Suppose <strong>every house</strong> in our sample gained a nearby station in the same year. Could we separate the station effect from the year effect?</p>
+<p>If we reset the index to 100 in another year, would the growth rate from 2023 to 2024 change?</p>
+</div>
+<aside class="notes">
+<p>No.&nbsp;Rebasing rescales both index levels by the same factor. Their ratio stays the same. Connect the index to the housing price comparisons in the StatCan class. A sale price combines the building and the owner’s share of the land.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="connections" class="slide level2">
+<h2>What can change between two observations?</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Comparison</th>
+<th>What changes?</th>
+<th>What else might explain the gain?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Same worker</strong></td>
+<td>Sam moves to Vancouver and earns more.</td>
+<td>A promotion may have prompted the move.</td>
+</tr>
+<tr class="even">
+<td><strong>Same house</strong></td>
+<td>A station opens nearby and the house sells for more.</td>
+<td>The owner may have renovated between sales.</td>
+</tr>
+</tbody>
+</table>
+<div class="key-point">
+<p>If every house gained a station in the same year, could we separate the station effect from the year effect?</p>
 </div>
 <aside class="notes">
 <ul>
 <li>No.&nbsp;Access would change in exactly the same way for all houses, so the year effects would absorb the change. Ask which comparison we lost when we removed houses like A.</li>
-<li>Return to the question for any fixed effects regression. After accounting for the fixed effects, what variation remains to estimate the coefficient? Then ask what else might explain the pattern.</li>
+<li>Jo stayed in Kelowna. House A stayed far from the station. In the next class, use the change for that comparison group to predict what would have happened to the other group.</li>
 </ul>
 <style type="text/css">
         span.MJX_Assistive_MathML {
@@ -1548,80 +1568,42 @@ I_t = 100 \exp(\hat{\delta}_t - \hat{\delta}_{2016})
       });
     </script>
     
-
     <script>
-
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-
       // slide changes (different for each slide format).
-
       (function () {
-
         // dispatch for htmlwidgets
-
         function fireSlideEnter() {
-
           const event = window.document.createEvent("Event");
-
           event.initEvent("slideenter", true, true);
-
           window.document.dispatchEvent(event);
-
         }
-
-    
 
         function fireSlideChanged(previousSlide, currentSlide) {
-
           fireSlideEnter();
 
-    
-
           // dispatch for shiny
-
           if (window.jQuery) {
-
             if (previousSlide) {
-
               window.jQuery(previousSlide).trigger("hidden");
-
             }
-
             if (currentSlide) {
-
               window.jQuery(currentSlide).trigger("shown");
-
             }
-
           }
-
         }
-
-    
 
         // hookup for slidy
-
         if (window.w3c_slidy) {
-
           window.w3c_slidy.add_observer(function (slide_num) {
-
             // slide_num starts at position 1
-
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-
           });
-
         }
 
-    
-
       })();
-
     </script>
-
-    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {

@@ -9,9 +9,7 @@
 <link href="00_intro_files/libs/quarto-html/quarto-syntax-highlighting-24c9ef9b3e4aaf5b3b48f1aadffe6ad3.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.7.29">
 
-  <meta name="author" content="Sanghoon Lee">
-  <meta name="dcterms.date" content="2027-01-05">
-  <title>Real Estate Economics</title>
+  <title>COMM 407 Real Estate Economics</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -30,7 +28,7 @@
       vertical-align: middle;
     }
   </style>
-  <link rel="stylesheet" href="00_intro_files/libs/revealjs/dist/theme/quarto-134f6eaa1d4eeef9483d3188a21470cc.css">
+  <link rel="stylesheet" href="00_intro_files/libs/revealjs/dist/theme/quarto-bd15e6b2d06c042b6762d5a53dfa9c30.css">
   <link href="00_intro_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="00_intro_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="00_intro_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -122,348 +120,178 @@
       margin-right: 0; 
     }
   </style>
+  <style>
+    .reveal #important-dates ul { font-size: 0.92em; }
+    .reveal .poll ol { list-style-type: upper-alpha; }
+  </style>
 </head>
 <body class="quarto-light">
   <div class="reveal">
     <div class="slides">
 
 <section id="title-slide" class="quarto-title-block center">
-  <h1 class="title">Real Estate Economics</h1>
-  <p class="subtitle">COMM 407 · UBC Sauder · 2026W2</p>
+  <h1 class="title">COMM 407 Real Estate Economics</h1>
 
 <div class="quarto-title-authors">
-<div class="quarto-title-author">
-<div class="quarto-title-author-name">
-Sanghoon Lee 
-</div>
-</div>
 </div>
 
-  <p class="date">5 January 2027</p>
 </section>
-<section id="land-acknowledgement" class="slide level2">
-<h2>Land acknowledgement</h2>
-<p>I would like to begin by acknowledging that the land on which we gather is the traditional, ancestral, and unceded territory of the xʷməθkʷəy̓əm (Musqueam) people.</p>
+<section id="land-acknowledgement" class="slide level2 center">
+<h2></h2>
+<p>I would like to begin by acknowledging that the land on which we gather is the traditional, ancestral, and unceded territory of the xʷməθkʷəy̓əm (Musqueam) People.</p>
 </section>
-<section id="a-little-about-me" class="slide level2">
-<h2>A little about me</h2>
-<p>I grew up in Seoul and studied economics at Seoul National University. I finished my PhD at the University of Minnesota in 2005 and moved to Vancouver that year to join Sauder.</p>
-<p>I met my wife here. We have two daughters. In my spare time, I enjoy meditation and VR games.</p>
-<p><strong>Office hours</strong> are after each class. My office is in Henry Angus 277.</p>
-<p><a href="mailto:sanghoon.lee@sauder.ubc.ca" class="email">sanghoon.lee@sauder.ubc.ca</a></p>
-</section>
-<section id="what-is-comm-407-about" class="slide level2">
-<h2>What is COMM 407 about?</h2>
-<p>You’ll learn to use data to answer questions about <strong>housing markets and urban policy</strong>.</p>
-<p>Suppose a client asks, “Vancouver’s average sale price rose 10% last year. <strong>Did my condo go up 10% too?</strong>”</p>
-<div class="fragment">
-<p>If expensive houses make up a larger share of sales, the average can rise even when every home holds its value.</p>
+<section id="sanghoon-lee" class="slide level2">
+<h2>Sanghoon Lee</h2>
 <ul>
-<li><strong>Choose a comparison.</strong> Decide which sales tell you the most about this condo.</li>
-<li><strong>Check the analysis.</strong> Use R and an AI coding agent to analyze the sales, then verify the code and results.</li>
-<li><strong>Defend your conclusion.</strong> Show the evidence and explain what it can and can’t tell your client.</li>
-</ul>
-</div>
-<aside class="notes">
-<p>The 10% figure is hypothetical. Before revealing the explanation, ask whether the average could rise even if every home held its value. Then ask which sales students would want to see. Repeat sales of similar condos in the same building are a good starting point.</p>
-<p>An AI agent can calculate the citywide average correctly. You still have to decide whether that number answers your client’s question.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="sign-up-for-iclicker" class="slide level2">
-<h2>Sign up for iClicker</h2>
-<p>Open <strong>Canvas → COMM 407 → Module 01</strong>. We’ll use the links there to join iClicker, DataCamp and Piazza.</p>
-<ol type="1">
-<li>Follow the <strong>iClicker</strong> link and join our class.</li>
-<li>Open COMM 407 in iClicker on your phone or computer.</li>
-<li>Keep iClicker open for a practice poll.</li>
-</ol>
-<p>Keep Module 01 open too. We’ll return to it after the poll.</p>
-</section>
-<section id="iclicker-practice-poll" class="slide level2">
-<h2>iClicker practice poll</h2>
-<p><strong>What’s your favourite restaurant in Vancouver?</strong></p>
-<aside class="notes">
-<p>Start a short-answer poll. Check that responses are coming in and help anyone who can’t submit an answer.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="sign-up-for-datacamp-and-piazza" class="slide level2">
-<h2>Sign up for DataCamp and Piazza</h2>
-<p>Return to <strong>Canvas → COMM 407 → Module 01</strong>.</p>
-<ol type="1">
-<li>Follow the <strong>DataCamp</strong> link to join our class. Check that you can see Assignment 1, due January 17. Access is free through the course.</li>
-<li>Go back to Module 01 and follow the <strong>Piazza</strong> link. Join COMM 407 and open the class discussion page.</li>
-</ol>
-<p>Use Piazza to ask questions and help classmates throughout the term.</p>
-</section>
-<section id="what-can-we-learn-from-housing-data" class="slide level2">
-<h2>What can we learn from housing data?</h2>
-<ul>
-<li><strong>Property sales.</strong> How have resale gains changed in Metro Vancouver? What could we infer about profits?</li>
-<li><strong>Census data.</strong> Which households spend the largest share of their income on housing?</li>
-<li><strong>Maps and municipal records.</strong> If homes near a new station sell for more, were they already more expensive before it opened?</li>
+<li>Grew up in Seoul, Korea.</li>
+<li>Attended Seoul National University, BA in Economics (2000)</li>
+<li>U of Minnesota, PhD in Economics (2005)</li>
+<li>Started at Sauder as assistant professor (2005).</li>
+<li>Moved to Vancouver. Met my wife.</li>
+<li>Have two daughters (15 and 18 years old now).</li>
+<li>Associate professor at Sauder, with tenure (2015)</li>
+<li>Like meditation and VR games.</li>
 </ul>
 </section>
-<section id="what-would-you-investigate-with-a-partner" class="slide level2">
-<h2>What would you investigate with a partner?</h2>
-<p>Choose an original question about real estate, urban economics or urban policy. Use your own R analysis to answer it.</p>
-<p>For example, suppose you want to study a new SkyTrain station.</p>
-<div class="fragment">
-<p><strong>Which homes would you compare?</strong> A neighbour suggests comparing nearby sales before and after opening day. What if prices rose across the whole city that year?</p>
-</div>
-<div class="fragment">
-<p><strong>Discuss with a partner.</strong> Where would you look for homes that faced the same market conditions but gained little from the new station?</p>
-</div>
-<aside class="notes">
-<p>Take one suggestion. Ask how the pair could check whether prices in the two areas moved together before the project was announced. A descriptive question can also make a strong project.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="how-the-course-is-structured" class="slide level2">
-<h2>How the course is structured</h2>
-<table class="caption-top">
-<colgroup>
-<col style="width: 22%">
-<col style="width: 29%">
-<col style="width: 48%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">When</th>
-<th style="text-align: left;">Course focus</th>
-<th style="text-align: left;">What you’ll do</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">Jan 5–12</td>
-<td style="text-align: left;">1. Work with an AI agent</td>
-<td style="text-align: left;">Run an analysis in R and check how the code produced the result.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Jan 14–Feb 11</td>
-<td style="text-align: left;">2. Data and research questions</td>
-<td style="text-align: left;">Find data for your question and use regression to compare similar homes.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Feb 25–Mar 2</td>
-<td style="text-align: left;">3. Research papers</td>
-<td style="text-align: left;">Identify the comparison in a paper and test other explanations.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Mar 4–18</td>
-<td style="text-align: left;">4. Code and communication</td>
-<td style="text-align: left;">Check tables for mistakes and use charts and maps to show what you found.</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Mar 30–Apr 8</strong> · Present and defend your findings with your partner. <a href="index.html">Full schedule</a></p>
-<aside class="notes">
-<p>The project runs alongside the lectures. You’ll choose a partner in January, test a question and figure in the February workshop, then bring a preliminary result to our March meeting. As we discuss papers, ask what makes each comparison convincing and whether the same reasoning applies to your own project.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="how-your-grade-adds-up" class="slide level2">
-<h2>How your grade adds up</h2>
-<table class="caption-top">
-<thead>
-<tr class="header">
-<th style="text-align: left;">Component</th>
-<th style="text-align: right;">Weight</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">Class participation</td>
-<td style="text-align: right;">10%</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Five <a href="DataCamp.html">DataCamp assignments</a></td>
-<td style="text-align: right;">10%</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><a href="research_project.html">Research project</a> in pairs</td>
-<td style="text-align: right;">30%</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Midterm exam</td>
-<td style="text-align: right;">20%</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Final exam</td>
-<td style="text-align: right;">30%</td>
-</tr>
-</tbody>
-</table>
-<p>For participation, I count attendance, meeting deadlines and the quality of your contributions. Questions and answers on Piazza are welcome.</p>
-<p><strong>Only respond to iClicker polls from the classroom.</strong> Polling from outside class is academic misconduct.</p>
-</section>
-<section id="youll-both-defend-your-findings" class="slide level2">
-<h2>You’ll both defend your findings</h2>
-<p><strong>March 30, April 1, 6 or 8</strong> · 10 minutes to present and 5 minutes for questions, including at least one about your code.</p>
+<section id="goal" class="slide level2">
+<h2>Goal</h2>
 <ul>
-<li><strong>Pair grade.</strong> How well do your story and evidence answer the question?</li>
-<li><strong>Individual grade.</strong> How clearly do you present and defend your analysis?</li>
-</ul>
-<p>We’ll video-record presentations for grading only.</p>
-<aside class="notes">
-<p>For example, if a pair labelled a home’s resale gain “profit,” what question would the audience ask? Both partners should be ready to explain how a number was calculated.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="research-project-milestones" class="slide level2">
-<h2>Research project milestones</h2>
-<table class="caption-top">
-<colgroup>
-<col style="width: 16%">
-<col style="width: 83%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">Date</th>
-<th style="text-align: left;">What your pair will do</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">Jan 29</td>
-<td style="text-align: left;">Register your pair. I’ll match anyone still looking.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Feb 4</td>
-<td style="text-align: left;">Bring a draft paragraph and one R figure to the workshop.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Feb 5</td>
-<td style="text-align: left;">Register your question and data source with a paragraph and one R figure. You can revise your question later.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Mar 1–5</td>
-<td style="text-align: left;">Meet with me for 15 minutes to discuss early results.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Mar 25</td>
-<td style="text-align: left;">Submit your PDF slides and <code>.qmd</code> code by <strong>11:59 pm</strong>, regardless of when you present.</td>
-</tr>
-</tbody>
-</table>
-<p>See the <a href="research_project.html">project guide</a> for the rubric and examples.</p>
-</section>
-<section id="datacamp-gives-you-practice-reading-r" class="slide level2">
-<h2>DataCamp gives you practice reading R</h2>
-<p>Access is free through the course. Each of the ten chapters is worth <strong>1% of your course grade</strong>. Allow about an hour per chapter.</p>
-<table class="caption-top">
-<thead>
-<tr class="header">
-<th style="text-align: left;">Due Sunday</th>
-<th style="text-align: left;">Assignment</th>
-<th style="text-align: right;">Chapters</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">Jan 17</td>
-<td style="text-align: left;">1. Vectors, transformations and summaries</td>
-<td style="text-align: right;">3</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Jan 31</td>
-<td style="text-align: left;">2. Joining tables</td>
-<td style="text-align: right;">2</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Feb 14</td>
-<td style="text-align: left;">3. Plotting with ggplot2 and tracking trends</td>
-<td style="text-align: right;">2</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Mar 14</td>
-<td style="text-align: left;">4. Reshaping tables and writing functions</td>
-<td style="text-align: right;">2</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Mar 21</td>
-<td style="text-align: left;">5. Applying a function to a list</td>
-<td style="text-align: right;">1</td>
-</tr>
-</tbody>
-</table>
-<p>You can use AI on <a href="DataCamp.html">DataCamp assignments</a> and the <a href="research_project.html">project</a> with attribution. Keep track of which tools you use and how.</p>
-</section>
-<section id="what-will-the-exams-ask-you-to-do" class="slide level2">
-<h2>What will the exams ask you to do?</h2>
-<p><strong>Read R code, predict the result and spot mistakes.</strong> You won’t have to write code. Both exams are closed-book and require LockDown Browser. No cheat sheets or AI tools.</p>
+<li>In this course we will learn how to use data to answer questions about housing markets and urban policy.
 <ul>
-<li><strong>Midterm · Monday, Feb 22 at 7 pm.</strong> Review material through Feb 11. Coding questions cover only DataCamp Assignments 1–3. Room to be announced. No class Feb 23.</li>
-<li><strong>Final · Apr 16–27.</strong> The final is cumulative, including all five assignments. The exact date will be announced.</li>
+<li>This is a companion course of COMM 306 which focuses on theories.</li>
+<li>This course will build on COMM 205.</li>
+</ul></li>
+<li>We will use R with an AI coding agent from the first week.
+<ul>
+<li>The agent writes the code. You check the code and the results.</li>
+</ul></li>
+<li>Hands-on experience with real data
+<ul>
+<li>Vancouver housing transaction data</li>
+<li>Census, Statistics Canada and CMHC data</li>
+<li>City of Vancouver open data</li>
+<li>…</li>
+</ul></li>
 </ul>
-<p>See the <a href="exam_guide.html">exam guide</a> for coverage and practice questions.</p>
-<aside class="notes">
-<p>The midterm excludes optional sections and both paper discussions. Practice questions will be available before each exam.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
-<section id="questions-before-we-set-up" class="slide level2">
-<h2>Questions before we set up?</h2>
-<p>Please read the <a href="COMM407_Syllabus_2026W2.html">syllabus</a> and bookmark the <a href="index.html">course page</a>.</p>
-<p>Open <strong>Canvas</strong> and find <code>c407.zip</code>. The sales and census files in the course folder are for COMM 407 only.</p>
-<p>We’ll install R, Git and Positron together. You’ll also need a free CensusMapper key and access to one paid AI coding agent. An existing plan that includes your agent is fine.</p>
-<p><strong><a href="01_setup.html#/in-class-setup">Start Deck 01 together</a></strong></p>
+<section id="course-structure" class="slide level2">
+<h2>Course Structure</h2>
+<ul>
+<li>Lectures
+<ul>
+<li>AI coding agents, data sources, research questions, regression and papers, R coding, and research project presentations.</li>
+</ul></li>
+<li>Five DataCamp assignments, due on Jan 17, Jan 31, Feb 14, Mar 14, Mar 21.
+<ul>
+<li>The first three assignments are similar to COMM 205 in content.</li>
+</ul></li>
+<li>Midterm exam on Feb 22, 7pm. Room to be announced.
+<ul>
+<li>Closed-book and requires LockDown Browser. No cheat sheets or AI tools.</li>
+<li>No code writing. You will read R code, predict the result and spot mistakes.</li>
+</ul></li>
+<li>Research project
+<ul>
+<li>In pairs. Choose your own partner by Jan 29.</li>
+<li>Presentation on Mar 30, Apr 1, 6 and 8.</li>
+</ul></li>
+<li>Final exam during Apr 16–27. Date to be announced.</li>
+</ul>
+</section>
+<section id="grade" class="slide level2">
+<h2>Grade</h2>
+<ul>
+<li>Participation 10%</li>
+<li>DataCamp assignments 10%</li>
+<li>Research project 30%</li>
+<li>Midterm exam 20%</li>
+<li>Final exam 30%</li>
+</ul>
+</section>
+<section id="class-participation" class="slide level2">
+<h2>Class participation</h2>
+<ul>
+<li>Attendance, meeting deadlines and the quality of your participation in class.</li>
+<li>iClicker
+<ul>
+<li>iClicker polls record attendance. You can miss up to two classes without any impact.</li>
+<li>Participating in iClicker polls outside the classroom is considered an academic misconduct and will result in a penalty up to 10 points in the final grade each time.</li>
+</ul></li>
+<li>Piazza – asking questions and providing good answers to other students’ questions.</li>
+<li>Any disruptive behavior in class will significantly lower your class participation grade.</li>
+</ul>
+</section>
+<section id="research-project" class="slide level2">
+<h2>Research project</h2>
+<ul>
+<li>Each pair will pick their research question and answer it with their own analysis in R. Research questions should be related to real estate, urban economics or urban public policy (e.g., housing, transportation, crime, segregation, education, public health…).</li>
+<li>Work in pairs. Choose your own partner.</li>
+<li>Each presentation will consist of a 10 minute presentation followed by 5 minute QnAs, including questions about your code. We will choose which student answers each coding question.</li>
+<li>You can use AI with attribution.</li>
+</ul>
+</section>
+<section id="exams" class="slide level2">
+<h2>Exams</h2>
+<ul>
+<li>Midterm exam on Feb 22, 7pm. Room to be announced. No class on Feb 23.
+<ul>
+<li>Coding questions will be limited to DataCamp Assignments 1–3, which are similar to COMM 205 in content.</li>
+</ul></li>
+<li>Final exam during Apr 16–27. Date to be announced. The final is cumulative.</li>
+<li>Both exams are closed-book and require LockDown Browser. No cheat sheets or AI tools.</li>
+<li>On both exams, you will read R code, predict the result and spot mistakes. You will not have to write code.</li>
+</ul>
+</section>
+<section id="important-dates" class="slide level2">
+<h2>Important dates</h2>
+<ul>
+<li>By Jan 29 11:59pm, students will register their partner. Those who do not have a partner will be matched by the instructor.</li>
+<li>On Feb 4, each pair will bring a draft paragraph and one R figure to the project workshop in class.</li>
+<li>By Feb 5 11:59pm, each pair will register their research question and data source with one paragraph and one R figure. You can revise your question later.</li>
+<li>On Feb 22, midterm exam at 7pm. Room to be announced. (No class on Feb 23.)</li>
+<li>From Mar 1 to Mar 5, each pair will meet the instructor for 15 minutes to discuss early results. (No classes on Mar 23 and 25 in place of these meetings.)</li>
+<li>By Mar 25 11:59pm, all pairs should submit their presentation slides (PDF) and code (.qmd), regardless of their presentation dates.</li>
+<li>On Mar 30, Apr 1, 6 and 8, pairs will present their research outcome during class.</li>
+</ul>
+</section>
+<section id="please-read-the-syllabus" class="slide level2 center">
+<h2>Please read the syllabus</h2>
+</section>
+<section id="iclicker" class="slide level2">
+<h2>iClicker</h2>
+<ul>
+<li>You can use a smartphone or computer.</li>
+<li>Please use the iClicker link in Module 01 at Canvas and join this course.</li>
+</ul>
+</section>
+<section id="iclicker-test-what-is-your-favorite-restaurant-in-vancouver" class="slide level2 center">
+<h2>iClicker Test: What is your favorite restaurant in Vancouver?</h2>
+</section>
+<section id="piazza" class="slide level2">
+<h2>Piazza</h2>
+<ul>
+<li>Please sign up using the Piazza link in Module 01 at Canvas.</li>
+</ul>
+</section>
+<section id="datacamp" class="slide level2">
+<h2>DataCamp</h2>
+<ul>
+<li>Please use the signup link in Module 01 at Canvas. Access is free through the course.</li>
+<li>You will need to use an email address ending with ‘ubc.ca’.</li>
+<li>Complete the DataCamp registration quiz on Canvas</li>
+<li>Five assignments with ten chapters. Each chapter is worth 1% of your course grade.</li>
+<li>You can use AI with attribution.</li>
+<li>Try starting the first assignment, due Jan 17, at the DataCamp website.
+<ul>
+<li>Click ‘Learn’ in the top menu.</li>
+<li>Click ‘Assignments’ in the menu in the left.</li>
+<li>Click ‘Due By’</li>
+<li>Click ‘&gt;’ in the first row.</li>
+</ul></li>
+</ul>
+</section>
+<section id="questions" class="slide level2 center">
+<h2>Questions?</h2>
 
 </section>
     </div>

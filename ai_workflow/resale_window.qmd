@@ -1,0 +1,88 @@
+---
+title: "Testing the resale window"
+format: html
+---
+
+```{r setup}
+#| message: false
+library(tidyverse)
+```
+
+These four resale pairs are invented. All other flip conditions are taken as passed.
+
+```{r resale-pairs}
+resale_pairs <- tibble(
+  pair_id = c("A", "B", "C", "D"),
+  days_held = c(30, 31, 730, 731)
+)
+```
+
+::: {.callout-note collapse="true" title="Data check: resale_pairs"}
+
+```{r check-resale-pairs}
+head(resale_pairs)
+stopifnot(nrow(resale_pairs) == 4, !anyNA(resale_pairs))
+```
+
+:::
+
+## Which pairs count
+
+```{r flip-decisions}
+# between() includes both limits, which matches the agreed rule
+is_flip <- function(days_held) between(days_held, 31, 730)
+
+# Keep every pair so each decision stays visible
+flip_decisions <- resale_pairs |>
+  mutate(counts_as_flip = is_flip(days_held))
+
+flip_decisions
+```
+
+```{r flip-ids}
+flip_ids <- flip_decisions |>
+  filter(counts_as_flip) |>
+  pull(pair_id)
+```
+
+Of the `r nrow(flip_decisions)` pairs, `r length(flip_ids)` count as flips: `r knitr::combine_words(flip_ids)`.
+
+::: {.callout-note collapse="true" title="Unit test: resale window limits"}
+
+The likely mistake is being one day off at either limit. Expected decisions are typed from the rule.
+
+```{r test-resale-window}
+expected_flips <- tribble(
+  ~pair_id, ~expected,
+  "A",      FALSE,
+  "B",      TRUE,
+  "C",      TRUE,
+  "D",      FALSE
+)
+
+# A lost, repeated or extra pair must fail before values are compared
+stopifnot(identical(
+  sort(flip_decisions$pair_id, na.last = TRUE),
+  sort(expected_flips$pair_id, na.last = TRUE)
+))
+
+flip_test <- expected_flips |>
+  left_join(flip_decisions, by = "pair_id", relationship = "one-to-one") |>
+  mutate(
+    result = if_else(coalesce(counts_as_flip == expected, FALSE), "pass", "fail")
+  )
+
+knitr::kable(flip_test)
+
+if (any(flip_test$result != "pass")) {
+  stop("Resale window test failed; check the flip rule.")
+}
+```
+
+:::
+
+::: {.callout-note collapse="true" title="Decision log"}
+
+- Flip window: 31 through 730 days, both inclusive, as you specified.
+
+:::

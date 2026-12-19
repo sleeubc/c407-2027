@@ -6,11 +6,11 @@
 <script src="02_sample_analysis_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="02_sample_analysis_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="02_sample_analysis_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="02_sample_analysis_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.7.32">
+<link href="02_sample_analysis_files/libs/quarto-html/quarto-syntax-highlighting-24c9ef9b3e4aaf5b3b48f1aadffe6ad3.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.29">
 
   <meta name="author" content="Sanghoon Lee">
-  <meta name="dcterms.date" content="2026-12-14">
+  <meta name="dcterms.date" content="2026-12-18">
   <title>A sample analysis in Quarto</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -96,7 +96,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="02_sample_analysis_files/libs/revealjs/dist/theme/quarto-134f6eaa1d4eeef9483d3188a21470cc.css">
+  <link rel="stylesheet" href="02_sample_analysis_files/libs/revealjs/dist/theme/quarto-bd15e6b2d06c042b6762d5a53dfa9c30.css">
   <link href="02_sample_analysis_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="02_sample_analysis_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="02_sample_analysis_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -205,7 +205,7 @@ Sanghoon Lee
 </div>
 </div>
 
-  <p class="date">14 December 2026</p>
+  <p class="date">18 December 2026</p>
 </section>
 <section id="your-analysis-is-a-quarto-document" class="slide level2">
 <h2>Your analysis is a Quarto document</h2>
@@ -513,6 +513,46 @@ Sanghoon Lee
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
+</section>
+<section id="tibble-builds-a-small-table-from-vectors" class="slide level2">
+<h2><code>tibble()</code> builds a small table from vectors</h2>
+<p>Try this in the Console.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="" aria-hidden="true" tabindex="-1"></a>homes <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">type  =</span> <span class="fu">c</span>(<span class="st">"House"</span>, <span class="st">"Condo"</span>, <span class="st">"Condo"</span>),</span>
+<span id="cb6-2"><a href="" aria-hidden="true" tabindex="-1"></a>                <span class="at">price =</span> <span class="fu">c</span>(<span class="dv">1500000</span>, <span class="dv">800000</span>, <span class="dv">600000</span>),</span>
+<span id="cb6-3"><a href="" aria-hidden="true" tabindex="-1"></a>                <span class="at">year  =</span> <span class="dv">2025</span>)</span>
+<span id="cb6-4"><a href="" aria-hidden="true" tabindex="-1"></a>homes</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 3
+  type    price  year
+  &lt;chr&gt;   &lt;dbl&gt; &lt;dbl&gt;
+1 House 1500000  2025
+2 Condo  800000  2025
+3 Condo  600000  2025</code></pre>
+</div>
+</div>
+<ul>
+<li>Give each column the same number of values, or one value like <code>2025</code> to repeat.</li>
+<li><code>tribble()</code> lets you enter the same table row by row.</li>
+</ul>
+<aside class="notes">
+<ul>
+<li>No DataCamp chapter in the assignments teaches <code>tibble()</code>, yet the exercises use it to set up small tables. Decks 09, 13 and 14 use it too, and exam questions that ask what code returns often start from one.</li>
+<li>Ask what happens if <code>price</code> has only two values. R stops with an error, because two values cannot fill three rows.</li>
+<li>DataCamp may also write <code>data.frame()</code>, which builds a table from named vectors in the same way.</li>
+<li>Deck 13 uses <code>tribble()</code> once. Its first row names the columns, each with a <code>~</code> in front.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section></section>
 <section>
 <section id="render-a-report" class="title-slide slide level1 center">
@@ -540,7 +580,7 @@ Sanghoon Lee
 <li>press <code>Ctrl/Command + Shift + K</code>, or</li>
 <li>run this in the <strong>Terminal</strong>:</li>
 </ul>
-<div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render scripts/sample_analysis.qmd</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render scripts/sample_analysis.qmd</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>The result is <code>scripts/sample_analysis.html</code>: your title, code, and chart.</p>
 <div class="key-point">
 <p>Render often. A document that renders from scratch is reproducible.</p>
@@ -563,52 +603,52 @@ Sanghoon Lee
 <h2>Add text between the <code>data</code> and <code>plot</code> chunks</h2>
 <div class="columns" style="font-size: 0.7em">
 <div class="column" style="width:48%;">
-<div class="sourceCode" id="cb7"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb7-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb7-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Home prices in Metro Vancouver"</span></span>
-<span id="cb7-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
-<span id="cb7-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb7-5"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb7-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: setup</span></span>
-<span id="cb7-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb7-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="sourceCode" id="cb8"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb8-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb8-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: data</span></span>
-<span id="cb8-3"><a href="" aria-hidden="true" tabindex="-1"></a>metro <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">200</span>, <span class="dv">216</span>, <span class="dv">220</span>, <span class="dv">221</span>, <span class="dv">224</span>, <span class="dv">225</span>, <span class="dv">236</span>,</span>
-<span id="cb8-4"><a href="" aria-hidden="true" tabindex="-1"></a>           <span class="dv">301</span>, <span class="dv">305</span>, <span class="dv">306</span>, <span class="dv">311</span>, <span class="dv">312</span>, <span class="dv">316</span>, <span class="dv">319</span>,</span>
-<span id="cb8-5"><a href="" aria-hidden="true" tabindex="-1"></a>           <span class="dv">320</span>, <span class="dv">321</span>, <span class="dv">326</span>, <span class="dv">328</span>, <span class="dv">403</span>, <span class="dv">501</span>, <span class="dv">504</span>,</span>
-<span id="cb8-6"><a href="" aria-hidden="true" tabindex="-1"></a>           <span class="dv">537</span>, <span class="dv">631</span>, <span class="dv">736</span>, <span class="dv">739</span>, <span class="dv">743</span>, <span class="dv">744</span>, <span class="dv">745</span>)</span>
-<span id="cb8-7"><a href="" aria-hidden="true" tabindex="-1"></a>bca <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data/bca265.rds"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb8-8"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sale_year =</span> <span class="fu">year</span>(sale_date)) <span class="sc">|&gt;</span></span>
-<span id="cb8-9"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(juris_id <span class="sc">%in%</span> metro, sale_year <span class="sc">&gt;=</span> <span class="dv">2000</span>)</span>
-<span id="cb8-10"><a href="" aria-hidden="true" tabindex="-1"></a>avg_price <span class="ot">&lt;-</span> bca <span class="sc">|&gt;</span></span>
-<span id="cb8-11"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">avg_price =</span> <span class="fu">mean</span>(price, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb8-12"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> sale_year) <span class="sc">|&gt;</span></span>
-<span id="cb8-13"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(sale_year)</span>
-<span id="cb8-14"><a href="" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb9-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb9-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Home prices in Metro Vancouver"</span></span>
+<span id="cb9-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
+<span id="cb9-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb9-5"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb9-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: setup</span></span>
+<span id="cb9-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb9-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb10-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb10-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: data</span></span>
+<span id="cb10-3"><a href="" aria-hidden="true" tabindex="-1"></a>metro <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">200</span>, <span class="dv">216</span>, <span class="dv">220</span>, <span class="dv">221</span>, <span class="dv">224</span>, <span class="dv">225</span>, <span class="dv">236</span>,</span>
+<span id="cb10-4"><a href="" aria-hidden="true" tabindex="-1"></a>           <span class="dv">301</span>, <span class="dv">305</span>, <span class="dv">306</span>, <span class="dv">311</span>, <span class="dv">312</span>, <span class="dv">316</span>, <span class="dv">319</span>,</span>
+<span id="cb10-5"><a href="" aria-hidden="true" tabindex="-1"></a>           <span class="dv">320</span>, <span class="dv">321</span>, <span class="dv">326</span>, <span class="dv">328</span>, <span class="dv">403</span>, <span class="dv">501</span>, <span class="dv">504</span>,</span>
+<span id="cb10-6"><a href="" aria-hidden="true" tabindex="-1"></a>           <span class="dv">537</span>, <span class="dv">631</span>, <span class="dv">736</span>, <span class="dv">739</span>, <span class="dv">743</span>, <span class="dv">744</span>, <span class="dv">745</span>)</span>
+<span id="cb10-7"><a href="" aria-hidden="true" tabindex="-1"></a>bca <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data/bca265.rds"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb10-8"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sale_year =</span> <span class="fu">year</span>(sale_date)) <span class="sc">|&gt;</span></span>
+<span id="cb10-9"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(juris_id <span class="sc">%in%</span> metro, sale_year <span class="sc">&gt;=</span> <span class="dv">2000</span>)</span>
+<span id="cb10-10"><a href="" aria-hidden="true" tabindex="-1"></a>avg_price <span class="ot">&lt;-</span> bca <span class="sc">|&gt;</span></span>
+<span id="cb10-11"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">avg_price =</span> <span class="fu">mean</span>(price, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb10-12"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> sale_year) <span class="sc">|&gt;</span></span>
+<span id="cb10-13"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(sale_year)</span>
+<span id="cb10-14"><a href="" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div><div class="column" style="width:50%;">
-<div class="sourceCode" id="cb9"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb9-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">## Average sale prices by year</span></span>
-<span id="cb9-2"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-3"><a href="" aria-hidden="true" tabindex="-1"></a>The chart shows the average sale price in each year,</span>
-<span id="cb9-4"><a href="" aria-hidden="true" tabindex="-1"></a>from <span class="co">[</span><span class="ot">BC Assessment</span><span class="co">](https://www.bcassessment.ca)</span></span>
-<span id="cb9-5"><a href="" aria-hidden="true" tabindex="-1"></a>sales data.</span>
-<span id="cb9-6"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Prices **rose for two decades**, peaked in 2022,</span>
-<span id="cb9-8"><a href="" aria-hidden="true" tabindex="-1"></a>  and have levelled off since.</span>
-<span id="cb9-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Prices are *nominal*: they are not adjusted for</span>
-<span id="cb9-10"><a href="" aria-hidden="true" tabindex="-1"></a>  inflation.</span>
-<span id="cb9-11"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-12"><a href="" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb9-13"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: plot</span></span>
-<span id="cb9-14"><a href="" aria-hidden="true" tabindex="-1"></a>avg_price_plot <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(avg_price,</span>
-<span id="cb9-15"><a href="" aria-hidden="true" tabindex="-1"></a>                         <span class="fu">aes</span>(sale_year, avg_price)) <span class="sc">+</span></span>
-<span id="cb9-16"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
-<span id="cb9-17"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
-<span id="cb9-18"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span><span class="fu">label_dollar</span>()) <span class="sc">+</span></span>
-<span id="cb9-19"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Average sale price"</span>,</span>
-<span id="cb9-20"><a href="" aria-hidden="true" tabindex="-1"></a>       <span class="at">caption =</span> <span class="st">"2026: January to 17 June only"</span>)</span>
-<span id="cb9-21"><a href="" aria-hidden="true" tabindex="-1"></a>avg_price_plot</span>
-<span id="cb9-22"><a href="" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb11-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">## Average sale prices by year</span></span>
+<span id="cb11-2"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="" aria-hidden="true" tabindex="-1"></a>The chart shows the average sale price in each year,</span>
+<span id="cb11-4"><a href="" aria-hidden="true" tabindex="-1"></a>from <span class="co">[</span><span class="ot">BC Assessment</span><span class="co">](https://www.bcassessment.ca)</span></span>
+<span id="cb11-5"><a href="" aria-hidden="true" tabindex="-1"></a>sales data.</span>
+<span id="cb11-6"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Prices **rose for two decades**, peaked in 2022,</span>
+<span id="cb11-8"><a href="" aria-hidden="true" tabindex="-1"></a>  and have levelled off since.</span>
+<span id="cb11-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Prices are *nominal*: they are not adjusted for</span>
+<span id="cb11-10"><a href="" aria-hidden="true" tabindex="-1"></a>  inflation.</span>
+<span id="cb11-11"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-12"><a href="" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb11-13"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: plot</span></span>
+<span id="cb11-14"><a href="" aria-hidden="true" tabindex="-1"></a>avg_price_plot <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(avg_price,</span>
+<span id="cb11-15"><a href="" aria-hidden="true" tabindex="-1"></a>                         <span class="fu">aes</span>(sale_year, avg_price)) <span class="sc">+</span></span>
+<span id="cb11-16"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb11-17"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb11-18"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span><span class="fu">label_dollar</span>()) <span class="sc">+</span></span>
+<span id="cb11-19"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Average sale price"</span>,</span>
+<span id="cb11-20"><a href="" aria-hidden="true" tabindex="-1"></a>       <span class="at">caption =</span> <span class="st">"2026: January to 17 June only"</span>)</span>
+<span id="cb11-21"><a href="" aria-hidden="true" tabindex="-1"></a>avg_price_plot</span>
+<span id="cb11-22"><a href="" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Keep the blank lines and render again.</p>
 </div></div>
 </section>
@@ -656,17 +696,17 @@ Sanghoon Lee
 </section>
 <section id="a-quarto-document-has-four-parts" class="slide level2">
 <h2>A Quarto document has four parts</h2>
-<div class="sourceCode" id="cb10"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb10-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb10-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Home prices in Metro Vancouver"</span></span>
-<span id="cb10-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
-<span id="cb10-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb10-5"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb10-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: setup</span></span>
-<span id="cb10-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb10-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb10-10"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-11"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">## Average sale prices by year</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb12-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb12-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Home prices in Metro Vancouver"</span></span>
+<span id="cb12-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
+<span id="cb12-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb12-5"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb12-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: setup</span></span>
+<span id="cb12-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb12-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb12-10"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-11"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">## Average sale prices by year</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="small">
 <ul>
 <li><strong>YAML header</strong> (between the <code>---</code> lines): the title and output format.</li>
@@ -710,8 +750,8 @@ Sanghoon Lee
 </tbody>
 </table>
 <p>To hide the code of every chunk, add this to your YAML header and render again:</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb11-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">execute</span><span class="kw">:</span></span>
-<span id="cb11-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">echo</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb13-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">execute</span><span class="kw">:</span></span>
+<span id="cb13-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">echo</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="key-point">
 <p>Hiding code changes only the output. The code stays in your <code>.qmd</code>, which is what you submit and defend.</p>
 </div>
@@ -750,7 +790,7 @@ Sanghoon Lee
 <h2>The working directory is R’s starting point</h2>
 <p>Your <code>data</code> chunk reads <code>"data/bca265.rds"</code>. R looks for it from the <strong>working directory</strong>, the folder R uses when it reads or writes a file:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">getwd</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">getwd</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "/Users/you/c407"</code></pre>
 </div>
@@ -776,7 +816,7 @@ Sanghoon Lee
 <h2>R looks only in the working directory</h2>
 <p>Run this in the <strong>Console</strong>:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="" aria-hidden="true" tabindex="-1"></a>bca <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"bca265.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="" aria-hidden="true" tabindex="-1"></a>bca <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"bca265.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-error">
 <pre><code>Error in `readRDS()`:
 ! cannot open the connection</code></pre>
@@ -801,7 +841,7 @@ Sanghoon Lee
 <h2>A relative path starts from c407</h2>
 <p>Your <code>data</code> chunk names the folder too:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="" aria-hidden="true" tabindex="-1"></a>bca <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data/bca265.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="" aria-hidden="true" tabindex="-1"></a>bca <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data/bca265.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <div class="path-line">
 <p><code>c407</code> → <code>data</code> → <code>bca265.rds</code></p>
@@ -810,8 +850,8 @@ Sanghoon Lee
 <section id="paths-start-from-c407-not-from-scripts" class="slide level2">
 <h2>Paths start from c407, not from scripts</h2>
 <p>Your <code>.qmd</code> file is in <code>scripts/</code>. By default, Quarto renders a document from its own folder, where <code>data/bca265.rds</code> does not exist. <code>_quarto.yml</code> tells Quarto to run code from the <code>c407</code> folder instead:</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb17-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">project</span><span class="kw">:</span></span>
-<span id="cb17-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">execute-dir</span><span class="kw">:</span><span class="at"> project</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb19-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">project</span><span class="kw">:</span></span>
+<span id="cb19-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">execute-dir</span><span class="kw">:</span><span class="at"> project</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="key-point">
 <p>In every document, paths start from <code>c407</code>, whether you run a chunk or render the whole file.</p>
 </div>
@@ -832,16 +872,29 @@ Sanghoon Lee
           display:block!important;
       }</style></aside>
 </section>
-<section id="relative-paths-keep-working-when-the-folder-moves" class="slide level2">
-<h2>Relative paths keep working when the folder moves</h2>
+<section id="takeaways" class="slide level2">
+<h2>Key takeaways for a reproducible report</h2>
 <ul>
-<li>Use <code>/</code> between folders: <code>data/bca265.rds</code>.</li>
-<li>Relative paths are shorter than full paths such as <code>/Users/you/Downloads/c407/data/bca265.rds</code>.</li>
-<li>They keep working when the whole <code>c407</code> folder moves to another place or computer.</li>
+<li><strong>The Console remembers.</strong> A chunk can use objects you made earlier in your current R session.</li>
+<li><strong>Rendering starts fresh.</strong> Load packages, read data and create each object in the document before the first chunk that uses it.</li>
+<li><strong>Paths start at <code>c407</code>.</strong> Use <code>data/bca265.rds</code> even from a script in <code>scripts/</code>. Moving the whole folder preserves that path. Avoid <code>setwd()</code> and full paths.</li>
 </ul>
 <div class="key-point">
-<p>Never use <code>setwd()</code> or full paths in course documents.</p>
+<p>Your chart runs in Positron but fails to render because <code>bca</code> is missing. Where would you look first?</p>
 </div>
+<aside class="notes">
+<p>Look for the earlier chunk that reads the file into <code>bca</code>. It may have run only in the Console. Next class, rendering will be one way to check a report that AI helped write. It still takes a separate check to verify the calculation.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section></section>
 <section>
 <section id="optional" class="title-slide slide level1 center">
@@ -852,8 +905,8 @@ Sanghoon Lee
 <h2>Let R write the numbers in your text</h2>
 <p>Text can hold R code too. Add this line to your document’s text and render:</p>
 <div class="small">
-<div class="sourceCode" id="cb18"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb18-1"><a href="" aria-hidden="true" tabindex="-1"></a>The data have <span class="in">`r format(nrow(bca), big.mark = ",")`</span> sales.</span>
-<span id="cb18-2"><a href="" aria-hidden="true" tabindex="-1"></a>Their median price is <span class="in">`r format(median(bca$price), big.mark = ",")`</span> dollars.</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb20-1"><a href="" aria-hidden="true" tabindex="-1"></a>The data have <span class="in">`r format(nrow(bca), big.mark = ",")`</span> sales.</span>
+<span id="cb20-2"><a href="" aria-hidden="true" tabindex="-1"></a>Their median price is <span class="in">`r format(median(bca$price), big.mark = ",")`</span> dollars.</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>The report shows: The data have 1,381,301 sales. Their median price is 505,000 dollars.</p>
 <ul>
@@ -888,9 +941,9 @@ Sanghoon Lee
 <p>To make both a PDF and a web page, list both formats:</p>
 <div class="columns">
 <div class="column" style="width:40%;">
-<div class="sourceCode" id="cb19"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb19-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">format</span><span class="kw">:</span></span>
-<span id="cb19-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">typst</span><span class="kw">:</span><span class="at"> default</span></span>
-<span id="cb19-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">html</span><span class="kw">:</span><span class="at"> default</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb21-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">format</span><span class="kw">:</span></span>
+<span id="cb21-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">typst</span><span class="kw">:</span><span class="at"> default</span></span>
+<span id="cb21-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">html</span><span class="kw">:</span><span class="at"> default</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div><div class="column" style="width:56%;">
 <ul>
 <li>Indent <code>typst</code> and <code>html</code> under <code>format:</code>, by the same amount.</li>
@@ -905,10 +958,10 @@ Sanghoon Lee
 <section id="save-a-figure-to-use-outside-quarto" class="slide level2">
 <h2>Save a figure to use outside Quarto</h2>
 <p>For PowerPoint or Google Slides, add this chunk below your <code>plot</code> chunk:</p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb20-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb20-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: save</span></span>
-<span id="cb20-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"temp/avg_price.png"</span>, avg_price_plot, <span class="at">width =</span> <span class="dv">8</span>, <span class="at">height =</span> <span class="fl">4.5</span>)</span>
-<span id="cb20-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb22-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: save</span></span>
+<span id="cb22-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"temp/avg_price.png"</span>, avg_price_plot, <span class="at">width =</span> <span class="dv">8</span>, <span class="at">height =</span> <span class="fl">4.5</span>)</span>
+<span id="cb22-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="path-line">
 <p><code>c407</code> → <code>temp</code> → <code>avg_price.png</code></p>
 </div>
@@ -1153,80 +1206,42 @@ Sanghoon Lee
       });
     </script>
     
-
     <script>
-
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-
       // slide changes (different for each slide format).
-
       (function () {
-
         // dispatch for htmlwidgets
-
         function fireSlideEnter() {
-
           const event = window.document.createEvent("Event");
-
           event.initEvent("slideenter", true, true);
-
           window.document.dispatchEvent(event);
-
         }
-
-    
 
         function fireSlideChanged(previousSlide, currentSlide) {
-
           fireSlideEnter();
 
-    
-
           // dispatch for shiny
-
           if (window.jQuery) {
-
             if (previousSlide) {
-
               window.jQuery(previousSlide).trigger("hidden");
-
             }
-
             if (currentSlide) {
-
               window.jQuery(currentSlide).trigger("shown");
-
             }
-
           }
-
         }
-
-    
 
         // hookup for slidy
-
         if (window.w3c_slidy) {
-
           window.w3c_slidy.add_observer(function (slide_num) {
-
             // slide_num starts at position 1
-
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-
           });
-
         }
 
-    
-
       })();
-
     </script>
-
-    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {

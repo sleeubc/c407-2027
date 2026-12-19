@@ -6,11 +6,11 @@
 <script src="05_statcan_cmhc_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="05_statcan_cmhc_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="05_statcan_cmhc_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="05_statcan_cmhc_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.7.32">
+<link href="05_statcan_cmhc_files/libs/quarto-html/quarto-syntax-highlighting-24c9ef9b3e4aaf5b3b48f1aadffe6ad3.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.29">
 
   <meta name="author" content="Sanghoon Lee">
-  <meta name="dcterms.date" content="2026-12-14">
+  <meta name="dcterms.date" content="2026-12-18">
   <title>StatCan and CMHC data</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -96,7 +96,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="05_statcan_cmhc_files/libs/revealjs/dist/theme/quarto-134f6eaa1d4eeef9483d3188a21470cc.css">
+  <link rel="stylesheet" href="05_statcan_cmhc_files/libs/revealjs/dist/theme/quarto-bd15e6b2d06c042b6762d5a53dfa9c30.css">
   <link href="05_statcan_cmhc_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="05_statcan_cmhc_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="05_statcan_cmhc_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -205,7 +205,7 @@ Sanghoon Lee
 </div>
 </div>
 
-  <p class="date">14 December 2026</p>
+  <p class="date">18 December 2026</p>
 </section>
 <section id="how-they-differ-from-the-census" class="slide level2">
 <h2>How they differ from the census</h2>
@@ -1279,12 +1279,13 @@ Sanghoon Lee
 </section>
 <section class="slide level2">
 
-<p>For decades, most new homes in the Vancouver region were condos for sale, and renters rented them from investors.</p>
-<p><strong>Is the Vancouver CMA building more purpose-built rental housing?</strong></p>
+<p><strong>If rents rise, would you expect developers to start more rental buildings or fewer?</strong></p>
+<p>Look at purpose-built rental starts in the Vancouver CMA. Could rents and construction rise together even if new homes help keep rents down?</p>
 <aside class="notes">
 <ul>
-<li>Ask students what they expect before showing anything. Many will have heard of new rental towers near SkyTrain stations.</li>
-<li>Answer: yes. Rentals were 3% of starts in 2006 and 38% in 2022. In 2025, 9,630 of 27,185 starts were rentals.</li>
+<li>Ask for a prediction before showing the starts. If more households want to rent, rents can rise. With construction costs and financing unchanged, higher expected rents can make more projects worth building.</li>
+<li>A start adds no home for immediate occupancy. Once completed, new rentals can leave rents lower than they would have been without them, even if rents rise over time. The chart measures starts and their share. It does not measure this effect on rents.</li>
+<li>Rentals were 3% of starts in 2006 and 38% in 2022. In 2025, 9,630 of 27,185 starts were rentals.</li>
 </ul>
 <style type="text/css">
         span.MJX_Assistive_MathML {
@@ -1610,7 +1611,7 @@ Sanghoon Lee
 <p>Line 4 keeps two of the six categories: <code>Rental</code> and the total, <code>All</code>. Line 7 puts them side by side, one row per year. Line 8 divides.</p>
 <aside class="notes">
 <ul>
-<li>Run 2’s chunk <code>rental-share</code>, verbatim. Students meet <code>pivot_wider()</code> in DataCamp Assignment 2 and deck 14; here, read it as “one column per category”.</li>
+<li>Run 2’s chunk <code>rental-share</code>, verbatim. Here, read <code>pivot_wider()</code> as “one column per category”. Deck 14 covers pivots after the midterm.</li>
 <li>The denominator is <code>All</code>, the total at the top of the table, as with the census shares in deck 04. It includes <code>Homeowner</code>, <code>Condo</code>, <code>Co-op</code>, and <code>Unknown</code>.</li>
 <li><code>DateString</code> is the year as text, such as “2025”. <code>as.integer()</code> makes it a number for the x-axis.</li>
 </ul>
@@ -1769,7 +1770,7 @@ Sanghoon Lee
 <aside class="notes">
 <ul>
 <li>The agent dropped the counts: its table keeps only <code>Rental</code> and <code>All</code>. One more line, or one more question to the agent, shows them.</li>
-<li>Neither run said why the share rose. Neither should from this chart alone: a chart of starts cannot separate rental incentives from rising rents, low interest rates, or population growth.</li>
+<li>Return to the prediction. Even a rise in rental starts fits several explanations. Did developers expect higher rents, get cheaper financing or receive new incentives? The counts alone cannot tell us.</li>
 <li>Toronto shows the other case. Its rental share also reached about 35% in 2025, but mainly because condo starts collapsed (practice).</li>
 </ul>
 <style type="text/css">
@@ -1925,6 +1926,54 @@ Sanghoon Lee
 <li>Ask students to name a source, a place, and a period for a project they might like to pursue.</li>
 <li>Individual home sales are in neither source: the course’s BC Assessment file, <code>bca265.rds</code>, has one row per sale.</li>
 </ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="takeaways" class="slide level2">
+<h2>Key takeaways on housing data</h2>
+<ul>
+<li><strong>Prices.</strong> An index with a common base date lets you compare growth across cities. A higher index can still describe a cheaper city.</li>
+<li><strong>Construction.</strong> A rising rental share can mean more rental starts, fewer other starts or both. Check the counts behind the share.</li>
+<li><strong>Vacancies.</strong> Compare the October vacancy rate with the right market and period. The survey of purpose-built rentals leaves out rented condos.</li>
+</ul>
+<div class="key-point">
+<p>The <a href="04_census.html#/takeaways">Census</a> made us ask who counted as a commuter. Which homes count when we ask whether a rental is vacant?</p>
+</div>
+<aside class="notes">
+<p>Use the last two slides to close the source discussion. Identify the survey universe, then the time period. The survey here covers purpose-built rentals in buildings with at least three units. Population growth counts people, and housing completions include more than rentals.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="connections" class="slide level2">
+<h2>Can rents and rental construction both rise?</h2>
+<ul>
+<li><strong>Demand.</strong> More households looking for homes can push rents up.</li>
+<li><strong>Supply.</strong> Higher expected rents can make a new building worthwhile. A construction start still leaves renters waiting for a finished home.</li>
+<li><strong>The comparison.</strong> Rents could rise after completion and still be lower than they would have been without the building.</li>
+</ul>
+<div class="key-point">
+<p>What would you compare to estimate the effect of a new building on rents next door?</p>
+</div>
+<aside class="notes">
+<p>Take one suggestion. A developer may choose a block where rents are already rising. The February 25 paper discussion returns to this question with sites where buildings opened at different times. The paper is outside the midterm.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -2702,80 +2751,42 @@ Sanghoon Lee
     });
     </script>
     
-
     <script>
-
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-
       // slide changes (different for each slide format).
-
       (function () {
-
         // dispatch for htmlwidgets
-
         function fireSlideEnter() {
-
           const event = window.document.createEvent("Event");
-
           event.initEvent("slideenter", true, true);
-
           window.document.dispatchEvent(event);
-
         }
-
-    
 
         function fireSlideChanged(previousSlide, currentSlide) {
-
           fireSlideEnter();
 
-    
-
           // dispatch for shiny
-
           if (window.jQuery) {
-
             if (previousSlide) {
-
               window.jQuery(previousSlide).trigger("hidden");
-
             }
-
             if (currentSlide) {
-
               window.jQuery(currentSlide).trigger("shown");
-
             }
-
           }
-
         }
-
-    
 
         // hookup for slidy
-
         if (window.w3c_slidy) {
-
           window.w3c_slidy.add_observer(function (slide_num) {
-
             // slide_num starts at position 1
-
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-
           });
-
         }
 
-    
-
       })();
-
     </script>
-
-    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {

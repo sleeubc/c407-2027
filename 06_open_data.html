@@ -6,11 +6,11 @@
 <script src="06_open_data_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="06_open_data_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="06_open_data_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="06_open_data_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.7.32">
+<link href="06_open_data_files/libs/quarto-html/quarto-syntax-highlighting-24c9ef9b3e4aaf5b3b48f1aadffe6ad3.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.29">
 
   <meta name="author" content="Sanghoon Lee">
-  <meta name="dcterms.date" content="2026-12-14">
+  <meta name="dcterms.date" content="2026-12-18">
   <title>Open data</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -96,7 +96,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="06_open_data_files/libs/revealjs/dist/theme/quarto-134f6eaa1d4eeef9483d3188a21470cc.css">
+  <link rel="stylesheet" href="06_open_data_files/libs/revealjs/dist/theme/quarto-bd15e6b2d06c042b6762d5a53dfa9c30.css">
   <link href="06_open_data_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="06_open_data_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="06_open_data_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -212,7 +212,7 @@ Sanghoon Lee
 </div>
 </div>
 
-  <p class="date">14 December 2026</p>
+  <p class="date">18 December 2026</p>
 </section>
 <section id="how-open-data-differs-from-census-statcan-and-cmhc" class="slide level2">
 <h2>How open data differs from Census, StatCan, and CMHC</h2>
@@ -2232,6 +2232,30 @@ Sanghoon Lee
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
+</section>
+<section id="takeaways" class="slide level2">
+<h2>Key takeaways on open data</h2>
+<ul>
+<li><strong>Read the definition.</strong> One housing project can contain many homes. Decide which you want to count before adding up rows.</li>
+<li><strong>Check what disappears.</strong> In the VPD file, a zero X coordinate signals a withheld location. The incident can still enter a city total.</li>
+<li><strong>Check the boundary.</strong> Even a valid point in Stanley Park falls outside the City’s 22 local area polygons.</li>
+</ul>
+<div class="key-point">
+<p>Two neighbourhoods have the same number of dots on a crime map. What would you check before concluding that they had the same number of reports?</p>
+</div>
+<aside class="notes">
+<p>Compare report counts with the number of located incidents and distinct locations. Several reports can share a hundred block. Withheld locations can affect some types of crime more than others. Carry this check into the station distance exercise, where the City’s data stop at its border.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section></section>
 <section>
 <section id="optional" class="title-slide slide level1 center" style="box-sizing: border-box;">
@@ -2790,80 +2814,42 @@ Sanghoon Lee
     });
     </script>
     
-
     <script>
-
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-
       // slide changes (different for each slide format).
-
       (function () {
-
         // dispatch for htmlwidgets
-
         function fireSlideEnter() {
-
           const event = window.document.createEvent("Event");
-
           event.initEvent("slideenter", true, true);
-
           window.document.dispatchEvent(event);
-
         }
-
-    
 
         function fireSlideChanged(previousSlide, currentSlide) {
-
           fireSlideEnter();
 
-    
-
           // dispatch for shiny
-
           if (window.jQuery) {
-
             if (previousSlide) {
-
               window.jQuery(previousSlide).trigger("hidden");
-
             }
-
             if (currentSlide) {
-
               window.jQuery(currentSlide).trigger("shown");
-
             }
-
           }
-
         }
-
-    
 
         // hookup for slidy
-
         if (window.w3c_slidy) {
-
           window.w3c_slidy.add_observer(function (slide_num) {
-
             // slide_num starts at position 1
-
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-
           });
-
         }
 
-    
-
       })();
-
     </script>
-
-    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {

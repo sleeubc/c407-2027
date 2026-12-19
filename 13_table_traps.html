@@ -6,11 +6,11 @@
 <script src="13_table_traps_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="13_table_traps_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="13_table_traps_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="13_table_traps_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.7.32">
+<link href="13_table_traps_files/libs/quarto-html/quarto-syntax-highlighting-24c9ef9b3e4aaf5b3b48f1aadffe6ad3.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.29">
 
   <meta name="author" content="Sanghoon Lee">
-  <meta name="dcterms.date" content="2026-12-14">
+  <meta name="dcterms.date" content="2026-12-18">
   <title>Traps in one table</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -96,7 +96,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="13_table_traps_files/libs/revealjs/dist/theme/quarto-134f6eaa1d4eeef9483d3188a21470cc.css">
+  <link rel="stylesheet" href="13_table_traps_files/libs/revealjs/dist/theme/quarto-bd15e6b2d06c042b6762d5a53dfa9c30.css">
   <link href="13_table_traps_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="13_table_traps_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="13_table_traps_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -205,7 +205,7 @@ Sanghoon Lee
 </div>
 </div>
 
-  <p class="date">14 December 2026</p>
+  <p class="date">18 December 2026</p>
 </section>
 <section id="when-the-code-runs-but-the-answer-is-wrong" class="slide level2">
 <h2>When the code runs but the answer is wrong</h2>
@@ -213,14 +213,14 @@ Sanghoon Lee
 <li>You learned <code>filter()</code>, <code>group_by()</code>, and <code>summarise()</code> in COMM 205 and reviewed them in DataCamp.</li>
 <li>An agent can use the right syntax and still drop a sale or average the wrong rows. R gives no warning.</li>
 <li>Work through eight traps in one table, then find the mistakes in a comparison of two years.</li>
-<li>The <a href="#/optional">optional examples</a> cover factors and two rates that can mislead.</li>
+<li>The <a href="#/optional">optional examples</a> show how rates can mislead.</li>
 </ul>
 <div class="key-point">
 <p>For every slide: read the code, predict the result, then run it. If you were wrong, find out why before you move on.</p>
 </div>
 <aside class="notes">
 <ul>
-<li>This deck replaces the decks on data structures and dplyr. Students learned the verbs in COMM 205 and reviewed them in DataCamp Assignments 1 and 2. Class time goes to what DataCamp’s exercises do not show: code that runs on clean data but fails on real data.</li>
+<li>Students reviewed the dplyr verbs in DataCamp Assignment 1 and applied them in the babynames case study in Assignment 3. Ask where code that worked in those exercises might fail on real data.</li>
 <li>The exams ask students to read code, predict what it returns, and find what is wrong. Every example here has that form.</li>
 </ul>
 <style type="text/css">
@@ -787,65 +787,6 @@ Sanghoon Lee
           display:block!important;
       }</style></aside>
 </section>
-<section id="a-checklist-for-one-table" class="slide level2">
-<h2>A checklist for one table</h2>
-<div class="small">
-<table class="caption-top">
-<thead>
-<tr class="header">
-<th>Before you trust a number</th>
-<th>Check</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Missing values</td>
-<td><code>sum(is.na(x))</code> before any <code>na.rm = TRUE</code></td>
-</tr>
-<tr class="even">
-<td>A filter</td>
-<td><code>count()</code> the values first; count rows after</td>
-</tr>
-<tr class="odd">
-<td>A grouped summary</td>
-<td>Is the result still grouped?</td>
-</tr>
-<tr class="even">
-<td><code>lag()</code>, <code>first()</code>, <code>nth()</code></td>
-<td>The sort order, and gaps in the years</td>
-</tr>
-<tr class="odd">
-<td>A comparison of years</td>
-<td>The first and last date of each year</td>
-</tr>
-<tr class="even">
-<td>An average over time</td>
-<td>Did the mix of units change?</td>
-</tr>
-<tr class="odd">
-<td>A sample over time</td>
-<td>Are the same units in every period?</td>
-</tr>
-<tr class="even">
-<td>A rate, share, or ratio</td>
-<td>The count behind it; did the base change?</td>
-</tr>
-<tr class="odd">
-<td>Arithmetic on a column</td>
-<td>Check for a factor with <code>class()</code></td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="key-point">
-<p>Ask your agent to report these checks with its answer. Then read them.</p>
-</div>
-</section></section>
-<section>
-<section id="optional" class="title-slide slide level1 center">
-<h1>Optional examples on factors and rates</h1>
-
-</section>
 <section id="what-happens-when-you-convert-a-factor-to-a-number" class="slide level2">
 <h2>What happens when you convert a factor to a number?</h2>
 <div class="small">
@@ -883,6 +824,64 @@ Levels: 1995 2008 2021</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
+</section>
+<section id="a-checklist-for-one-table" class="slide level2">
+<h2>Key takeaways for checking one table</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 74%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Check</th>
+<th style="text-align: left;">What could change the answer?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Type</strong></td>
+<td style="text-align: left;"><code>as.numeric()</code> on a factor returns its level codes.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Rows</strong></td>
+<td style="text-align: left;">Count missing values. Check labels and row counts after filtering.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Groups</strong></td>
+<td style="text-align: left;">Which groups remain after <code>summarise()</code>?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Order</strong></td>
+<td style="text-align: left;">For <code>lag()</code>, check the sort order, missing years and incomplete periods.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Denominator</strong></td>
+<td style="text-align: left;">Look at the counts behind a rate and the mix of homes behind an average.</td>
+</tr>
+</tbody>
+</table>
+<div class="key-point">
+<p>How could average sale prices fall while prices rise for both houses and condos?</p>
+</div>
+<aside class="notes">
+<p>If the cheaper type makes up a larger share of sales, the overall average can fall. Recall the repeat-sales index from the fixed effects class. For a sample over time, ask whether the same units appear each year. Check types with <code>class()</code> before doing arithmetic, and sort before <code>first()</code> or <code>nth()</code> too.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="optional" class="title-slide slide level1 center">
+<h1>Optional examples on rates</h1>
+
 </section>
 <section id="a-rate-can-fall-because-its-base-grew" class="slide level2">
 <h2>A rate can fall because its base grew</h2>
@@ -1163,80 +1162,42 @@ Levels: 1995 2008 2021</code></pre>
       });
     </script>
     
-
     <script>
-
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-
       // slide changes (different for each slide format).
-
       (function () {
-
         // dispatch for htmlwidgets
-
         function fireSlideEnter() {
-
           const event = window.document.createEvent("Event");
-
           event.initEvent("slideenter", true, true);
-
           window.document.dispatchEvent(event);
-
         }
-
-    
 
         function fireSlideChanged(previousSlide, currentSlide) {
-
           fireSlideEnter();
 
-    
-
           // dispatch for shiny
-
           if (window.jQuery) {
-
             if (previousSlide) {
-
               window.jQuery(previousSlide).trigger("hidden");
-
             }
-
             if (currentSlide) {
-
               window.jQuery(currentSlide).trigger("shown");
-
             }
-
           }
-
         }
-
-    
 
         // hookup for slidy
-
         if (window.w3c_slidy) {
-
           window.w3c_slidy.add_observer(function (slide_num) {
-
             // slide_num starts at position 1
-
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-
           });
-
         }
 
-    
-
       })();
-
     </script>
-
-    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {

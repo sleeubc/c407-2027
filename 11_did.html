@@ -6,11 +6,11 @@
 <script src="11_did_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="11_did_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="11_did_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="11_did_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.7.32">
+<link href="11_did_files/libs/quarto-html/quarto-syntax-highlighting-24c9ef9b3e4aaf5b3b48f1aadffe6ad3.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.29">
 
   <meta name="author" content="Sanghoon Lee">
-  <meta name="dcterms.date" content="2026-12-14">
+  <meta name="dcterms.date" content="2026-12-18">
   <title>Difference in differences</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -96,7 +96,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="11_did_files/libs/revealjs/dist/theme/quarto-134f6eaa1d4eeef9483d3188a21470cc.css">
+  <link rel="stylesheet" href="11_did_files/libs/revealjs/dist/theme/quarto-bd15e6b2d06c042b6762d5a53dfa9c30.css">
   <link href="11_did_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="11_did_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="11_did_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -205,7 +205,7 @@ Sanghoon Lee
 </div>
 </div>
 
-  <p class="date">14 December 2026</p>
+  <p class="date">18 December 2026</p>
 </section>
 <section id="what-is-difference-in-differences-did" class="slide level2">
 <h2>What is difference-in-differences (DID)?</h2>
@@ -387,11 +387,12 @@ Sanghoon Lee
 <li><a href="https://council.vancouver.ca/20180501/documents/regu20180501min.pdf#page=9"><strong>May 2018</strong></a> — Council approves Phase 3 of the Cambie Corridor Plan.</li>
 </ul>
 <div class="key-point">
-<p>When might buyers first have paid a premium?</p>
+<p>If buyers pay more for a shorter commute, who gets that gain and when?</p>
 </div>
 </div></div>
 <aside class="notes">
 <ul>
+<li>Ask for a prediction before showing the price paths. A buyer may bid more today for years of shorter trips. The owner who sells receives that premium. The buyer keeps any benefit above the extra price paid. This is how expected travel savings can be capitalized into house prices.</li>
 <li><a href="https://council.vancouver.ca/020423/regmin.htm">Vancouver City Council, April 23, 2002</a> supported the Cambie route subject to conditions. <a href="https://www.boardoftrade.com/files/sounding-board/2009/sb-sept09/sb-sept2009-pp1-16web.pdf#page=3">The Vancouver Board of Trade timeline, p.&nbsp;3</a> dates official TransLink approval to December 1, 2004. <a href="https://buzzer.translink.ca/2009/08/details-of-the-canada-line-opening-day-festivities/">TransLink</a> opened the line on August 17, 2009.</li>
 <li>The four stations are King Edward, Oakridge–41st Avenue, Langara–49th Avenue and Marine Drive. We use the 16 original stations. The course’s TransLink GTFS file also contains Capstan, which opened later. The base map uses Statistics Canada’s 2021 dissemination areas.</li>
 <li>An opening has a precise date. Expectations can move prices years earlier. <a href="https://council.vancouver.ca/20180501/documents/regu20180501min.pdf#page=9">Council approved Phase 3 of the Cambie Corridor Plan on May 1, 2018</a>. The years after opening also capture changes in redevelopment prospects.</li>
@@ -625,17 +626,18 @@ Sanghoon Lee
 </table>
 </div>
 </div>
-<p>Both indexes average <strong>100 in 1990–2001</strong>. To compare growth, divide their averages for the <strong>16 full years after opening</strong>.</p>
+<p>The <strong>95% confidence interval</strong> shows which differences in price growth are compatible with the data under the model’s assumptions.</p>
 <p><span class="math display">\[
 \text{DID} \approx \frac{494.32}{482.39} - 1
 \approx +2.5\%
 \]</span></p>
 <div class="key-point">
-<p>The interval for <strong>2010–2025</strong> includes zero. Both transit access and redevelopment prospects could have affected prices.</p>
+<p>The 2002–2009 interval excludes zero. The 2010–2025 interval includes zero, so the later estimate is <strong>not statistically significant at the 5% level</strong>.</p>
 </div>
 <aside class="notes">
 <ul>
-<li>The chart and regression use 8,218 sales of 1,715 treated houses and 1,502 control houses. Each index has a geometric mean of 100 in 1990–2001.</li>
+<li>Ask students to point to the row that rules out zero in a two-sided test at 5%. The earlier interval is entirely negative. In the later row, zero and substantial gains are both compatible with the data. A change in significance alone cannot establish that the two estimates differ.</li>
+<li>Each index has a geometric mean of 100 in 1990–2001. Use the 16 full years after opening for the last row.</li>
 <li>Average the annual log gaps within each period, subtract the earlier average from the later one, then apply <code>100 * expm1(difference)</code>. This gives the same answer as dividing the geometric means shown on the slide and subtracting one. Use equal weights for years and the full covariance matrix of the annual interactions for the interval, clustering by property.</li>
 <li>Nearby prices rose more slowly during planning and construction. The 2002–2009 row measures this relative change against the same 1990–2001 baseline. The last row also uses that baseline, so its DID includes any changes that persisted from the transition years.</li>
 <li>The longer post-opening period includes <a href="https://council.vancouver.ca/20180501/documents/regu20180501min.pdf#page=9">Phase 3 of the Cambie Corridor Plan</a>. Property fixed effects remove permanent differences between houses. They cannot separate improved access from changes in redevelopment value or other local shocks.</li>
@@ -708,7 +710,7 @@ Sanghoon Lee
 </section>
 <section id="what-else-could-explain-the-price-gap" class="slide level2">
 <h2>What else could explain the price gap?</h2>
-<p>Suppose a buyer pays more for a house near a station. How much is the shorter trip worth? How much is the chance to build more homes on the lot worth?</p>
+<p>Two buyers bid on the same house near a station. A commuter wants a shorter trip. A developer wants to build more homes. Can the sale price tell us which benefit buyers value more?</p>
 <div class="small">
 <table class="caption-top">
 <thead>
@@ -760,29 +762,42 @@ Sanghoon Lee
           display:block!important;
       }</style></aside>
 </section>
-<section id="what-to-know-from-this-deck" class="slide level2">
-<h2>What to know from this deck</h2>
-<div class="columns">
-<div class="column" style="width:49%;">
-<p><strong>Calculate a DID</strong></p>
+<section id="takeaways-did" class="slide level2">
+<h2>Key takeaways on difference in differences</h2>
 <ul>
-<li>Identify the two groups and the before and after periods.</li>
-<li>Compare their price growth and interpret the interaction coefficient.</li>
-<li>Explain what property and year fixed effects remove.</li>
+<li><strong>Compare two changes.</strong> The distant house gained 4%. Apply that growth to the nearby house’s starting price, then compare the prediction with its actual sale price.</li>
+<li><strong>Defend parallel trends.</strong> Without the line, would the two groups have followed the same average log price trend?</li>
+<li><strong>Try an earlier date.</strong> The 1997 placebo revealed unequal growth before the route decision. That weakens the case for using the distant group as a benchmark.</li>
 </ul>
-</div><div class="column" style="width:49%;">
-<p><strong>Defend the comparison</strong></p>
-<ul>
-<li>State what would have happened without the line.</li>
-<li>Check earlier price changes and try a placebo date for the same groups.</li>
-<li>Give another explanation and say what evidence would distinguish it.</li>
-</ul>
-</div></div>
 <div class="key-point">
-<p>Prices rose <strong>+2.5% more</strong> within 800 m than 1.6–2 km away. What does the 1997 placebo make you doubt about attributing the difference to the line?</p>
+<p>In the <a href="#/what-is-difference-in-differences-did">two-house example</a>, the nearby house rose from $600,000 to $660,000. How far above the benchmark did it sell?</p>
 </div>
 <aside class="notes">
-<p>Ask pairs to defend their answer without looking at the code. The interval for the post-opening estimate includes zero. The placebo shows unequal growth before the line, and later changes in redevelopment rights could affect the gap.</p>
+<p>Multiplying $600,000 by 1.04 gives $624,000. The actual sale price is $36,000 higher, about 5.8% above the benchmark. In the Canada Line study, property and year effects remove stable differences and common movements. They cannot remove different local trends.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="connections" class="slide level2">
+<h2>How much is a shorter commute worth?</h2>
+<ul>
+<li><strong>The earlier comparison.</strong> <a href="07_spatial_data.html#/connections">Condos near SkyTrain</a> sold for more per square foot. The Canada Line study instead follows changes in detached house prices.</li>
+<li><strong>The interpretation.</strong> A seller could receive a premium for better access. Buyers may also pay for the chance to redevelop the lot.</li>
+<li><strong>The uncertainty.</strong> The 95% interval for the post-opening estimate includes zero. Which gains could still matter to a buyer?</li>
+</ul>
+<div class="key-point">
+<p><strong>Economic significance.</strong> Suppose a 4% gain would change a buyer’s decision. Our estimate is <strong>+2.5%</strong>. Does the 95% interval <strong>(-1.0% to +6.1%)</strong> rule out a gain that large?</p>
+</div>
+<aside class="notes">
+<p>Stop here on February 11. Ask pairs to defend their answer without looking at the code. The interval includes both zero and +4%. We cannot conclude that the gap is zero or too small to matter. The 4% threshold is hypothetical and depends on the decision. Even a precise estimate would leave the causal question open. The placebo shows unequal growth before the line, and later changes in redevelopment rights could affect the gap.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -799,7 +814,7 @@ Sanghoon Lee
 <h2>Paper discussion on February 25</h2>
 <p>For each study, identify the affected homes, the comparison homes and the event date.</p>
 <ul>
-<li><strong>New apartments.</strong> What happened to rents nearby when a building opened? Why compare two sites where developers built at different times? <a href="https://doi.org/10.1162/rest_a_01055">Asquith, Mast and Reed (2023), Figure 2</a></li>
+<li><strong>New apartments.</strong> Could an expensive new building lower rents in older buildings nearby? Give a reason rents might fall and a reason they might rise. Check <a href="https://doi.org/10.1162/rest_a_01055">Asquith, Mast and Reed (2023), Figure 2</a>.</li>
 <li><strong>Vancouver school catchments.</strong> Were prices already rising faster near Main Street before the catchments changed? <a href="https://doi.org/10.1162/REST_a_00038">Ries and Somerville (2010), Figure 7</a></li>
 </ul>
 <div class="key-point">
@@ -809,10 +824,35 @@ Sanghoon Lee
 <ul>
 <li>Stop before this slide on February 11. Start here on February 25. Show the selected figures in class. Students can work from them without reading the papers in advance.</li>
 <li>Take five minutes to recall the Canada Line placebo. Allow 20 minutes per study and 15 minutes for the pair exercise and discussion.</li>
-<li>For apartments, show the comparison table first. Ask why a developer might pick a block with rising rents. In Figure 2, compare the paths before completion for the two comparison groups.</li>
-<li>For schools, trace the Main corridor price index in Figure 7 up to 2000 before looking at the later years. Ask how an earlier trend changes the interpretation of a price gain after rezoning.</li>
+<li>For apartments, ask where tenants of the new building might otherwise have rented. Less competition for existing units could lower nearby rents. New shops might also attract more renters and push rents up.</li>
+<li>Recall the January construction discussion. Why would a developer choose a block where rents are already rising? Use the comparison table to ask why the authors compare sites built at different times. In Figure 2, check earlier trends, then ask which prediction fits the relative change at completion. A relative fall alone cannot tell us how much each force mattered.</li>
+<li>For schools, ask why a family might bid more for the same house if its catchment changes. Trace the Main corridor price index in Figure 7 up to 2000 before looking at the later years. Ask how an earlier trend changes the interpretation of a price gain after rezoning.</li>
 <li>Close by asking each pair which check they could run on their own comparison before meeting the instructor.</li>
 </ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="takeaways-papers" class="slide level2">
+<h2>Key takeaways from the DID papers</h2>
+<ul>
+<li><strong>New apartments.</strong> Rents nearby fell relative to the comparison group at completion. Tenants who chose the new building might otherwise have competed for older units.</li>
+<li><strong>Site selection.</strong> Compare completed buildings with future sites to check whether developers chose blocks where rents were already rising.</li>
+<li><strong>School catchments.</strong> Prices along Main Street were already rising faster before the redraw. Some of the later gain might have happened anyway.</li>
+</ul>
+<div class="key-point">
+<p>What warning do the Main Street price path and the <a href="#/what-if-the-line-had-opened-in-1997">Canada Line placebo</a> have in common?</p>
+</div>
+<aside class="notes">
+<p>Ask pairs to identify when the groups began to diverge. In both cases the earlier gap weakens the claim that the event explains the later difference. For the apartment study, a relative rent decline alone cannot tell us exactly how much came from added supply or changes in neighbourhood amenities.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1329,80 +1369,42 @@ Sanghoon Lee
       });
     </script>
     
-
     <script>
-
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-
       // slide changes (different for each slide format).
-
       (function () {
-
         // dispatch for htmlwidgets
-
         function fireSlideEnter() {
-
           const event = window.document.createEvent("Event");
-
           event.initEvent("slideenter", true, true);
-
           window.document.dispatchEvent(event);
-
         }
-
-    
 
         function fireSlideChanged(previousSlide, currentSlide) {
-
           fireSlideEnter();
 
-    
-
           // dispatch for shiny
-
           if (window.jQuery) {
-
             if (previousSlide) {
-
               window.jQuery(previousSlide).trigger("hidden");
-
             }
-
             if (currentSlide) {
-
               window.jQuery(currentSlide).trigger("shown");
-
             }
-
           }
-
         }
-
-    
 
         // hookup for slidy
-
         if (window.w3c_slidy) {
-
           window.w3c_slidy.add_observer(function (slide_num) {
-
             // slide_num starts at position 1
-
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-
           });
-
         }
 
-    
-
       })();
-
     </script>
-
-    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {

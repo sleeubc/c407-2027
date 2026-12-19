@@ -6,11 +6,11 @@
 <script src="01_setup_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="01_setup_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="01_setup_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="01_setup_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.7.32">
+<link href="01_setup_files/libs/quarto-html/quarto-syntax-highlighting-24c9ef9b3e4aaf5b3b48f1aadffe6ad3.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.29">
 
   <meta name="author" content="Sanghoon Lee">
-  <meta name="dcterms.date" content="2026-12-14">
+  <meta name="dcterms.date" content="2026-12-18">
   <title>Set up R, Positron, and a coding agent</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -96,7 +96,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="01_setup_files/libs/revealjs/dist/theme/quarto-134f6eaa1d4eeef9483d3188a21470cc.css">
+  <link rel="stylesheet" href="01_setup_files/libs/revealjs/dist/theme/quarto-bd15e6b2d06c042b6762d5a53dfa9c30.css">
   <link href="01_setup_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="01_setup_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="01_setup_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -205,16 +205,39 @@ Sanghoon Lee
 </div>
 </div>
 
-  <p class="date">14 December 2026</p>
+  <p class="date">18 December 2026</p>
 </section>
-<section id="before-class-on-january-5" class="slide level2">
-<h2>Before class on January 5</h2>
-<p>At home, update your computer to the latest version of its operating system.</p>
-<p>Restart your computer. Then follow the next three slides to install R, Git and Positron.</p>
-<p><a href="#/in-class-setup">Start here in class</a> to test R together. If an installation fails, bring the error message.</p>
-<div class="warning">
-<p>An outdated system can produce mysterious errors that your classmates do not encounter.</p>
+<section id="before-our-first-class-on-january-5" class="slide level2">
+<h2>Before our first class on January 5</h2>
+<p><strong>Update your computer’s operating system at home.</strong> Allow time for the update to finish and restart your computer.</p>
+<p>Bring your computer to class. We’ll install R, Git and Positron together. If you already have them, join us for the checks.</p>
+<p><a href="#/in-class-setup">Start here in class</a></p>
+</section>
+<section id="in-class-setup" class="slide level2">
+<h2>Why learn R if AI can write the code?</h2>
+<p><strong>You are responsible for the results.</strong> You’ll learn to read the code an AI agent writes, explain what it does and check that it answers your question.</p>
+<p>If you ask for the average condo price in Vancouver, how would you check that the code excluded houses?</p>
+<ul>
+<li><strong>Before the midterm</strong>, DataCamp reviews R from COMM 205 and introduces ggplot2. Midterm coding questions cover only the seven chapters in Assignments 1–3.</li>
+<li><strong>After the midterm</strong>, you’ll learn new R skills in Assignments 4 and 5. <strong>The final is cumulative</strong> and covers the whole course, including all five assignments.</li>
+</ul>
+<div class="key-point">
+<p><strong>Both exams are closed-book and require LockDown Browser.</strong> No cheat sheets or AI tools are allowed. You’ll read code and reason about it. You won’t have to write code.</p>
 </div>
+<aside class="notes">
+<p>Tell students to expect about five exam-style practice questions per class and per assigned DataCamp chapter, with more or fewer depending on the material. Point them to the exam guide on the course page.</p>
+<p>Ask students which sales should go into the average. They could check the property types in the filtered data and verify the average by hand on a few sales. In lecture demonstrations, focus on the comparison and the result. Extra R syntax shown in class is outside the midterm coding scope.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="install-r-before-installing-positron" class="slide level2">
 <h2>Install R before installing Positron</h2>
@@ -223,7 +246,7 @@ Sanghoon Lee
 <li>Choose your operating system.</li>
 <li>Download and install the current release of R.</li>
 </ol>
-<p>If R is already installed, update it before the course begins.</p>
+<p>If you already have the current release of R, skip this installation.</p>
 <div class="key-point">
 <p>Positron requires R 4.2 or newer.</p>
 </div>
@@ -298,19 +321,24 @@ Sanghoon Lee
           display:block!important;
       }</style></aside>
 </section>
-<section id="in-class-setup" class="slide level2">
-<h2>Confirm that Positron can run R</h2>
+<section id="check-r-and-git-in-positron" class="slide level2">
+<h2>Check R and Git in Positron</h2>
 <p>Open Positron. In the <strong>Interpreter picker</strong> at the top right, select an R session.</p>
-<p>Then run this in the Console:</p>
+<p>In the <strong>R Console</strong>, run</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="" aria-hidden="true" tabindex="-1"></a>R.version.string</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "R version 4.6.2 (2026-10-29)"</code></pre>
 </div>
 </div>
-<p>You should see an R version of <strong>4.2 or newer</strong> and no error message.</p>
+<p>In the <strong>Terminal</strong>, run</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> <span class="at">--version</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="key-point">
+<p>You should see R <strong>4.2 or newer</strong> in the Console and a Git version in the Terminal. Raise your hand if either check fails.</p>
+</div>
 <aside class="notes">
 <ul>
+<li>Pause here until everyone sees both version numbers.</li>
 <li>Managing interpreters in Positron: https://positron.posit.co/managing-interpreters.html</li>
 </ul>
 <style type="text/css">
@@ -327,8 +355,9 @@ Sanghoon Lee
 </section>
 <section id="download-and-extract-the-course-folder" class="slide level2">
 <h2>Download and extract the course folder</h2>
-<p>Download <strong>c407.zip</strong> from <strong>Canvas</strong>.</p>
-<p>Extract it to a local folder that is easy to find (such as your home folder, not OneDrive, iCloud, or Dropbox).</p>
+<p>In <strong>Canvas → COMM 407 → Modules → 01 – Getting started</strong>, download <strong>c407.zip</strong>.</p>
+<p>Extract it to a local folder you can find easily, outside OneDrive, iCloud or Dropbox.</p>
+<p>You can skip <strong>historical_census.zip</strong> today. It’s optional for research projects that use earlier census years.</p>
 <div class="warning">
 <p>On Windows, right-click the ZIP file and choose <strong>Extract All…</strong>. Opening the ZIP file is not the same as extracting it.</p>
 </div>
@@ -455,13 +484,13 @@ Sanghoon Lee
 <section id="start-a-local-git-repository-in-c407" class="slide level2">
 <h2>Start a local Git repository in c407</h2>
 <p>Open Positron’s <strong>Terminal</strong> (not the R Console) and run these commands once:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> config <span class="at">--global</span> user.name <span class="st">"Your Name"</span></span>
-<span id="cb3-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> config <span class="at">--global</span> user.email <span class="st">"you@example.com"</span></span>
-<span id="cb3-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> init <span class="at">-b</span> main</span>
-<span id="cb3-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
-<span id="cb3-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> status</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> config <span class="at">--global</span> user.name <span class="st">"Your Name"</span></span>
+<span id="cb4-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> config <span class="at">--global</span> user.email <span class="st">"you@example.com"</span></span>
+<span id="cb4-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> init <span class="at">-b</span> main</span>
+<span id="cb4-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb4-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> status</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Confirm that <code>git status</code> lists only the starter files—<strong>never</strong> <code>data/</code>—then make your first commit:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Initial course folder"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Initial course folder"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="key-point">
 <p>This repository stays on your computer. You do not need a GitHub account.</p>
 </div>
@@ -487,11 +516,11 @@ Sanghoon Lee
 <h2>Install the course packages once</h2>
 <p>Run this once in the <strong>Console</strong>:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(</span>
-<span id="cb5-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="st">"tidyverse"</span>, <span class="st">"rmarkdown"</span>, <span class="st">"ggrepel"</span>, <span class="st">"sf"</span>, <span class="st">"tmap"</span>, <span class="st">"maptiles"</span>,</span>
-<span id="cb5-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="st">"cancensus"</span>, <span class="st">"cansim"</span>, <span class="st">"cmhc"</span>, <span class="st">"VancouvR"</span>, <span class="st">"tidygeocoder"</span>, <span class="st">"fixest"</span>,</span>
-<span id="cb5-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="st">"modelsummary"</span>, <span class="st">"matrixStats"</span></span>
-<span id="cb5-5"><a href="" aria-hidden="true" tabindex="-1"></a>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(</span>
+<span id="cb6-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="st">"tidyverse"</span>, <span class="st">"rmarkdown"</span>, <span class="st">"ggrepel"</span>, <span class="st">"sf"</span>, <span class="st">"tmap"</span>, <span class="st">"maptiles"</span>,</span>
+<span id="cb6-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="st">"cancensus"</span>, <span class="st">"cansim"</span>, <span class="st">"cmhc"</span>, <span class="st">"VancouvR"</span>, <span class="st">"tidygeocoder"</span>, <span class="st">"fixest"</span>,</span>
+<span id="cb6-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="st">"modelsummary"</span>, <span class="st">"matrixStats"</span></span>
+<span id="cb6-5"><a href="" aria-hidden="true" tabindex="-1"></a>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Installation can take several minutes. Rerun it if you get a new computer or a new version of R.</p>
 <div class="key-point">
@@ -505,9 +534,9 @@ Sanghoon Lee
 <li>Run this once in the <strong>Console</strong>, replacing <code>"your_key_here"</code> with your key (never put your key inside a <code>.qmd</code> file):</li>
 </ol>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(cancensus)</span>
-<span id="cb6-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">set_cancensus_api_key</span>(<span class="st">"your_key_here"</span>, <span class="at">install =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb6-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">set_cancensus_cache_path</span>(tools<span class="sc">::</span><span class="fu">R_user_dir</span>(<span class="st">"cancensus"</span>, <span class="st">"cache"</span>), <span class="at">install =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(cancensus)</span>
+<span id="cb7-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">set_cancensus_api_key</span>(<span class="st">"your_key_here"</span>, <span class="at">install =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb7-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">set_cancensus_cache_path</span>(tools<span class="sc">::</span><span class="fu">R_user_dir</span>(<span class="st">"cancensus"</span>, <span class="st">"cache"</span>), <span class="at">install =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <ol start="3" type="1">
 <li>Restart the R session, then run <code>nzchar(Sys.getenv("CM_API_KEY"))</code> and <code>nzchar(Sys.getenv("CM_CACHE_PATH"))</code> in the Console. <strong>TRUE</strong> for both means R found your key and cache folder.</li>
@@ -584,17 +613,29 @@ Sanghoon Lee
           display:block!important;
       }</style></aside>
 </section>
-<section id="use-this-start-up-routine-every-class" class="slide level2">
-<h2>Use this start-up routine every class</h2>
+<section id="takeaways" class="slide level2">
+<h2>Key takeaways for your course folder</h2>
 <ol type="1">
-<li>Open <strong>Positron</strong>.</li>
-<li>Open the <strong>c407 folder</strong> as your workspace.</li>
-<li>Confirm that an <strong>R interpreter</strong> is active.</li>
-<li>Open the class <code>.qmd</code> file in <code>scripts/</code>.</li>
+<li><strong>Start in the same place.</strong> Open <code>c407</code> in Positron, check that R is active and open the day’s <code>.qmd</code> file in <code>scripts/</code>.</li>
+<li><strong>Check what changed.</strong> Compare edits to the files in your last Git commit. Keep raw data out of Git and your API key outside the project.</li>
+<li><strong>Take responsibility for the result.</strong> When AI writes code, you still need to explain what it does and check its answer.</li>
 </ol>
 <div class="key-point">
-<p>Keep your documents, data, and outputs together inside the course folder.</p>
+<p>Why open the whole folder if you only need one script? <a href="02_sample_analysis.html">Next class</a>, we’ll follow the path from that script to the data.</p>
 </div>
+<aside class="notes">
+<p>Close by asking which files students would expect Git to show after editing a script. The common workspace gives everyone the same starting point for relative paths. Git helps review tracked files. It cannot restore an ignored data file.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 
 </section>
     </div>
@@ -813,80 +854,42 @@ Sanghoon Lee
       });
     </script>
     
-
     <script>
-
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-
       // slide changes (different for each slide format).
-
       (function () {
-
         // dispatch for htmlwidgets
-
         function fireSlideEnter() {
-
           const event = window.document.createEvent("Event");
-
           event.initEvent("slideenter", true, true);
-
           window.document.dispatchEvent(event);
-
         }
-
-    
 
         function fireSlideChanged(previousSlide, currentSlide) {
-
           fireSlideEnter();
 
-    
-
           // dispatch for shiny
-
           if (window.jQuery) {
-
             if (previousSlide) {
-
               window.jQuery(previousSlide).trigger("hidden");
-
             }
-
             if (currentSlide) {
-
               window.jQuery(currentSlide).trigger("shown");
-
             }
-
           }
-
         }
-
-    
 
         // hookup for slidy
-
         if (window.w3c_slidy) {
-
           window.w3c_slidy.add_observer(function (slide_num) {
-
             // slide_num starts at position 1
-
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-
           });
-
         }
 
-    
-
       })();
-
     </script>
-
-    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {

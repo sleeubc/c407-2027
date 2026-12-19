@@ -6,11 +6,11 @@
 <script src="12_causal_designs_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="12_causal_designs_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="12_causal_designs_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="12_causal_designs_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.7.32">
+<link href="12_causal_designs_files/libs/quarto-html/quarto-syntax-highlighting-24c9ef9b3e4aaf5b3b48f1aadffe6ad3.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.29">
 
   <meta name="author" content="Sanghoon Lee">
-  <meta name="dcterms.date" content="2026-12-14">
+  <meta name="dcterms.date" content="2026-12-18">
   <title>A boundary and a theory</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -96,7 +96,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="12_causal_designs_files/libs/revealjs/dist/theme/quarto-134f6eaa1d4eeef9483d3188a21470cc.css">
+  <link rel="stylesheet" href="12_causal_designs_files/libs/revealjs/dist/theme/quarto-bd15e6b2d06c042b6762d5a53dfa9c30.css">
   <link href="12_causal_designs_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="12_causal_designs_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="12_causal_designs_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -208,7 +208,7 @@ Sanghoon Lee
 </div>
 </div>
 
-  <p class="date">14 December 2026</p>
+  <p class="date">18 December 2026</p>
 </section>
 <section id="two-ways-to-test-an-explanation" class="slide level2">
 <h2>Two ways to test an explanation</h2>
@@ -515,7 +515,31 @@ age             -0.0020     0.0004</code></pre>
 </ol>
 <p>Now do the same for your project. If the evidence leaves both explanations open, explain that limit in your presentation.</p>
 <aside class="notes">
-<p>Reserve five minutes. A boundary comparison needs other determinants of price to vary smoothly at the boundary. A theory gains support from predictions that its rivals do not share.</p>
+<p>Use three minutes for the exchange and two for the takeaways. A boundary comparison needs other determinants of price to vary smoothly at the boundary. A theory gains support from predictions that its rivals do not share.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="takeaways" class="slide level2">
+<h2>Key takeaways on competing explanations</h2>
+<ul>
+<li><strong>At a boundary</strong>, ask what else changes abruptly. A price jump at Ontario Street could reflect the address or another feature that changes there.</li>
+<li><strong>Test a rival prediction.</strong> If prices simply rise towards the west, why is the jump smaller at other north–south streets?</li>
+<li><strong>Look inside an average.</strong> High earners may accept lower pay for city amenities. Attracting more of them can raise a city’s average wage even when some occupations pay less.</li>
+</ul>
+<div class="key-point">
+<p>We tried an <a href="11_did.html#/what-if-the-line-had-opened-in-1997">earlier date</a> for the Canada Line. Here we try other streets. What result would weaken the address explanation?</p>
+</div>
+<aside class="notes">
+<p>Similar jumps at many streets where the address label stays the same would weaken the argument. Ask how the wage example uses the same logic. A large premium even in the highest-paid occupations would be hard to reconcile with the consumer city prediction in class.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1083,7 +1107,7 @@ strongest reasons, and for each one a check I could run with my data.
 Do not write code yet.</code></pre>
 </div>
 <ol type="1">
-<li>Write the four sentences for your registered question.</li>
+<li>Write the four sentences for your current project question.</li>
 <li>Run the prompt. Which reason is “someone chose”, “a bundle”, or “the outcome drives the cause”?</li>
 <li>Rewrite your fourth sentence to answer the strongest reason.</li>
 <li>If no comparison survives, restate your question as a description, a measurement check, or a forecast. Deck 08 sets the bar for a description: new and deep.</li>
@@ -1091,7 +1115,7 @@ Do not write code yet.</code></pre>
 <aside class="notes">
 <ul>
 <li>About 15 minutes. TODO: The prompt is untested.</li>
-<li>The three reasons in step 2 are from deck 09. This optional critique uses your registered question.</li>
+<li>The three reasons in step 2 are from deck 09. Use the latest version of the question, even if it has changed since February 5.</li>
 <li>Step 4 is a good outcome, not a failure. A careful description is a stronger project than a causal claim with a weak design.</li>
 <li>For optional practice, a pair can pick one paper from the last slide and write its four sentences from the abstract and introduction.</li>
 </ul>
@@ -1377,80 +1401,42 @@ Do not write code yet.</code></pre>
       });
     </script>
     
-
     <script>
-
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-
       // slide changes (different for each slide format).
-
       (function () {
-
         // dispatch for htmlwidgets
-
         function fireSlideEnter() {
-
           const event = window.document.createEvent("Event");
-
           event.initEvent("slideenter", true, true);
-
           window.document.dispatchEvent(event);
-
         }
-
-    
 
         function fireSlideChanged(previousSlide, currentSlide) {
-
           fireSlideEnter();
 
-    
-
           // dispatch for shiny
-
           if (window.jQuery) {
-
             if (previousSlide) {
-
               window.jQuery(previousSlide).trigger("hidden");
-
             }
-
             if (currentSlide) {
-
               window.jQuery(currentSlide).trigger("shown");
-
             }
-
           }
-
         }
-
-    
 
         // hookup for slidy
-
         if (window.w3c_slidy) {
-
           window.w3c_slidy.add_observer(function (slide_num) {
-
             // slide_num starts at position 1
-
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-
           });
-
         }
 
-    
-
       })();
-
     </script>
-
-    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {

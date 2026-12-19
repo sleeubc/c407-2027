@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.7.32">
+<meta name="generator" content="quarto-1.7.29">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -30,10 +30,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="DataCamp_files/libs/quarto-html/tippy.umd.min.js"></script>
 <script src="DataCamp_files/libs/quarto-html/anchor.min.js"></script>
 <link href="DataCamp_files/libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="DataCamp_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="DataCamp_files/libs/quarto-html/quarto-syntax-highlighting-0815c480559380816a4d1ea211a47e91.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="DataCamp_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="DataCamp_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="DataCamp_files/libs/bootstrap/bootstrap-bb462d781dde1847d9e3ccf7736099dd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="DataCamp_files/libs/bootstrap/bootstrap-81267100e462c21b3d6c0d5bf76a3417.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 
 
 </head>
@@ -63,9 +63,12 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<!-- Chapters and dates as agreed on 2026-11-29. The purpose is to teach the skills needed to read code that AI writes. The chapters were ranked by how often agents write that code and whether its mistakes are silent; the three lowest (Introduction to R 5 Data frames and 6 Lists, Intermediate R 2 Loops) were cut. The order follows prerequisites: vectors before dplyr, joins 1 before joins 2, ggplot2 before the dplyr case study that draws charts. The instructor asked for four chapters in each of the first two assignments. ggplot2 is only chapter 1 because chart errors are visible. Chapter titles were checked against the DataCamp course pages on 2026-11-29.
-TODO: Confirm the due time and how students join the class on DataCamp. -->
-<p>The DataCamp assignments are worth 10% of your grade. Their purpose is to teach you the R you need to read the code an AI agent writes. They review what you learned in COMM 205 (vectors, dplyr, and joins) and add pivots, ggplot2, dates, factors, and functions. There are four assignments, with twelve chapters in total, and each chapter takes about an hour. The first three are due before the midterm exam and the last one after it.</p>
+<!-- TODO: Confirm the due time and how students join the class on DataCamp. -->
+<p>An AI agent can write R code for you. <strong>You are responsible for understanding the code and verifying the results.</strong> The five DataCamp assignments are worth <strong>10% of your grade</strong>. Allow about an hour for each of the ten required chapters.</p>
+<ul>
+<li><strong>Before the midterm</strong>, Assignments 1–3 review vectors, dplyr and joins from COMM 205. They also introduce ggplot2 and give you practice tracking changes over time.</li>
+<li><strong>After the midterm</strong>, Assignments 4 and 5 help you learn new R skills. You’ll reshape tables, write functions and apply them to lists.</li>
+</ul>
 <p><strong>DataCamp access is free for students in this course.</strong> You do not need to buy a subscription.</p>
 <section id="due-dates" class="level2">
 <h2 class="anchored" data-anchor-id="due-dates">Due dates</h2>
@@ -86,34 +89,40 @@ TODO: Confirm the due time and how students join the class on DataCamp. -->
 <tr class="odd">
 <td>1</td>
 <td>Sunday, January 17, 2027</td>
-<td>Vectors, dplyr, and a first join</td>
+<td>Vectors, transforming data and aggregation (3 chapters)</td>
 </tr>
 <tr class="even">
 <td>2</td>
 <td>Sunday, January 31, 2027</td>
-<td>Joins, pivots, ggplot2, and grouped calculations</td>
+<td>Inner, left and right joins (2 chapters)</td>
 </tr>
 <tr class="odd">
 <td>3</td>
 <td>Sunday, February 14, 2027</td>
-<td>Dates and factors</td>
+<td>Introduction to ggplot2 and the babynames case study (2 chapters)</td>
 </tr>
 <tr class="even">
 <td>4</td>
 <td>Sunday, March 14, 2027</td>
-<td>Functions and <code>map()</code></td>
+<td>Pivots and functions (2 chapters)</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Sunday, March 21, 2027</td>
+<td>Iteration with <code>map()</code> (1 chapter)</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Suggested preparation for March classes.</strong> Try pivots before March 9. Complete functions by March 14, then try <code>map()</code> before March 18. Only the deadlines in the table count toward your grade.</p>
 </section>
 <section id="using-genai" class="level2">
 <h2 class="anchored" data-anchor-id="using-genai">Using GenAI</h2>
 <p>GenAI is <strong>permitted with attribution</strong>. For each assignment where you use GenAI, keep a brief note of which tools you used and how. Share it with the instructor on request.</p>
 <p>For example, “For Assignment 2, I used Claude to explain why a left join produced more rows than the original table.”</p>
 </section>
-<section id="chapters" class="level2">
-<h2 class="anchored" data-anchor-id="chapters">Chapters</h2>
-<p>Do the chapters in the order listed.</p>
+<section id="required-chapters" class="level2">
+<h2 class="anchored" data-anchor-id="required-chapters">Required chapters</h2>
+<p>Work through Assignments 1–3 in the order listed. Complete the functions chapter in Assignment 4 before starting <code>map()</code> in Assignment 5.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -143,7 +152,7 @@ TODO: Confirm the due time and how students join the class on DataCamp. -->
 <td><code>count()</code>, <code>group_by()</code>, <code>summarize()</code>, <code>ungroup()</code>, <code>slice_max()</code></td>
 </tr>
 <tr class="even">
-<td>1</td>
+<td>2</td>
 <td><a href="https://www.datacamp.com/courses/joining-data-with-dplyr">Joining Data with dplyr</a></td>
 <td>1. Joining Tables</td>
 <td><code>inner_join()</code>, choosing the columns to join on, and one-to-many joins</td>
@@ -155,43 +164,31 @@ TODO: Confirm the due time and how students join the class on DataCamp. -->
 <td><code>left_join()</code>, <code>right_join()</code>, and finding rows with no match</td>
 </tr>
 <tr class="even">
-<td>2</td>
+<td>3</td>
+<td><a href="https://www.datacamp.com/courses/introduction-to-data-visualization-with-ggplot2">Introduction to Data Visualization with ggplot2</a></td>
+<td>1. Introduction</td>
+<td>Layers and aesthetic mappings</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><a href="https://www.datacamp.com/courses/data-manipulation-with-dplyr">Data Manipulation with dplyr</a></td>
+<td>4. Case Study: The babynames Dataset</td>
+<td>Grouped <code>mutate()</code>, changes over time with <code>lag()</code>, and charts</td>
+</tr>
+<tr class="even">
+<td>4</td>
 <td><a href="https://www.datacamp.com/courses/reshaping-data-with-tidyr">Reshaping Data with tidyr</a></td>
 <td>2. From Wide to Long and Back</td>
 <td><code>pivot_longer()</code>, <code>pivot_wider()</code></td>
 </tr>
 <tr class="odd">
-<td>2</td>
-<td><a href="https://www.datacamp.com/courses/introduction-to-data-visualization-with-ggplot2">Introduction to Data Visualization with ggplot2</a></td>
-<td>1. Introduction</td>
-<td>Layers and aesthetic mappings</td>
-</tr>
-<tr class="even">
-<td>2</td>
-<td>Data Manipulation with dplyr</td>
-<td>4. Case Study: The babynames Dataset</td>
-<td>Grouped <code>mutate()</code> and window functions, with charts</td>
-</tr>
-<tr class="odd">
-<td>3</td>
-<td><a href="https://www.datacamp.com/courses/working-with-dates-and-times-in-r">Working with Dates and Times in R</a></td>
-<td>2. Parsing and Manipulating Dates and Times with lubridate</td>
-<td>Parsing dates with functions such as <code>ymd()</code>, extracting parts such as the year, and rounding dates</td>
-</tr>
-<tr class="even">
-<td>3</td>
-<td>Introduction to R</td>
-<td>4. Factors</td>
-<td>Creating, subsetting, and comparing factors</td>
-</tr>
-<tr class="odd">
 <td>4</td>
 <td><a href="https://www.datacamp.com/courses/intermediate-r">Intermediate R</a></td>
 <td>3. Functions</td>
-<td>Writing functions: arguments, defaults, and scoping</td>
+<td>Writing functions with arguments and defaults, and understanding scope</td>
 </tr>
 <tr class="even">
-<td>4</td>
+<td>5</td>
 <td><a href="https://www.datacamp.com/courses/foundations-of-functional-programming-with-purrr">Foundations of Functional Programming with purrr</a></td>
 <td>1. Simplifying Iteration and Lists With purrr</td>
 <td>From <code>for</code> loops to <code>map()</code> and <code>map_*()</code>, and subsetting lists</td>
@@ -201,22 +198,25 @@ TODO: Confirm the due time and how students join the class on DataCamp. -->
 </section>
 <section id="exams" class="level2">
 <h2 class="anchored" data-anchor-id="exams">Exams</h2>
+<p>Expect about five practice questions per assigned DataCamp chapter. The number varies with the material covered. The questions will be similar in style and difficulty to those on the exams. See the <a href="exam_guide.html">exam guide</a> for what to practise for each class.</p>
+<p><strong>The midterm and final are closed-book exams and require LockDown Browser.</strong> No cheat sheets or AI tools are allowed.</p>
+<p>On both exams, you’ll read code, explain what it does, predict results and identify mistakes. <strong>Neither exam requires you to write code.</strong></p>
 <ul>
-<li><strong>Midterm exam (Monday, February 22):</strong> its coding questions cover Assignments 1 to 3: vectors, dplyr, joins, pivots, ggplot2, dates, and factors.</li>
-<li><strong>Final exam:</strong> its coding questions cover Assignment 4 and the rest of the course’s code, such as maps.</li>
-<li><strong>How to practise:</strong> DataCamp asks you to fill in code, with hints. The exams ask you to read code, predict what it returns, and find what is wrong with it. Before you run each exercise, predict its result.</li>
+<li><strong>Midterm (Monday, February 22).</strong> Coding questions come exclusively from the seven chapters in Assignments 1–3. For classes through February 11, focus on the data, the comparisons and what the results mean. For example, you may need to explain a regression coefficient without knowing the R command that estimated it.</li>
+<li><strong>The final exam is cumulative.</strong> Review material from the entire course. Coding questions may draw on all five DataCamp assignments and code covered in class, including maps.</li>
+<li><strong>How to practise.</strong> Before you run an exercise, predict what the code will return. If the result surprises you, find the line that explains the difference.</li>
 </ul>
 </section>
 <section id="grading-and-late-work" class="level2">
 <h2 class="anchored" data-anchor-id="grading-and-late-work">Grading and late work</h2>
 <ul>
-<li>Grades are based on the number of completed chapters.</li>
+<li>Each completed chapter is worth 1% of your course grade.</li>
 <li>Each assignment has a one-day grace period.</li>
 </ul>
 </section>
 <section id="how-the-courses-code-differs-from-datacamps" class="level2">
 <h2 class="anchored" data-anchor-id="how-the-courses-code-differs-from-datacamps">How the course’s code differs from DataCamp’s</h2>
-<p>DataCamp uses the <code>%&gt;%</code> pipe and <code>group_by()</code> you learned in COMM 205. In COMM 407, you’ll also see <code>|&gt;</code> and <code>.by</code>. An agent may use either style, so practise reading both.</p>
+<p>Use this table as a reference when reading an agent’s code. DataCamp uses the <code>%&gt;%</code> pipe and <code>group_by()</code> you learned in COMM 205. In COMM 407, you’ll also see <code>|&gt;</code> and <code>.by</code>. The extra syntax in the lecture examples is outside the midterm coding scope.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">

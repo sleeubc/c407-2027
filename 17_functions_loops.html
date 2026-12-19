@@ -6,11 +6,11 @@
 <script src="17_functions_loops_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="17_functions_loops_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="17_functions_loops_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="17_functions_loops_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.7.32">
+<link href="17_functions_loops_files/libs/quarto-html/quarto-syntax-highlighting-24c9ef9b3e4aaf5b3b48f1aadffe6ad3.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.29">
 
   <meta name="author" content="Sanghoon Lee">
-  <meta name="dcterms.date" content="2026-12-14">
+  <meta name="dcterms.date" content="2026-12-18">
   <title>Functions and loops</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -96,7 +96,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="17_functions_loops_files/libs/revealjs/dist/theme/quarto-134f6eaa1d4eeef9483d3188a21470cc.css">
+  <link rel="stylesheet" href="17_functions_loops_files/libs/revealjs/dist/theme/quarto-bd15e6b2d06c042b6762d5a53dfa9c30.css">
   <link href="17_functions_loops_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="17_functions_loops_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="17_functions_loops_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -205,7 +205,7 @@ Sanghoon Lee
 </div>
 </div>
 
-  <p class="date">14 December 2026</p>
+  <p class="date">18 December 2026</p>
 </section>
 <section id="ai-code-uses-two-things-we-have-not-covered" class="slide level2">
 <h2>AI code uses two things we have not covered</h2>
@@ -755,16 +755,69 @@ Sanghoon Lee
 </ol>
 </div>
 </section>
-<section id="a-checklist-for-reading-functions-and-loops" class="slide level2">
-<h2>A checklist for reading functions and loops</h2>
+<section id="takeaways" class="slide level2">
+<h2>Key takeaways on functions and loops</h2>
 <ol type="1">
-<li><strong>Inputs and output:</strong> what goes into the function, and what comes out (the last line, or <code>return()</code>)?</li>
-<li><strong>Outside names:</strong> which names in the body are not arguments? Where are they set?</li>
-<li><strong>Defaults:</strong> what does each default choose for you?</li>
-<li><strong>Loops and map():</strong> what do they repeat over, and where does each result go?</li>
-<li><strong>Counts:</strong> how many items go in, and how many come out?</li>
-<li><strong>across():</strong> which columns did the selector pick?</li>
+<li><strong>Trace one call.</strong> Match arguments to inputs, fill in defaults and locate any names the function uses from outside its body.</li>
+<li><strong>Find the return value.</strong> Follow the branch that runs. Look for an early <code>return()</code> or the last expression evaluated.</li>
+<li><strong>Follow the repetition.</strong> What does the loop or <code>map()</code> visit? Which columns does <code>across()</code> select?</li>
+<li><strong>Count the results.</strong> Check where each answer is saved. A loop can overwrite the previous answer, and a later step can drop a result.</li>
 </ol>
+<aside class="notes">
+<p>Ask for the first point where the number of items can fall in the placebo example. The function may return NULL, but map still keeps a place for the street. The list gets shorter at compact().</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="connections" class="slide level2">
+<h2>What would convince you an address matters?</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>The <a href="12_causal_designs.html#/takeaways">West Side study</a></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>What happened?</strong></td>
+<td>Homes just west of Ontario Street sold for more.</td>
+</tr>
+<tr class="even">
+<td><strong>Why might it happen?</strong></td>
+<td>Buyers may value a West Side address or nearby amenities.</td>
+</tr>
+<tr class="odd">
+<td><strong>How do we tell?</strong></td>
+<td>Look for similar jumps at streets where the address label stays the same.</td>
+</tr>
+<tr class="even">
+<td><strong>Can we trust the code?</strong></td>
+<td>The practice loop starts with 21 streets and reports 18. Where did the other three go?</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>In the classroom example, streets with fewer than 100 nearby sales return NULL and compact() removes those entries. Ask whether losing those streets could change the comparison. Close by asking students to apply the same four questions to their own findings.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section></section>
 <section>
 <section id="optional" class="title-slide slide level1 center">
@@ -1028,80 +1081,42 @@ Sanghoon Lee
       });
     </script>
     
-
     <script>
-
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-
       // slide changes (different for each slide format).
-
       (function () {
-
         // dispatch for htmlwidgets
-
         function fireSlideEnter() {
-
           const event = window.document.createEvent("Event");
-
           event.initEvent("slideenter", true, true);
-
           window.document.dispatchEvent(event);
-
         }
-
-    
 
         function fireSlideChanged(previousSlide, currentSlide) {
-
           fireSlideEnter();
 
-    
-
           // dispatch for shiny
-
           if (window.jQuery) {
-
             if (previousSlide) {
-
               window.jQuery(previousSlide).trigger("hidden");
-
             }
-
             if (currentSlide) {
-
               window.jQuery(currentSlide).trigger("shown");
-
             }
-
           }
-
         }
-
-    
 
         // hookup for slidy
-
         if (window.w3c_slidy) {
-
           window.w3c_slidy.add_observer(function (slide_num) {
-
             // slide_num starts at position 1
-
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-
           });
-
         }
 
-    
-
       })();
-
     </script>
-
-    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
